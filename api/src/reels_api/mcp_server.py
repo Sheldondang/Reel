@@ -2160,17 +2160,20 @@ def create_mcp(app: FastAPI) -> FastMCP | None:
         return await run_in_threadpool(
             invoke,
             lambda db, me: changed(
-                series_cards.set_product(
+                videos._saved(
                     db,
-                    get_storage(),
-                    scene_id,
-                    product_ref,
-                    price_deal,
-                    price_ref,
-                    name,
-                    reveal,
-                    reveal_after_sec,
-                    badge,
+                    series_cards.set_product(
+                        db,
+                        get_storage(),
+                        scene_id,
+                        product_ref,
+                        price_deal,
+                        price_ref,
+                        name,
+                        reveal,
+                        reveal_after_sec,
+                        badge,
+                    ),
                 )
             ),
             write=True,
@@ -2181,7 +2184,9 @@ def create_mcp(app: FastAPI) -> FastMCP | None:
         """Dấu tích ("pass", kèm âm Hoàn thành) hoặc dấu X ("fail", kèm âm Sai rồi) cỡ lớn đóng ở góc cảnh khi chữ
         hiện. null: gỡ dấu."""
         return await run_in_threadpool(
-            invoke, lambda db, me: changed(series_cards.set_verdict(db, scene_id, verdict)), write=True
+            invoke,
+            lambda db, me: changed(videos._saved(db, series_cards.set_verdict(db, scene_id, verdict))),
+            write=True,
         )
 
     @tool("Đặt món của tier list", read=False)
@@ -2197,7 +2202,9 @@ def create_mcp(app: FastAPI) -> FastMCP | None:
         "Thẻ" của cảnh (không có hoạt cảnh bay vào). Sửa món thì mọi cảnh sau vẽ lại."""
         return await run_in_threadpool(
             invoke,
-            lambda db, me: changed(series_cards.set_tier(db, get_storage(), scene_id, tier_item, full_board)),
+            lambda db, me: changed(
+                videos._saved(db, series_cards.set_tier(db, get_storage(), scene_id, tier_item, full_board))
+            ),
             write=True,
         )
 
