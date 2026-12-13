@@ -335,6 +335,9 @@ class TopicPlanItem(Base):
     pain_group: Mapped[str] = mapped_column(String(100), default="", server_default="")
     pain: Mapped[str] = mapped_column(Text, default="", server_default="")
     hook: Mapped[str] = mapped_column(Text, default="", server_default="")
+    # The series the idea is for (series.py) and the comment it came from ("Câu hỏi chờ", series_questions.py).
+    series_code: Mapped[str | None] = mapped_column(String(40))
+    source_comment_id: Mapped[int | None] = mapped_column(Integer)
     video_id: Mapped[int | None] = mapped_column(ForeignKey("videos.id", ondelete="SET NULL"), unique=True)
     # Who added the idea (by hand, or by saving a plan or a Backlog list): only they delete it.
     created_by_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
@@ -557,6 +560,9 @@ class Scene(Base):
     # so their searches use these; the Vietnamese list stays for Openverse and for display.
     keywords_en: Mapped[list] = mapped_column(JSONB, default=list)
     image_prompt: Mapped[str] = mapped_column(Text, default="")
+    # A series scene's own data (series_cards.py): {product_ref, reveal, reveal_after_sec, badge, verdict, tier_item,
+    # layer_ids, sound_ids}; null for every other scene.
+    series_card: Mapped[dict | None] = mapped_column(JSONB)
     image_key: Mapped[str | None] = mapped_column(String(200))
     # "upload" or the Pixabay URL the image came from: "Tìm lại ảnh" must pick a different one.
     image_source: Mapped[str | None] = mapped_column(Text)
@@ -2304,3 +2310,22 @@ class Series(Base):
     active: Mapped[bool] = mapped_column(Boolean, default=True, server_default=true())
     episode_start: Mapped[int] = mapped_column(Integer, default=1, server_default="1")
     overrides: Mapped[dict] = mapped_column(JSONB, default=dict, server_default=text("'{}'::jsonb"))
+
+
+class SeriesQuestion(Base):
+    """A question members asked in the comments of a series' videos ("Câu hỏi chờ", series_questions.py): the same
+    question from several people is one row with their count; "Thêm vào kế hoạch" turns it into a plan idea."""
+
+    __tablename__ = "series_questions"
+    __table_args__ = (UniqueConstraint("series_code", "key", name="uq_series_questions_key"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    series_code: Mapped[str] = mapped_column(String(40), index=True)
+    key: Mapped[str] = mapped_column(String(200))
+    text: Mapped[str] = mapped_column(Text)
+    asker_count: Mapped[int] = mapped_column(Integer, default=1, server_default="1")
+    comment_ids: Mapped[list] = mapped_column(JSONB, default=list, server_default=text("'[]'::jsonb"))
+    video_id: Mapped[int | None] = mapped_column(ForeignKey("videos.id", ondelete="SET NULL"))
+    status: Mapped[str] = mapped_column(String(12), default="pending", server_default="pending")  # | promoted
+    plan_item_id: Mapped[int | None] = mapped_column(ForeignKey("topic_plan_items.id", ondelete="SET NULL"))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

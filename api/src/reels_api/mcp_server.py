@@ -65,6 +65,8 @@ from . import (
     sansale_voice_tool,
     script_text,
     series,
+    series_cards,
+    series_questions,
     shuffle,
     slot_comments,
     telegram,
@@ -1102,6 +1104,7 @@ def create_mcp(app: FastAPI) -> FastMCP | None:
         pain_group: str = "",
         pain: str = "",
         hook: str = "",
+        series_code: Annotated[str, Field(max_length=40, description="Mã series của ý tưởng (list_series)")] = "",
     ) -> dict:
         """Như "Thêm ý tưởng" trong tab Kế hoạch của nhóm (người sửa được nhóm): không gọi AI. Chủ đề trùng hoặc
         ngày đã đủ ý tưởng thì bị từ chối."""
@@ -1115,6 +1118,9 @@ def create_mcp(app: FastAPI) -> FastMCP | None:
                 .order_by(TopicPlanItem.id.desc())
                 .limit(1)
             )
+            if series_code:
+                series.row_of(db, series_code)
+                idea.series_code = series_code
             return {"idea": _idea_payload(idea)}
 
         return await run_in_threadpool(invoke, operation, write=True)
@@ -1128,6 +1134,7 @@ def create_mcp(app: FastAPI) -> FastMCP | None:
         hook: str | None = None,
         day: Annotated[int | None, Field(description="Chuyển sang ngày này (1–30)")] = None,
         to_backlog: Annotated[bool, Field(description="Chuyển ý tưởng về Backlog")] = False,
+        series_code: Annotated[str | None, Field(max_length=40, description='Mã series; "" bỏ gắn series')] = None,
     ) -> dict:
         """Như sửa một ý tưởng trong tab Kế hoạch: chỉ các trường được truyền thay đổi."""
         fields = given(topic=topic, pain_group=pain_group, pain=pain, hook=hook, day=day)
@@ -1136,7 +1143,12 @@ def create_mcp(app: FastAPI) -> FastMCP | None:
 
         def operation(db, me):
             plan_routes.patch_item(item_id, plan_routes.IdeaPatchBody(**fields), me, db)
-            return {"idea": _idea_payload(db.get(TopicPlanItem, item_id))}
+            idea = db.get(TopicPlanItem, item_id)
+            if series_code is not None:
+                if series_code:
+                    series.row_of(db, series_code)
+                idea.series_code = series_code or None
+            return {"idea": _idea_payload(idea)}
 
         return await run_in_threadpool(invoke, operation, write=True)
 
@@ -2062,7 +2074,9 @@ def create_mcp(app: FastAPI) -> FastMCP | None:
         """Các series video (danh mục Series): mã, tên, giai đoạn mở khóa, đang bật không, lịch đăng (weekdays: 1 là thứ
         2 ... 7 là chủ nhật), số tập tiếp theo và số sản phẩm gắn được. makeable=false: đang tắt hoặc chưa mở khóa."""
         return await run_in_threadpool(
-            invoke, lambda db, me: {"series": series.listing(db, knowledge_topic_id)}, write=False
+            invoke,
+            lambda db, me: {"series": series.listing(db, knowledge_topic_id), "week": series.schedule()},
+            write=False,
         )
 
     @tool("Đọc cấu hình series", read=True)
@@ -2125,6 +2139,98 @@ def create_mcp(app: FastAPI) -> FastMCP | None:
         def operation(db, me):
             video, warnings = series.set_data(db, me, video_id, series_data)
             return {"video_id": video.id, "series_data": video.series_data, "series_warnings": warnings}
+
+        return await run_in_threadpool(invoke, operation, write=True)
+
+    @tool("Gắn sản phẩm cho cảnh series", read=False)
+    async def set_scene_product(
+        scene_id: int,
+        product_ref: Annotated[int, Field(description="id sản phẩm affiliate (nên có trong set_video_products)")],
+        price_deal: Annotated[int | None, Field(description="Giá deal (đồng); bỏ trống: giá trong kho")] = None,
+        price_ref: Annotated[int | None, Field(description="Giá tham khảo, gạch ngang; bỏ trống: không hiện")] = None,
+        name: Annotated[str, Field(max_length=80, description="Tên ngắn trên thẻ; bỏ trống: tên trong kho")] = "",
+        reveal: Annotated[bool, Field(description="Che giá bằng ??? rồi mở sau reveal_after_sec (Đoán giá)")] = False,
+        reveal_after_sec: Annotated[float, Field(description="Giây mở giá khi reveal")] = 2.5,
+        badge: Annotated[str | None, Field(description="sale, hot hoặc new")] = None,
+    ) -> dict:
+        """Thẻ giá cho cảnh của series giai đoạn 2: tên ngắn, giá deal to màu vàng, giá tham khảo gạch ngang, nhãn
+        -X% (tính từ hai giá), nhãn sale/hot tuỳ chọn; trượt vào kèm âm "Tiền về". reveal=true: giá là ??? rồi mở
+        kèm âm "Ting". Thẻ nằm dưới chữ cảnh, trên phụ đề. Gọi lại thì thay thẻ cũ. Thẻ là ảnh "Thẻ" của cảnh nên
+        không đụng tới lõi render: xem lại bằng "Xem khung hình của cảnh"."""
+        return await run_in_threadpool(
+            invoke,
+            lambda db, me: changed(
+                series_cards.set_product(
+                    db,
+                    get_storage(),
+                    scene_id,
+                    product_ref,
+                    price_deal,
+                    price_ref,
+                    name,
+                    reveal,
+                    reveal_after_sec,
+                    badge,
+                )
+            ),
+            write=True,
+        )
+
+    @tool("Đặt dấu kết luận cho cảnh", read=False)
+    async def set_scene_verdict(scene_id: int, verdict: Literal["pass", "fail"] | None) -> dict:
+        """Dấu tích ("pass", kèm âm Hoàn thành) hoặc dấu X ("fail", kèm âm Sai rồi) cỡ lớn đóng ở góc cảnh khi chữ
+        hiện. null: gỡ dấu."""
+        return await run_in_threadpool(
+            invoke, lambda db, me: changed(series_cards.set_verdict(db, scene_id, verdict)), write=True
+        )
+
+    @tool("Đặt món của tier list", read=False)
+    async def set_tier_item(
+        scene_id: int,
+        tier_item: Annotated[
+            dict | None, Field(description='{"name": "RTX 5060", "tier": "S|A|B|C|D", "product_ref": 123 (tuỳ chọn)}')
+        ] = None,
+        full_board: Annotated[bool, Field(description="Không có món: cảnh hiện cả bảng (cảnh cuối)")] = False,
+    ) -> dict:
+        """Cảnh tier list thả một món vào đúng hàng: mỗi cảnh hiện bảng như lúc đó (món các cảnh trước còn nguyên,
+        món mới viền vàng), nằm nửa dưới khung trên phụ đề. full_board=true cho cảnh cuối hiện cả bảng. Bảng là ảnh
+        "Thẻ" của cảnh (không có hoạt cảnh bay vào). Sửa món thì mọi cảnh sau vẽ lại."""
+        return await run_in_threadpool(
+            invoke,
+            lambda db, me: changed(series_cards.set_tier(db, get_storage(), scene_id, tier_item, full_board)),
+            write=True,
+        )
+
+    @tool("Gom câu hỏi từ bình luận", read=False)
+    async def harvest_series_questions(code: str) -> dict:
+        """Đọc bình luận 14 ngày qua dưới video đã đăng của series (chỉ series có gom câu hỏi), lọc câu hỏi, gom câu
+        giống nhau và đếm số người hỏi, rồi trả "Câu hỏi chờ". Không trả lời, không đăng gì."""
+        return await run_in_threadpool(
+            invoke,
+            lambda db, me: {"questions": [series_questions.payload(q) for q in series_questions.gather(db, code)]},
+            write=True,
+        )
+
+    @tool("Câu hỏi chờ của series", read=True)
+    async def list_series_questions(code: str) -> dict:
+        """ "Câu hỏi chờ" của series (đã gom từ bình luận), nhiều người hỏi nhất trước."""
+
+        def operation(db, me):
+            series.row_of(db, code)
+            return {"questions": [series_questions.payload(q) for q in series_questions.pending(db, code)]}
+
+        return await run_in_threadpool(invoke, operation)
+
+    @tool("Đưa câu hỏi vào kế hoạch", read=False)
+    async def promote_series_question(
+        question_id: int, knowledge_topic_id: int, day: Annotated[int | None, Field(ge=1, le=30)] = None
+    ) -> dict:
+        """Biến một câu hỏi chờ thành ý tưởng kế hoạch 30 ngày của nhóm (ngày day, bỏ trống: Backlog), gắn series_code
+        và source_comment_id (bình luận gốc). Khi tạo video tập đó, đặt source_comment_id vào series_data."""
+
+        def operation(db, me):
+            question, idea = series_questions.promote(db, me, question_id, knowledge_topic_id, day)
+            return {"question": series_questions.payload(question), "idea": idea}
 
         return await run_in_threadpool(invoke, operation, write=True)
 
@@ -4034,7 +4140,19 @@ def _queue_of(db: DbSession, me, fanpage_id: int) -> dict:
 def _idea_payload(idea: TopicPlanItem) -> dict:
     return {
         key: getattr(idea, key)
-        for key in ("id", "knowledge_topic_id", "day", "position", "topic", "pain_group", "pain", "hook", "video_id")
+        for key in (
+            "id",
+            "knowledge_topic_id",
+            "day",
+            "position",
+            "topic",
+            "pain_group",
+            "pain",
+            "hook",
+            "video_id",
+            "series_code",
+            "source_comment_id",
+        )
     }
 
 
