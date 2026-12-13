@@ -65,6 +65,7 @@ from . import (
     sansale_features,
     sansale_voice_tool,
     script_text,
+    series,
     shuffle,
     slot_comments,
     telegram,
@@ -2075,6 +2076,77 @@ def create_mcp(app: FastAPI) -> FastMCP | None:
                 "estimated_seconds": said["seconds"],
                 "script_warnings": said["warnings"],
             }
+
+        return await run_in_threadpool(invoke, operation, write=True)
+
+    @tool("Danh sách series", read=True)
+    async def list_series(knowledge_topic_id: int | None = None) -> dict:
+        """Các series video (danh mục Series): mã, tên, giai đoạn mở khóa, đang bật không, lịch đăng (weekdays: 1 là thứ
+        2 ... 7 là chủ nhật), số tập tiếp theo và số sản phẩm gắn được. makeable=false: đang tắt hoặc chưa mở khóa."""
+        return await run_in_threadpool(
+            invoke, lambda db, me: {"series": series.listing(db, knowledge_topic_id)}, write=False
+        )
+
+    @tool("Đọc cấu hình series", read=True)
+    async def get_series(code: str) -> dict:
+        """Cấu hình đầy đủ của một series: khung cảnh (slots), số cảnh, thời lượng, mẫu caption, khảo sát, data_schema
+        (JSON Schema của series_data), preset dựng pc_neon và writing_guide (cách viết kịch bản riêng của series)."""
+        return await run_in_threadpool(invoke, lambda db, me: series.full(db, code), write=False)
+
+    @tool("Tạo video từ series", read=False)
+    async def create_video_from_series(
+        code: str,
+        series_data: dict,
+        title_scene: SceneText | None = None,
+        scenes: list[SceneText] | None = None,
+        topic: Annotated[str, Field(max_length=videos.MAX_SCRIPT_LENGTH)] = "",
+        script: Annotated[str, Field(max_length=videos.MAX_SCRIPT_LENGTH)] = "",
+        source_note: Annotated[str, Field(max_length=videos.MAX_SOURCE_NOTE_LENGTH)] = "",
+        plan_item_id: int | None = None,
+        knowledge_topic_id: int | None = None,
+    ) -> dict:
+        """Như "Tạo video từ kịch bản tự viết" nhưng theo một series: kiểm series_data theo data_schema (sai thì không
+        tạo gì, báo rõ trường sai), thêm chữ nhận diện và số tập vào dòng 1 tiêu đề (đừng tự gõ số tập), áp preset dựng
+        pc_neon, nhạc, hashtag và dòng khảo sát của series. Kịch bản đưa như create_video_from_script (title_scene và
+        scenes, hoặc topic/script). Cảnh nội dung cuối phải là câu khảo sát. Nhóm chủ đề lấy theo series (hoặc knowledge_topic_id). Trả về
+        video_id, url, episode_no và series_warnings: sửa bằng "Sửa cảnh" hoặc "Sửa dữ liệu series"."""
+
+        def operation(db, me):
+            row = series.row_of(db, code)
+            group = _hand_group(db, knowledge_topic_id or row.knowledge_topic_id, "")
+            hand = hand_scenes(topic, script, title_scene, scenes)
+            video, warnings = series.make(
+                db,
+                get_storage(),
+                me,
+                row,
+                group,
+                series_data,
+                hand,
+                plan_item_id,
+                source_note,
+                ASSISTANT,
+                CALLING_APP.get(),
+            )
+            made = video_link(videos._saved(db, video))
+            return {
+                **made,
+                "video_id": made["id"],
+                "url": made["editor_url"],
+                "episode_no": video.episode_no,
+                "series_warnings": warnings,
+            }
+
+        return await run_in_threadpool(invoke, operation, write=True)
+
+    @tool("Sửa dữ liệu series", read=False)
+    async def set_series_data(video_id: int, series_data: dict) -> dict:
+        """Sửa series_data của video làm từ series: chỉ các trường truyền vào (cấp trên cùng) được thay, rồi kiểm lại
+        toàn bộ theo data_schema (sai thì không lưu) và trả series_warnings mới."""
+
+        def operation(db, me):
+            video, warnings = series.set_data(db, me, video_id, series_data)
+            return {"video_id": video.id, "series_data": video.series_data, "series_warnings": warnings}
 
         return await run_in_threadpool(invoke, operation, write=True)
 

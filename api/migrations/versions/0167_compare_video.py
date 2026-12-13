@@ -1,7 +1,7 @@
 """`videos.compare` and the scene fields of the "So sánh 2 sản phẩm" video (docs/decisions/2026-12-14-compare-video.md).
 
-Revision ID: 0166
-Revises: 0165
+Revision ID: 0167
+Revises: 0166
 Create Date: 2026-12-14
 """
 
@@ -9,8 +9,8 @@ import sqlalchemy as sa
 from alembic import op
 from sqlalchemy.dialects import postgresql
 
-revision = "0166"
-down_revision = "0165"
+revision = "0167"
+down_revision = "0166"
 branch_labels = None
 depends_on = None
 

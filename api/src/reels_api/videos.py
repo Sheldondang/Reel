@@ -2137,6 +2137,9 @@ def video_payload(db: DbSession, video: Video) -> dict:
         "made_via": made_via(video),
         "assistant_app": video.assistant_app,
         "content_type": video.content_type,
+        "series_code": video.series_code,
+        "episode_no": video.episode_no,
+        "series_data": video.series_data,
         "options": effective(video),
         **_review_fields(video),
         # "Chiến lược & Kịch bản theo nhịp" (strategy.py): None for a video made without them.
@@ -2440,6 +2443,8 @@ def list_payload(
         "assistant_app": video.assistant_app,
         "mode": video.mode,
         "content_type": video.content_type,
+        "series_code": video.series_code,
+        "episode_no": video.episode_no,
         # A "Nhân bản xáo cảnh" copy still showing its source's title: the card says to change it.
         "title_review": title_review(video, title),
         **_labels(video, title, scenes, job, failed),

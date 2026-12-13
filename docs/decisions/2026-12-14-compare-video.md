@@ -6,7 +6,7 @@ From the owner's spec "Spec dạng video so sánh 2 sản phẩm" (draft 2). A t
 - **Data.** `videos.compare` (JSONB, null for every other video) holds the format (`value` cheap vs dear, `faction`
   teams), both products, the rounds (`criteria`, their order is the order of the scenes and of the score), the cons, the
   verdict and the survey; `content_type` is "So sánh". Scenes get `layout` (`vs_title`, `vs_split`, `vs_verdict`),
-  `side`, `criterion_key`, `image_b_key` (the right half's photo) and `keywords_b` (migration 0166). The left half is
+  `side`, `criterion_key`, `image_b_key` (the right half's photo) and `keywords_b` (migration 0167). The left half is
   the scene's own photo. A duplicate or TikTok copy copies all of it (they copy every column).
 - **Render without a new FFmpeg graph.** The api draws each split scene's whole frame with Pillow
   (`reels_render.versus.split_frame`, the half that lost the round dimmed 35%) and hands it to the renderer as the
