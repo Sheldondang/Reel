@@ -598,6 +598,13 @@ export type SceneData = {
   /** PC Shopee: "top" or "bottom" puts the scene's compact text or "Cộng dồn" captions high or low; null: each one's
    * usual place (the text high, the captions low). */
   text_zone: "top" | "bottom" | null;
+  /** "So sánh 2 sản phẩm": the scene's split layout, whose product it is about, the round it shows and the right
+   * half's photo (api compare.py); all null on every other video's scenes. */
+  layout: "vs_title" | "vs_split" | "vs_verdict" | null;
+  side: "a" | "b" | null;
+  criterion_key: string | null;
+  keywords_b: string[];
+  image_b_url: string | null;
   /** "Cộng dồn": the steps the player lays over the scene (api `/scenes/<id>/cumulative`) and the preview without the
    * sample phrase drawn into it; null when the scene shows no such captions. */
   cumulative_url: string | null;
@@ -836,6 +843,49 @@ export type SansaleState = {
   issues?: (SansaleProblem & { scene: string })[];
 };
 
+export type CompareProduct = {
+  affiliate_product_id: number | null;
+  name: string;
+  short: string;
+  spoken: string;
+  price_deal: number | null;
+  price_ref: number | null;
+  warranty_months: number | null;
+  variant: string | null;
+};
+
+export type CompareRound = {
+  key: string;
+  label: string;
+  a: string;
+  b: string;
+  unit: string;
+  winner: "a" | "b" | "tie";
+  source_a: string;
+  source_b: string;
+  bench: { game: string; resolution: string; preset: string; source: string } | null;
+};
+
+export type CompareData = {
+  format: "value" | "faction";
+  teams: { a: string; b: string } | null;
+  category: string;
+  audience: string;
+  product_a: CompareProduct;
+  product_b: CompareProduct;
+  criteria: CompareRound[];
+  cons: { a: string; b: string } | null;
+  verdict: { need: string; pick: "a" | "b" }[];
+  survey: string;
+  scoreboard: boolean;
+};
+
+export type CompareState = CompareData & {
+  /** The score after each round, [A, B]. */
+  scores: [number, number][];
+  warnings: { code: string; message: string; scene_id: number | null }[];
+};
+
 export type VideoDetail = VideoRow & {
   /** The day its media is deleted, only in the 3 days before (and only while the cleanup is on); else null. */
   media_due_at: string | null;
@@ -864,6 +914,9 @@ export type VideoDetail = VideoRow & {
     /** The scenes that show the product's photo: the other scenes are graphics and need none. */
     photo_scene_ids: number[];
   } | null;
+  /** "So sánh 2 sản phẩm": the two products, the rounds and the verdict, with the score after each round and the
+   * warnings (api compare.py); null for any other video. */
+  compare: CompareState | null;
   /** "chia-canh" is a video made of scenes; the "sansale-*" kinds are made from one episode of the Remotion template. */
   kind: VideoKind;
   /** A "Săn Sale" video's episode and what is wrong with it (api videos.sansale_state); null for a video of scenes. */

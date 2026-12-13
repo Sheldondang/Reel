@@ -150,6 +150,15 @@ File MP3 bạn (hoặc Muse qua MCP) tải lên cho cảnh được dùng nguyê
 - **Muốn giữ:** mở tab **Thiết lập**, bật **Giữ media**. Làm trước ngày dọn, vì file đã xoá không lấy lại được.
 - **Video đã dọn** hiện "Đã dọn media" và không render, nhân bản y hệt, xáo cảnh hay làm bản TikTok được nữa (nhân bản bằng AI vẫn dùng được).
 
+## Video "So sánh 2 sản phẩm"
+Video so sánh (loại nội dung **So sánh**) có thêm tab **So sánh** ở khung bên phải.
+- **Dạng video:** **Rẻ vs đắt** (kéo bấm link) hoặc **Phe phái** (kéo bình luận, nhập tên hai đội).
+- **Hai sản phẩm A và B:** tên, tên ngắn trên màn hình, cách đọc, giá deal, giá gốc, bảo hành, phân loại.
+- **Các hiệp:** mỗi hiệp là một cảnh so một tiêu chí; chọn bên thắng hoặc **Hoà**, dán link nguồn thông số. Bấm mũi tên để đổi thứ tự hiệp, tỉ số bên cạnh tính lại ngay; app cảnh báo khi tỉ số đã ngã ngũ trước hiệp cuối.
+- **Chốt theo nhu cầu** (tối đa 2 dòng) và **câu khảo sát** cuối video; công tắc **Vẽ bảng tỉ số trên video**.
+- Bấm **Lưu**: chữ các cảnh tiêu đề, hiệp và chốt tự cập nhật, trừ cảnh bạn đã tự sửa chữ. **Đổi A ↔ B** đổi hai bên, người thắng và ảnh nửa trái/phải.
+- Cảnh chia đôi có ảnh nửa trái (ảnh của cảnh) và nửa phải; thiếu ảnh nửa phải thì app cảnh báo nhưng vẫn render.
+
 ## Khi gặp trục trặc
 - **Job lỗi:** nút **Thử lại** ở thẻ lỗi hoặc ở Nhật ký job.
 - **"MP4 cũ hơn bản sửa":** bạn sửa cảnh sau lần render cuối, bấm **Render lại**.

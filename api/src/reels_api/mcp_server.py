@@ -45,6 +45,7 @@ from . import (
     changelog,
     clips,
     comment_replies,
+    compare_ops,
     competitors,
     duplicate,
     edit_log,
@@ -141,6 +142,21 @@ class SceneText(BaseModel):
     text: str = Field(description="Chữ trên màn hình; xuống dòng bằng \\n, *dấu sao* để nhấn màu")
     read: str = Field("", description='Lời đọc ("Đọc:"); để trống thì app đọc chữ trên màn hình')
     keywords: list[str] = Field(default_factory=list, description="Từ khóa tìm ảnh, cụ thể nhất trước")
+
+
+class CompareSceneText(SceneText):
+    """A scene of a "So sánh" video: a "Tự viết" scene plus its split fields."""
+
+    keywords_b: list[str] = Field(default_factory=list, description="Từ khóa tìm ảnh nửa phải (sản phẩm B)")
+    layout: Literal["vs_title", "vs_split", "vs_verdict"] | None = Field(
+        None,
+        description="Bố cục: vs_split (một hiệp), vs_verdict (chốt); cảnh tiêu đề tự là vs_title; null: như thường",
+    )
+    side: Literal["a", "b"] | None = Field(None, description="Cảnh chỉ nói về sản phẩm A hoặc B")
+    criterion_key: str | None = Field(None, description="Key của hiệp mà cảnh vs_split hiển thị")
+    text: str = Field(
+        "", description="Chữ trên màn hình; để trống thì sinh từ dữ liệu so sánh (tiêu đề, vs_split, vs_verdict)"
+    )
 
 
 def _given_scene(scene: SceneText) -> ScriptScene:
@@ -656,11 +672,17 @@ def create_mcp(app: FastAPI) -> FastMCP | None:
         query: Annotated[str, Field(max_length=300)] = "",
         offset: Annotated[int, Field(ge=0)] = 0,
         limit: Annotated[int, Field(ge=1, le=50)] = 20,
+        content_type: Annotated[
+            str, Field(max_length=40, description='Chỉ video có loại nội dung này, ví dụ "So sánh"')
+        ] = "",
     ) -> dict:
-        """Tìm theo chủ đề hoặc tiêu đề; trả một trang kết quả và trạng thái video."""
+        """Tìm theo chủ đề hoặc tiêu đề; trả một trang kết quả và trạng thái video. content_type lọc theo "Loại nội
+        dung" (video so sánh 2 sản phẩm là "So sánh")."""
 
         def operation(db, me):
             rows = videos.list_videos(query, me, db)
+            if content_type.strip():
+                rows = [row for row in rows if row.get("content_type") == content_type.strip()]
             return {"videos": [video_link(row) for row in rows[offset : offset + limit]], "total": len(rows)}
 
         return await run_in_threadpool(invoke, operation)
@@ -2125,6 +2147,135 @@ def create_mcp(app: FastAPI) -> FastMCP | None:
         def operation(db, me):
             video, warnings = series.set_data(db, me, video_id, series_data)
             return {"video_id": video.id, "series_data": video.series_data, "series_warnings": warnings}
+
+        return await run_in_threadpool(invoke, operation, write=True)
+
+    @tool("Tạo video so sánh 2 sản phẩm", read=False)
+    async def create_compare_video(
+        knowledge_topic_id: int,
+        compare: Annotated[
+            dict,
+            Field(
+                description=(
+                    "Dữ liệu so sánh: format (value rẻ vs đắt | faction phe phái), teams {a,b} (chỉ faction), category, "
+                    "audience, product_a và product_b {affiliate_product_id, name, short, spoken, price_deal, "
+                    "price_ref, warranty_months, variant}, criteria [{key, label, a, b, unit, winner a|b|tie, "
+                    "source_a, source_b, bench}] (thứ tự = thứ tự hiệp, 3–5 hiệp), cons {a,b}, verdict "
+                    "[{need, pick a|b}] (tối đa 2), survey, scoreboard (mặc định true)"
+                )
+            ),
+        ],
+        title_scene: CompareSceneText,
+        scenes: Annotated[list[CompareSceneText], Field(min_length=1)],
+        source_note: Annotated[str, Field(max_length=videos.MAX_SOURCE_NOTE_LENGTH)] = "",
+        apply_preset: bool = True,
+    ) -> dict:
+        """Tạo video "So sánh 2 sản phẩm" từ kịch bản tự viết: không gọi dịch vụ AI của nhóm, không tính phí. Hai sản
+        phẩm cùng loại, mỗi cảnh một tiêu chí (hiệp), con thắng được làm nổi, có bảng tỉ số cộng dồn, hiệp cuối chốt
+        theo nhu cầu, kết bằng câu khảo sát. Cảnh tiêu đề dựng bằng bố cục chia đôi A | B với huy hiệu VS; cảnh có
+        criterion_key trùng key của một hiệp là cảnh "vs_split" (chữ tự sinh từ hiệp nếu để trống text); cảnh có
+        layout "vs_verdict" là cảnh chốt (chữ sinh từ verdict). Các cảnh còn lại (giới thiệu A/B với side, khảo sát
+        cuối) viết như thường. Ảnh nửa trái là ảnh của cảnh (gắn bằng các tool gắn ảnh như mọi cảnh), ảnh nửa phải
+        gắn bằng "Gắn ảnh nửa phải (B)". Sản phẩm có affiliate_product_id thì được gắn link vào bình luận (chỉ sản phẩm
+        trong kho của chủ Page, product_owner_mismatch). apply_preset áp thiết lập dựng mặc định (Bungee, neon_game,
+        3 tầng/2 tầng). Trả về video_id, url, scene_count, estimated_seconds, script_warnings và compare_warnings
+        (mã compare_*: chênh giá, số hiệp, thiếu nguồn, tỉ số ngã ngũ sớm...)."""
+
+        def operation(db, me):
+            group = _hand_group(db, knowledge_topic_id, "")
+            data = compare_ops.checked(compare)
+            title, content = compare_ops.prepare(
+                data, title_scene.model_dump(), [scene.model_dump() for scene in scenes]
+            )
+            if problem := script_text.too_many(len(content)):
+                raise ToolError(problem)
+            hand_title, hand_content = compare_ops.script_scene(title), [compare_ops.script_scene(c) for c in content]
+            body = videos.NewVideoBody(
+                topic=hand_title.text,
+                knowledge_topic_id=group.id,
+                mode="manual",
+                video_mode="slides",
+                source_note=source_note,
+            )
+            video = videos.start_video(
+                body, me, db, via=ASSISTANT, app=CALLING_APP.get(), hand=(hand_title, hand_content)
+            )
+            compare_ops.finish_new(db, video, data, title, content, apply_preset)
+            db.flush()
+            ids = [
+                data[side]["affiliate_product_id"]
+                for side in ("product_a", "product_b")
+                if data[side]["affiliate_product_id"]
+            ]
+            if ids:
+                affiliate_routes.set_video_products(
+                    video.id, affiliate_routes.VideoProductsBody(product_ids=ids), me, db
+                )
+            made = video_link(videos._saved(db, video))
+            said = script_routes.describe(group, hand_title, hand_content)
+            return {
+                **made,
+                "video_id": made["id"],
+                "url": made["editor_url"],
+                "scene_count": len(made["scenes"]),
+                "estimated_seconds": said["seconds"],
+                "script_warnings": said["warnings"],
+                "compare_warnings": (made.get("compare") or {}).get("warnings", []),
+            }
+
+        return await run_in_threadpool(invoke, operation, write=True)
+
+    @tool("Sửa dữ liệu so sánh", read=False)
+    async def set_compare(
+        video_id: int,
+        changes: Annotated[
+            dict,
+            Field(
+                description=(
+                    "Chỉ các trường muốn đổi, cùng cấu trúc với create_compare_video (product_a/product_b gộp vào "
+                    "trường cũ; criteria, cons, verdict, teams, survey, scoreboard thay cả trường)"
+                )
+            ),
+        ],
+        swap_sides: Annotated[bool, Field(description='true: "Đổi A ↔ B" (làm sau khi áp changes)')] = False,
+    ) -> dict:
+        """Sửa dữ liệu của video so sánh. Chữ các cảnh tiêu đề, vs_split và vs_verdict sinh lại theo dữ liệu mới, trừ
+        cảnh mà người dùng đã sửa tay chữ (giữ nguyên). swap_sides đổi A ↔ B: sản phẩm, giá trị các hiệp, người thắng,
+        điểm trừ, verdict, đội và ảnh nửa trái/phải. Trả về video (rút gọn) và compare_warnings."""
+
+        def operation(db, me):
+            video = videos_module.lock_video(db, video_id)
+            videos_module.ensure_unlocked(db, video)
+            if changes:
+                compare_ops.set_compare(db, video, changes)
+            if swap_sides:
+                compare_ops.swap(db, video)
+            payload = videos._saved(db, video)
+            return {**changed(payload), "compare_warnings": (payload.get("compare") or {}).get("warnings", [])}
+
+        return await run_in_threadpool(invoke, operation, write=True)
+
+    @tool("Gắn ảnh nửa phải (B)", read=False, external=True)
+    async def set_scene_media_b(scene_id: int, url: Annotated[str, Field(max_length=2000)]) -> dict:
+        """Tải ảnh từ link về làm ảnh nửa phải (sản phẩm B) của cảnh chia đôi (cảnh tiêu đề vs_title hoặc cảnh vs_split) của
+        video so sánh. Nửa trái là ảnh của cảnh, gắn bằng các tool gắn ảnh thường. Chỉ nhận ảnh, không nhận clip. Chỉ dùng
+        link người dùng đưa hoặc đồng ý: người đưa chịu trách nhiệm bản quyền."""
+
+        def operation(db, me):
+            video, scene = videos_module.lock_scene(db, scene_id)
+            videos_module.ensure_unlocked(db, video)
+            db.rollback()  # no row lock is held while the other site answers
+            with tempfile.TemporaryDirectory(prefix="reels_link_") as folder:
+                try:
+                    media = remote_media.download(url, Path(folder))
+                except remote_media.RemoteMediaError as err:
+                    raise ToolError(str(err)) from None
+            if media.photo is None:
+                raise ToolError("Link này không phải ảnh")
+            data, extension = media.photo
+            video, scene = videos_module.lock_scene(db, scene_id)
+            compare_ops.set_image_b(db, get_storage(), scene, data, extension)
+            return changed(videos._saved(db, video))
 
         return await run_in_threadpool(invoke, operation, write=True)
 
