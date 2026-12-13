@@ -510,6 +510,11 @@ class Video(Base):
     sansale: Mapped[dict | None] = mapped_column(JSONB)
     # "Loại nội dung": what kind of content a member says it is (Hướng dẫn, Mẹo nhanh...), free text; "" for none.
     content_type: Mapped[str] = mapped_column(String(40), default="", server_default="")
+    # "Series" (series.py): the series the video is an episode of, its own data (checked by that series' schema) and its
+    # episode number; null for every video not made from one. Kept apart from the free-text `content_type`.
+    series_code: Mapped[str | None] = mapped_column(String(40), index=True)
+    series_data: Mapped[dict | None] = mapped_column(JSONB)
+    episode_no: Mapped[int | None] = mapped_column(Integer)
     variant_of_id: Mapped[int | None] = mapped_column(ForeignKey("videos.id", ondelete="SET NULL"))
     # "Nhân bản xáo cảnh" (shuffle.py): the video this copy was shuffled from (the first one, for a copy of a copy),
     # its content scenes' order as that video's scene ids ("12,10,11"), so later copies take another order, and the
@@ -2285,3 +2290,17 @@ class BuildpcSlot(Base):
     video_id: Mapped[int | None] = mapped_column(ForeignKey("videos.id", ondelete="SET NULL"))
     config: Mapped[BuildpcConfig] = relationship(back_populates="slots")
     product: Mapped["AffiliateProduct | None"] = relationship()
+
+
+class Series(Base):
+    """One video series of the catalog (series.CATALOG holds its definition; this row holds what members change: on or
+    off, the first episode number, and the settings they overrode)."""
+
+    __tablename__ = "series"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    code: Mapped[str] = mapped_column(String(40), unique=True)
+    knowledge_topic_id: Mapped[int | None] = mapped_column(ForeignKey("knowledge_topics.id", ondelete="SET NULL"))
+    active: Mapped[bool] = mapped_column(Boolean, default=True, server_default=true())
+    episode_start: Mapped[int] = mapped_column(Integer, default=1, server_default="1")
+    overrides: Mapped[dict] = mapped_column(JSONB, default=dict, server_default=text("'{}'::jsonb"))

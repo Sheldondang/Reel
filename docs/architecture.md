@@ -1621,6 +1621,12 @@ and the video's own hashtags. "Bài đăng" offers the same text to copy for You
 was opened with. Set on Kho kiến thức › Cài đặt nhóm › Đăng YouTube, or through MCP `get_youtube_meta` /
 `update_youtube_meta`. See [the decision](decisions/2026-11-25-youtube-description.md).
 
+### Series catalog
+
+`series.py` holds the video series of the PC channel ([decision](decisions/2026-12-14-series-catalog.md)): definitions in code, a
+`series` row per series for what members change. A video made from one (`create_video_from_series`) carries `series_code`,
+`series_data` (checked by the series' model) and `episode_no`; `series.checks` gives its warnings.
+
 ### ChatGPT and Claude MCP connection
 
 The optional private MCP endpoint uses member-authorized OAuth delegation, stateless Streamable
