@@ -42,6 +42,7 @@ from . import (
     analytics,
     brands,
     buildpc_compat,
+    compare,
     competitors,
     facebook,
     fanpages,
@@ -928,6 +929,8 @@ def render_signature(video: Video, title: Scene | None, scenes: list[Scene]) -> 
             *([["video_blur", blurred]] if (blurred := blur_of(scene)) else []),
             # A card shown part by part joins only then, so earlier MP4s stay current.
             *([["reveal", scene.reveal]] if scene.reveal else []),
+            # A "So sánh" split joins only when the scene has one, so earlier MP4s stay current.
+            *([["vs", scene.layout, scene.criterion_key, scene.image_b_key]] if scene.layout else []),
         ]
         for scene in every
     ]
@@ -948,6 +951,9 @@ def render_signature(video: Video, title: Scene | None, scenes: list[Scene]) -> 
     # The channel logo joins only while it is laid on, so MP4s rendered before logos existed stay current.
     if (logo := brands.logo_signature(video)) is not None:
         data = [data, logo]
+    # A "So sánh" video's data (its rounds, score and sides draw the badge and the scoreboard) joins only when it has some.
+    if video.compare:
+        data = [data, ["compare", video.compare]]
     return hashlib.sha256(json.dumps(data, ensure_ascii=False).encode()).hexdigest()
 
 
@@ -1660,6 +1666,13 @@ def scene_payload(
         "sounds": [sound_payload(sound) for sound in scene.sounds],
         "music_level": scene.music_level,
         "text_zone": scene.text_zone,
+        # "So sánh 2 sản phẩm" (compare.py): the split layout, whose product an introducing scene is about, the round a
+        # split scene shows, and the right half's photo.
+        "layout": scene.layout,
+        "side": scene.side,
+        "criterion_key": scene.criterion_key,
+        "keywords_b": scene.keywords_b or [],
+        "image_b_url": f"{image}/image-b?v={_version(scene.image_b_key)}" if scene.image_b_key else None,
         "text_hold_sec": scene.text_hold_sec,  # its own "Ẩn chữ sau X giây"; None: the video's
         "voice_id": scene.voice_id,  # its own voice; None: the video's
         # A "Cảnh động" (motion.py): its markup and seconds while the scene shows its clip or it is being made.
@@ -1919,6 +1932,22 @@ def buildpc_state(video: Video) -> dict | None:
     }
 
 
+def compare_state(db: DbSession, video: Video, title: Scene | None, scenes: list[Scene]) -> dict | None:
+    """What the page shows of a "So sánh" video: its data, the score after each round and its warnings (compare.py);
+    None for any other video."""
+    if not video.compare:
+        return None
+    data = video.compare
+    return {
+        **data,
+        "scores": [list(pair) for pair in compare.scores(data["criteria"])],
+        "warnings": [
+            warning.as_dict()
+            for warning in compare.warnings(data, scenes, title, len(affiliate.products_of(db, video.id)))
+        ],
+    }
+
+
 def sansale_state(video: Video, has_affiliate: bool, has_photo: bool = True) -> dict | None:
     """What the page shows of a "Săn Sale" video: its episode, the problems with it (named, each with the input to fix)
     and whether the data changed since the last render; None for a video made of scenes."""
@@ -2009,6 +2038,7 @@ def video_payload(db: DbSession, video: Video) -> dict:
         "has_script": video.has_script,
         "hand_written": video.hand_written,
         "buildpc": buildpc_state(video),
+        "compare": compare_state(db, video, title, scenes),
         "kind": video.kind,
         "sansale": sansale_state(
             video, bool(products) or bool(sansale.buy_link_of(video)), _has_product_photo(video, products)

@@ -266,7 +266,9 @@ def render_video(
             for number, layer in enumerate(scene.layers):
                 start = scene_start / FPS + layer.start
                 # A photo layer ("Ảnh món") is kept on a slide video but shown only over a backdrop.
-                if start >= scene_end or (layer.kind == "photo" and not layer.inset and not options.backdrop):
+                if start >= scene_end or (
+                    layer.kind == "photo" and not layer.inset and not layer.overlay and not options.backdrop
+                ):
                     continue
                 plan = None
                 if layer.placed:
