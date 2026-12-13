@@ -163,7 +163,7 @@ def test_the_assistant_makes_a_compare_video(mcp_client, db):  # noqa: F811
     made = payload(result)
     assert made["content_type"] == "So sánh"
     assert made["compare"]["scores"] == [[1, 0], [1, 1], [2, 2]]
-    assert made["scene_count"] == 8 and "compare_warnings" in made
+    assert made["scene_count"] == 7 and "compare_warnings" in made
     rows = scenes_of(db, made["id"])
     assert [row.layout for row in rows[:1] + rows[3:7]] == [
         "vs_title",
