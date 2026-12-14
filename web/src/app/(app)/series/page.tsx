@@ -57,7 +57,7 @@ export default function SeriesPage() {
 
   const load = useCallback(async () => {
     try {
-      setData(await api<Overview>("/api/series"));
+      setData(await api<Overview>("/series"));
     } catch (error) {
       message.error(errorMessage(error));
     }
@@ -69,7 +69,7 @@ export default function SeriesPage() {
 
   async function toggle(row: SeriesRow, active: boolean) {
     try {
-      await api(`/api/series/${row.code}`, "PATCH", { active });
+      await api(`/series/${row.code}`, "PATCH", { active });
       await load();
     } catch (error) {
       message.error(errorMessage(error));
@@ -190,7 +190,7 @@ function EditModal({ row, onClose, onSaved }: { row: SeriesRow; onClose: () => v
   async function save() {
     setSaving(true);
     try {
-      await api(`/api/series/${row.code}`, "PATCH", {
+      await api(`/series/${row.code}`, "PATCH", {
         survey_default: survey,
         caption_template: caption,
         hashtags: tags.split(/\s+/).filter(Boolean),
@@ -255,7 +255,7 @@ function QuestionsModal({
 
   const load = useCallback(async () => {
     try {
-      setItems((await api<{ questions: Question[] }>(`/api/series/${row.code}/questions`)).questions);
+      setItems((await api<{ questions: Question[] }>(`/series/${row.code}/questions`)).questions);
     } catch (error) {
       message.error(errorMessage(error));
     }
@@ -268,7 +268,7 @@ function QuestionsModal({
   async function harvest() {
     setBusy(true);
     try {
-      setItems((await api<{ questions: Question[] }>(`/api/series/${row.code}/questions/harvest`, "POST")).questions);
+      setItems((await api<{ questions: Question[] }>(`/series/${row.code}/questions/harvest`, "POST")).questions);
     } catch (error) {
       message.error(errorMessage(error));
     } finally {
@@ -279,7 +279,7 @@ function QuestionsModal({
   async function promote(question: Question) {
     if (!topic) return;
     try {
-      await api(`/api/series/questions/${question.id}/promote`, "POST", { knowledge_topic_id: topic });
+      await api(`/series/questions/${question.id}/promote`, "POST", { knowledge_topic_id: topic });
       message.success("Đã thêm vào Backlog của kế hoạch");
       await load();
     } catch (error) {
