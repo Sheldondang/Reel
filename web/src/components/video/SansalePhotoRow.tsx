@@ -8,7 +8,7 @@ import {
   UploadOutlined,
   VideoCameraAddOutlined,
 } from "@ant-design/icons";
-import { App, Button, Flex, Input, Typography, Upload } from "antd";
+import { App, Button, Flex, Input, Switch, Typography, Upload } from "antd";
 import { useState } from "react";
 import SansaleClipCutter from "@/components/video/SansaleClipCutter";
 import type { SansalePhoto } from "@/lib/api";
@@ -64,6 +64,8 @@ export default function SansalePhotoRow({
   busy,
   onPicture,
   onClip,
+  sound,
+  onSound,
   onRemove,
   onQuery,
 }: {
@@ -79,6 +81,9 @@ export default function SansalePhotoRow({
   onPicture: (source: File | string) => void;
   /** A short clip for the scene (only a feature scene takes one): `seconds` (2–4) of the file from `start`. */
   onClip?: (file: File, start: number, seconds: number) => void;
+  /** The clip's own sound is heard in the scene (`onSound` turns it on and off). */
+  sound?: boolean;
+  onSound?: (on: boolean) => void;
   onRemove: () => void;
   onQuery: (query: string | null) => void;
 }) {
@@ -172,13 +177,25 @@ export default function SansalePhotoRow({
       {photo?.kind === "video" && (
         <video
           src={photo.url}
-          muted
+          muted={!sound}
+          controls={sound}
           loop
           autoPlay
           playsInline
           data-testid="sansale-clip-preview"
           style={{ maxHeight: 160, maxWidth: "100%", borderRadius: 8, alignSelf: "flex-start" }}
         />
+      )}
+      {photo?.kind === "video" && onSound && (
+        <Flex align="center" gap={8} wrap>
+          <Switch checked={Boolean(sound)} disabled={!photo.has_sound} onChange={onSound} aria-label="Giữ tiếng clip" />
+          <Typography.Text>Giữ tiếng clip</Typography.Text>
+          <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+            {photo.has_sound
+              ? "Bật: cảnh này phát tiếng clip, không đọc giọng, nhạc nhỏ lại."
+              : "Clip này không có tiếng. Clip tải lên trước đây thì tải lại để giữ tiếng."}
+          </Typography.Text>
+        </Flex>
       )}
       <Typography.Text type="secondary" style={{ fontSize: 12 }} data-testid="sansale-photo-state">
         {photo

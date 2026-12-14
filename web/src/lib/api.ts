@@ -713,6 +713,7 @@ export type SansalePhoto = {
   /** "video": a short clip cut by the server (a feature scene only), `seconds` long; else a picture. */
   kind?: "image" | "video";
   seconds?: number | null;
+  has_sound?: boolean;
   source_url: string | null;
   warnings: string[];
 };
@@ -728,6 +729,8 @@ export type SansaleFeature = {
   photo_query?: string | null;
   /** Where the picture came from (tự chụp, shop, hãng); the reviewer checks it. */
   source?: string;
+  /** The clip's own sound is heard in this scene, which is then not read. */
+  clip_sound?: boolean;
   /** "Tính năng ăn tiền": a longer scene with bigger words, at most two a video. */
   star?: boolean;
   label: string;

@@ -537,6 +537,7 @@ const OutroPoll: React.FC<{ep: Ep}> = ({ep}) => {
 const SFX_DUCK = 0.668;
 const FADE_OUT = 24;
 const BEAT_VOLUME = 0.6; // nền nhạc cài sẵn (trước 0,45): hiệu ứng đã hạ đỉnh nên nền lên được
+const CLIP_DUCK = 0.12; // nhạc còn lại khi cảnh phát tiếng của clip
 const BEAT_FRAMES = 480; // beat.wav dài 16 giây, ghép liền được: các vòng nối nhau không giật
 
 export const EpisodeVideo: React.FC<{ep: Ep}> = ({ep}) => {
@@ -587,9 +588,12 @@ export const EpisodeVideo: React.FC<{ep: Ep}> = ({ep}) => {
     </Sequence>
   );
   const m = ep.music;
+  // Cảnh tính năng giữ tiếng clip: nhạc nhỏ hẳn, xuống và lên trong 6 frame.
+  const loud = extras.filter((x) => x.kind === 'feature' && ep.features![x.index].sound);
+  const under = (fr: number) => loud.reduce((v, x) => Math.min(v, interpolate(fr, [O + x.from - 6, O + x.from, O + x.from + x.frames, O + x.from + x.frames + 6], [1, CLIP_DUCK, CLIP_DUCK, 1], clamp)), 1);
   const musicVol = (at: number) => (fr: number) => {
     const base = m ? m.volume : BEAT_VOLUME;
-    const level = base + presence(at + fr) * ((m?.duck ?? base) - base);
+    const level = (base + presence(at + fr) * ((m?.duck ?? base) - base)) * under(at + fr);
     return m ? level * interpolate(at + fr, [O + L.total - FADE_OUT, O + L.total], [1, 0], clamp) : level;
   };
   // Bài cài sẵn vào Hook đúng pha như khi không có intro (nhịp khớp cú đập, đỉnh tiếng không chồng lên nhau): vòng đầu bắt đầu trước 0.
@@ -623,7 +627,7 @@ export const EpisodeVideo: React.FC<{ep: Ep}> = ({ep}) => {
         {m && !m.loop
           ? <Sequence from={0} durationInFrames={O + L.total}><Audio src={staticFile(m.file)} volume={musicVol(0)} /></Sequence>
           : new Array(Math.ceil((O + L.total - lead) / BEAT_FRAMES)).fill(0).map((_, k) => (
-              <Sequence key={`beat${k}`} from={lead + k * BEAT_FRAMES} durationInFrames={BEAT_FRAMES}><Audio src={staticFile(m?.file ?? 'beat.wav')} volume={m || clips.length ? musicVol(Math.max(0, lead + k * BEAT_FRAMES)) : BEAT_VOLUME} /></Sequence>
+              <Sequence key={`beat${k}`} from={lead + k * BEAT_FRAMES} durationInFrames={BEAT_FRAMES}><Audio src={staticFile(m?.file ?? 'beat.wav')} volume={m || clips.length || loud.length ? musicVol(Math.max(0, lead + k * BEAT_FRAMES)) : BEAT_VOLUME} /></Sequence>
             ))}
         {clips.map((c) => <Sequence key={c.key} from={c.from} durationInFrames={c.frames + 3}><Audio src={staticFile(c.file)} /></Sequence>)}
         {[5, 22, 38].map((x) => sfx('boom.wav', x))}

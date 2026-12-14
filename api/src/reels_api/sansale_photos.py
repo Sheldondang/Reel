@@ -60,6 +60,7 @@ def public(video_id: int, media_id: str, item: dict) -> dict:
         "transparent": item["transparent"],
         "kind": item.get("kind", "image"),
         "seconds": item.get("seconds"),
+        "has_sound": bool(item.get("has_sound")),
         "source_url": item["source_url"],
         "warnings": item["warnings"],
     }
@@ -137,8 +138,8 @@ def add(
 def add_clip(
     db: DbSession, storage: DirectoryStorage, video: Video, user_id: int, data: bytes, start: float, seconds: float
 ) -> dict:
-    """Keeps a short clip with the video: `seconds` (2–4) of the file from `start`, cut and re-encoded without sound
-    (`clips.cut_part`) so the render plays it as it is. The same file and range again answer the one already there."""
+    """Keeps a short clip with the video: `seconds` (2–4) of the file from `start`, cut and re-encoded with its sound
+    (`clips.cut_part`), which the render plays only for a feature that asks for it (`clip_sound`). The same file and range again answer the one already there."""
     if not CLIP_MIN_SECONDS <= seconds <= CLIP_MAX_SECONDS:
         raise invalid(f"Đoạn clip phải dài từ {CLIP_MIN_SECONDS:g} đến {CLIP_MAX_SECONDS:g} giây")
     if start < 0:
@@ -147,7 +148,7 @@ def add_clip(
         raise invalid("Clip quá 50 MB, hãy chọn clip nhỏ hơn hoặc cắt bớt trước")
     if not clips.looks_like_clip(data[:16]):
         raise invalid("Đây không phải clip MP4, MOV hoặc WebM")
-    digest = hashlib.sha256(data + f"|{start:.2f}|{seconds:.2f}".encode()).hexdigest()
+    digest = hashlib.sha256(data + f"|{start:.2f}|{seconds:.2f}|sound".encode()).hexdigest()
     photos = dict(of(video.sansale))
     for media_id, item in photos.items():
         if item["sha256"] == digest and storage.exists(item["file"]):
@@ -161,7 +162,7 @@ def add_clip(
             sample = clips.probe_sample(source)
             if start + seconds > sample.seconds + 0.05:
                 raise invalid(f"Clip chỉ dài {sample.seconds:.1f} giây, đoạn chọn vượt quá")
-            clips.cut_part(source, sample, start, seconds, target)
+            clips.cut_part(source, sample, start, seconds, target, sound=True)
             width, height = clips.size_of(target)
         except UploadRejected as err:
             raise invalid(str(err)) from None
@@ -177,6 +178,7 @@ def add_clip(
         "transparent": False,
         "kind": "video",
         "seconds": seconds,
+        "has_sound": sample.has_audio,
         "source_url": None,
         "sha256": digest,
         "warnings": [],

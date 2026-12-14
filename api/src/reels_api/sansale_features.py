@@ -51,6 +51,10 @@ class Feature(BaseModel):
     id: str | None = Field(
         None, description="Mã của tính năng (đọc ở sansale.episode.features[].id), để giọng và ảnh đi theo nó"
     )
+    clip_sound: bool | None = Field(
+        None,
+        description="Cảnh dùng clip: giữ tiếng clip (tiếng gõ phím), không đọc giọng ở cảnh này; bỏ trống giữ như cũ",
+    )
     photo_url: str | None = Field(
         None,
         max_length=2000,
@@ -139,6 +143,8 @@ def save(
             # The list replaces the old one; a feature that stays keeps its picture and search words.
             kept = old.get(item["id"]) or {}
             item |= {k: kept[k] for k in ("photo_media", "photo_query", "point") if k in kept}
+            if given.clip_sound is None and kept.get("clip_sound"):
+                item["clip_sound"] = True
             if given.photo_url is not None:
                 item.pop("photo_media", None)
                 if given.photo_url.strip():
