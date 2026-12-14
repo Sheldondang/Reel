@@ -8,7 +8,7 @@ Phase 1 series use the layouts the app already has, so a video of one is an ordi
 
 import re
 import unicodedata
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, ValidationError
@@ -17,8 +17,9 @@ from sqlalchemy.orm import Session as DbSession
 
 from . import outro
 from .errors import ApiError
-from .models import KnowledgeTopic, Publication, Scene, Series, Video, VideoAffiliateProduct
+from .models import KnowledgeTopic, Publication, Scene, Series, TopicPlanItem, Video, VideoAffiliateProduct
 from .script_text import ScriptScene
+from .series_kinds import EXTERNAL
 
 CURRENT_PHASE = 3  # series of a later phase are listed but cannot be made yet
 PC_SHOPEE_TOPIC_ID = 14  # "PC Shopee", the group the catalog is made for (set on a series row when it exists)
@@ -597,7 +598,7 @@ WEEK = {
     6: ["so_sanh", "tier_list"],
     7: ["huyen_thoai", "doan_gia", "meo_30s"],
 }
-# A series that is off takes the next one of the same day, else the first series of the same goal.
+# A series that is off is left out of its day's turns (series_for_date).
 
 
 def invalid(message: str) -> ApiError:
@@ -672,7 +673,15 @@ def listing(db: DbSession, knowledge_topic_id: int | None = None) -> list[dict]:
         for row in rows.values()
         if knowledge_topic_id is None or row.knowledge_topic_id in (None, knowledge_topic_id)
     ]
-    return shown
+    external = [
+        {"code": code, "name": name, "external": True, "makeable": False, "active": True, "weekdays": _days_of(code)}
+        for code, name in EXTERNAL.items()
+    ]
+    return shown + external
+
+
+def _days_of(code: str) -> list[int]:
+    return [day for day, codes in WEEK.items() if code in codes]
 
 
 def schedule() -> dict:
@@ -959,14 +968,37 @@ def _deal_not_expired(data, title, shown, said, seconds, now, scenes=()):
     return []
 
 
+def _spoken_prices(price: int) -> list[str]:
+    """How a narration may say a price: 1290000 as 1.290.000, 1,29 triệu, 1290 nghìn, 1290k..."""
+    forms = {
+        f"{price:,}".replace(",", "."),
+        str(price),
+        f"{price // 1000} nghìn",
+        f"{price // 1000} ngàn",
+        f"{price // 1000}k",
+    }
+    if price % 10000 == 0:
+        forms.add(f"{price / 1_000_000:g} triệu".replace(".", ","))
+    return [form for form in forms if form]
+
+
 def _guess_cards_hidden(data, title, shown, said, seconds, now, scenes=()):
     if data.get("mode") == "which_pricier":
         return []
-    cards = [(scene.series_card or {}) for scene in scenes]
-    shown_prices = [card for card in cards if card.get("product_ref") and not card.get("reveal")]
-    if shown_prices:
-        return [warn("guess_cards_hidden", f"{len(shown_prices)} cảnh đoán giá chưa che giá: đặt reveal=true")]
-    return []
+    out = []
+    cards = [(scene, scene.series_card or {}) for scene in scenes]
+    visible = [card for _, card in cards if card.get("product_ref") and not card.get("reveal")]
+    if visible:
+        out.append(warn("guess_cards_hidden", f"{len(visible)} cảnh đoán giá chưa che giá: đặt reveal=true"))
+    for scene, card in cards:
+        voice = (scene.voice_text or "").lower()
+        if (
+            card.get("reveal")
+            and card.get("price_deal")
+            and any(form in voice for form in _spoken_prices(card["price_deal"]))
+        ):
+            out.append(warn("guess_price_spoken", "Lời đọc nói giá trước lúc mở: bỏ giá khỏi lời đọc cảnh đoán"))
+    return out
 
 
 def _tier_items_ok(data, title, shown, said, seconds, now, scenes=()):
@@ -1017,6 +1049,79 @@ def video_warnings(db: DbSession, video: Video) -> list[dict]:
     return checks(row, video, title, content, products=products or 0)
 
 
+def _money(value: int | None) -> str:
+    return f"{value:,}".replace(",", ".") + "đ" if value else ""
+
+
+def caption_fields(code: str, data: dict, number: int, spec: dict) -> dict:
+    """What a caption template may name, from the series' data; a name with nothing to say is empty."""
+    verdicts = data.get("verdicts") or []
+    fields = {
+        "n": episode_label(number),
+        "survey": spec["survey_default"],
+        "question": data.get("question", ""),
+        "answer_short": " · ".join(f"{one['case']}: {one['result']}" for one in verdicts[:3]),
+        "budget": _money(data.get("budget")),
+        "purpose": data.get("purpose", ""),
+        "symptom": data.get("symptom", ""),
+        "product": data.get("product", ""),
+        "job": (data.get("job") or "").upper(),
+        "game": data.get("game", ""),
+        "tip": data.get("tip", ""),
+        "category": data.get("category", ""),
+        "valid_until": data.get("valid_until", ""),
+    }
+    return fields
+
+
+def render_caption(code: str, spec: dict, data: dict, number: int) -> str:
+    """The caption from the series' template: each line is kept only when every name in it has something to say."""
+    fields = caption_fields(code, data, number, spec)
+    lines = []
+    for line in spec["caption_template"].split("\n"):
+        names = re.findall(r"{(\w+)}", line)
+        if any(name in fields and not fields[name] for name in names):
+            continue
+        lines.append(re.sub(r"{(\w+)}", lambda found: str(fields.get(found.group(1), "")), line).strip())
+    return "\n".join(line for line in lines if line)
+
+
+# --- The week ---
+
+
+def available(db: DbSession, code: str) -> bool:
+    if code in EXTERNAL:
+        return True
+    row = ensure_rows(db).get(code)
+    return bool(row and row.active and definition(row)["phase"] <= CURRENT_PHASE)
+
+
+def series_for_date(db: DbSession, day: date) -> str | None:
+    """The series a date is for: the day's list in turns, week by week, leaving out the ones that are off or locked;
+    None when none of them is on."""
+    codes = [code for code in WEEK[day.isoweekday()] if available(db, code)]
+    return codes[day.isocalendar()[1] % len(codes)] if codes else None
+
+
+def assign_plan(db: DbSession, topic_id: int, start: date) -> list[dict]:
+    """Gives every day-planned idea of the group with no series the series of its date (day 1 is `start`)."""
+    ideas = db.scalars(
+        select(TopicPlanItem).where(
+            TopicPlanItem.knowledge_topic_id == topic_id,
+            TopicPlanItem.day.is_not(None),
+            TopicPlanItem.series_code.is_(None),
+        )
+    )
+    done = []
+    for idea in ideas:
+        code = series_for_date(db, start + timedelta(days=idea.day - 1))
+        if code:
+            idea.series_code = code
+            done.append({"id": idea.id, "day": idea.day, "series_code": code})
+    db.flush()
+    return done
+
+
 # --- Making and changing a video of a series ---
 
 
@@ -1060,6 +1165,7 @@ def make(
         music_volume=PC_NEON["music_volume"],
         hashtags=spec["hashtags"],
         pinned_survey=spec["survey_default"],
+        caption=render_caption(row.code, spec, data, number),
     )
     videos.patch_video(video.id, patch, me, db, storage)
     try:  # the channel belongs to one member: another member's video simply keeps their own channel

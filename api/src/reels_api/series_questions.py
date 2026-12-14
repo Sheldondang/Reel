@@ -2,6 +2,7 @@
 series' videos that ask something are gathered, the same question from several people is one row with their count,
 and "Thêm vào kế hoạch" makes a plan idea of it. Nothing is posted and nothing is answered here."""
 
+import logging
 import re
 import unicodedata
 from datetime import UTC, datetime, timedelta
@@ -14,6 +15,7 @@ from . import series
 from .errors import ApiError
 from .models import PageComment, Publication, SeriesQuestion, TopicPlanItem, Video
 
+log = logging.getLogger(__name__)
 DAYS = 14
 MODEL = re.compile(r"\b[A-Za-z]{0,4}\s?\d{3,5}[A-Za-z]{0,2}\b")
 ASKING = re.compile(r"(cho hỏi|làm (tập|video|clip) (về|cho)|tư vấn|giải đáp|có nên|nên mua)", re.IGNORECASE)
@@ -135,3 +137,50 @@ def promote(
     question.status, question.plan_item_id = "promoted", idea.id
     db.flush()
     return question, {"id": idea.id, "series_code": idea.series_code, "source_comment_id": idea.source_comment_id}
+
+
+def run_due(factory) -> None:
+    """Called by the worker between jobs: each series that gathers questions is read again once a day."""
+    try:
+        with factory() as db:
+            now = datetime.now(UTC)
+            for code, row in series.ensure_rows(db).items():
+                spec = series.definition(row)
+                last = (row.overrides or {}).get("harvested_at")
+                if not (row.active and spec["comment_harvest"]):
+                    continue
+                if last and now - datetime.fromisoformat(last) < timedelta(hours=24):
+                    continue
+                gather(db, code, now)
+                row.overrides = {**(row.overrides or {}), "harvested_at": now.isoformat()}
+            db.commit()
+    except Exception:
+        log.exception("Could not gather the series questions")
+
+
+def suggest_reply(db: DbSession, video_id: int) -> dict:
+    """The reply to offer under the comment that asked this episode's question (`series_data.source_comment_id`): it
+    says where the answer is. Only a suggestion: a member sends it with "Trả lời bình luận Facebook"."""
+    from . import facebook
+
+    video = db.get(Video, video_id)
+    if video is None or not video.series_code:
+        raise ApiError(404, "not_a_series_video", "Video này không làm từ series")
+    comment_id = (video.series_data or {}).get("source_comment_id")
+    comment = db.get(PageComment, comment_id) if comment_id else None
+    if comment is None:
+        raise series.invalid("Video này không gắn bình luận gốc (series_data.source_comment_id)")
+    post = db.scalar(
+        select(Publication)
+        .where(Publication.video_id == video.id, Publication.status == "published")
+        .order_by(Publication.id.desc())
+    )
+    if post is None or not (post.post_url or post.remote_id):
+        raise ApiError(409, "not_posted", "Video chưa đăng nên chưa có link để trả lời")
+    link = post.post_url or facebook.reel_url(post.remote_id)
+    return {
+        "comment_id": comment.id,
+        "comment": comment.message,
+        "author": comment.author_name,
+        "reply": f"Tập này giải đáp câu của bạn nè: {link}",
+    }

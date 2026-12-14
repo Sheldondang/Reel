@@ -32,6 +32,7 @@ from . import (
     page_queue,
     post_comments,
     product_images,
+    series_questions,
     sheet_sync,
     slot_comments,
     telegram,
@@ -207,6 +208,7 @@ def serve(factory: sessionmaker, lock: Connection) -> None:
             comments_inbox.run_round(factory)
             affiliate_rounds.run_round(factory)
             sheet_sync.run_due(factory)
+            series_questions.run_due(factory)
             product_images.run_due(factory)
             meta_sync.run_due(factory)
             media_cleanup.run_due(factory)

@@ -57,6 +57,7 @@ from . import (
     qc,
     qc_config,
     sansale,
+    series_kinds,
     visual,
     youtube_claims,
 )
@@ -2156,6 +2157,7 @@ def video_payload(db: DbSession, video: Video) -> dict:
         "assistant_app": video.assistant_app,
         "content_type": video.content_type,
         "series_code": video.series_code,
+        "kind_code": series_kinds.code_of(video),
         "episode_no": video.episode_no,
         "series_data": video.series_data,
         "options": effective(video),
@@ -2462,6 +2464,7 @@ def list_payload(
         "mode": video.mode,
         "content_type": video.content_type,
         "series_code": video.series_code,
+        "kind_code": series_kinds.code_of(video),
         "episode_no": video.episode_no,
         # A "Nhân bản xáo cảnh" copy still showing its source's title: the card says to change it.
         "title_review": title_review(video, title),
