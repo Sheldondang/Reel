@@ -152,6 +152,21 @@ def test_the_comment_holds_the_pinned_comment_and_the_usable_products_links(db, 
     assert due(db) == [], "one comment per post"
 
 
+def test_a_compare_videos_links_read_a_then_b_whatever_the_order_they_were_added(db, me, storage, fakes):
+    post = add_post(db, storage, me, fakes)
+    second = attach(db, post, "Main ASUS")
+    first = attach(db, post, "Main MSI")
+    video = db.get(Video, post.video_id)
+    video.compare = {
+        "product_a": {"affiliate_product_id": first.id},
+        "product_b": {"affiliate_product_id": second.id},
+    }
+    db.commit()
+    post_comments.write(db, post)
+    (comment,) = comments_on(fakes, post)
+    assert comment["message"] == PINNED + "\nA: https://s.shopee.vn/8\nB: https://s.shopee.vn/9"
+
+
 def test_the_comment_is_built_from_the_scenes_as_they_are_now(db, me, storage, fakes):
     post = add_post(db, storage, me, fakes)
     video = db.get(Video, post.video_id)
