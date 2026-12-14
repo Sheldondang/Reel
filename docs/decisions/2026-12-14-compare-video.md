@@ -19,8 +19,7 @@ From the owner's spec "Spec dạng video so sánh 2 sản phẩm" (draft 2). A t
   (`scoreboard`, default true), not in `options`, so the video options and every old fingerprint stay as they were;
   `slides` mode only; the right half takes a photo, not a clip.
 - **Left for later:** the numbers' flip animation and the `reveal_ting` sound on each round (the overlay fades in over
-  0.3 s), hiding the duplicate score sub-line when the overlay is on, the two product links as lines of the pinned
-  comment (the comment still lists the products through the existing link lines), tool slots on the existing photo tools
+  0.3 s), hiding the duplicate score sub-line when the overlay is on, tool slots on the existing photo tools
   (`set_scene_media_b` is its own tool), a reusable saved comparison, and linking a `faction` video to a Build PC plan.
 - **Preset.** `compare.PRESET` is the look of videos #886 and #1135 (Bungee, `neon_game`, three tiers / two tiers,
   slide, strong zoom, Adam at 1.05, hold 2 s, phrase captions) applied by `create_compare_video` unless
@@ -28,3 +27,9 @@ From the owner's spec "Spec dạng video so sánh 2 sản phẩm" (draft 2). A t
 - **Checks** are warnings only (`compare_*` codes of the spec's section 9, shown in the "So sánh" tab and returned by
   `create_compare_video` / `set_compare`); a scene with no left photo is already blocked by the existing "Cảnh chưa có
   ảnh". `get_video` returns `compare` and the scenes' new fields; `list_videos` filters by `content_type`.
+
+## Follow-up (2026-12-15)
+
+- The comment under the reel writes a compare video's two links as `A: <link>` and `B: <link>`, A first
+  (`affiliate.comment_text`), instead of "<product name>: <link>".
+- A split scene's card has "Tải ảnh B" / "Đổi ảnh B" for the right half's photo (`SceneImageB`).

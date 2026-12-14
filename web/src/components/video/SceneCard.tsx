@@ -82,6 +82,7 @@ import { silentVideo } from "./silentVideo";
 import SceneViewer from "./SceneViewer";
 import StockPicker, { DEFAULT_SOURCE } from "./StockPicker";
 import TextPositionModal from "./TextPositionModal";
+import SceneImageB from "./SceneImageB";
 import SceneVoiceUpload from "./SceneVoiceUpload";
 import VoiceText from "./VoiceText";
 import { VoicePicker } from "./VideoSettings";
@@ -626,6 +627,7 @@ export default function SceneCard({
             {ownPicture && (
               <ScenePicture scene={scene} voiceEnabled={voiceEnabled} generating={generating} editing={editing} />
             )}
+            <SceneImageB scene={scene} />
           </Flex>
           {fields}
         </div>

@@ -287,6 +287,17 @@ def sansale_link(db: DbSession, post: Publication) -> str:
     return episode.get("buy_link") or ""
 
 
+def compare_sides(video: Video | None) -> dict[int, str]:
+    """For a "So sánh" video, the side ("a" or "b") of each product that is one of its two; {} for any other video."""
+    info = (video.compare if video is not None else None) or {}
+    found = {}
+    for side in ("a", "b"):
+        product_id = (info.get(f"product_{side}") or {}).get("affiliate_product_id")
+        if product_id:
+            found[product_id] = side
+    return found
+
+
 def comment_text(db: DbSession, post: Publication) -> str:
     """The comment under the post: the video's pinned comment as it renders now (pinned.py), then "name: link" per
     usable attached Shopee product of the Page owner's (`may_carry`) that has a link for the post's Page. Raises
@@ -299,6 +310,10 @@ def comment_text(db: DbSession, post: Publication) -> str:
     else:
         video = db.get(Video, post.video_id)
         products, opening = products_of(db, video.id), pinned.text_of(db, video)
+    # A "So sánh" video's two links read "A: <link>" and "B: <link>", A first (docs/decisions/2026-12-14-compare-video.md).
+    sides = compare_sides(video if post.article_id is None else None)
+    if sides:
+        products = sorted(products, key=lambda one: sides.get(one.id, "z"))
     lines = []
     own_names = {one.name for one in products if page is not None and of_owner(one, page)}
     for product in products:
@@ -309,7 +324,7 @@ def comment_text(db: DbSession, post: Publication) -> str:
             continue
         link = link_for(db, product, post, account)
         if link:
-            lines.append(f"{product.name}: {link}")
+            lines.append(f"{sides[product.id].upper()}: {link}" if product.id in sides else f"{product.name}: {link}")
     if post.article_id is None and (typed := sansale_link(db, post)):
         lines.append(f"Săn tại đây: {typed}")
     return "\n".join(part for part in [opening, *lines] if part)[:MAX_COMMENT_LENGTH]
