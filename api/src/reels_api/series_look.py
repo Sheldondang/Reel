@@ -124,6 +124,15 @@ def single_of(video, content: list[Scene]) -> dict[int, tuple[str, dict]]:
     return {}
 
 
+def _label_of(video) -> str:
+    """The series' name for the title scene's chip ("So sánh" for a compare video); empty for a video of no series."""
+    from . import series
+
+    if video.compare:
+        return "So sánh"
+    return (series.CATALOG.get(video.series_code or "") or {}).get("name", "")
+
+
 def pending(db: DbSession, video) -> list[tuple[Scene, str, dict]]:
     """(scene, template, params) of every scene the video's data asks a template for that has none yet, in scene order."""
     title_scene, scenes = split_scenes(db, video)
@@ -146,6 +155,14 @@ def pending(db: DbSession, video) -> list[tuple[Scene, str, dict]]:
             {"items": rows, "title": title[:40], "total": total, "budget": budget},
         )
     found = []
+    label = _label_of(video)
+    if (
+        title_scene is not None
+        and label
+        and not (title_scene.visual or {}).get("template")
+        and not (title_scene.motion or {}).get("pending")
+    ):
+        found.append((title_scene, "series_title", {"label": label, "episode": video.episode_no}))
     for scene in scenes:
         if (scene.visual or {}).get("template") or (scene.motion or {}).get("pending"):
             continue

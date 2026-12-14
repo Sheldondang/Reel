@@ -36,3 +36,10 @@ A video runs one job at a time, so `apply_series_look` marks the video (`options
 first template; each finished motion job queues the next (`series_look.after_motion`, called from `jobs.run_job` like the
 Build PC scene chain). A scene that cannot take its template is reported in `skipped` and the chain goes on without it.
 Checked end to end with three sample videos (tier list, budget build, compare) through the voice and render jobs.
+
+## Title scene and a guard
+
+- `series_title`: the title scene of a series (or compare) video gets the neon stage, a spinning ring and a "TẬP n" chip with
+  the series name; the title text stays the core's own and sits on top. It is laid first by `apply_series_look`.
+- Several templates added earlier were refused by `set_scene_template` because `TEMPLATES` and the tool's choices had not
+  been extended; a test now checks `PARAMS`, `TEMPLATES` and the tool agree.

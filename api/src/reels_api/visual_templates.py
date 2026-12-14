@@ -15,6 +15,11 @@ TEMPLATES = (
     "vs_arena",
     "parts_table",
     "qa_reveal",
+    "steps_flow",
+    "legend",
+    "spec_versus",
+    "price_guess",
+    "series_title",
 )
 ACCENT = "#FFD60A"
 RED = "#FF2D55"
@@ -853,3 +858,38 @@ def guess_sounds(seconds: float) -> list[tuple[str, float]]:
         ("pop", round(2.8 * f, 2)),
         ("coin", round(3.7 * f, 2)),
     ]
+
+
+def series_title_html(label: str, episode: int | None, seconds: float) -> str:
+    """The backdrop of a series' title scene: the neon stage, a glowing ring that spins up behind the middle of the frame,
+    a "TẬP n" chip and the series name sliding in below the title text (which the render core draws on top)."""
+    f = min(1.0, seconds / 3.0)
+    chip = f"TẬP {episode:02d}" if episode else "TẬP MỚI"
+    ticks = "".join(
+        f'<i style="position:absolute;left:{540 - 3}px;top:{1000 - 330}px;width:6px;height:46px;background:{CYAN};'
+        f'transform-origin:3px 330px;transform:rotate({a}deg);box-shadow:0 0 14px {CYAN}"></i>'
+        for a in range(0, 360, 15)
+    )
+    return f"""{stage_html(seconds, CYAN)}
+<div id="ring" style="position:absolute;left:0;top:0;width:1080px;height:1920px;opacity:0">
+  <div style="position:absolute;left:260px;top:720px;width:560px;height:560px;border-radius:50%;border:8px solid {CYAN};
+    box-shadow:0 0 60px {CYAN},inset 0 0 60px {CYAN}66"></div>
+  <div style="position:absolute;left:330px;top:790px;width:420px;height:420px;border-radius:50%;border:6px dashed {PINK};
+    box-shadow:0 0 40px {PINK}"></div>
+  {ticks}
+</div>
+<div id="chip" style="position:absolute;left:0;width:1080px;top:1330px;text-align:center;opacity:0">
+  <span style="display:inline-block;padding:10px 48px;border-radius:50px;background:{ACCENT};color:#111;font:400 62px/84px Bungee;
+    box-shadow:0 0 44px {ACCENT}AA">{chip}</span></div>
+<div id="lbl" style="position:absolute;left:40px;width:1000px;top:1450px;text-align:center;opacity:0;{FONT_UI};font-weight:900;
+  font-size:40px;letter-spacing:6px;color:#fff;text-shadow:0 0 24px {CYAN}">{_esc(label.upper(), 40)}</div>
+<script>
+tl.fromTo("#ring", {{scale: 0.4, rotation: -90, opacity: 0, transformOrigin: "540px 1000px"}}, {{scale: 1, rotation: 0, opacity: 1, duration: {0.8 * f:.3f}, ease: "back.out(1.4)"}}, 0);
+tl.to("#ring", {{rotation: 360, duration: {max(seconds, 3.0):.3f}, ease: "none", transformOrigin: "540px 1000px"}}, {0.8 * f:.3f});
+tl.fromTo("#chip", {{y: 120, opacity: 0, scale: 0.6}}, {{y: 0, opacity: 1, scale: 1, duration: {0.5 * f:.3f}, ease: "back.out(2)"}}, {0.5 * f:.3f});
+tl.fromTo("#lbl", {{opacity: 0, y: 40}}, {{opacity: 1, y: 0, duration: {0.5 * f:.3f}}}, {0.9 * f:.3f});
+</script>"""
+
+
+def series_title_sounds(seconds: float) -> list[tuple[str, float]]:
+    return [("pop", round(0.5 * min(1.0, seconds / 3.0), 2))]

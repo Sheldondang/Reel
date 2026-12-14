@@ -206,6 +206,7 @@ PARAMS = {
     "legend": {"product", "year", "price", "points", "verdict"},
     "spec_versus": {"game", "release", "min", "rec"},
     "price_guess": {"name", "hint", "price"},
+    "series_title": {"label", "episode"},
 }
 NEEDS_CUTOUT = {"hud_specs", "hologram_in"}  # price_slam and checklist_stamp fall back to `backdrop`
 
@@ -421,6 +422,12 @@ def set_template(db: DbSession, storage: DirectoryStorage, me, scene_id: int, te
         markup = visual_templates.price_guess_html(name, hint, price, seconds)
         stored = {"name": name, "hint": hint, "price": price}
         beeps = visual_templates.guess_sounds(seconds)
+    elif template == "series_title":
+        label = " ".join(str(params.get("label") or "SERIES").split())
+        episode = params.get("episode") if isinstance(params.get("episode"), int) else None
+        markup = visual_templates.series_title_html(label, episode, seconds)
+        stored = {"label": label, "episode": episode}
+        beeps = visual_templates.series_title_sounds(seconds)
     elif template == "tier_board":
         items, title = _tier_items(params)
         markup = visual_templates.tier_board_html(items, title, seconds)

@@ -600,3 +600,14 @@ def test_every_remaining_series_asks_for_its_template():
     assert ask("doan_gia", {"mode": "which_pricier", "items": [{"name": "A", "price_deal": 1}]}) == {}
     with pytest.raises(ApiError):
         visual._guess({"name": "x", "price": 0})
+
+
+def test_every_template_with_parameters_is_an_allowed_template_and_the_tool_offers_it():
+    import inspect
+
+    from reels_api import mcp_server, visual, visual_templates
+
+    assert set(visual.PARAMS) == set(visual_templates.TEMPLATES)
+    source = inspect.getsource(mcp_server)
+    for name in visual_templates.TEMPLATES:
+        assert f'"{name}"' in source, name

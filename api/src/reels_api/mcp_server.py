@@ -2542,6 +2542,11 @@ def create_mcp(app: FastAPI) -> FastMCP | None:
             "vs_arena",
             "parts_table",
             "qa_reveal",
+            "steps_flow",
+            "legend",
+            "spec_versus",
+            "price_guess",
+            "series_title",
         ],
         params: Annotated[
             dict,
@@ -2555,7 +2560,7 @@ def create_mcp(app: FastAPI) -> FastMCP | None:
                 "steps_flow: {steps: [{title, detail?, risk?: none|low|power}] (tối đa 6), title?}; "
                 "legend: {product, year, price, points?: [chữ] (tối đa 4), verdict?}; "
                 "spec_versus: {game, release?, min: {cpu, gpu, ram, storage}, rec: {...}}; "
-                "price_guess: {name, hint?, price}; hologram_in và vs_arena: {}"
+                "price_guess: {name, hint?, price}; series_title: {label, episode?} (nền cảnh tiêu đề); hologram_in và vs_arena: {}"
             ),
         ],
     ) -> dict:
