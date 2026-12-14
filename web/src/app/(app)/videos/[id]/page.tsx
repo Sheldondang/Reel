@@ -685,7 +685,7 @@ export default function VideoPage() {
                 Viết kịch bản
               </Button>
             )}
-            {video.series_code && video.has_script && !job && !video.locked && (
+            {(video.series_code || video.compare) && video.has_script && !job && !video.locked && (
               <SeriesBuildButton video={video} disabled={busy} />
             )}
             {/* "Săn Sale Build PC": the narration, then every scene as a "Cảnh động", one after another. */}
