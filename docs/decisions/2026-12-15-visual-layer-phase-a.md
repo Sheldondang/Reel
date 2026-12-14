@@ -50,7 +50,24 @@ partly made here: the data, the six themes, the cut-out of a product picture and
   draws. A cut-out scene needs no photo of its own (the "has a picture" check accepts it). The preview shows the studio
   picture, not the template's animation (that is a clip made by the motion job; look at its clip).
 
-**Not done (spec phases A-rest, B, C).** the "text or logo stuck on the product" OCR warning, choosing one of
-several pieces, `visual_defaults` per series as a column, `visual` carried by `create_video_from_series`, the 3D library and its
-motions, `vs_arena`, `checklist_stamp`, `tier_board`. These need Remotion/three.js work and a person's check of the rendered
-sample. Still to verify: the worker image build with rembg, a real cut on Shopee pictures, and one sample MP4 watched by a person.
+## Follow-up: the 2D templates of phase C and the text check
+
+- **`checklist_stamp`, `hologram_in`, `tier_board`, `vs_arena`** (`set_scene_template`) are made like `price_slam`: markup and
+  GSAP in `visual_templates.py`, rendered by the motion job. `checklist_stamp` (2–4 rows, a green tick or red cross stamped
+  with a shake, `success` / `wrong`, a final line) and `hologram_in` (a cyan scan-line hologram that flickers 1.6 s then
+  solidifies 0.5 s) need a cut-out scene. `tier_board` (rows S to D, each item a name chip that flies in with a bounce, an S
+  chip with a glint, up to 12 items and 4 per row; the colours are `series_cards.TIER_COLORS`, which settles the spec's open
+  question 6) and `vs_arena` need none. `vs_arena` reads the compare data of a `vs_split` scene: two cards (the winner's
+  border turns gold, the loser dims to 45%), the VS badge, the ROUND card, the stat bars (a number found in the value sets the
+  bar, else the winner's is full); the split photo is its background. The compare scoreboard stays the overlay layer
+  (its number flip is still not made); `glitch_rgb` between rounds is set per scene.
+- **Text on the product:** the cut-out job also runs the worker's text detector (`image_edit.find_marks`) on the cut over
+  white and warns `visual_cutout_text` when a found box's centre is on the product's own pixels. A machine without the
+  detector gives no warning.
+
+**Not done: phase B, the 3D library** (14 models built in code, material slots, anchors, GLB export, the motions, `model3d`
+scenes, `list_models`, `visual_model_unknown`, `hud_specs` following anchors). The spec points to `Ma nguon mau 3D.zip` for
+the drafts of the models and the themes' material table; it is not in the repository nor on the machine, and 3D shapes cannot
+be judged without seeing them, so this waits for the zip, three.js in the worker image and a render check of the server's speed
+(spec section 12). Also still open: the compare scoreboard's number flip, the by-role default transitions, `visual_defaults`
+as a `series` column and `visual` through `create_video_from_series`.

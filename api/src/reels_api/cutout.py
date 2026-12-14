@@ -74,6 +74,34 @@ def warnings_of(picture: Image.Image) -> list[dict]:
     return found
 
 
+def text_marks(picture: Image.Image) -> list[dict]:
+    """The writing found on the product itself (a shop's name or a logo with letters stuck on it), as a warning each time
+    some of it lies on the product's own pixels. The text detector (image_edit.find_marks) is only on the worker; a machine
+    or a picture it cannot read gives no warning, since the check is an extra."""
+    from . import image_edit
+
+    flat = Image.new("RGB", picture.size, "white")
+    flat.paste(picture, mask=picture.getchannel("A"))
+    out = io.BytesIO()
+    flat.save(out, "PNG")
+    try:
+        boxes = image_edit.find_marks(out.getvalue())
+    except Exception:  # noqa: BLE001 - no detector model or an unreadable picture: this check is skipped, not the cut
+        return []
+    alpha = picture.getchannel("A")
+    for x, y, width, height in boxes:
+        cx = min(picture.width - 1, max(0, round((x + width / 2) * picture.width)))
+        cy = min(picture.height - 1, max(0, round((y + height / 2) * picture.height)))
+        if alpha.getpixel((cx, cy)) > 127:
+            return [
+                {
+                    "code": "visual_cutout_text",
+                    "message": "Còn chữ hoặc logo (tên shop) dính trên sản phẩm: xoá bằng “Sửa ảnh” rồi tách lại",
+                }
+            ]
+    return []
+
+
 def request(
     db: DbSession, storage: DirectoryStorage, user: User, data: bytes, product: AffiliateProduct | None
 ) -> Cutout:
@@ -121,7 +149,8 @@ def run_job(db: DbSession, job: Job, storage: DirectoryStorage) -> None:
         cut.save(out, "PNG")
         key = f"cutouts/{cutout.id}-{cutout.source_hash[:8]}.png"
         storage.save_bytes(key, out.getvalue())
-        cutout.key, cutout.status, cutout.error, cutout.warnings = key, "done", None, warnings_of(cut)
+        cutout.key, cutout.status, cutout.error = key, "done", None
+        cutout.warnings = warnings_of(cut) + text_marks(cut)
     except CutoutUnavailable as err:
         cutout.status, cutout.error = "failed", str(err)
     except Exception as err:  # noqa: BLE001 - any failure of the model or the picture is kept for the member to read

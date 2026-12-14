@@ -327,3 +327,81 @@ def test_a_cutout_scene_needs_no_photo_and_its_preview_is_the_studio_picture(mcp
         ).blocking
         if i.scene_id == scene.id and "ảnh" in i.message and "tách nền" not in i.message
     ]
+
+
+def test_writing_stuck_on_the_product_warns_but_writing_in_the_removed_background_does_not(db, storage, monkeypatch):
+    from reels_api import image_edit
+
+    monkeypatch.setattr(image_edit, "find_marks", lambda data: [[0.4, 0.4, 0.2, 0.1]])  # over the middle: the product
+    user = db.scalar(select(User))
+    row = made_cutout(db, storage, monkeypatch)
+    assert [w["code"] for w in row.warnings] == ["visual_cutout_text"]
+    monkeypatch.setattr(image_edit, "find_marks", lambda data: [[0.0, 0.0, 0.05, 0.05]])  # a corner: transparent
+    with Image.open(storage.path(row.key)) as cut:
+        assert cutout.text_marks(cut) == []
+    monkeypatch.setattr(image_edit, "find_marks", lambda data: (_ for _ in ()).throw(RuntimeError("no model")))
+    with Image.open(storage.path(row.key)) as cut:
+        assert cutout.text_marks(cut) == [] and user is not None
+
+
+def test_the_other_templates_markup_passes_the_motion_rules_and_is_the_same_every_time():
+    from reels_api import motion
+    from reels_api import visual_templates as t
+
+    made = {
+        "stamp": lambda: t.checklist_stamp_html(
+            [{"label": "Quạt", "verdict": "pass"}, {"label": "Nguồn <x>", "verdict": "fail"}], "CHỐT", 6
+        ),
+        "holo": lambda: t.hologram_in_html(3.0),
+        "tier": lambda: t.tier_board_html(
+            [{"name": "RTX 5070", "tier": "S"}, {"name": "GTX 1050", "tier": "D"}], "GPU", 6
+        ),
+        "arena": lambda: t.vs_arena_html(
+            1, "FPS", {"name": "A", "value": "190 FPS"}, {"name": "B", "value": "150 FPS"}, "a", 4
+        ),
+    }
+    for name, make_html in made.items():
+        html = make_html()
+        assert motion.check_markup(html) == html.strip(), name
+        assert html == make_html(), name
+    assert "&lt;x&gt;" in made["stamp"]() and "#22C55E" in made["stamp"]() and "#FF2D55" in made["stamp"]()
+    assert [s for s, _ in t.stamp_sounds([{"verdict": "pass"}, {"verdict": "fail"}], 6)] == ["success", "wrong"]
+    assert 'width: "100%"' in made["arena"]() and 'width: "79%"' in made["arena"]()  # 150 / 190
+    assert [s for s, _ in t.tier_sounds([{"tier": "S"}, {"tier": "C"}], 6)] == ["ding", "pop"]
+
+
+def test_checklist_and_tier_board_are_checked_and_queue_a_motion_job(mcp_client, db, storage, monkeypatch):
+    from reels_api.models import SceneSound
+
+    _, _, tokens, _ = grant(mcp_client, db)
+    token = tokens["access_token"]
+    scene = second_scene(db, payload(make(db, mcp_client, token))["video_id"])
+
+    def tpl(name, **params):
+        return call(mcp_client, token, "set_scene_template", scene_id=scene.id, template=name, params=params)
+
+    assert tpl("checklist_stamp", items=[{"label": "a", "verdict": "pass"}])[
+        "isError"
+    ]  # needs a cut-out scene and 2 items
+    row = made_cutout(db, storage, monkeypatch)
+    call(
+        mcp_client,
+        token,
+        "set_scene_visual",
+        scene_id=scene.id,
+        visual={"kind": "cutout", "cutout": {"asset_id": row.id}},
+    )
+    assert tpl("checklist_stamp", items=[{"label": "a", "verdict": "pass"}, {"label": "b", "verdict": "maybe"}])[
+        "isError"
+    ]
+    done = tpl(
+        "checklist_stamp", items=[{"label": "a", "verdict": "pass"}, {"label": "b", "verdict": "fail"}], final="ĐẠT"
+    )
+    assert not done.get("isError"), done
+    db.expire_all()
+    sounds = {s.sound for s in db.scalars(select(SceneSound).where(SceneSound.scene_id == scene.id))}
+    assert {"success", "wrong"} <= sounds
+    assert tpl("tier_board", items=[{"name": f"m{i}", "tier": "S"} for i in range(5)])["isError"]  # 4 per row
+    assert tpl("tier_board", items=[{"name": "m", "tier": "Z"}])["isError"]
+    assert tpl("vs_arena")["isError"]  # not a compare scene
+    assert tpl("bogus")["isError"]

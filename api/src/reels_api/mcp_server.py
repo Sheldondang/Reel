@@ -2504,12 +2504,14 @@ def create_mcp(app: FastAPI) -> FastMCP | None:
     @tool("Gắn mẫu hiệu ứng cho cảnh", read=False)
     async def set_scene_template(
         scene_id: int,
-        template: Literal["price_slam", "hud_specs"],
+        template: Literal["price_slam", "hud_specs", "checklist_stamp", "hologram_in", "tier_board", "vs_arena"],
         params: Annotated[
             dict,
             Field(
                 description="price_slam: {product_ref?, price_deal?, price_ref?, badge?: 'sale' | 'hot'}; "
-                "hud_specs: {callouts: [{point: [x, y] 0–1 trên ảnh sản phẩm, label, value, unit?, source?}] (2–4), rings?: true}"
+                "hud_specs: {callouts: [{point: [x, y] 0–1 trên ảnh sản phẩm, label, value, unit?, source?}] (2–4), rings?: true}; "
+                "checklist_stamp: {items: [{label, verdict: 'pass' | 'fail'}] (2–4), final?: chữ chốt}; "
+                "tier_board: {items: [{name, tier: 'S'..'D'}] (tối đa 12, mỗi hàng 4), title?}; hologram_in và vs_arena: {}"
             ),
         ],
     ) -> dict:
@@ -2521,7 +2523,13 @@ def create_mcp(app: FastAPI) -> FastMCP | None:
         ngắn hơn thì nén nhịp.
         hud_specs "HUD thông số": tia quét hiện ảnh, 2 vòng HUD xoay, rồi mỗi callout cách 0,6 giây: đường chỉ vươn từ
         điểm point trên sản phẩm ra hộp, số (value dạng số) đếm lên. Mỗi thông số kỹ thuật nên có source (link hãng),
-        thiếu thì cảnh báo hud_missing_source; quá 4 callout cảnh báo hud_too_many. Các mẫu khác (vs_arena...) chưa có."""
+        thiếu thì cảnh báo hud_missing_source; quá 4 callout cảnh báo hud_too_many.
+        checklist_stamp "Đóng dấu": mỗi dòng trượt vào rồi dấu ✓ xanh hoặc ✗ đỏ đóng xuống kèm âm success/wrong, chữ chốt
+        bật ra cuối; cần cảnh cutout (ảnh nền tối). hologram_in: sản phẩm hiện dạng hologram cyan có vạch quét, nhấp
+        nháy, rồi thành ảnh thật; cần cảnh cutout. tier_board "Bảng xếp hạng thả rơi": 5 hàng S–D, mỗi món bay vào đúng
+        hàng có nảy (S có vệt sáng); không cần ảnh. vs_arena "Đấu trường VS": cho cảnh hiệp vs_split của video so
+        sánh, lấy dữ liệu từ compare (hai thẻ, bên thắng viền vàng bên thua mờ, thanh chỉ số, huy hiệu VS, thẻ ROUND
+        N); cần ảnh nửa trái/phải; bảng tỉ số vẫn là lớp phủ của so sánh, chuyển hiệp dùng glitch_rgb."""
         return await run_in_threadpool(
             invoke,
             lambda db, me: changed(visual_layer.set_template(db, get_storage(), me, scene_id, template, params)),

@@ -2,11 +2,11 @@
 
 A template is made as a "Cảnh động" (motion.py): HTML and GSAP that HyperFrames renders into the scene's clip, over the
 scene's studio picture. Every number is computed here from the data and every motion is a tween on the paused timeline
-`tl`, so a render is the same every time. `price_slam` and `hud_specs` exist so far."""
+`tl`, so a render is the same every time. Every template here is a function of its data and the scene's length."""
 
 import html as _html
 
-TEMPLATES = ("price_slam", "hud_specs")
+TEMPLATES = ("price_slam", "hud_specs", "checklist_stamp", "hologram_in", "tier_board", "vs_arena")
 ACCENT = "#FFD60A"
 RED = "#FF2D55"
 # The spec's beats, in seconds on a scene of FULL_LENGTH or more; a shorter scene plays them all, scaled down.
@@ -199,3 +199,227 @@ def hud_specs_html(callouts: list[dict], rings: bool, seconds: float) -> str:
 <script>
 {chr(10).join(script)}
 </script>"""
+
+
+GREEN = "#22C55E"
+STAMP_RED = "#FF2D55"
+TIERS = ("S", "A", "B", "C", "D")
+TIER_COLORS = {"S": "#E5383B", "A": "#F77F00", "B": "#FFD60A", "C": "#2DC653", "D": "#8D99AE"}
+MAX_ITEMS = 4
+MAX_TIER_ITEMS = 12
+PER_TIER = 4
+FONT_UI = "font-family:'Be Vietnam Pro'"
+
+
+def _glint(selector: str, at: float, seconds: float) -> str:
+    return f'tl.fromTo("{selector}", {{x: -200}}, {{x: 700, duration: 0.7, ease: "power1.inOut"}}, {at:.3f});'
+
+
+def checklist_times(seconds: float, count: int) -> tuple[float, list[float], float]:
+    """(row spacing, the second each stamp lands, the second the final line pops), squeezed to fit a short scene."""
+    f = min(1.0, seconds / (0.6 + 0.9 * count + 1.2))
+    return 0.9 * f, [round((0.6 + 0.9 * i + 0.4) * f, 3) for i in range(count)], round((0.6 + 0.9 * count + 0.4) * f, 3)
+
+
+def checklist_stamp_html(items: list[dict], final: str | None, seconds: float) -> str:
+    """ "Đóng dấu": over the dimmed studio picture each row slides in and a tick (green) or cross (red) is stamped on it
+    (scale 2.6 to 1, turned -8 degrees) with a small shake; the final line pops last."""
+    f = min(1.0, seconds / (0.6 + 0.9 * len(items) + 1.2))
+    _, lands, last = checklist_times(seconds, len(items))
+    rows, script = [], []
+    for i, item in enumerate(items):
+        ok = item["verdict"] == "pass"
+        colour = GREEN if ok else STAMP_RED
+        mark = (
+            '<path d="M22 56 L46 80 L90 30" fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>'
+            if ok
+            else '<path d="M28 28 L84 84 M84 28 L28 84" fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round"/>'
+        )
+        top = 820 + i * 130
+        rows.append(
+            f'<div id="row{i}" style="position:absolute;left:90px;top:{top}px;width:900px;height:110px;background:#0E1020;'
+            f"border:3px solid #2A2F55;border-radius:14px;opacity:0;{FONT_UI};font-weight:800;font-size:42px;"
+            f'line-height:104px;padding-left:30px;color:#fff">{_esc(item["label"], 40)}</div>'
+            f'<svg id="st{i}" width="104" height="104" viewBox="0 0 112 112" style="position:absolute;left:{90 + 900 - 134}px;top:{top + 3}px;opacity:0">'
+            f'<circle cx="56" cy="56" r="54" fill="{colour}"/>{mark}</svg>'
+        )
+        row_at = round((0.6 + 0.9 * i) * f, 3)
+        script.append(
+            f'tl.fromTo("#row{i}", {{x: -1000, opacity: 1}}, {{x: 0, duration: {0.35 * f:.3f}, ease: "power3.out"}}, {row_at:.3f});'
+        )
+        script.append(
+            f'tl.fromTo("#st{i}", {{scale: 2.6, rotation: 12, opacity: 0, transformOrigin: "50% 50%"}}, '
+            f'{{scale: 1, rotation: -8, opacity: 1, duration: {0.2 * f:.3f}, ease: "power4.in"}}, {lands[i]:.3f});'
+            f'tl.to("#stage", {{x: 6, y: -4, duration: {0.05 * f:.3f}}}, {lands[i] + 0.2 * f:.3f});'
+            f'tl.to("#stage", {{x: 0, y: 0, duration: {0.08 * f:.3f}}}, {lands[i] + 0.25 * f:.3f});'
+        )
+    final_html = ""
+    if final:
+        final_html = (
+            f'<div id="final" style="position:absolute;left:0;width:1080px;top:{820 + len(items) * 130 + 10}px;text-align:center;'
+            f'font:400 84px Bungee;color:{ACCENT};text-shadow:0 6px 0 #000;opacity:0">{_esc(final, 24)}</div>'
+        )
+        script.append(
+            f'tl.fromTo("#final", {{scale: 0, opacity: 1}}, {{scale: 1, duration: {0.4 * f:.3f}, ease: "back.out(2)"}}, {last:.3f});'
+        )
+    return f"""<div id="stage" style="position:absolute;left:0;top:0;width:1080px;height:1920px">
+  <img src="assets/photo.jpg" style="position:absolute;left:0;top:0;width:1080px;height:1920px" />
+  <div style="position:absolute;left:0;top:0;width:1080px;height:1920px;background:rgba(11,8,24,0.72)"></div>
+  {"".join(rows)}
+  {final_html}
+</div>
+<script>
+{chr(10).join(script)}
+</script>"""
+
+
+def stamp_sounds(items: list[dict], seconds: float) -> list[tuple[str, float]]:
+    _, lands, _ = checklist_times(seconds, len(items))
+    return [("success" if item["verdict"] == "pass" else "wrong", at) for item, at in zip(items, lands, strict=True)]
+
+
+def hologram_in_html(seconds: float) -> str:
+    """ "Hologram hiện": the product first as a cyan hologram with scan lines that flickers (1.6 s), then it turns into the
+    real picture (0.5 s). On a scene shorter than 2.1 s the two parts are squeezed."""
+    f = min(1.0, seconds / 2.1)
+    holo, solid = 1.6 * f, 0.5 * f
+    flicker = "".join(
+        f'tl.to("#holo", {{opacity: {0.55 + 0.3 * ((i * 7) % 3) / 2:.2f}, duration: 0.06}}, {0.12 * f * i + 0.1:.3f});'
+        for i in range(int(holo / (0.12 * f)) - 1)
+    )
+    return f"""<div style="position:absolute;left:0;top:0;width:1080px;height:1920px;background:#0B0818"></div>
+<img id="real" src="assets/photo.jpg" style="position:absolute;left:0;top:0;width:1080px;height:1920px;opacity:0" />
+<img id="holo" src="assets/photo.jpg" style="position:absolute;left:0;top:0;width:1080px;height:1920px;
+  filter:grayscale(1) sepia(1) hue-rotate(150deg) saturate(6) brightness(1.15) contrast(1.2)" />
+<div id="lines" style="position:absolute;left:0;top:0;width:1080px;height:1920px;
+  background:repeating-linear-gradient(0deg,rgba(34,227,255,0.18) 0,rgba(34,227,255,0.18) 2px,transparent 2px,transparent 8px)"></div>
+<div id="sweep" style="position:absolute;left:0;top:0;width:1080px;height:8px;background:{CYAN};box-shadow:0 0 36px 10px {CYAN}"></div>
+<script>
+tl.fromTo("#sweep", {{top: 300}}, {{top: 1500, duration: {holo:.3f}, ease: "none", repeat: 0}}, 0);
+{flicker}
+tl.to("#real", {{opacity: 1, duration: {solid:.3f}}}, {holo:.3f});
+tl.to(["#holo", "#lines", "#sweep"], {{opacity: 0, duration: {solid:.3f}}}, {holo:.3f});
+</script>"""
+
+
+def tier_times(seconds: float, count: int) -> list[float]:
+    f = min(1.0, seconds / (0.5 + 0.5 * count + 0.6))
+    return [round((0.5 + 0.5 * i) * f, 3) for i in range(count)]
+
+
+def tier_board_html(items: list[dict], title: str | None, seconds: float) -> str:
+    """ "Bảng xếp hạng thả rơi": five rows S to D; each item flies in from below to its row with a bounce, in the order
+    given; an S item gets a glint. Items are name chips."""
+    f = min(1.0, seconds / (0.5 + 0.5 * len(items) + 0.6))
+    times = tier_times(seconds, len(items))
+    rows, chips, script, filled = [], [], [], dict.fromkeys(TIERS, 0)
+    for r, tier in enumerate(TIERS):
+        top = 360 + r * 175
+        rows.append(
+            f'<div style="position:absolute;left:60px;top:{top}px;width:160px;height:150px;background:{TIER_COLORS[tier]};'
+            f'border-radius:14px 0 0 14px;text-align:center;line-height:150px;font:400 96px Bungee;color:#111">{tier}</div>'
+            f'<div style="position:absolute;left:220px;top:{top}px;width:800px;height:150px;background:#14172B;border-radius:0 14px 14px 0"></div>'
+        )
+    for i, item in enumerate(items):
+        tier = item["tier"]
+        slot = filled[tier]
+        filled[tier] += 1
+        left, top = 236 + slot * 196, 360 + TIERS.index(tier) * 175 + 38
+        chips.append(
+            f'<div id="chip{i}" style="position:absolute;left:{left}px;top:{top}px;width:184px;height:74px;border-radius:12px;'
+            f"background:#fff;color:#111;{FONT_UI};font-weight:800;font-size:25px;line-height:28px;text-align:center;"
+            f'display:flex;align-items:center;justify-content:center;padding:4px 8px;overflow:hidden;border-bottom:6px solid {TIER_COLORS[tier]};opacity:0">'
+            f"{_esc(item['name'], 28)}"
+            + (
+                f'<span id="gl{i}" style="position:absolute;top:0;left:0;width:50px;height:100%;transform:skewX(-20deg) translateX(-200px);'
+                f'background:linear-gradient(90deg,transparent,rgba(255,215,10,0.8),transparent)"></span>'
+                if tier == "S"
+                else ""
+            )
+            + "</div>"
+        )
+        script.append(
+            f'tl.fromTo("#chip{i}", {{y: {1900 - top}, opacity: 1}}, {{y: 0, duration: {0.5 * f:.3f}, ease: "back.out(1.4)"}}, {times[i]:.3f});'
+        )
+        if tier == "S":
+            script.append(_glint(f"#gl{i}", times[i] + 0.55 * f, seconds))
+    heading = (
+        f'<div style="position:absolute;left:0;width:1080px;top:230px;text-align:center;font:400 84px Bungee;color:{ACCENT};text-shadow:0 6px 0 #000">{_esc(title, 22)}</div>'
+        if title
+        else ""
+    )
+    return f"""<div style="position:absolute;left:0;top:0;width:1080px;height:1920px;background:#0B0818"></div>
+{heading}{"".join(rows)}{"".join(chips)}
+<script>
+{chr(10).join(script)}
+</script>"""
+
+
+def tier_sounds(items: list[dict], seconds: float) -> list[tuple[str, float]]:
+    return [
+        ("ding" if item["tier"] == "S" else "pop", at + 0.3)
+        for item, at in zip(items, tier_times(seconds, len(items)), strict=True)
+    ]
+
+
+def _number(text: str) -> float | None:
+    import re
+
+    found = re.search(r"\d+(?:[.,]\d+)?", text.replace(" ", ""))
+    return float(found.group(0).replace(",", ".")) if found else None
+
+
+def vs_arena_html(round_no: int, label: str, a: dict, b: dict, winner: str, seconds: float) -> str:
+    """ "Đấu trường VS" for one round of a "So sánh": two cards (the winner's border turns gold, the loser dims to 45%),
+    the VS badge pops, the "ROUND N · LABEL" card drops, and the stat bars run from empty (the winner's in gold).
+    `a` and `b` are {name, value (text), unit}. The scoreboard stays the compare overlay's."""
+    f = min(1.0, seconds / 3.0)
+    na, nb = _number(a["value"]), _number(b["value"])
+    if na is not None and nb is not None and max(na, nb) > 0:
+        pa, pb = round(100 * na / max(na, nb)), round(100 * nb / max(na, nb))
+    else:
+        pa, pb = (100, 60) if winner == "a" else (60, 100) if winner == "b" else (100, 100)
+    cards, script = [], []
+    for side, data, pct, left in (("a", a, pa, 40), ("b", b, pb, 550)):
+        won = winner == side or winner == "tie"
+        lost = winner not in (side, "tie")
+        bar = ACCENT if won else CYAN
+        cards.append(
+            f'<div id="card{side}" style="position:absolute;left:{left}px;top:1030px;width:490px;height:290px;background:#0E1020;'
+            f'border:5px solid {CYAN};border-radius:16px;padding:20px 24px;opacity:0">'
+            f'<div style="{FONT_UI};font-weight:800;font-size:30px;color:#9FB3C8">{_esc(data["name"], 22)}</div>'
+            f'<div style="margin-top:10px;font:400 62px Bungee;color:#fff">{_esc(data["value"], 18)}'
+            f'<span style="{FONT_UI};font-weight:700;font-size:28px"> {_esc(data.get("unit") or "", 10)}</span></div>'
+            f'<div style="margin-top:22px;height:26px;background:#232846;border-radius:13px;overflow:hidden">'
+            f'<div id="bar{side}" style="width:0;height:100%;background:{bar};border-radius:13px"></div></div></div>'
+        )
+        script.append(
+            f'tl.fromTo("#card{side}", {{y: 60, opacity: 0}}, {{y: 0, opacity: 1, duration: {0.4 * f:.3f}, ease: "power3.out"}}, {0.5 * f:.3f});'
+        )
+        script.append(
+            f'tl.to("#bar{side}", {{width: "{pct}%", duration: {1.0 * f:.3f}, ease: "power2.out"}}, {0.9 * f:.3f});'
+        )
+        if won:
+            script.append(
+                f'tl.to("#card{side}", {{borderColor: "{ACCENT}", boxShadow: "0 0 36px {ACCENT}", duration: {0.3 * f:.3f}}}, {2.0 * f:.3f});'
+            )
+        elif lost:
+            script.append(f'tl.to("#card{side}", {{opacity: 0.45, duration: {0.3 * f:.3f}}}, {2.0 * f:.3f});')
+    return f"""<div id="stage" style="position:absolute;left:0;top:0;width:1080px;height:1920px">
+  <img src="assets/photo.jpg" style="position:absolute;left:0;top:0;width:1080px;height:1920px" />
+  <div id="round" style="position:absolute;left:90px;width:900px;top:280px;height:96px;background:#111;border:4px solid {ACCENT};
+    border-radius:14px;text-align:center;line-height:90px;font:400 44px Bungee;color:{ACCENT};opacity:0">ROUND {round_no} · {_esc(label, 24)}</div>
+  {"".join(cards)}
+  <div id="vs" style="position:absolute;left:465px;top:1090px;width:150px;height:150px;border-radius:50%;background:{ACCENT};color:#111;
+    text-align:center;line-height:150px;font:400 64px Bungee;box-shadow:0 0 30px {ACCENT},0 6px 0 #000;opacity:0">VS</div>
+</div>
+<script>
+tl.fromTo("#round", {{y: -300, opacity: 1}}, {{y: 0, duration: {0.5 * f:.3f}, ease: "bounce.out"}}, 0);
+tl.fromTo("#vs", {{scale: 0, opacity: 1}}, {{scale: 1, duration: {0.4 * f:.3f}, ease: "back.out(2.5)"}}, {0.3 * f:.3f});
+{chr(10).join(script)}
+</script>"""
+
+
+def arena_sounds(seconds: float) -> list[tuple[str, float]]:
+    f = min(1.0, seconds / 3.0)
+    return [("pop", round(0.3 * f, 2)), ("ding", round(2.0 * f, 2))]

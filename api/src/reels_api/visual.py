@@ -13,6 +13,7 @@ from PIL import Image
 from sqlalchemy.orm import Session as DbSession
 
 from reels_render.studio import STUDIOS, point_on_frame, studio_frame
+from reels_render.versus import split_frame
 
 from . import visual_templates, visual_themes
 from .errors import ApiError
@@ -169,25 +170,91 @@ def _callouts(raw: object, size: tuple[int, int], cut: dict) -> tuple[list[dict]
     return drawn, raw
 
 
+PARAMS = {
+    "price_slam": {"product_ref", "price_deal", "price_ref", "badge"},
+    "hud_specs": {"callouts", "rings"},
+    "checklist_stamp": {"items", "final"},
+    "hologram_in": set(),
+    "tier_board": {"items", "title"},
+    "vs_arena": set(),
+}
+NEEDS_CUTOUT = {"price_slam", "hud_specs", "checklist_stamp", "hologram_in"}
+
+
+def _checklist(params: dict) -> tuple[list[dict], str | None]:
+    items = params.get("items")
+    if not isinstance(items, list) or not 2 <= len(items) <= visual_templates.MAX_ITEMS:
+        raise invalid(f"checklist_stamp cần items: 2–{visual_templates.MAX_ITEMS} mục {{label, verdict: pass | fail}}")
+    for number, item in enumerate(items, 1):
+        if (
+            not isinstance(item, dict)
+            or not str(item.get("label", "")).strip()
+            or item.get("verdict") not in ("pass", "fail")
+        ):
+            raise invalid(f"Mục {number}: cần label và verdict là pass hoặc fail")
+    final = params.get("final")
+    return items, (str(final).strip() or None) if final else None
+
+
+def _tier_items(params: dict) -> tuple[list[dict], str | None]:
+    items = params.get("items")
+    if not isinstance(items, list) or not 1 <= len(items) <= visual_templates.MAX_TIER_ITEMS:
+        raise invalid(
+            f"tier_board cần items: 1–{visual_templates.MAX_TIER_ITEMS} món {{name, tier: S | A | B | C | D}}"
+        )
+    count = dict.fromkeys(visual_templates.TIERS, 0)
+    for number, item in enumerate(items, 1):
+        if not isinstance(item, dict) or not str(item.get("name", "")).strip() or item.get("tier") not in count:
+            raise invalid(f"Món {number}: cần name và tier S, A, B, C hoặc D")
+        count[item["tier"]] += 1
+        if count[item["tier"]] > visual_templates.PER_TIER:
+            raise invalid(f"Hàng {item['tier']} chứa tối đa {visual_templates.PER_TIER} món")
+    title = params.get("title")
+    return items, (str(title).strip() or None) if title else None
+
+
+def _arena(db: DbSession, storage: DirectoryStorage, video: Video, scene: Scene) -> tuple[str, Image.Image, list]:
+    """(markup builder arguments, the split photo, sounds) of a compare round scene."""
+    from . import compare as compare_module
+
+    if not video.compare or scene.layout != "vs_split":
+        raise invalid("vs_arena chỉ dùng cho cảnh hiệp (vs_split) của video so sánh")
+    found = compare_module.round_of(video.compare, scene.criterion_key)
+    if found is None:
+        raise invalid("Cảnh này chưa gắn hiệp nào (criterion_key)")
+    if not scene.image_key or not storage.exists(scene.image_key):
+        raise invalid("Cảnh cần ảnh nửa trái (A) trước")
+    right = storage.path(scene.image_b_key) if scene.image_b_key and storage.exists(scene.image_b_key) else None
+    return found, split_frame(storage.path(scene.image_key), right, None), []
+
+
 def set_template(db: DbSession, storage: DirectoryStorage, me, scene_id: int, template: str, params: dict) -> dict:
-    """Lays an effect template over the scene's studio picture (visual_templates.py): made as a "Cảnh động" clip by the
-    motion job, with its sounds. `price_slam` takes `product_ref`, `price_deal`, `price_ref`, `badge` (what is left out
-    comes from the product's price or the scene's series card); `hud_specs` takes `callouts` and `rings`."""
+    """Lays an effect template over the scene (visual_templates.py): made as a "Cảnh động" clip by the motion job, with
+    its sounds. The templates and their parameters: `price_slam` (`product_ref`, `price_deal`, `price_ref`, `badge`; what is
+    left out comes from the product's price or the scene's series card), `hud_specs` (`callouts`, `rings`),
+    `checklist_stamp` (`items`, `final`), `hologram_in`, `tier_board` (`items`, `title`) and `vs_arena` (from the compare
+    data). The first four need a cut-out scene; the others do not."""
     from . import motion, series_cards
     from .models import SceneSound
 
     if template not in visual_templates.TEMPLATES:
-        raise invalid(f"template phải là một trong {', '.join(visual_templates.TEMPLATES)} (các mẫu khác chưa có)")
-    allowed = {"product_ref", "price_deal", "price_ref", "badge"} if template == "price_slam" else {"callouts", "rings"}
-    if unknown := set(params) - allowed:
+        raise invalid(f"template phải là một trong {', '.join(visual_templates.TEMPLATES)}")
+    if unknown := set(params) - PARAMS[template]:
         raise invalid(f"{template} không có tham số {', '.join(sorted(unknown))}")
     badge = params.get("badge")
     if badge not in (None, "sale", "hot"):
         raise invalid("badge phải là sale, hot hoặc bỏ trống")
     video, scene = lock_scene_unlocked(db, scene_id)
-    if not scene.visual or scene.visual.get("kind") != "cutout" or scene.video_key:
-        raise invalid("Mẫu hiệu ứng cần cảnh có hình cutout (set_scene_visual) và chưa là clip")
+    if scene.video_key and not (scene.motion or {}).get("clip_key"):
+        raise invalid("Cảnh đang là clip của người dùng; mẫu hiệu ứng dựng thay cho ảnh của cảnh")
+    cut = bool(scene.visual) and scene.visual.get("kind") == "cutout"
+    if template in NEEDS_CUTOUT and not cut:
+        raise invalid(f"{template} cần cảnh có hình cutout (set_scene_visual)")
     seconds = max(motion.MIN_SECONDS, min(motion.MAX_SECONDS, float(scene.seconds)))
+    atlas: Image.Image | None = None
+    if cut:
+        atlas = studio_image(db, video, scene, storage)
+    stored: dict = {}
     if template == "price_slam":
         ref = params.get("product_ref") or (scene.series_card or {}).get("product_ref")
         product = db.get(AffiliateProduct, ref) if ref else product_of(db, video, scene)
@@ -201,7 +268,7 @@ def set_template(db: DbSession, storage: DirectoryStorage, me, scene_id: int, te
         markup = visual_templates.price_slam_html(deal, reference, percent, badge, seconds)
         stored = {"price_deal": deal, "price_ref": reference, "badge": badge, "product_ref": ref}
         beeps = visual_templates.sound_times(seconds, bool(percent or badge))
-    else:
+    elif template == "hud_specs":
         asset = db.get(Cutout, scene.visual["cutout"]["asset_id"])
         if asset is None or asset.status != "done" or not asset.key or not storage.exists(asset.key):
             raise invalid("Ảnh tách nền của cảnh chưa xong")
@@ -212,9 +279,35 @@ def set_template(db: DbSession, storage: DirectoryStorage, me, scene_id: int, te
         markup = visual_templates.hud_specs_html(drawn, rings, seconds)
         stored = {"callouts": raw, "rings": rings}
         beeps = [("pop", at) for at in visual_templates.hud_times(seconds, len(drawn))]
-    image = studio_image(db, video, scene, storage)
-    jpeg = io.BytesIO()
-    image.save(jpeg, "JPEG", quality=92)
+    elif template == "checklist_stamp":
+        items, final = _checklist(params)
+        markup = visual_templates.checklist_stamp_html(items, final, seconds)
+        stored = {"items": items, "final": final}
+        beeps = visual_templates.stamp_sounds(items, seconds)
+    elif template == "hologram_in":
+        markup, beeps = visual_templates.hologram_in_html(seconds), []
+    elif template == "tier_board":
+        items, title = _tier_items(params)
+        markup = visual_templates.tier_board_html(items, title, seconds)
+        stored = {"items": items, "title": title}
+        beeps = visual_templates.tier_sounds(items, seconds)
+    else:
+        (number, item), atlas, _ = _arena(db, storage, video, scene)
+        info = video.compare
+        markup = visual_templates.vs_arena_html(
+            number + 1,
+            item["label"],
+            {"name": compare_label(info, "a"), "value": item["a"], "unit": item["unit"]},
+            {"name": compare_label(info, "b"), "value": item["b"], "unit": item["unit"]},
+            item["winner"],
+            seconds,
+        )
+        beeps = visual_templates.arena_sounds(seconds)
+    jpeg = None
+    if atlas is not None:
+        buffer = io.BytesIO()
+        atlas.convert("RGB").save(buffer, "JPEG", quality=92)
+        jpeg = (buffer.getvalue(), "jpg")
     card = dict(scene.series_card or {})
     for sound_id in card.pop("template_sounds", []):
         if (sound := db.get(SceneSound, sound_id)) is not None:
@@ -222,9 +315,15 @@ def set_template(db: DbSession, storage: DirectoryStorage, me, scene_id: int, te
     scene.series_card = card
     sounds = [series_cards._sound(db, scene, name, at) for name, at in beeps]
     series_cards._remember(scene, "template", [], sounds)
-    scene.visual = {**scene.visual, "template": template, "template_params": stored}
+    scene.visual = {**(scene.visual or {"kind": "photo"}), "template": template, "template_params": stored}
     db.flush()
-    return motion.request(db, storage, scene_id, markup, seconds, me, atlas=(jpeg.getvalue(), "jpg"))
+    return motion.request(db, storage, scene_id, markup, seconds, me, atlas=jpeg)
+
+
+def compare_label(info: dict, side: str) -> str:
+    from . import compare as compare_module
+
+    return compare_module.side_label(info, side)
 
 
 def lock_scene_unlocked(db: DbSession, scene_id: int) -> tuple[Video, Scene]:
