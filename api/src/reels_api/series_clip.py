@@ -24,6 +24,29 @@ THEME = "cyberTim"  # PC_NEON's pink and violet is the closest of the template's
 RENDER_SECONDS = 10 * 60
 
 
+THEMES = {
+    "so_sanh": "cyberTim",
+    "tier_list": "synthwave",
+    "deal_tuan": "hoPhach",
+    "hang_re": "doNeon",
+    "sua_loi_pc": "bangLanh",
+    "meo_30s": "tokyo",
+    "huyen_thoai": "vangDen",
+    "giai_dap": "aurora",
+    "cau_hinh_game_moi": "matrix",
+    "doan_gia": "hoangHon",
+}
+OTHER_THEMES = ("cyberTim", "aurora", "bangLanh", "synthwave", "tokyo", "hoPhach")
+
+
+def theme_of(series_code: str | None) -> str:
+    """Each series keeps one theme of the template's ten, so its videos are known at a glance; a series without its own gets
+    one picked from its code (the same every time)."""
+    if not series_code:
+        return THEME
+    return THEMES.get(series_code) or OTHER_THEMES[sum(map(ord, series_code)) % len(OTHER_THEMES)]
+
+
 def available() -> bool:
     try:
         root = sansale_render.template_dir()

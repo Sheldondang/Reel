@@ -62,7 +62,6 @@ const Vs: React.FC<Extract<SeriesClipProps, {kind: 'vs'}>> = (p) => {
   const f = useCurrentFrame();
   const {fps} = useVideoConfig();
   const winAt = 62;
-  const drop = spring({frame: f - 2, fps, config: {damping: 12}});
   const vs = spring({frame: f - 20, fps, config: {damping: 8, mass: 0.7}});
   const win = spring({frame: f - winAt, fps, config: {damping: 8}});
   const shock = interpolate(f, [22, 44], [0, 1], clamp);
@@ -71,12 +70,6 @@ const Vs: React.FC<Extract<SeriesClipProps, {kind: 'vs'}>> = (p) => {
     <AbsoluteFill style={{...headVars(t.font), overflow: 'hidden'}}>
       <Backdrop t={t} />
       <Rays cx={540} cy={1010} color={t.primary} color2={t.highlight} />
-      <div style={{position: 'absolute', left: 90, top: 250, width: 900, textAlign: 'center', transform: `translateY(${(1 - drop) * -300}px)`, opacity: drop}}>
-        <div style={{display: 'inline-block', padding: '14px 40px', borderRadius: 18, border: `4px solid ${t.highlight}`, background: rgba('#000', 0.7),
-          fontFamily: HF, fontWeight: 900, fontSize: hk(44), color: t.highlight, letterSpacing: 2, boxShadow: `0 0 30px ${rgba(t.highlight, 0.5)}`}}>
-          HIỆP {p.round} · {p.label}
-        </div>
-      </div>
       <Card side={p.a} left={40} dir={1} won={p.winner === 'a' || p.winner === 'tie'} lost={p.winner === 'b'} t={t} winAt={winAt} />
       <Card side={p.b} left={570} dir={-1} won={p.winner === 'b' || p.winner === 'tie'} lost={p.winner === 'a'} t={t} winAt={winAt} />
       <div style={{position: 'absolute', left: 440, top: 740, width: 200, height: 200, borderRadius: '50%', border: `6px solid ${t.highlight}`,
@@ -102,7 +95,6 @@ const Title: React.FC<Extract<SeriesClipProps, {kind: 'title'}>> = (p) => {
   const {fps} = useVideoConfig();
   const ring = spring({frame: f - 2, fps, config: {damping: 14}});
   const chip = spring({frame: f - 14, fps, config: {damping: 12}});
-  const text = spring({frame: f - 24, fps, config: {damping: 13}});
   return (
     <AbsoluteFill style={{...headVars(t.font), overflow: 'hidden'}}>
       <Backdrop t={t} />
@@ -112,14 +104,10 @@ const Title: React.FC<Extract<SeriesClipProps, {kind: 'title'}>> = (p) => {
         transform: `scale(${ring}) rotate(${(1 - ring) * 90}deg)`, display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
         {p.photo && <Img src={staticFile(p.photo)} style={{width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${1 + f / 600})`}} />}
       </div>
-      <div style={{position: 'absolute', left: 0, width: 1080, top: 1140, textAlign: 'center', transform: `scale(${chip})`, opacity: Math.min(1, chip)}}>
+      <div style={{position: 'absolute', left: 0, width: 1080, top: 1500, textAlign: 'center', transform: `scale(${chip})`, opacity: Math.min(1, chip)}}>
         <span style={{display: 'inline-block', padding: '12px 36px', borderRadius: 40, background: t.highlight, color: '#111', fontFamily: HF, fontWeight: 900, fontSize: hk(38)}}>
           {p.series} · TẬP {p.episode}
         </span>
-      </div>
-      <div style={{position: 'absolute', left: 60, width: 960, top: 1260, textAlign: 'center', fontFamily: HF, fontWeight: 900, fontSize: hk(78), lineHeight: 1.12, color: '#fff',
-        textShadow: `0 0 30px ${rgba(t.primary, 0.8)}, 0 6px 0 #000`, transform: `translateY(${(1 - text) * 80}px)`, opacity: Math.min(1, text)}}>
-        {p.title}
       </div>
       <Sparks at={16} x={540} y={740} colors={[t.highlight, t.primary, '#fff']} n={30} />
     </AbsoluteFill>

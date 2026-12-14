@@ -532,6 +532,8 @@ def _finish_remotion(db, storage, me, scene, template: str, stored: dict, props:
     scene.series_card = card
     scene.visual = {**(scene.visual or {"kind": "photo"}), "template": template, "template_params": stored}
     db.flush()
+    owner = db.get(Video, scene.video_id)
+    props = {**props, "theme": clip.theme_of(owner.series_code if owner else None)}
     return clip.request(db, storage, scene.id, props, pictures, me)
 
 
