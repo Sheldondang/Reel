@@ -82,7 +82,7 @@ export default function MediaDetailDrawer({
       ]
     : [];
   return (
-    <Drawer open={item !== null} onClose={onClose} width={420} title={item?.name ?? ""} destroyOnHidden>
+    <Drawer open={item !== null} onClose={onClose} size={420} title={item?.name ?? ""} destroyOnHidden>
       {item && (
         <Flex vertical gap={16}>
           <div style={{ background: "#000", borderRadius: 8, overflow: "hidden", textAlign: "center" }}>

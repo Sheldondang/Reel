@@ -359,7 +359,7 @@ export default function MediaLibrary({
           open={adding}
           onClose={() => setAdding(false)}
           title="Thêm tư liệu"
-          width={Math.min(760, typeof window === "undefined" ? 760 : window.innerWidth)}
+          size={Math.min(760, typeof window === "undefined" ? 760 : window.innerWidth)}
         >
           {upload}
         </Drawer>

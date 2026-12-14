@@ -45,7 +45,7 @@ export default function GuideButton({ screen }: { screen: string }) {
       <Button icon={<QuestionCircleOutlined />} onClick={() => void show()}>
         Hướng dẫn
       </Button>
-      <Drawer title="Hướng dẫn" open={open} onClose={() => setOpen(false)} width={860} destroyOnHidden={false}>
+      <Drawer title="Hướng dẫn" open={open} onClose={() => setOpen(false)} size={860} destroyOnHidden={false}>
         {guides === null || (guides.length > 0 && guide === null) ? (
           <Flex justify="center" style={{ padding: 32 }}>
             <Spin />

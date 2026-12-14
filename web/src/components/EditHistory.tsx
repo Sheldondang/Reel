@@ -107,7 +107,7 @@ export default function EditHistory(props: Props) {
           </Button>
         </ConfigProvider>
       )}
-      <Drawer title={`Lịch sử: ${title}`} open={open} onClose={() => setOpen(false)} width={480} destroyOnHidden>
+      <Drawer title={`Lịch sử: ${title}`} open={open} onClose={() => setOpen(false)} size={480} destroyOnHidden>
         {entries === null ? (
           <Flex justify="center" style={{ padding: 24 }}>
             <Spin />
