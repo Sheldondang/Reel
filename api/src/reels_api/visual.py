@@ -138,6 +138,29 @@ def studio_image(db: DbSession, video: Video, scene: Scene, storage: DirectorySt
         )
 
 
+def backdrop(scene: Scene, storage: DirectoryStorage) -> Image.Image:
+    """The picture behind a template on a scene that has no cut-out: the scene's own photo, cropped to fill the frame and
+    dimmed so the template's text stays readable, else a deep neon gradient. The studio look of a cut-out is the better
+    one; this keeps the moving price or verdict usable before the cut has been made."""
+    from PIL import ImageDraw, ImageEnhance, ImageFilter
+
+    width, height = 1080, 1920
+    if scene.image_key and storage.exists(scene.image_key):
+        with Image.open(storage.path(scene.image_key)) as source:
+            photo = source.convert("RGB")
+        scale = max(width / photo.width, height / photo.height)
+        photo = photo.resize((round(photo.width * scale), round(photo.height * scale)))
+        left, top = (photo.width - width) // 2, (photo.height - height) // 2
+        photo = photo.crop((left, top, left + width, top + height)).filter(ImageFilter.GaussianBlur(2))
+        return ImageEnhance.Brightness(photo).enhance(0.45)
+    frame = Image.new("RGB", (width, height), (11, 8, 24))
+    draw = ImageDraw.Draw(frame)
+    for row in range(height):
+        shade = int(60 * max(0.0, 1 - row / 900))
+        draw.line([(0, row), (width, row)], fill=(11 + shade // 2, 8 + shade // 4, 24 + shade))
+    return frame
+
+
 def draw(db: DbSession, video: Video, scene: Scene, folder: Path, storage: DirectoryStorage, index: int) -> str:
     """The studio picture of a cut-out scene saved into `folder`; returns its file name."""
     name = f"studio-{index:02d}.png"
@@ -178,7 +201,7 @@ PARAMS = {
     "tier_board": {"items", "title"},
     "vs_arena": set(),
 }
-NEEDS_CUTOUT = {"price_slam", "hud_specs", "checklist_stamp", "hologram_in"}
+NEEDS_CUTOUT = {"hud_specs", "hologram_in"}  # price_slam and checklist_stamp fall back to `backdrop`
 
 
 def _checklist(params: dict) -> tuple[list[dict], str | None]:
@@ -254,6 +277,8 @@ def set_template(db: DbSession, storage: DirectoryStorage, me, scene_id: int, te
     atlas: Image.Image | None = None
     if cut:
         atlas = studio_image(db, video, scene, storage)
+    elif template in ("price_slam", "checklist_stamp"):
+        atlas = backdrop(scene, storage)
     stored: dict = {}
     if template == "price_slam":
         ref = params.get("product_ref") or (scene.series_card or {}).get("product_ref")

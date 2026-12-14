@@ -527,3 +527,13 @@ def test_tier_boards_stand_up_scene_by_scene():
     assert 1 not in boards
     assert [i["name"] for i in boards[3]] == ["A", "B"]
     assert {i["name"]: i["tier"] for i in boards[5]} == {"A": "B", "B": "C"}
+
+
+def test_backdrop_without_a_cutout_fills_the_frame(tmp_path):
+    from types import SimpleNamespace as S
+
+    from reels_api import visual
+    from reels_api.storage import DirectoryStorage
+
+    storage = DirectoryStorage(tmp_path)
+    assert visual.backdrop(S(image_key=None), storage).size == (1080, 1920)

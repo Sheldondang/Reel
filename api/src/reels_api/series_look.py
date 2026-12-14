@@ -30,6 +30,18 @@ def tier_boards(scenes: list[Scene]) -> dict[int, list[dict]]:
     return found
 
 
+def _drop_still_card(db: DbSession, scene: Scene) -> None:
+    """The moving price replaces the still price card: its picture layer, text and sticker go, the price data stays."""
+    from . import series_cards
+    from .routes_layers import is_card_layer
+
+    for layer in list(scene.layers):
+        if is_card_layer(layer):
+            db.delete(layer)
+    series_cards._clear(db, scene, "product")
+    db.flush()
+
+
 def apply(db: DbSession, storage, me, video_id: int) -> dict:
     from .videos import lock_video
 
@@ -43,11 +55,21 @@ def apply(db: DbSession, storage, me, video_id: int) -> dict:
             continue
         if video.compare and scene.layout == "vs_split":
             template, params = "vs_arena", {}
+        elif (scene.series_card or {}).get("price_deal") and not (scene.series_card or {}).get("reveal"):
+            card = scene.series_card
+            template = "price_slam"
+            params = {"price_deal": card["price_deal"], "price_ref": card.get("price_ref")}
+            if card.get("product_ref"):
+                params["product_ref"] = card["product_ref"]
+            if card.get("badge") in ("sale", "hot"):
+                params["badge"] = card["badge"]
         elif scene.id in boards:
             template, params = "tier_board", {"items": boards[scene.id], "title": (video.title or "")[:40] or None}
         else:
             continue
         try:
+            if template == "price_slam":
+                _drop_still_card(db, scene)
             visual.set_template(db, storage, me, scene.id, template, params)
             done.append({"scene_id": scene.id, "template": template})
         except Exception as error:  # a scene without its photo yet: report it, keep going with the others
