@@ -200,6 +200,7 @@ export default function CompareTab({ video }: { video: VideoDetail }) {
                   <Input
                     key={key}
                     addonBefore={text}
+                    aria-label={`${text} ${side.toUpperCase()}`}
                     value={(item[key] as string | null) ?? ""}
                     disabled={disabled}
                     onChange={(event) => product(side, { [key]: event.target.value })}

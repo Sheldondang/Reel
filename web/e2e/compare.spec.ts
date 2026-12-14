@@ -63,7 +63,7 @@ test("the tab shows the score after each round, follows a reorder, and swaps A a
   await expect(tab.getByRole("button", { name: "Lưu" })).toBeDisabled();
 
   await tab.getByRole("button", { name: "Đổi A ↔ B" }).click();
-  await expect(tab.getByLabel("Tên ngắn (trên màn hình)").first()).toHaveValue("B650M");
+  await expect(tab.getByLabel("Tên ngắn (trên màn hình) A")).toHaveValue("B650M");
 });
 
 test("a split scene takes the right half's photo by upload", async ({ page }) => {
