@@ -20,6 +20,8 @@ import {
 import type { ColumnsType } from "antd/es/table";
 import { useCallback, useEffect, useState } from "react";
 import { api, errorMessage } from "@/lib/api";
+import CreateCompareVideo from "@/components/series/CreateCompareVideo";
+import CreateSeriesVideo from "@/components/series/CreateSeriesVideo";
 
 type SeriesRow = {
   code: string;
@@ -54,6 +56,7 @@ export default function SeriesPage() {
   const [data, setData] = useState<Overview | null>(null);
   const [editing, setEditing] = useState<SeriesRow | null>(null);
   const [asking, setAsking] = useState<SeriesRow | null>(null);
+  const [making, setMaking] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -117,8 +120,17 @@ export default function SeriesPage() {
       key: "actions",
       width: 230,
       render: (_, row) =>
-        row.external ? null : (
+        row.external && row.code !== "so_sanh" ? (
+          <Typography.Text type="secondary">Tạo ở màn hình riêng</Typography.Text>
+        ) : row.external ? (
+          <Button size="small" type="primary" onClick={() => setMaking("so_sanh")}>
+            Tạo video
+          </Button>
+        ) : (
           <Space>
+            <Button size="small" type="primary" disabled={!row.active} onClick={() => setMaking(row.code)}>
+              Tạo video
+            </Button>
             <Button size="small" onClick={() => setEditing(row)}>
               Sửa
             </Button>
@@ -136,7 +148,7 @@ export default function SeriesPage() {
     <Flex vertical gap={16}>
       <PageHeader
         title="Series"
-        description="Mỗi series là một khung có sẵn (khung cảnh, chữ nhận diện, khảo sát, kiểm tra). Video của series được tạo qua trợ lý (MCP)."
+        description="Mỗi series là một khung có sẵn (khung cảnh, chữ nhận diện, khảo sát, kiểm tra). Bấm “Tạo video” ở từng series để nhập dữ liệu và kịch bản; trợ lý (MCP) cũng tạo được."
         actions={<GuideButton screen="series" />}
       />
       <Card>
@@ -173,6 +185,10 @@ export default function SeriesPage() {
             void load();
           }}
         />
+      ) : null}
+      {making && making !== "so_sanh" ? <CreateSeriesVideo code={making} onClose={() => setMaking(null)} /> : null}
+      {making === "so_sanh" && data ? (
+        <CreateCompareVideo topics={data.topics} onClose={() => setMaking(null)} />
       ) : null}
       {asking && data ? <QuestionsModal row={asking} topics={data.topics} onClose={() => setAsking(null)} /> : null}
     </Flex>

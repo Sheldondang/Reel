@@ -14,3 +14,6 @@ Với series có gom câu hỏi, bấm **Câu hỏi chờ** rồi **Gom câu h�
 
 ## Lịch tuần
 Bảng cuối trang cho biết thứ mấy làm series nào; ngày có nhiều series thì xen kẽ theo tuần.
+
+## Tạo video
+Ở mỗi dòng series bấm **Tạo video**: chọn nhóm, nhập dữ liệu của series (ví dụ các hạng của bảng xếp hạng, linh kiện của cấu hình) và dán kịch bản (khối đầu là tiêu đề). Với **So sánh 2 sản phẩm** nhập hai sản phẩm, các hiệp và kết luận. Bấm **Tạo video** rồi app mở video vừa tạo trong trình chỉnh sửa. Review đơn và Săn sale build PC có màn hình riêng.
