@@ -511,6 +511,8 @@ class Video(Base):
     # "rendered": the fingerprint of the data its last render used). Null `sansale` for a "chia-canh" video.
     kind: Mapped[str] = mapped_column(String(20), default="chia-canh", server_default="chia-canh")
     sansale: Mapped[dict | None] = mapped_column(JSONB)
+    # "So sánh 2 sản phẩm" (compare.py): the two products, the rounds and the verdict; null for every other video.
+    compare: Mapped[dict | None] = mapped_column(JSONB)
     # "Loại nội dung": what kind of content a member says it is (Hướng dẫn, Mẹo nhanh...), free text; "" for none.
     content_type: Mapped[str] = mapped_column(String(40), default="", server_default="")
     # "Series" (series.py): the series the video is an episode of, its own data (checked by that series' schema) and its
@@ -642,6 +644,14 @@ class Scene(Base):
     motion: Mapped[dict | None] = mapped_column(JSONB)
     # The scene of the first video a "Nhân bản xáo cảnh" copy comes from (shuffle.py), for its order; None otherwise.
     source_scene_id: Mapped[int | None] = mapped_column(Integer)
+    # A "So sánh" video's scene (compare.LAYOUTS): "vs_title", "vs_split" or "vs_verdict"; None draws as every scene does.
+    # `side` ("a"/"b") says which product an introducing scene is about, `criterion_key` the round a split scene shows.
+    # The right half's photo is `image_b_key` and its search terms `keywords_b`; the left half is the scene's own photo.
+    layout: Mapped[str | None] = mapped_column(String(12))
+    side: Mapped[str | None] = mapped_column(String(1))
+    criterion_key: Mapped[str | None] = mapped_column(String(40))
+    image_b_key: Mapped[str | None] = mapped_column(String(200))
+    keywords_b: Mapped[list] = mapped_column(JSONB, default=list, server_default="[]")
 
     video: Mapped[Video] = relationship(back_populates="scenes")
     layers: Mapped[list["SceneLayer"]] = relationship(

@@ -10,10 +10,11 @@ import ReviewCard from "./ReviewCard";
 import TitleCaptionCard from "./TitleCaptionCard";
 import { showsBeats } from "@/lib/strategy";
 import type { PostStep } from "./postRound";
+import CompareTab from "./CompareTab";
 import SetupTab from "./SetupTab";
 import StatusCard, { type DrawerRequest } from "./StatusCard";
 
-export type SideTab = "post" | "engage" | "setup";
+export type SideTab = "post" | "engage" | "setup" | "compare";
 
 /**
  * The side panel beside the scenes: "Đăng bài" (where the video stands on posting, the caption and the hashtags),
@@ -128,6 +129,18 @@ export default function PublishTab({
             </EditorContext.Provider>
           ),
         },
+        // "So sánh 2 sản phẩm" (docs/decisions/2026-12-14-compare-video.md): the two products, the rounds and the verdict.
+        ...(video.compare
+          ? [
+              {
+                key: "compare",
+                label: "So sánh",
+                forceRender: true,
+                // Keyed by what is saved, so the form starts again from the new data after "Đổi A ↔ B" or a save.
+                children: <CompareTab key={JSON.stringify(video.compare)} video={video} />,
+              },
+            ]
+          : []),
         // A finished MP4 has no voice, music, text or template to set: its tab is not there.
         ...(video.mode === "upload"
           ? []

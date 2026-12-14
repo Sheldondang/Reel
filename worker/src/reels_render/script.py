@@ -21,6 +21,7 @@ from .layers import (
     HALF_HEIGHT_DEFAULT,
     HALF_HEIGHT_MAX,
     HALF_HEIGHT_MIN,
+    OVERLAY,
     PHOTO_SHAPES,
     SIZES,
     STICKERS,
@@ -299,7 +300,7 @@ def _parse_layers(value: object, label: str, base_dir: Path) -> tuple[Layer, ...
             if not (base_dir / image).is_file():
                 raise InputError(f"{where}: không tìm thấy file ảnh {image}")
         # A photo layer is framed (PHOTO_SHAPES), a half-frame photo (layers.HALF) or a card (layers.CARD).
-        photo_styles = {**PHOTO_SHAPES, HALF: None, CARD: None}
+        photo_styles = {**PHOTO_SHAPES, HALF: None, CARD: None, OVERLAY: None}
         style = _parse_preset(
             item.get("style", "rounded" if kind == "photo" else "outline"),
             "style",

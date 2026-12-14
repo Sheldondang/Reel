@@ -33,6 +33,7 @@ from . import (
     brands,
     buildpc_jobs,
     buildpc_script,
+    compare_render,
     config,
     facebook,
     fanpages,
@@ -979,6 +980,10 @@ def run_render_job(db: DbSession, job: Job, storage: DirectoryStorage) -> None:
                 data["voice_text"] = spoken(video, scene)
                 if scene.voice_words and effective(video)["captions"] == "cumulative":
                     data["voice_words"] = scene.voice_words
+            if video.compare and not is_backdrop(video):
+                data = compare_render.apply(
+                    video, scene, scenes, index, data, folder, storage, effective(video)["accent_color"]
+                )
             return data
 
         def layer_data(layer, scene: Scene, index: int) -> list[dict]:

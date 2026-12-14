@@ -102,6 +102,9 @@ HALF_RADIUS = 36  # its rounded corners, in frame pixels; no border (owner's cho
 # in the layer's `height` field); a card too tall for CARD_MAX_HEIGHT is scaled down to it, narrower. Transparent
 # rows stay transparent, so a card drawn with its lower part cleared shows only its upper part at the same scale.
 CARD = "card"
+# "Lớp phủ" (docs/decisions/2026-12-14-compare-video.md): a full-frame transparent picture laid over the finished video as it
+# is, on a slide video as on a backdrop (the "So sánh" badge and scoreboard, versus.py).
+OVERLAY = "overlay"
 CARD_LABEL = "Thẻ"
 CARD_WIDTH_DEFAULT, CARD_WIDTH_MIN, CARD_WIDTH_MAX = 90, 50, 100
 CARD_TOP_DEFAULT = 220  # below the platform's top bar
@@ -179,6 +182,10 @@ class Layer:
         return is_card(self.kind, self.style)
 
     @property
+    def overlay(self) -> bool:
+        return self.kind == "photo" and self.style == OVERLAY
+
+    @property
     def inset(self) -> bool:
         """Laid under the scene's text, in the seconds of its own picture: an inset photo or a card."""
         return self.half or self.card
@@ -234,6 +241,8 @@ def render_layer(layer: Layer, case: str = "upper", text_bottom: int = 0) -> Ima
     if layer.kind == "photo":
         if layer.image is None:
             raise ValueError("lớp ảnh chưa có ảnh")
+        if layer.overlay:
+            return _open_photo(layer.image)
         if layer.placed:
             return render_inset(layer.image, inset_plan(layer, text_bottom))
         if layer.half:

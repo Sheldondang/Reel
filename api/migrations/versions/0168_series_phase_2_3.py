@@ -1,8 +1,8 @@
 """Series phases 2 and 3 (docs/decisions/2026-12-14-series-phase-2-3.md): `scenes.series_card` (the product, price card,
 verdict and tier item of a scene), `topic_plan_items.series_code` and `source_comment_id`, and `series_questions`.
 
-Revision ID: 0167
-Revises: 0166
+Revision ID: 0168
+Revises: 0167
 Create Date: 2026-12-14
 """
 
@@ -10,8 +10,8 @@ import sqlalchemy as sa
 from alembic import op
 from sqlalchemy.dialects import postgresql
 
-revision = "0167"
-down_revision = "0166"
+revision = "0168"
+down_revision = "0167"
 branch_labels = None
 depends_on = None
 
