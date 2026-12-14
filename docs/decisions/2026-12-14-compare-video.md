@@ -19,8 +19,7 @@ From the owner's spec "Spec dạng video so sánh 2 sản phẩm" (draft 2). A t
   (`scoreboard`, default true), not in `options`, so the video options and every old fingerprint stay as they were;
   `slides` mode only; the right half takes a photo, not a clip.
 - **Left for later:** the numbers' flip animation and the `reveal_ting` sound on each round (the overlay fades in over
-  0.3 s), hiding the duplicate score sub-line when the overlay is on, tool slots on the existing photo tools
-  (`set_scene_media_b` is its own tool), a reusable saved comparison, and linking a `faction` video to a Build PC plan.
+  0.3 s), hiding the duplicate score sub-line when the overlay is on, a reusable saved comparison, and linking a `faction` video to a Build PC plan.
 - **Preset.** `compare.PRESET` is the look of videos #886 and #1135 (Bungee, `neon_game`, three tiers / two tiers,
   slide, strong zoom, Adam at 1.05, hold 2 s, phrase captions) applied by `create_compare_video` unless
   `apply_preset` is false; the channel stays the group's Page's and the music the group's.

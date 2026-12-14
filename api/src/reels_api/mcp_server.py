@@ -2355,30 +2355,6 @@ def create_mcp(app: FastAPI) -> FastMCP | None:
 
         return await run_in_threadpool(invoke, operation, write=True)
 
-    @tool("Gắn ảnh nửa phải (B)", read=False, external=True)
-    async def set_scene_media_b(scene_id: int, url: Annotated[str, Field(max_length=2000)]) -> dict:
-        """Tải ảnh từ link về làm ảnh nửa phải (sản phẩm B) của cảnh chia đôi (cảnh tiêu đề vs_title hoặc cảnh vs_split) của
-        video so sánh. Nửa trái là ảnh của cảnh, gắn bằng các tool gắn ảnh thường. Chỉ nhận ảnh, không nhận clip. Chỉ dùng
-        link người dùng đưa hoặc đồng ý: người đưa chịu trách nhiệm bản quyền."""
-
-        def operation(db, me):
-            video, scene = videos_module.lock_scene(db, scene_id)
-            videos_module.ensure_unlocked(db, video)
-            db.rollback()  # no row lock is held while the other site answers
-            with tempfile.TemporaryDirectory(prefix="reels_link_") as folder:
-                try:
-                    media = remote_media.download(url, Path(folder))
-                except remote_media.RemoteMediaError as err:
-                    raise ToolError(str(err)) from None
-            if media.photo is None:
-                raise ToolError("Link này không phải ảnh")
-            data, extension = media.photo
-            video, scene = videos_module.lock_scene(db, scene_id)
-            compare_ops.set_image_b(db, get_storage(), scene, data, extension)
-            return changed(videos._saved(db, video))
-
-        return await run_in_threadpool(invoke, operation, write=True)
-
     @tool("Thêm cảnh", read=False)
     async def add_scene(video_id: int) -> dict:
         """Thêm một cảnh trống ở cuối video; đọc lại video để lấy ID cảnh mới rồi sửa nó."""
@@ -2448,10 +2424,32 @@ def create_mcp(app: FastAPI) -> FastMCP | None:
         )
 
     @tool("Gắn ảnh hoặc clip từ link", read=False, external=True)
-    async def set_scene_media_from_link(scene_id: int, url: Annotated[str, Field(max_length=2000)]) -> dict:
+    async def set_scene_media_from_link(
+        scene_id: int, url: Annotated[str, Field(max_length=2000)], slot: Literal["a", "b"] = "a"
+    ) -> dict:
         """Tải ảnh hoặc clip từ link về làm hình của cảnh, như dán link trên trang video: link video TikTok, link
         file video, hoặc link ảnh (ví dụ ảnh sản phẩm). Clip dài hơn 1 phút chỉ giữ phút đầu; chọn đoạn bằng
-        video_start trong "Sửa cảnh". Chỉ dùng link người dùng đưa hoặc đồng ý: người đưa chịu trách nhiệm bản quyền."""
+        video_start trong "Sửa cảnh". slot="b" gắn ảnh nửa phải (sản phẩm B) của cảnh chia đôi trong video so sánh
+        (vs_title, vs_split); chỉ nhận ảnh. Chỉ dùng link người dùng đưa hoặc đồng ý: người đưa chịu trách nhiệm bản quyền."""
+        if slot == "b":
+
+            def operation_b(db, me):
+                video, scene = videos_module.lock_scene(db, scene_id)
+                videos_module.ensure_unlocked(db, video)
+                db.rollback()  # no row lock is held while the other site answers
+                with tempfile.TemporaryDirectory(prefix="reels_link_") as folder:
+                    try:
+                        media = remote_media.download(url, Path(folder))
+                    except remote_media.RemoteMediaError as err:
+                        raise ToolError(str(err)) from None
+                if media.photo is None:
+                    raise ToolError("Link này không phải ảnh")
+                data, extension = media.photo
+                video, scene = videos_module.lock_scene(db, scene_id)
+                compare_ops.set_image_b(db, get_storage(), scene, data, extension)
+                return changed(videos._saved(db, video))
+
+            return await run_in_threadpool(invoke, operation_b, write=True)
         body = videos.MediaLinkBody(url=url)
         return await run_in_threadpool(
             invoke,
@@ -3547,9 +3545,26 @@ def create_mcp(app: FastAPI) -> FastMCP | None:
         )
 
     @tool("Gắn tư liệu vào cảnh", read=False)
-    async def set_scene_media_from_library(scene_id: int, media_id: int) -> dict:
+    async def set_scene_media_from_library(scene_id: int, media_id: int, slot: Literal["a", "b"] = "a") -> dict:
         """Dùng một ảnh hoặc clip trong kho làm hình của cảnh (bản sao riêng; thay ảnh/clip đang có). Clip thì chọn
-        đoạn bằng video_start trong "Sửa cảnh"."""
+        đoạn bằng video_start trong "Sửa cảnh". slot="b" gắn ảnh (không nhận clip) làm nửa phải (sản phẩm B) của cảnh
+        chia đôi trong video so sánh."""
+        if slot == "b":
+
+            def operation_b(db, me):
+                video, scene = videos_module.lock_scene(db, scene_id)
+                videos_module.ensure_unlocked(db, video)
+                item = media_routes._item(db, media_id)
+                storage = get_storage()
+                if item.kind != "photo":
+                    raise ToolError("Nửa phải chỉ nhận ảnh, không nhận clip")
+                if not storage.exists(item.storage_key):
+                    raise ToolError("File của tư liệu không còn trên máy chủ")
+                data = storage.path(item.storage_key).read_bytes()
+                compare_ops.set_image_b(db, storage, scene, data, item.storage_key.rsplit(".", 1)[-1])
+                return changed(videos._saved(db, video))
+
+            return await run_in_threadpool(invoke, operation_b, write=True)
         return await run_in_threadpool(
             invoke,
             lambda db, me: changed(media_routes.use_in_scene(db, get_storage(), media_id, scene_id)),
