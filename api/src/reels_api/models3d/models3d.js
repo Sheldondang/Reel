@@ -173,6 +173,13 @@
     box(1.4, 1.6, 6, mat('plastic'), 11.3, 0.9, -3, g); for (var s = 0; s < 4; s++) box(1.6, 0.8, 0.6, mat('shroud'), 9.5, 0.4, 3 + s * 0.8, g);
     box(5, 3.2, 2.4, mat('gunAlu'), -9.4, 1.7, 3.5, g);
     for (var c = 0; c < 8; c++) cyl(0.35, 0.35, 0.9, mat('alu'), -10 + c * 0.9, 0.55, -8.1, g, 12);
+    // Taller parts so the board reads as a board from the side too: I/O shroud, VRM fins, chipset fins, M.2 cover, headers.
+    box(2.6, 4.2, 9, mat('shroud'), -10.4, 2.1, -3.6, g);
+    for (var f = 0; f < 6; f++) box(0.25, 1.0, 5.4, mat('alu'), -8.8 + f * 0.0, 2.1 + 0.0, -3.6 + (f - 2.5) * 0.9, g).scale.set(1, 0.7, 0.1 + 0.9);
+    for (var h = 0; h < 7; h++) box(3.4, 0.35, 0.18, mat('alu'), 6.5, 0.95 + h * 0.0, 6.7 + h * 0.3, g);
+    box(5.4, 0.18, 1.6, mat('alu'), -3, 0.45, 1.2, g);
+    for (var e = 0; e < 3; e++) box(0.9, 0.5, 0.5, mat('plastic'), 11.2, 0.35, 7 + e * 1.1, g);
+    box(1.6, 1.0, 1.6, mat('label'), 3, 0.35, 11, g);
     anchor(g, 'socket', -3, 0.7, -3.6); anchor(g, 'vrm', -8.8, 1.9, -3.6); anchor(g, 'dimm', 6.4, 1.0, -4); anchor(g, 'pcie', 1.5, 0.7, 4.2);
     anchor(g, 'm2', -3, 0.4, 1.2); anchor(g, 'chipset', 6.5, 1.0, 8.2); anchor(g, 'atx24', 11.3, 1.8, -3);
     return g;
