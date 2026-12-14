@@ -73,10 +73,12 @@ const Backdrop: React.FC<{t: Theme}> = ({t}) => {
 
 const row = (top: number): React.CSSProperties => ({position: 'absolute', top, left: 0, width: 1080, textAlign: 'center', fontFamily: BIG, color: '#fff', lineHeight: 1.05, whiteSpace: 'nowrap'});
 
-// Hồng → tím nhạt → xanh ngọc: điểm giữa pha trong oklab nên đổi theo mẫu mà vẫn sáng.
+// Hồng → tím nhạt → xanh ngọc: điểm giữa pha trong oklab nên đổi theo mẫu mà vẫn sáng. Hai đầu pha thêm trắng để chữ chói
+// hơn nền tối (mẫu ấm như Hổ Phách nếu không sẽ đục), bóng đen mỏng tách chữ khỏi nền, quầng sáng hai lớp cho nổi.
+const lift = (c: string, pct: number) => `color-mix(in oklab, ${c}, #fff ${pct}%)`;
 const Grad: React.FC<{t: Theme; children: React.ReactNode}> = ({t, children}) => (
-  <span style={{display: 'inline-block', filter: `drop-shadow(0 0 18px ${rgba(t.primary, 0.55)})`}}>
-    <span style={{display: 'inline-block', backgroundImage: `linear-gradient(90deg, ${t.primary}, color-mix(in oklab, ${t.primary}, ${t.secondary}) 50%, ${t.secondary})`, WebkitBackgroundClip: 'text', backgroundClip: 'text', WebkitTextFillColor: 'transparent', color: 'transparent'}}>{children}</span>
+  <span style={{display: 'inline-block', filter: `drop-shadow(0 5px 0 rgba(0,0,0,0.6)) drop-shadow(0 0 14px ${rgba(t.primary, 0.85)}) drop-shadow(0 0 40px ${rgba(t.primary, 0.5)})`}}>
+    <span style={{display: 'inline-block', backgroundImage: `linear-gradient(90deg, ${lift(t.primary, 25)}, ${lift(`color-mix(in oklab, ${t.primary}, ${t.secondary})`, 45)} 50%, ${lift(t.secondary, 25)})`, WebkitBackgroundClip: 'text', backgroundClip: 'text', WebkitTextFillColor: 'transparent', color: 'transparent'}}>{children}</span>
   </span>
 );
 
