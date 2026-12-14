@@ -652,3 +652,19 @@ def test_the_compare_form_writes_its_scenes_from_the_data(member, db):
     video = db.get(Video, done.json()["id"])
     layouts = [s.layout for s in db.scalars(select(Scene).where(Scene.video_id == video.id).order_by(Scene.position))]
     assert layouts.count("vs_split") == 3 and "vs_verdict" in layouts and video.compare["criteria"]
+
+
+def test_look_route_marks_the_video_for_the_moving_look(member, db):
+    from test_compare import data
+
+    body = {
+        "knowledge_topic_id": first_topic(db).id,
+        "compare": data(winners=("a", "b")),
+        "keywords_a": ["b760m"],
+        "keywords_b": ["b650m"],
+    }
+    made = member.post("/api/compare-videos/simple", json=body).json()
+    done = member.post(f"/api/series/videos/{made['id']}/look")
+    assert done.status_code == 200, done.text
+    assert done.json()["templates_total"] >= 1
+    assert (db.get(Video, made["id"]).options or {}).get("look") is True or done.json()["queued"] is None

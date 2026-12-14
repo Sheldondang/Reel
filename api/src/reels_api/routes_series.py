@@ -7,7 +7,7 @@ from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.orm import Session as DbSession
 
-from . import routes_videos, script_text, series, series_questions
+from . import routes_videos, script_text, series, series_look, series_questions
 from .db import get_db
 from .errors import ApiError
 from .models import KnowledgeTopic, Session
@@ -153,3 +153,16 @@ def create_series_video(
         db, storage, me, row, group, body.series_data, (title, content), None, body.source_note, "", ""
     )
     return {**routes_videos._saved(db, video), "episode_no": video.episode_no, "series_warnings": warnings}
+
+
+@router.post("/videos/{video_id}/look")
+def apply_look(
+    video_id: int,
+    me: Session = Depends(current_member),
+    db: DbSession = Depends(get_db),
+    storage: DirectoryStorage = Depends(get_storage),
+) -> dict:
+    """Gives the video its moving look (the same as MCP's `apply_series_look`): one "Cảnh động" per scene, queued one
+    after another by the worker."""
+    made = series_look.apply(db, storage, me, video_id)
+    return {**routes_videos._saved(db, routes_videos.lock_video(db, video_id)), **made}

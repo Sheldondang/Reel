@@ -706,6 +706,11 @@ export default function VideoPage() {
                       ? [
                           { key: "duplicate", label: "Nhân bản y hệt", onClick: () => void duplicate() },
                           { key: "shuffle", label: "Nhân bản xáo cảnh", onClick: () => setShuffling(true) },
+                          {
+                            key: "look",
+                            label: "Gắn hiệu ứng động cho các cảnh",
+                            onClick: () => act(() => api<VideoDetail>(`/series/videos/${id}/look`, "POST")),
+                          },
                         ]
                       : []),
                     ...(video.has_script && video.platform === "facebook"
