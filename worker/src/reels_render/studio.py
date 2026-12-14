@@ -56,18 +56,31 @@ def background(style: str, led: str) -> Image.Image:
     return Image.composite(frame, Image.new("RGB", frame.size, (0, 0, 0)), mask)
 
 
+def _fit(size: tuple[int, int], scale: float, offset: tuple[float, float]) -> tuple[int, int, int, int]:
+    """(left, top, width, height) of a product of `size` once fitted into the box, scaled and moved."""
+    fit = min(BOX_WIDTH / size[0], BOX_HEIGHT / size[1])
+    scale = max(MIN_SCALE, min(MAX_SCALE, scale))
+    width, height = max(1, round(size[0] * fit * scale)), max(1, round(size[1] * fit * scale))
+    return round(CENTRE[0] + offset[0] - width / 2), round(CENTRE[1] + offset[1] - height / 2), width, height
+
+
+def point_on_frame(
+    size: tuple[int, int], point: tuple[float, float], scale: float = 1.0, offset: tuple[float, float] = (0, 0)
+) -> tuple[int, int]:
+    """Where a point of the product picture (x and y as 0 to 1 of its width and height) lands on the 1080x1920 frame. A
+    rotated product is not followed: the point is read on the unrotated picture."""
+    left, top, width, height = _fit(size, scale, offset)
+    return round(left + point[0] * width), round(top + point[1] * height)
+
+
 def _placed(product: Image.Image, scale: float, offset: tuple[float, float], rotate: float) -> Image.Image:
     """The product on a transparent frame-sized layer: fitted into the box, scaled, turned and moved."""
     product = product.convert("RGBA")
     if rotate:
         product = product.rotate(-rotate, resample=Image.Resampling.BICUBIC, expand=True)
-    fit = min(BOX_WIDTH / product.width, BOX_HEIGHT / product.height)
-    scale = max(MIN_SCALE, min(MAX_SCALE, scale))
-    size = (max(1, round(product.width * fit * scale)), max(1, round(product.height * fit * scale)))
-    product = product.resize(size, Image.Resampling.LANCZOS)
+    left, top, width, height = _fit(product.size, scale, offset)
+    product = product.resize((width, height), Image.Resampling.LANCZOS)
     layer = Image.new("RGBA", (FRAME_WIDTH, FRAME_HEIGHT), (0, 0, 0, 0))
-    left = round(CENTRE[0] + offset[0] - size[0] / 2)
-    top = round(CENTRE[1] + offset[1] - size[1] / 2)
     layer.paste(product, (left, top), product)
     return layer
 
@@ -157,4 +170,4 @@ def blobs(product: Image.Image, floor: float = 0.04) -> int:
     return sum(1 for size in sizes if size >= biggest * floor)
 
 
-__all__ = ["STUDIOS", "alpha_share", "background", "blobs", "studio_frame", "trimmed"]
+__all__ = ["STUDIOS", "point_on_frame", "alpha_share", "background", "blobs", "studio_frame", "trimmed"]

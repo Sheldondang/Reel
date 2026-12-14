@@ -250,3 +250,50 @@ def test_a_price_slam_scene_gets_its_sounds_and_a_motion_job(mcp_client, db, sto
     assert scene.visual["template"] == "price_slam" and scene.motion["pending"] and "1.890.000đ" in scene.motion["html"]
     assert {s.sound for s in db.scalars(select(SceneSound).where(SceneSound.scene_id == scene.id))} >= {"coin", "pop"}
     assert db.scalar(select(Job).where(Job.kind == "motion", Job.scene_id == scene.id)) is not None
+
+
+def test_hud_specs_markup_escapes_text_counts_numbers_and_keeps_boxes_on_screen():
+    from reels_api import motion, visual_templates
+
+    callouts = [
+        {"x": 300, "y": 700, "label": "Quạt <b>", "value": 120, "unit": "mm"},
+        {"x": 800, "y": 900, "label": "VRAM", "value": "16GB", "unit": None},
+    ]
+    html = visual_templates.hud_specs_html(callouts, True, 5.0)
+    assert motion.check_markup(html) == html.strip()
+    assert html == visual_templates.hud_specs_html(callouts, True, 5.0)
+    assert "&lt;b&gt;" in html and "<b>" not in html and ">16GB<" in html and "v: 120" in html
+    assert "r1" in html and "r1" not in visual_templates.hud_specs_html(callouts, False, 5.0)
+    assert visual_templates.hud_times(5.0, 2) == [1.1, 1.7]
+
+
+def test_hud_specs_needs_points_on_the_product_and_warns_without_sources(mcp_client, db, storage, monkeypatch):
+    _, _, tokens, _ = grant(mcp_client, db)
+    token = tokens["access_token"]
+    scene = second_scene(db, payload(make(db, mcp_client, token))["video_id"])
+    row = made_cutout(db, storage, monkeypatch)
+    call(
+        mcp_client,
+        token,
+        "set_scene_visual",
+        scene_id=scene.id,
+        visual={"kind": "cutout", "cutout": {"asset_id": row.id}},
+    )
+
+    def hud(callouts):
+        return call(
+            mcp_client,
+            token,
+            "set_scene_template",
+            scene_id=scene.id,
+            template="hud_specs",
+            params={"callouts": callouts},
+        )
+
+    assert hud([])["isError"] and hud([{"point": [2, 0.5], "label": "x", "value": 1}])["isError"]
+    assert hud([{"point": [0.5, 0.5], "label": "Quạt", "value": 120, "unit": "mm"}]).get("isError") is not True
+    db.expire_all()
+    scene = db.get(type(scene), scene.id)
+    assert scene.visual["template"] == "hud_specs" and scene.motion["pending"]
+    _, warnings = visual.issues(db, db.get(Video, scene.video_id), [scene])
+    assert [w for w in warnings if "hud_missing_source" in w.message]

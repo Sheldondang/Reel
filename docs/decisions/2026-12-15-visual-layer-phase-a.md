@@ -38,7 +38,14 @@ partly made here: the data, the six themes, the cut-out of a product picture and
   Setting the scene's `visual` again drops the template from `visual` but the clip stays until the scene gets a photo again.
   Needs the scene to have a done cut-out; a person must watch a sample MP4.
 
-**Not done (spec phases A-rest, B, C).** `hud_specs`, `preview_scene_frame`, the "text or logo stuck on the product" OCR warning, choosing one of
+- **`hud_specs`** (same tool) is made the same way: a scan line reveals the studio picture, two rings turn behind the product,
+  then every 0.6 s a callout's line grows from its `point` to its box (left and right in turn) and a numeric `value` counts up,
+  with `pop` per box. A `point` is `[x, y]` as 0 to 1 of the product picture (the spec's "điểm 2D đặt tay"; the web tool to
+  place points is not made, so a member or the assistant gives them), mapped onto the frame by `studio.point_on_frame` (a rotated
+  product is not followed). Text is HTML-escaped. Warnings `hud_missing_source` (no `source`) and `hud_too_many` (over 4); over
+  6 is refused. On the 3D model it will follow the model's anchors (phase B).
+
+**Not done (spec phases A-rest, B, C).** `preview_scene_frame`, the "text or logo stuck on the product" OCR warning, choosing one of
 several pieces, `visual_defaults` per series as a column, `visual` carried by `create_video_from_series`, the 3D library and its
 motions, `vs_arena`, `checklist_stamp`, `tier_board`. These need Remotion/three.js work and a person's check of the rendered
 sample. Still to verify: the worker image build with rembg, a real cut on Shopee pictures, and one sample MP4 watched by a person.

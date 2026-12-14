@@ -49,3 +49,13 @@ def test_trimmed_leaves_four_percent_and_the_checks_read_the_alpha():
     draw.rectangle([10, 10, 150, 190], fill=(9, 9, 9, 255))
     draw.rectangle([250, 10, 390, 190], fill=(9, 9, 9, 255))
     assert blobs(two) == 2
+
+
+def test_a_point_of_the_product_lands_where_the_product_is_drawn():
+    from reels_render.studio import point_on_frame
+
+    assert point_on_frame((600, 400), (0.5, 0.5)) == (540, 880)
+    left, top = point_on_frame((600, 400), (0, 0))
+    right, bottom = point_on_frame((600, 400), (1, 1))
+    assert (right - left, bottom - top) == (860, round(400 * 860 / 600))
+    assert point_on_frame((600, 400), (0.5, 0.5), 0.5, (100, 0)) == (640, 880)

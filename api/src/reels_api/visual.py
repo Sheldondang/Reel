@@ -12,7 +12,7 @@ from pathlib import Path
 from PIL import Image
 from sqlalchemy.orm import Session as DbSession
 
-from reels_render.studio import STUDIOS, studio_frame
+from reels_render.studio import STUDIOS, point_on_frame, studio_frame
 
 from . import visual_templates, visual_themes
 from .errors import ApiError
@@ -144,51 +144,85 @@ def draw(db: DbSession, video: Video, scene: Scene, folder: Path, storage: Direc
     return name
 
 
+def _callouts(raw: object, size: tuple[int, int], cut: dict) -> tuple[list[dict], list[dict]]:
+    """(callouts as the template draws them, the ones as stored) from the tool's `callouts`: each {point: [x, y] as 0-1 of
+    the product picture, label, value, unit?, source?}."""
+    if not isinstance(raw, list) or not raw:
+        raise invalid("hud_specs cần callouts: 2–4 mục {point, label, value, unit, source}")
+    if len(raw) > visual_templates.MAX_CALLOUTS + 2:
+        raise invalid(
+            f"Tối đa {visual_templates.MAX_CALLOUTS + 2} callout một cảnh (khuyên {visual_templates.MAX_CALLOUTS})"
+        )
+    drawn = []
+    for index, item in enumerate(raw, 1):
+        point = item.get("point") if isinstance(item, dict) else None
+        if not (
+            isinstance(point, list | tuple)
+            and len(point) == 2
+            and all(isinstance(v, int | float) and 0 <= v <= 1 for v in point)
+        ):
+            raise invalid(f"callout {index}: point phải là [x, y] từ 0 đến 1 trên ảnh sản phẩm")
+        if not str(item.get("label", "")).strip() or item.get("value") in (None, ""):
+            raise invalid(f"callout {index}: cần label và value")
+        x, y = point_on_frame(size, tuple(point), cut["scale"], tuple(cut["offset"]))
+        drawn.append({"x": x, "y": y, "label": item["label"], "value": item["value"], "unit": item.get("unit")})
+    return drawn, raw
+
+
 def set_template(db: DbSession, storage: DirectoryStorage, me, scene_id: int, template: str, params: dict) -> dict:
     """Lays an effect template over the scene's studio picture (visual_templates.py): made as a "Cảnh động" clip by the
-    motion job, with its sounds. `price_slam` takes `product_ref`, `price_deal`, `price_ref`, `badge`; what is left out
-    comes from the product (its price) or the scene's series card."""
+    motion job, with its sounds. `price_slam` takes `product_ref`, `price_deal`, `price_ref`, `badge` (what is left out
+    comes from the product's price or the scene's series card); `hud_specs` takes `callouts` and `rings`."""
     from . import motion, series_cards
     from .models import SceneSound
 
     if template not in visual_templates.TEMPLATES:
         raise invalid(f"template phải là một trong {', '.join(visual_templates.TEMPLATES)} (các mẫu khác chưa có)")
-    unknown = set(params) - {"product_ref", "price_deal", "price_ref", "badge"}
-    if unknown:
-        raise invalid(f"price_slam không có tham số {', '.join(sorted(unknown))}")
+    allowed = {"product_ref", "price_deal", "price_ref", "badge"} if template == "price_slam" else {"callouts", "rings"}
+    if unknown := set(params) - allowed:
+        raise invalid(f"{template} không có tham số {', '.join(sorted(unknown))}")
     badge = params.get("badge")
     if badge not in (None, "sale", "hot"):
         raise invalid("badge phải là sale, hot hoặc bỏ trống")
     video, scene = lock_scene_unlocked(db, scene_id)
     if not scene.visual or scene.visual.get("kind") != "cutout" or scene.video_key:
         raise invalid("Mẫu hiệu ứng cần cảnh có hình cutout (set_scene_visual) và chưa là clip")
-    ref = params.get("product_ref") or (scene.series_card or {}).get("product_ref")
-    product = db.get(AffiliateProduct, ref) if ref else product_of(db, video, scene)
-    deal = params.get("price_deal") or (product.price if product is not None else None)
-    if not deal or deal <= 0:
-        raise invalid("Thiếu giá deal (template_price_missing): truyền price_deal hoặc dùng sản phẩm có giá trong kho")
-    reference = params.get("price_ref")
-    percent = series_cards.percent_off(deal, reference)
     seconds = max(motion.MIN_SECONDS, min(motion.MAX_SECONDS, float(scene.seconds)))
-    markup = visual_templates.price_slam_html(deal, reference, percent, badge, seconds)
+    if template == "price_slam":
+        ref = params.get("product_ref") or (scene.series_card or {}).get("product_ref")
+        product = db.get(AffiliateProduct, ref) if ref else product_of(db, video, scene)
+        deal = params.get("price_deal") or (product.price if product is not None else None)
+        if not deal or deal <= 0:
+            raise invalid(
+                "Thiếu giá deal (template_price_missing): truyền price_deal hoặc dùng sản phẩm có giá trong kho"
+            )
+        reference = params.get("price_ref")
+        percent = series_cards.percent_off(deal, reference)
+        markup = visual_templates.price_slam_html(deal, reference, percent, badge, seconds)
+        stored = {"price_deal": deal, "price_ref": reference, "badge": badge, "product_ref": ref}
+        beeps = visual_templates.sound_times(seconds, bool(percent or badge))
+    else:
+        asset = db.get(Cutout, scene.visual["cutout"]["asset_id"])
+        if asset is None or asset.status != "done" or not asset.key or not storage.exists(asset.key):
+            raise invalid("Ảnh tách nền của cảnh chưa xong")
+        with Image.open(storage.path(asset.key)) as product_image:
+            size = product_image.size
+        drawn, raw = _callouts(params.get("callouts"), size, scene.visual["cutout"])
+        rings = bool(params.get("rings", True))
+        markup = visual_templates.hud_specs_html(drawn, rings, seconds)
+        stored = {"callouts": raw, "rings": rings}
+        beeps = [("pop", at) for at in visual_templates.hud_times(seconds, len(drawn))]
     image = studio_image(db, video, scene, storage)
     jpeg = io.BytesIO()
     image.save(jpeg, "JPEG", quality=92)
     card = dict(scene.series_card or {})
-    for sound_id in card.pop("slam_sounds", []):
+    for sound_id in card.pop("template_sounds", []):
         if (sound := db.get(SceneSound, sound_id)) is not None:
             db.delete(sound)
     scene.series_card = card
-    sounds = [
-        series_cards._sound(db, scene, name, at)
-        for name, at in visual_templates.sound_times(seconds, bool(percent or badge))
-    ]
-    series_cards._remember(scene, "slam", [], sounds)
-    scene.visual = {
-        **scene.visual,
-        "template": template,
-        "template_params": {"price_deal": deal, "price_ref": reference, "badge": badge, "product_ref": ref},
-    }
+    sounds = [series_cards._sound(db, scene, name, at) for name, at in beeps]
+    series_cards._remember(scene, "template", [], sounds)
+    scene.visual = {**scene.visual, "template": template, "template_params": stored}
     db.flush()
     return motion.request(db, storage, scene_id, markup, seconds, me, atlas=(jpeg.getvalue(), "jpg"))
 
@@ -228,6 +262,13 @@ def issues(db: DbSession, video: Video, scenes: list[Scene]) -> tuple[list[Issue
         warnings.extend(
             Issue(f"{item['message']} ({item['code']})", scene.id, "image") for item in asset.warnings or []
         )
+        for item in (scene.visual.get("template_params") or {}).get("callouts") or []:
+            if not item.get("source"):
+                warnings.append(
+                    Issue(f"Thông số “{item.get('label', '')}” chưa có nguồn (hud_missing_source)", scene.id, "image")
+                )
+        if len((scene.visual.get("template_params") or {}).get("callouts") or []) > visual_templates.MAX_CALLOUTS:
+            warnings.append(Issue("Quá 4 callout trong một cảnh (hud_too_many)", scene.id, "image"))
         product = product_of(db, video, scene)
         own = (scene.visual or {}).get("theme") or video.theme
         if product is not None and visual_themes.is_theme(product.color_theme) and own and own != product.color_theme:

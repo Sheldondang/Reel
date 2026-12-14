@@ -2,9 +2,11 @@
 
 A template is made as a "Cảnh động" (motion.py): HTML and GSAP that HyperFrames renders into the scene's clip, over the
 scene's studio picture. Every number is computed here from the data and every motion is a tween on the paused timeline
-`tl`, so a render is the same every time. Only `price_slam` exists so far."""
+`tl`, so a render is the same every time. `price_slam` and `hud_specs` exist so far."""
 
-TEMPLATES = ("price_slam",)
+import html as _html
+
+TEMPLATES = ("price_slam", "hud_specs")
 ACCENT = "#FFD60A"
 RED = "#FF2D55"
 # The spec's beats, in seconds on a scene of FULL_LENGTH or more; a shorter scene plays them all, scaled down.
@@ -105,3 +107,95 @@ def price_slam_html(deal: int, reference: int | None, percent: int | None, badge
 <script>
 {chr(10).join(script)}
 {shake}{glints}</script>"""
+
+
+CYAN = "#22E3FF"
+PINK = "#FF4FA3"
+MAX_CALLOUTS = 4
+BOX_W, BOX_H = 400, 120
+CALLOUT_GAP = 0.6  # seconds between two callouts
+
+
+def _esc(text: object, limit: int) -> str:
+    return _html.escape(str(text)[:limit], quote=True)
+
+
+def hud_scale(seconds: float, count: int) -> float:
+    return min(1.0, seconds / (1.1 + CALLOUT_GAP * count + 0.8))
+
+
+def hud_times(seconds: float, count: int) -> list[float]:
+    """When each callout's box line starts: 1.1 s in, then 0.6 s apart, squeezed to fit a short scene."""
+    f = hud_scale(seconds, count)
+    return [round((1.1 + i * CALLOUT_GAP) * f, 3) for i in range(count)]
+
+
+def hud_specs_html(callouts: list[dict], rings: bool, seconds: float) -> str:
+    """ "HUD thông số": a scan line reveals the picture, two rings turn behind the product, then each callout's line grows
+    from its point on the product to its box and the value counts up. `callouts` are {x, y (frame pixels), label, value,
+    unit}; a numeric `value` counts from 0, anything else is shown as typed. Boxes sit on the left and right in turn."""
+    f = hud_scale(seconds, len(callouts))
+    times = hud_times(seconds, len(callouts))
+    parts, script = [], ["const fmt = (v) => String(Math.round(v));"]
+    for i, item in enumerate(callouts):
+        left = i % 2 == 0
+        bx = 50 if left else 1080 - 50 - BOX_W
+        by = max(300, min(1500 - BOX_H, item["y"] - BOX_H // 2 + (-110 if i < 2 else 110)))
+        ex = bx + BOX_W if left else bx
+        ey = by + BOX_H // 2
+        t, dur = times[i], 0.4 * f
+        number = isinstance(item["value"], int | float) and not isinstance(item["value"], bool)
+        shown = "0" if number else _esc(item["value"], 20)
+        parts.append(
+            f'<line id="ln{i}" x1="{item["x"]}" y1="{item["y"]}" x2="{item["x"]}" y2="{item["y"]}" stroke="{CYAN}" stroke-width="4"/>'
+            f'<circle id="dot{i}" cx="{item["x"]}" cy="{item["y"]}" r="0" fill="{CYAN}"/>'
+        )
+        unit = (
+            f"<span style=\"font:700 30px 'Be Vietnam Pro';color:#fff\"> {_esc(item['unit'], 12)}</span>"
+            if item.get("unit")
+            else ""
+        )
+        parts.append(
+            f'<div id="box{i}" style="position:absolute;left:{bx}px;top:{by}px;width:{BOX_W}px;height:{BOX_H}px;opacity:0;'
+            f'background:#0E1020;border:3px solid {CYAN};border-radius:12px;padding:12px 18px;box-shadow:0 0 24px {CYAN}66">'
+            f"<div style=\"font:700 28px 'Be Vietnam Pro';color:#9FB3C8\">{_esc(item['label'], 40)}</div>"
+            f'<div style="margin-top:4px"><span id="val{i}" style="font:400 56px Bungee;color:#FFD60A">{shown}</span>{unit}</div></div>'
+        )
+        script.append(
+            f'tl.to("#dot{i}", {{attr: {{r: 12}}, duration: {0.15 * f:.3f}}}, {t:.3f});'
+            f'tl.to("#ln{i}", {{attr: {{x2: {ex}, y2: {ey}}}, duration: {dur:.3f}, ease: "power2.out"}}, {t:.3f});'
+            f'tl.to("#box{i}", {{opacity: 1, duration: {0.2 * f:.3f}}}, {t + dur:.3f});'
+        )
+        if number:
+            script.append(
+                f'const c{i} = {{v: 0}}; tl.to(c{i}, {{v: {item["value"]}, duration: {0.6 * f:.3f}, ease: "power2.out", '
+                f'onUpdate: () => {{ document.getElementById("val{i}").textContent = fmt(c{i}.v); }}}}, {t + dur:.3f});'
+            )
+    cx, cy = 540, 880
+    ring = (
+        f"""<svg style="position:absolute;left:0;top:0" width="1080" height="1920" viewBox="0 0 1080 1920">
+  <circle id="r1" cx="{cx}" cy="{cy}" r="470" fill="none" stroke="{CYAN}" stroke-width="4" stroke-dasharray="26 18" opacity="0"
+    style="transform-origin:{cx}px {cy}px"/>
+  <circle id="r2" cx="{cx}" cy="{cy}" r="420" fill="none" stroke="{PINK}" stroke-width="6" stroke-dasharray="240 600" opacity="0"
+    style="transform-origin:{cx}px {cy}px"/></svg>"""
+        if rings
+        else ""
+    )
+    if rings:
+        script.append(
+            f'tl.to("#r1", {{opacity: 0.9, duration: {0.3 * f:.3f}}}, {0.6 * f:.3f}); tl.to("#r2", {{opacity: 0.9, duration: {0.3 * f:.3f}}}, {0.6 * f:.3f});'
+            f'tl.to("#r1", {{rotation: 120, duration: {seconds:.3f}, ease: "none"}}, 0); tl.to("#r2", {{rotation: -200, duration: {seconds:.3f}, ease: "none"}}, 0);'
+        )
+    script.append(
+        f'tl.fromTo("#photo", {{clipPath: "inset(0 0 100% 0)"}}, {{clipPath: "inset(0 0 0% 0)", duration: {0.9 * f:.3f}, ease: "none"}}, 0);'
+        f'tl.fromTo("#scan", {{top: 0, opacity: 1}}, {{top: 1920, duration: {0.9 * f:.3f}, ease: "none"}}, 0); tl.set("#scan", {{opacity: 0}}, {0.9 * f:.3f});'
+    )
+    return f"""<div style="position:absolute;left:0;top:0;width:1080px;height:1920px;background:#0B0818"></div>
+<img id="photo" src="assets/photo.jpg" style="position:absolute;left:0;top:0;width:1080px;height:1920px" />
+<div id="scan" style="position:absolute;left:0;top:0;width:1080px;height:6px;background:{CYAN};box-shadow:0 0 30px 8px {CYAN}"></div>
+{ring}
+<svg style="position:absolute;left:0;top:0" width="1080" height="1920" viewBox="0 0 1080 1920">{"".join(p for p in parts if p.startswith("<line"))}</svg>
+{"".join(p for p in parts if p.startswith("<div"))}
+<script>
+{chr(10).join(script)}
+</script>"""

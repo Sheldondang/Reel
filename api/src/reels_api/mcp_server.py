@@ -2504,10 +2504,13 @@ def create_mcp(app: FastAPI) -> FastMCP | None:
     @tool("Gắn mẫu hiệu ứng cho cảnh", read=False)
     async def set_scene_template(
         scene_id: int,
-        template: Literal["price_slam"],
+        template: Literal["price_slam", "hud_specs"],
         params: Annotated[
             dict,
-            Field(description="price_slam: {product_ref?, price_deal?, price_ref?, badge?: 'sale' | 'hot'}"),
+            Field(
+                description="price_slam: {product_ref?, price_deal?, price_ref?, badge?: 'sale' | 'hot'}; "
+                "hud_specs: {callouts: [{point: [x, y] 0–1 trên ảnh sản phẩm, label, value, unit?, source?}] (2–4), rings?: true}"
+            ),
         ],
     ) -> dict:
         """Phủ mẫu hiệu ứng lên cảnh đã có hình cutout (set_scene_visual). price_slam "Đập giá": giá cũ hiện rồi
@@ -2515,7 +2518,10 @@ def create_mcp(app: FastAPI) -> FastMCP | None:
         vào, vệt sáng lướt qua giá; kèm âm coin và pop. Không có price_ref thì không có giá cũ, gạch, đếm và %.
         Giá deal mặc định lấy từ sản phẩm của cảnh. Dựng như "Cảnh động": job chạy nền 1–3 phút, đọc lại video để xem;
         cảnh thành clip dài bằng thời lượng cảnh (tối đa 10 giây). Mẫu chạy đủ nhịp khi cảnh từ 3,8 giây trở lên,
-        ngắn hơn thì nén nhịp. Các mẫu khác (hud_specs, vs_arena...) chưa có."""
+        ngắn hơn thì nén nhịp.
+        hud_specs "HUD thông số": tia quét hiện ảnh, 2 vòng HUD xoay, rồi mỗi callout cách 0,6 giây: đường chỉ vươn từ
+        điểm point trên sản phẩm ra hộp, số (value dạng số) đếm lên. Mỗi thông số kỹ thuật nên có source (link hãng),
+        thiếu thì cảnh báo hud_missing_source; quá 4 callout cảnh báo hud_too_many. Các mẫu khác (vs_arena...) chưa có."""
         return await run_in_threadpool(
             invoke,
             lambda db, me: changed(visual_layer.set_template(db, get_storage(), me, scene_id, template, params)),
