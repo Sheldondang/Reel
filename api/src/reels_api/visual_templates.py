@@ -302,6 +302,41 @@ tl.to(["#holo", "#lines", "#sweep"], {{opacity: 0, duration: {solid:.3f}}}, {hol
 </script>"""
 
 
+def stage_html(seconds: float, accent: str = CYAN) -> str:
+    """An animated neon backdrop shared by the templates that draw their own background: a deep gradient, a perspective
+    grid drifting toward the viewer, two slow glow orbs, rising sparks and a light band that sweeps down now and then.
+    Everything loops with the scene's length, so a long scene never freezes."""
+    sparks = "".join(
+        f'<i class="sp" style="position:absolute;left:{(i * 137) % 1040 + 20}px;top:{1960 + (i * 61) % 300}px;'
+        f"width:{4 + i % 3 * 2}px;height:{4 + i % 3 * 2}px;border-radius:50%;background:{accent};opacity:0;"
+        f'box-shadow:0 0 12px {accent}"></i>'
+        for i in range(18)
+    )
+    return f"""<div style="position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden;
+  background:radial-gradient(ellipse at 50% 18%,#241247 0%,#0B0818 62%,#05030D 100%)">
+  <div id="orb1" style="position:absolute;left:-260px;top:120px;width:760px;height:760px;border-radius:50%;
+    background:radial-gradient(circle,{accent}55 0%,transparent 68%)"></div>
+  <div id="orb2" style="position:absolute;left:600px;top:1180px;width:820px;height:820px;border-radius:50%;
+    background:radial-gradient(circle,{PINK}44 0%,transparent 68%)"></div>
+  <div id="grid" style="position:absolute;left:-540px;top:1000px;width:2160px;height:1700px;
+    background:repeating-linear-gradient({accent}33 0 2px,transparent 2px 90px),
+    repeating-linear-gradient(90deg,{accent}33 0 2px,transparent 2px 90px);
+    transform:perspective(700px) rotateX(68deg);transform-origin:50% 0;opacity:0.55"></div>
+  {sparks}
+  <div id="band" style="position:absolute;left:0;top:-300px;width:1080px;height:260px;
+    background:linear-gradient(180deg,transparent,{accent}22,transparent)"></div>
+  <div style="position:absolute;left:0;top:0;width:1080px;height:1920px;
+    background:radial-gradient(ellipse at 50% 50%,transparent 55%,#000000AA 100%)"></div>
+</div>
+<script>
+tl.to("#orb1", {{x: 160, y: 90, duration: {seconds:.3f}, ease: "sine.inOut"}}, 0);
+tl.to("#orb2", {{x: -200, y: -110, duration: {seconds:.3f}, ease: "sine.inOut"}}, 0);
+tl.fromTo("#grid", {{y: 0}}, {{y: 90, duration: {seconds:.3f}, ease: "none"}}, 0);
+tl.fromTo(".sp", {{y: 0, opacity: 0}}, {{y: -2300, opacity: 0.9, duration: {seconds:.3f}, ease: "none", stagger: {seconds / 24:.3f}}}, 0);
+tl.fromTo("#band", {{y: 0}}, {{y: 2300, duration: {min(seconds, 2.6):.3f}, ease: "power1.inOut", repeat: {max(0, int(seconds // 3))}, repeatDelay: 0.4}}, 0.2);
+</script>"""
+
+
 def tier_times(seconds: float, count: int) -> list[float]:
     f = min(1.0, seconds / (0.5 + 0.5 * count + 0.6))
     return [round((0.5 + 0.5 * i) * f, 3) for i in range(count)]
@@ -313,42 +348,61 @@ def tier_board_html(items: list[dict], title: str | None, seconds: float) -> str
     f = min(1.0, seconds / (0.5 + 0.5 * len(items) + 0.6))
     times = tier_times(seconds, len(items))
     rows, chips, script, filled = [], [], [], dict.fromkeys(TIERS, 0)
+    top0, pitch, height = 470, 218, 192
     for r, tier in enumerate(TIERS):
-        top = 360 + r * 175
+        top = top0 + r * pitch
+        color = TIER_COLORS[tier]
         rows.append(
-            f'<div style="position:absolute;left:60px;top:{top}px;width:160px;height:150px;background:{TIER_COLORS[tier]};'
-            f'border-radius:14px 0 0 14px;text-align:center;line-height:150px;font:400 96px Bungee;color:#111">{tier}</div>'
-            f'<div style="position:absolute;left:220px;top:{top}px;width:800px;height:150px;background:#14172B;border-radius:0 14px 14px 0"></div>'
+            f'<div id="row{r}" style="position:absolute;left:50px;top:{top}px;width:980px;height:{height}px;opacity:0">'
+            f'<div style="position:absolute;left:0;top:0;width:190px;height:{height}px;background:{color};border-radius:20px 0 0 20px;'
+            f'text-align:center;line-height:{height}px;font:400 120px Bungee;color:#111;box-shadow:0 0 34px {color}99"></div>'
+            f'<div style="position:absolute;left:0;top:0;width:190px;height:{height}px;text-align:center;line-height:{height}px;'
+            f'font:400 120px Bungee;color:#111">{tier}</div>'
+            f'<div style="position:absolute;left:190px;top:0;width:790px;height:{height}px;background:linear-gradient(90deg,#1B2040,#12162E);'
+            f'border:3px solid {color}66;border-left:0;border-radius:0 20px 20px 0"></div></div>'
+        )
+        script.append(
+            f'tl.fromTo("#row{r}", {{x: -180, opacity: 0}}, {{x: 0, opacity: 1, duration: {0.35 * f:.3f}, ease: "power3.out"}}, {0.08 * r * f:.3f});'
         )
     for i, item in enumerate(items):
         tier = item["tier"]
         slot = filled[tier]
         filled[tier] += 1
-        left, top = 236 + slot * 196, 360 + TIERS.index(tier) * 175 + 38
+        left, top = 256 + slot * 188, top0 + TIERS.index(tier) * pitch + 26
+        color = TIER_COLORS[tier]
         chips.append(
-            f'<div id="chip{i}" style="position:absolute;left:{left}px;top:{top}px;width:184px;height:74px;border-radius:12px;'
-            f"background:#fff;color:#111;{FONT_UI};font-weight:800;font-size:25px;line-height:28px;text-align:center;"
-            f'display:flex;align-items:center;justify-content:center;padding:4px 8px;overflow:hidden;border-bottom:6px solid {TIER_COLORS[tier]};opacity:0">'
+            f'<div id="chip{i}" style="position:absolute;left:{left}px;top:{top}px;width:176px;height:140px;border-radius:16px;'
+            f"background:#fff;color:#111;{FONT_UI};font-weight:800;font-size:28px;line-height:32px;text-align:center;"
+            f"display:flex;align-items:center;justify-content:center;padding:6px 10px;overflow:hidden;"
+            f'border-bottom:10px solid {color};box-shadow:0 10px 26px #000A,0 0 24px {color}99;opacity:0">'
             f"{_esc(item['name'], 28)}"
             + (
-                f'<span id="gl{i}" style="position:absolute;top:0;left:0;width:50px;height:100%;transform:skewX(-20deg) translateX(-200px);'
-                f'background:linear-gradient(90deg,transparent,rgba(255,215,10,0.8),transparent)"></span>'
+                f'<span id="gl{i}" style="position:absolute;top:0;left:0;width:60px;height:100%;transform:skewX(-20deg) translateX(-200px);'
+                f'background:linear-gradient(90deg,transparent,rgba(255,215,10,0.85),transparent)"></span>'
                 if tier == "S"
                 else ""
             )
             + "</div>"
         )
         script.append(
-            f'tl.fromTo("#chip{i}", {{y: {1900 - top}, opacity: 1}}, {{y: 0, duration: {0.5 * f:.3f}, ease: "back.out(1.4)"}}, {times[i]:.3f});'
+            f'tl.fromTo("#chip{i}", {{y: {1900 - top}, opacity: 1, rotation: -8, scale: 1.25}}, '
+            f'{{y: 0, rotation: 0, scale: 1, duration: {0.55 * f:.3f}, ease: "back.out(1.6)"}}, {times[i]:.3f});'
+        )
+        script.append(
+            f'tl.fromTo("#chip{i}", {{filter: "brightness(2.2)"}}, {{filter: "brightness(1)", duration: {0.35 * f:.3f}}}, {times[i] + 0.45 * f:.3f});'
         )
         if tier == "S":
             script.append(_glint(f"#gl{i}", times[i] + 0.55 * f, seconds))
+    size = max(46, min(92, int(1000 / max(len(title or ""), 1) * 1.75)))
     heading = (
-        f'<div style="position:absolute;left:0;width:1080px;top:230px;text-align:center;font:400 84px Bungee;color:{ACCENT};text-shadow:0 6px 0 #000">{_esc(title, 22)}</div>'
+        f'<div id="ttl" style="position:absolute;left:40px;width:1000px;top:250px;height:180px;display:flex;align-items:center;'
+        f"justify-content:center;text-align:center;font:400 {size}px/1.05 Bungee;color:{ACCENT};"
+        f'text-shadow:0 6px 0 #000,0 0 36px {ACCENT}88;opacity:0">{_esc(title, 40)}</div>'
+        f'<script>tl.fromTo("#ttl", {{scale: 1.5, opacity: 0}}, {{scale: 1, opacity: 1, duration: 0.45, ease: "back.out(1.7)"}}, 0);</script>'
         if title
         else ""
     )
-    return f"""<div style="position:absolute;left:0;top:0;width:1080px;height:1920px;background:#0B0818"></div>
+    return f"""{stage_html(seconds, PINK)}
 {heading}{"".join(rows)}{"".join(chips)}
 <script>
 {chr(10).join(script)}

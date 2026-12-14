@@ -509,3 +509,21 @@ def test_tiktok_caption_drops_lines_naming_facebook():
     out = hashtags.tiktok_caption(caption, None)
     assert "Build 15 triệu" in out
     assert "fanpage" not in out.lower() and "facebook" not in out.lower()
+
+
+def test_tier_boards_stand_up_scene_by_scene():
+    from types import SimpleNamespace as S
+
+    from reels_api import series_look
+
+    scenes = [
+        S(id=1, series_card=None),
+        S(id=2, series_card={"tier_item": {"name": "A", "tier": "S"}}),
+        S(id=3, series_card={"tier_item": {"name": "B", "tier": "C"}}),
+        S(id=4, series_card={"tier_item": {"name": "A", "tier": "B"}}),
+        S(id=5, series_card={"board": True}),
+    ]
+    boards = series_look.tier_boards(scenes)
+    assert 1 not in boards
+    assert [i["name"] for i in boards[3]] == ["A", "B"]
+    assert {i["name"]: i["tier"] for i in boards[5]} == {"A": "B", "B": "C"}

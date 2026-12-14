@@ -69,6 +69,7 @@ from . import (
     script_text,
     series,
     series_cards,
+    series_look,
     series_questions,
     shuffle,
     slot_comments,
@@ -2573,6 +2574,19 @@ def create_mcp(app: FastAPI) -> FastMCP | None:
         def operation(db, me):
             made = visual_layer.role_transitions(db, video_id)
             return {**changed(videos._saved(db, made["video"])), "transitions_set": made["set"]}
+
+        return await run_in_threadpool(invoke, operation, write=True)
+
+    @tool("Gắn hiệu ứng động cho video series", read=False)
+    async def apply_series_look(video_id: int) -> dict:
+        """Cho video so sánh hoặc Tier list hiệu ứng động có sẵn: mỗi hiệp so sánh thành "Đấu trường VS" (vs_arena), mỗi
+        cảnh Tier list thành bảng xếp hạng thả rơi (tier_board) với các món đã đặt tới cảnh đó, kèm chuyển cảnh mặc định
+        theo vai trò. Mỗi cảnh là một job dựng 1–3 phút; cảnh đã có mẫu thì giữ nguyên. Cảnh thiếu ảnh nửa trái/phải
+        được báo trong skipped; mẫu cần ảnh tách nền (price_slam, checklist_stamp) thì gắn riêng bằng set_scene_template."""
+
+        def operation(db, me):
+            made = series_look.apply(db, get_storage(), me, video_id)
+            return {**changed(videos._saved(db, videos.lock_video(db, video_id))), **made}
 
         return await run_in_threadpool(invoke, operation, write=True)
 
