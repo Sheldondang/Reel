@@ -500,3 +500,12 @@ class _Same:
 
     def __exit__(self, *exc):
         return False
+
+
+def test_tiktok_caption_drops_lines_naming_facebook():
+    from reels_api import hashtags
+
+    caption = "Build 15 triệu chơi mượt\nTheo dõi fanpage để xem tập mới\nBình luận trên Facebook nhé"
+    out = hashtags.tiktok_caption(caption, None)
+    assert "Build 15 triệu" in out
+    assert "fanpage" not in out.lower() and "facebook" not in out.lower()

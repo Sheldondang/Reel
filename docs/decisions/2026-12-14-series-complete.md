@@ -19,12 +19,13 @@ Date: 2026-12-14. Follows [series-catalog](2026-12-14-series-catalog.md) and [se
   caption template, hashtags and weekdays, and promote harvested questions.
 - **Deal suggestions.** `suggest_deal_items` ranks approved Shopee products by discount against `reference_price`,
   then commission.
+- **TikTok caption** drops lines naming Facebook or the fanpage.
 - **New check:** `guess_price_spoken` warns when a price is spoken in a guess-the-price episode.
 
 ## Not done (needs a person or another change)
 
 - Tier board fly-in animation, product cut-out and the 0.3 s price-card slide-up: render-core change, needs a person
   to watch the render.
-- TikTok caption variant without the platform name.
+
 - `parts_compatible` / `upgrades_compatible` checks: need slot data from DB items, not names.
 - Shared script-writing skill: lives outside the repo.

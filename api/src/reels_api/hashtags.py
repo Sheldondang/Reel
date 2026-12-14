@@ -63,10 +63,15 @@ def strip_trailing_tags(text: str) -> str:
         stripped = stripped[: match.start()].rstrip()
 
 
+# A caption line that names Facebook ("Theo dõi fanpage...") means nothing on TikTok.
+_OTHER_PLATFORM = re.compile(r"facebook|fanpage|fan page", re.IGNORECASE)
+
+
 def tiktok_caption(caption: str, topic_name: str | None) -> str:
     """The caption to copy or send to TikTok: the caption text without its trailing Facebook hashtags, then the
     topic group's TikTok set. The video's own hashtag field is never used here: it holds the Facebook set."""
-    return post_text(strip_trailing_tags(caption), TIKTOK_HASHTAGS.get(topic_name or "", []))
+    lines = [line for line in strip_trailing_tags(caption).splitlines() if not _OTHER_PLATFORM.search(line)]
+    return post_text("\n".join(lines).strip(), TIKTOK_HASHTAGS.get(topic_name or "", []))
 
 
 # YouTube's limit for the whole tags field (`videos.insert`): the tags, a comma between each, and two more characters
