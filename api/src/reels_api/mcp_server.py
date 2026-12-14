@@ -2596,7 +2596,7 @@ def create_mcp(app: FastAPI) -> FastMCP | None:
     async def apply_series_look(video_id: int) -> dict:
         """Cho video so sánh hoặc Tier list hiệu ứng động có sẵn: mỗi hiệp so sánh thành "Đấu trường VS" (vs_arena), mỗi
         cảnh Tier list thành bảng xếp hạng thả rơi (tier_board) với các món đã đặt tới cảnh đó, kèm chuyển cảnh mặc định
-        theo vai trò. Mỗi cảnh là một job dựng 1–3 phút; cảnh đã có mẫu thì giữ nguyên. Cảnh thiếu ảnh nửa trái/phải
+        theo vai trò. Mỗi cảnh là một job dựng 1–3 phút và một video chỉ chạy một job một lúc, nên lệnh này đặt cảnh đầu tiên và mỗi job xong thì tự đặt cảnh kế (đọc lại video để xem tiến độ); cảnh đã có mẫu thì giữ nguyên. Cảnh thiếu ảnh nửa trái/phải
         được báo trong skipped; mẫu cần ảnh tách nền (price_slam, checklist_stamp) thì gắn riêng bằng set_scene_template."""
 
         def operation(db, me):

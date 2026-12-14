@@ -9,6 +9,7 @@ that already has a template, so a member's choice stays. Decision: docs/decision
 from sqlalchemy.orm import Session as DbSession
 
 from . import visual, visual_templates
+from .errors import ApiError
 from .models import Scene
 from .videos import split_scenes
 
@@ -123,13 +124,10 @@ def single_of(video, content: list[Scene]) -> dict[int, tuple[str, dict]]:
     return {}
 
 
-def apply(db: DbSession, storage, me, video_id: int) -> dict:
-    from .videos import lock_video
-
-    video = lock_video(db, video_id)
-    _, scenes = split_scenes(db, video)
-    done: list[dict] = []
-    skipped: list[dict] = []
+def pending(db: DbSession, video) -> list[tuple[Scene, str, dict]]:
+    """(scene, template, params) of every scene the video's data asks a template for that has none yet, in scene order."""
+    title_scene, scenes = split_scenes(db, video)
+    title = " ".join(((title_scene.text if title_scene else "") or video.topic or "").split())
     boards = tier_boards(scenes) if video.series_code == "tier_list" else {}
     content = [scene for scene in scenes if not scene.is_title]
     wanted: dict[int, tuple[str, dict]] = {}
@@ -145,10 +143,11 @@ def apply(db: DbSession, storage, me, video_id: int) -> dict:
         rows, total, budget = listed
         wanted[content[-1].id] = (
             "parts_table",
-            {"items": rows, "title": (video.title or "")[:40], "total": total, "budget": budget},
+            {"items": rows, "title": title[:40], "total": total, "budget": budget},
         )
+    found = []
     for scene in scenes:
-        if (scene.visual or {}).get("template"):
+        if (scene.visual or {}).get("template") or (scene.motion or {}).get("pending"):
             continue
         if scene.id in wanted:
             template, params = wanted[scene.id]
@@ -163,17 +162,76 @@ def apply(db: DbSession, storage, me, video_id: int) -> dict:
             if card.get("badge") in ("sale", "hot"):
                 params["badge"] = card["badge"]
         elif scene.id in boards:
-            template, params = "tier_board", {"items": boards[scene.id], "title": (video.title or "")[:40] or None}
+            template, params = "tier_board", {"items": boards[scene.id], "title": title[:40] or None}
         else:
+            continue
+        found.append((scene, template, params))
+    return found
+
+
+LOOK = "look"  # video.options key: the moving look is being laid, one template per finished job (a video runs one job at a time)
+
+
+def step(db: DbSession, storage, me, video) -> dict:
+    """Lays the next template (one motion job) and returns what was queued; with nothing left the mark is cleared. A
+    scene that cannot take its template (no photo yet) is reported once and left, so the chain never stops on it."""
+    skipped: list[dict] = []
+    for scene, template, params in pending(db, video):
+        if scene.id in set((video.options or {}).get("look_skipped") or []):
             continue
         try:
             if template == "price_slam":
                 _drop_still_card(db, scene)
             visual.set_template(db, storage, me, scene.id, template, params)
-            done.append({"scene_id": scene.id, "template": template})
-        except Exception as error:  # a scene without its photo yet: report it, keep going with the others
-            skipped.append(
-                {"scene_id": scene.id, "template": template, "reason": getattr(error, "message", str(error))}
-            )
+            return {"queued": {"scene_id": scene.id, "template": template}, "skipped": skipped}
+        except ApiError as error:
+            skipped.append({"scene_id": scene.id, "template": template, "reason": error.message})
+            options = dict(video.options or {})
+            options["look_skipped"] = [*(options.get("look_skipped") or []), scene.id]
+            video.options = options
+    options = dict(video.options or {})
+    options.pop(LOOK, None)
+    options.pop("look_skipped", None)
+    video.options = options
+    return {"queued": None, "skipped": skipped}
+
+
+def apply(db: DbSession, storage, me, video_id: int) -> dict:
+    """Marks the video for the moving look, lays the transitions by role and queues the first template; each finished motion
+    job queues the next (`after_motion`)."""
+    from .videos import lock_video
+
+    video = lock_video(db, video_id)
     transitions = visual.role_transitions(db, video_id)["set"]
-    return {"templates": done, "skipped": skipped, "transitions_set": transitions}
+    options = dict(video.options or {})
+    options[LOOK] = True
+    options.pop("look_skipped", None)
+    video.options = options
+    total = len(pending(db, video))
+    first = step(db, storage, me, video)
+    return {"templates_total": total, "transitions_set": transitions, **first}
+
+
+def after_motion(db: DbSession, job, storage) -> None:
+    """Called when a motion job finished well: queues the next template of a video marked for the moving look. Never
+    raises (a job a member queued meanwhile wins and the chain waits for the next `apply_series_look`)."""
+    import logging
+    from types import SimpleNamespace
+
+    from sqlalchemy.exc import IntegrityError
+
+    from .models import Video
+
+    if job.kind != "motion" or job.video_id is None:
+        return
+    try:
+        video = db.get(Video, job.video_id, populate_existing=True)
+        if video is None or not (video.options or {}).get(LOOK):
+            return
+        step(db, storage, SimpleNamespace(user_id=job.created_by_id), video)
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+    except Exception:
+        db.rollback()
+        logging.getLogger(__name__).exception("Video %s: the moving look chain failed", job.video_id)

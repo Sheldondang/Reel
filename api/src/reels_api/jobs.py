@@ -63,6 +63,7 @@ from . import (
     sansale_render,
     sansale_voice,
     script_split,
+    series_look,
     service_usage,
     slot_comments,
     source_keys,
@@ -295,6 +296,8 @@ def run_job(
             _queue_photos(db, job)
         if job.kind in ("voice", "motion"):
             buildpc_jobs.after_job(db, job, storage)
+        if job.kind == "motion":
+            series_look.after_motion(db, job, storage)
 
 
 def _has_script(db: DbSession, job: Job) -> bool:
