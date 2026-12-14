@@ -76,8 +76,8 @@ def test_faction_uses_the_teams_for_labels_and_the_value_format_keeps_none():
 def test_the_scene_texts_follow_the_data():
     info = compare.check_compare(data(winners=("a", "b", "tie")))
     assert compare.title_text(info) == "B760M\nVS B650M\nCHỌN CON NÀO?"
-    assert compare.scene_text(info, "vs_split", "price") == "HIỆP 0\nA *1* · B 2"
-    assert compare.scene_text(info, "vs_split", "r2") == "HIỆP 2\nA 1 · B 2"
+    assert compare.scene_text(info, "vs_split", "price") == "HIỆP 0\nA *1* B 2"
+    assert compare.scene_text(info, "vs_split", "r2") == "HIỆP 2\nA 1 B 2"
     assert compare.scene_text(info, "vs_verdict", None) == "GAME NHIỀU → *A*\nTIẾT KIỆM → *B*"
     assert compare.scene_text(info, "vs_split", "none") is None and compare.scene_text(info, None, None) is None
 
@@ -175,7 +175,7 @@ def test_the_assistant_makes_a_compare_video(mcp_client, db):  # noqa: F811
         "vs_verdict",
     ]
     assert rows[0].text == "B760M\nVS B650M\nCHỌN CON NÀO?" and rows[0].keywords_b == ["main asus"]
-    assert rows[3].text == "HIỆP 0\nA *1* · B 2" and rows[6].text.startswith("GAME NHIỀU → *A*")
+    assert rows[3].text == "HIỆP 0\nA *1* B 2" and rows[6].text.startswith("GAME NHIỀU → *A*")
     assert (rows[1].side, rows[2].side) == ("a", "b")
     video = db.get(Video, made["id"])
     assert video.options["text_font"] == "bungee" and video.options["scene_text_layout"] == "two_tier"
@@ -206,8 +206,8 @@ def test_changing_the_data_rewrites_generated_text_but_keeps_what_a_member_typed
     assert not done.get("isError"), done
     rows = scenes_of(db, video_id)
     assert rows[0].text == "B760M\nVS B650\nCHỌN CON NÀO?"
-    assert rows[3].text == "HIỆP 0\nA *1* · B 2" and rows[4].text == "TÔI TỰ VIẾT"
-    assert rows[5].text == "HIỆP 2\nA 1 · B 2"
+    assert rows[3].text == "HIỆP 0\nA *1* B 2" and rows[4].text == "TÔI TỰ VIẾT"
+    assert rows[5].text == "HIỆP 2\nA 1 B 2"
 
 
 def test_swapping_a_and_b_flips_the_data_the_winners_and_the_photos(mcp_client, db):  # noqa: F811
@@ -290,3 +290,26 @@ def test_the_page_makes_a_compare_video_with_the_library_music_and_takes_photo_b
         == 409
     )
     assert title.layout == "vs_title"
+
+
+def test_latin_words_are_the_foreign_ones_only():
+    assert compare.latin_words("Cặp này gánh nổi không, anh em nghìn đồng") == []
+    assert compare.latin_words("mua Intel đi") == ["Intel"]
+    assert set(compare.latin_words("RTX 5070 chơi game i5 12400F")) >= {"RTX", "game", "i5", "12400F"}
+
+
+def test_generated_round_and_verdict_text_fits_the_two_tier_layout():
+    from reels_api.compare import _compact_unit
+    from reels_render.markup import parse_scene_text
+    from reels_render.tiers import parse_scene, scene_problems
+
+    info = compare.check_compare(
+        data(
+            winners=("a", "b"),
+            verdict=[{"need": "chơi game nhiều giờ liền", "pick": "a"}, {"need": "tiết kiệm điện năng", "pick": "b"}],
+        )
+    )
+    info["criteria"][0].update({"a": "1", "b": "1,5", "unit": " triệu"})
+    for text in (compare.scene_text(info, "vs_split", "price"), compare.scene_text(info, "vs_verdict", None)):
+        assert scene_problems(parse_scene(parse_scene_text(text))) == [], text
+    assert _compact_unit("1,5 triệu") == "1,5TR" and _compact_unit("650 nghìn") == "650K"

@@ -7,10 +7,12 @@ from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.orm import Session as DbSession
 
-from . import series, series_questions
+from . import routes_videos, script_text, series, series_questions
 from .db import get_db
+from .errors import ApiError
 from .models import KnowledgeTopic, Session
 from .sessions import current_member
+from .storage import DirectoryStorage, get_storage
 
 router = APIRouter(prefix="/api/series")
 
@@ -105,3 +107,49 @@ def promote(
     question, idea = series_questions.promote(db, me, question_id, body.knowledge_topic_id, body.day)
     db.commit()
     return {"question": series_questions.payload(question), "idea": idea}
+
+
+class NewSeriesVideoBody(BaseModel):
+    knowledge_topic_id: int | None = None
+    series_data: dict
+    script: str
+    source_note: str = ""
+
+
+@router.get("/{code}")
+def get_series(code: str, me: Session = Depends(current_member), db: DbSession = Depends(get_db)) -> dict:
+    """One series whole (frame, data schema, writing guide) for the "Tạo video" form, with the groups to pick from."""
+    if code in series.EXTERNAL:
+        raise ApiError(404, "series_not_found", "Loại video này tạo ở màn hình riêng")
+    return {
+        **series.full(db, code),
+        "topics": [{"id": t.id, "name": t.name} for t in db.scalars(select(KnowledgeTopic))],
+    }
+
+
+@router.post("/{code}/videos", status_code=201)
+def create_series_video(
+    code: str,
+    body: NewSeriesVideoBody,
+    me: Session = Depends(current_member),
+    db: DbSession = Depends(get_db),
+    storage: DirectoryStorage = Depends(get_storage),
+) -> dict:
+    """A new video of the series from its data and a "Tự viết" script (the first block is the title), as MCP's
+    `create_video_from_series` makes it; the data is checked first, so a wrong one makes nothing."""
+    row = series.row_of(db, code)
+    group = db.get(KnowledgeTopic, body.knowledge_topic_id or row.knowledge_topic_id or 0)
+    if group is None:
+        raise ApiError(422, "invalid_value", "Hãy chọn nhóm chủ đề")
+    blocks = script_text.parse_script(script_text.normalise(body.script).strip())
+    if not blocks:
+        raise ApiError(
+            422, "invalid_value", "Hãy nhập kịch bản: khối đầu là tiêu đề, mỗi cảnh cách nhau một dòng trống"
+        )
+    title, content = blocks[0], blocks[1:]
+    if problem := script_text.too_many(len(content)):
+        raise ApiError(422, "invalid_value", problem)
+    video, warnings = series.make(
+        db, storage, me, row, group, body.series_data, (title, content), None, body.source_note, "", ""
+    )
+    return {**routes_videos._saved(db, video), "episode_no": video.episode_no, "series_warnings": warnings}

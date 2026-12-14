@@ -107,6 +107,27 @@ def create_compare_video(
     return _saved(db, video)
 
 
+class SimpleCompareBody(BaseModel):
+    knowledge_topic_id: int
+    compare: dict
+    keywords_a: list[str] = []
+    keywords_b: list[str] = []
+
+
+@router.post("/compare-videos/simple", status_code=201)
+def create_simple_compare_video(
+    body: SimpleCompareBody, me: Session = Depends(current_member), db: DbSession = Depends(get_db)
+) -> dict:
+    """A "So sánh" video from the two products and the rounds alone (the "Tạo video" form): its scenes are written from the
+    data, the photos' keywords from the two lists."""
+    group = db.get(KnowledgeTopic, body.knowledge_topic_id)
+    if group is None:
+        raise compare_ops.invalid("Hãy chọn nhóm chủ đề")
+    title, scenes = compare_ops.scaffold(body.compare, body.keywords_a, body.keywords_b)
+    video, _, _ = compare_ops.make(db, me, group, body.compare, title, scenes)
+    return _saved(db, video)
+
+
 class ImageBLinkBody(BaseModel):
     url: str
 

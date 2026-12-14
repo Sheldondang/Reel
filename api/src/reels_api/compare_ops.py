@@ -177,6 +177,25 @@ def set_image_b(db: DbSession, storage: DirectoryStorage, scene: Scene, data: by
     storage.delete(old)
 
 
+def scaffold(raw: object, keywords_a: list[str], keywords_b: list[str]) -> tuple[dict, list[dict]]:
+    """The title and the content scenes of a plain comparison written from its data alone: the two products one after the
+    other, one scene per round, the verdict and the survey. What each shows is written from the data (compare.scene_text)."""
+    data = checked(raw)
+    short_a, short_b = data["product_a"]["short"], data["product_b"]["short"]
+    title = {"keywords": keywords_a, "keywords_b": keywords_b}
+    scenes = [
+        {"text": f"{short_a}\nCON ĐẦU", "side": "a", "keywords": keywords_a},
+        {"text": f"{short_b}\nCON HAI", "side": "b", "keywords": keywords_b},
+        *(
+            {"criterion_key": item["key"], "keywords": keywords_a, "keywords_b": keywords_b}
+            for item in data["criteria"]
+        ),
+        {"layout": "vs_verdict", "keywords": keywords_a},
+        {"text": data.get("survey") or "ANH EM CHỌN *A* HAY B?", "keywords": keywords_a},
+    ]
+    return title, scenes
+
+
 def make(
     db: DbSession,
     me,

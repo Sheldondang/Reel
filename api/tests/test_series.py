@@ -611,3 +611,44 @@ def test_every_template_with_parameters_is_an_allowed_template_and_the_tool_offe
     source = inspect.getsource(mcp_server)
     for name in visual_templates.TEMPLATES:
         assert f'"{name}"' in source, name
+
+
+def test_the_series_form_makes_a_video_from_data_and_a_script(member, db):
+    client = member
+    topic = first_topic(db).id
+    got = client.get("/api/series/giai_dap").json()
+    assert "question" in got["data_schema"]["properties"] and got["topics"]
+    assert client.get("/api/series/review").status_code == 404
+    script = (
+        "I5 12400F / GÁNH NỔI 5070?\nĐọc: Cặp này gánh nổi không.\n\n"
+        "1080P\nKÉO CHÂN\nĐọc: Ở một nghìn tám mươi p thì cpu kéo chân.\n\n"
+        "ANH EM MUỐN GÌ?\nĐọc: Anh em muốn mình giải đáp gì ở tập tiếp theo? Bình luận nhé."
+    )
+    done = client.post(
+        "/api/series/giai_dap/videos", json={"knowledge_topic_id": topic, "series_data": QUESTION, "script": script}
+    )
+    assert done.status_code == 201, done.text
+    made = done.json()
+    assert made["episode_no"] == 1 and made["series_code"] == "giai_dap"
+    wrong = client.post(
+        "/api/series/giai_dap/videos", json={"knowledge_topic_id": topic, "series_data": {"x": 1}, "script": script}
+    )
+    assert wrong.status_code in (400, 422)
+    assert client.post("/api/series/giai_dap/videos", json={"series_data": QUESTION, "script": " "}).status_code == 422
+
+
+def test_the_compare_form_writes_its_scenes_from_the_data(member, db):
+    from test_compare import data
+
+    client = member
+    body = {
+        "knowledge_topic_id": first_topic(db).id,
+        "compare": data(winners=("a", "b", "tie")),
+        "keywords_a": ["b760m"],
+        "keywords_b": ["b650m"],
+    }
+    done = client.post("/api/compare-videos/simple", json=body)
+    assert done.status_code == 201, done.text
+    video = db.get(Video, done.json()["id"])
+    layouts = [s.layout for s in db.scalars(select(Scene).where(Scene.video_id == video.id).order_by(Scene.position))]
+    assert layouts.count("vs_split") == 3 and "vs_verdict" in layouts and video.compare["criteria"]

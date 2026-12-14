@@ -16,7 +16,28 @@ WINNERS = ("a", "b", "tie")
 SIDES = ("a", "b")
 GROUP_PC_SHOPEE = 14  # the knowledge topic the spec is written for; the preset applies to any group the caller picks
 MAX_ROUNDS = 8
-_LATIN = re.compile(r"[A-Za-z]{2,}")
+_ASCII_WORD = re.compile(r"[A-Za-z0-9]+")
+# A Vietnamese syllable written without marks (onset, vowels, final), so "nghin" and "anh" are not foreign words while
+# "Intel", "RTX" and "game" are.
+_SYLLABLE = re.compile(
+    r"(?:ngh|ng|nh|gh|ch|kh|ph|th|tr|gi|qu|[bcdghklmnpqrstvx])?[aeiouy]{1,3}(?:ng|nh|ch|c|m|n|p|t)?", re.I
+)
+
+
+def latin_words(text: str) -> list[str]:
+    """The words of `text` a voice would not read right: written in plain letters and digits only (a word with a
+    Vietnamese mark is Vietnamese) and not a Vietnamese syllable."""
+    found = []
+    for match in _ASCII_WORD.finditer(text):
+        word = match.group(0)
+        before, after = text[match.start() - 1 : match.start()], text[match.end() : match.end() + 1]
+        if (before and before.isalpha()) or (after and after.isalpha()):
+            continue  # part of a word with a Vietnamese mark
+        if len(word) >= 2 and not word.isdigit() and not _SYLLABLE.fullmatch(word):
+            found.append(word)
+    return found
+
+
 MARKERS = {"value": "CHỌN CON NÀO?", "faction": "ĐỘI NÀO?"}
 SURVEYS = {
     "value": "Anh em sẽ chọn con nào, bình luận A hoặc B cho mình nhé, ai biết sốp nào bán rẻ hơn thì để lại luôn.",
@@ -244,19 +265,39 @@ def title_text(compare: dict) -> str:
     return f"{a}\nVS {b}\n{MARKERS[compare['format']]}"
 
 
+def _compact_unit(value: str) -> str:
+    """ "1,5 triệu" → "1,5TR", "650 nghìn" → "650K": the value and its unit as one word, so a round's second line stays
+    within the four words of the two-tier layout."""
+    text = value.replace(" triệu", "TR").replace(" nghìn", "K")
+    return text.replace(" ", "").upper() if text != value else value.replace(" ", "")
+
+
 def split_text(compare: dict, item: dict) -> str:
-    """A round's scene: its label, then `A 4 · B 2` with the winner's value marked."""
-    a, b = f"{item['a']}{item['unit']}", f"{item['b']}{item['unit']}"
+    """A round's scene: its label, then `A 4 B 2` with the winner's value marked (four words at most, one line of the
+    scene's two tiers)."""
+    a, b = _compact_unit(f"{item['a']}{item['unit']}"), _compact_unit(f"{item['b']}{item['unit']}")
     if item["winner"] == "a":
         a = f"*{a}*"
     elif item["winner"] == "b":
         b = f"*{b}*"
-    return f"{item['label']}\nA {a} · B {b}"
+    return f"{item['label']}\nA {a} B {b}"
+
+
+def _fit(need: str, max_chars: int, max_words: int) -> str:
+    """The need cut at a word boundary to fit the line the layout allows."""
+    words = need.split()[:max_words]
+    while words and len(" ".join(words)) > max_chars:
+        words.pop()
+    return " ".join(words) or need[:max_chars]
 
 
 def verdict_text(compare: dict) -> str:
     """Up to two lines `NEED → A`, the picked letter marked."""
-    lines = [f"{row['need']} → *{row['pick'].upper()}*" for row in compare["verdict"]]
+    lines = []
+    for number, row in enumerate(compare["verdict"]):
+        # The first line is the scene's main line (16 characters), the next ones its sub line (four words together).
+        need = _fit(row["need"], 12 if number == 0 else 24, 12 if number == 0 else 2)
+        lines.append(f"{need} → *{row['pick'].upper()}*")
     return "\n".join(lines)
 
 
@@ -401,7 +442,7 @@ def warnings(compare: dict, scenes: list, title, product_count: int = 2) -> list
             found.append(Warning("compare_missing_media_b", "Cảnh chia đôi chưa có ảnh nửa phải (B)", scene.id))
     for scene in [title, *scenes]:
         voice = getattr(scene, "voice_text", "") if scene is not None else ""
-        if _LATIN.search(voice or ""):
+        if latin_words(voice or ""):
             found.append(Warning("compare_latin_in_voice", "Lời đọc còn chữ Latin chưa phiên âm", scene.id))
     if product_count < 2:
         found.append(

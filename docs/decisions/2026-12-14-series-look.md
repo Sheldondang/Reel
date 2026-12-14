@@ -46,3 +46,12 @@ Checked end to end with three sample videos (tier list, budget build, compare) t
 
 The title scene's ring shows a round crop of the video's first picture (the title scene's own, else the first scene that has one);
 with no picture yet the ring stays empty (`visual.title_picture`).
+
+## Fixes found on a real compare video, and the create forms
+
+- A compare round's generated text is now `LABEL` over `A 1TR B 1,5TR` (value and unit as one word, no dot between), and the
+  verdict's lines are cut to fit, so the generated text no longer breaks the two-tier layout's 16 characters / four words.
+- `compare_latin_in_voice` only flags words a voice would misread (not Vietnamese syllables), so plain Vietnamese stops
+  being flagged on every scene (`compare.latin_words`).
+- The "Tạo video" forms: `GET /api/series/{code}`, `POST /api/series/{code}/videos` (data + a "Tự viết" script) and
+  `POST /api/compare-videos/simple` (two products and the rounds; scenes written from the data).
