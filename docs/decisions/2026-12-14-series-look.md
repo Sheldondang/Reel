@@ -43,3 +43,6 @@ Checked end to end with three sample videos (tier list, budget build, compare) t
   the series name; the title text stays the core's own and sits on top. It is laid first by `apply_series_look`.
 - Several templates added earlier were refused by `set_scene_template` because `TEMPLATES` and the tool's choices had not
   been extended; a test now checks `PARAMS`, `TEMPLATES` and the tool agree.
+
+The title scene's ring shows a round crop of the video's first picture (the title scene's own, else the first scene that has one);
+with no picture yet the ring stays empty (`visual.title_picture`).

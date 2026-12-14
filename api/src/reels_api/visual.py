@@ -161,6 +161,30 @@ def backdrop(scene: Scene, storage: DirectoryStorage) -> Image.Image:
     return frame
 
 
+def title_picture(scene: Scene, storage: DirectoryStorage, db: DbSession) -> Image.Image | None:
+    """The square picture inside a series title's ring: the title scene's own photo, else the first scene of the video that
+    has one; None when the video has no picture yet (the ring stays empty)."""
+    from sqlalchemy import select
+
+    keys = [scene.image_key] if scene.image_key else []
+    keys += [
+        key
+        for key in db.scalars(
+            select(Scene.image_key)
+            .where(Scene.video_id == scene.video_id, Scene.image_key.is_not(None), Scene.id != scene.id)
+            .order_by(Scene.position, Scene.id)
+        )
+    ]
+    for key in keys:
+        if storage.exists(key):
+            with Image.open(storage.path(key)) as source:
+                photo = source.convert("RGB")
+            side = min(photo.size)
+            left, top = (photo.width - side) // 2, (photo.height - side) // 2
+            return photo.crop((left, top, left + side, top + side)).resize((600, 600))
+    return None
+
+
 def draw(db: DbSession, video: Video, scene: Scene, folder: Path, storage: DirectoryStorage, index: int) -> str:
     """The studio picture of a cut-out scene saved into `folder`; returns its file name."""
     name = f"studio-{index:02d}.png"
@@ -425,7 +449,8 @@ def set_template(db: DbSession, storage: DirectoryStorage, me, scene_id: int, te
     elif template == "series_title":
         label = " ".join(str(params.get("label") or "SERIES").split())
         episode = params.get("episode") if isinstance(params.get("episode"), int) else None
-        markup = visual_templates.series_title_html(label, episode, seconds)
+        atlas = title_picture(scene, storage, db)
+        markup = visual_templates.series_title_html(label, episode, seconds, atlas is not None)
         stored = {"label": label, "episode": episode}
         beeps = visual_templates.series_title_sounds(seconds)
     elif template == "tier_board":
