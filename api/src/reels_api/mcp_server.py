@@ -9,7 +9,7 @@ import tempfile
 import unicodedata
 from contextlib import contextmanager
 from contextvars import ContextVar
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Annotated, Literal
 
@@ -677,14 +677,23 @@ def create_mcp(app: FastAPI) -> FastMCP | None:
         content_type: Annotated[
             str, Field(max_length=40, description='Chỉ video có loại nội dung này, ví dụ "So sánh"')
         ] = "",
+        series_code: Annotated[
+            str,
+            Field(
+                max_length=40,
+                description="Chỉ video của series này (kind_code: gồm cả review, buildpc_sansale, so_sanh)",
+            ),
+        ] = "",
     ) -> dict:
         """Tìm theo chủ đề hoặc tiêu đề; trả một trang kết quả và trạng thái video. content_type lọc theo "Loại nội
-        dung" (video so sánh 2 sản phẩm là "So sánh")."""
+        dung" (video so sánh 2 sản phẩm là "So sánh"); series_code lọc theo series (list_series)."""
 
         def operation(db, me):
             rows = videos.list_videos(query, me, db)
             if content_type.strip():
                 rows = [row for row in rows if row.get("content_type") == content_type.strip()]
+            if series_code.strip():
+                rows = [row for row in rows if row.get("kind_code") == series_code.strip()]
             return {"videos": [video_link(row) for row in rows[offset : offset + limit]], "total": len(rows)}
 
         return await run_in_threadpool(invoke, operation)
@@ -2163,6 +2172,62 @@ def create_mcp(app: FastAPI) -> FastMCP | None:
             return {"video_id": video.id, "series_data": video.series_data, "series_warnings": warnings}
 
         return await run_in_threadpool(invoke, operation, write=True)
+
+    @tool("Gợi ý món cho deal tuần", read=True)
+    async def suggest_deal_items(
+        knowledge_topic_id: int | None = None, limit: Annotated[int, Field(ge=1, le=30)] = 10
+    ) -> dict:
+        """Sản phẩm Shopee trong kho để chọn cho "Deal tuần": xếp theo % giảm (giá so với giá tham khảo trong kho) rồi
+        hoa hồng. Chỉ gợi ý: người dùng chọn món rồi gọi set_video_products và set_scene_product."""
+
+        def operation(db, me):
+            query = select(AffiliateProduct).where(
+                AffiliateProduct.status == "approved", AffiliateProduct.platform == "shopee", AffiliateProduct.price > 0
+            )
+            if knowledge_topic_id is not None:
+                query = query.where(AffiliateProduct.knowledge_topic_id == knowledge_topic_id)
+            rows = []
+            for product in db.scalars(query):
+                ref = product.reference_price
+                off = round((ref - product.price) * 100 / ref) if ref and ref > product.price else 0
+                rows.append(
+                    {
+                        "id": product.id,
+                        "name": product.name,
+                        "price_deal": product.price,
+                        "price_ref": ref,
+                        "discount_percent": off,
+                        "commission_rate": product.commission_rate,
+                    }
+                )
+            rows.sort(key=lambda row: (-row["discount_percent"], -row["commission_rate"]))
+            return {"items": rows[:limit]}
+
+        return await run_in_threadpool(invoke, operation)
+
+    @tool("Chia series cho kế hoạch 30 ngày", read=False)
+    async def assign_plan_series(
+        knowledge_topic_id: int,
+        start_date: Annotated[str, Field(description="Ngày của ngày 1 trong kế hoạch, dạng 2026-12-15")],
+    ) -> dict:
+        """Gắn series theo lịch tuần cho các ý tưởng đã xếp ngày mà chưa có series: ngày 1 là start_date, series của từng
+        ngày lấy từ lịch tuần (series tắt hoặc chưa mở khóa bị bỏ qua, nhiều series cùng ngày thì xen kẽ theo tuần)."""
+        try:
+            start = date.fromisoformat(start_date)
+        except ValueError:
+            raise ToolError("start_date phải dạng 2026-12-15") from None
+
+        def operation(db, me):
+            plan_routes._editable(db, knowledge_topic_id, me)
+            return {"assigned": series.assign_plan(db, knowledge_topic_id, start)}
+
+        return await run_in_threadpool(invoke, operation, write=True)
+
+    @tool("Gợi ý trả lời bình luận gốc", read=True)
+    async def suggest_series_reply(video_id: int) -> dict:
+        """Câu trả lời gợi ý dưới bình luận đã gợi ra tập này ("Tập này giải đáp câu của bạn nè: link"), cho video series
+        đã đăng và có series_data.source_comment_id. Không gửi gì: duyệt rồi gửi bằng "Trả lời bình luận Facebook"."""
+        return await run_in_threadpool(invoke, lambda db, me: series_questions.suggest_reply(db, video_id))
 
     @tool("Gắn sản phẩm cho cảnh series", read=False)
     async def set_scene_product(

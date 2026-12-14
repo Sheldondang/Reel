@@ -3,7 +3,8 @@ title marker, the episode number and the warnings."""
 
 from datetime import UTC, datetime
 
-from conftest import first_topic
+import pytest
+from conftest import first_topic, login, make_user
 from sqlalchemy import select
 from test_mcp import call, grant, mcp_client, payload  # noqa: F401  (mcp_client is a fixture)
 
@@ -38,7 +39,7 @@ def test_the_list_has_the_eight_phase_one_series_and_the_locked_ones(mcp_client,
     listed = payload(call(mcp_client, tokens["access_token"], "list_series"))["series"]
     makeable = {item["code"] for item in listed if item["makeable"]}
     assert makeable == set(series.CATALOG) and len(makeable) == 13
-    assert not [item for item in listed if not item["makeable"]]
+    assert {item["code"] for item in listed if not item["makeable"]} == {"review", "buildpc_sansale", "so_sanh"}
     assert payload(call(mcp_client, tokens["access_token"], "list_series"))["week"]["1"] == ["giai_dap"]
     got = payload(call(mcp_client, tokens["access_token"], "get_series", code="giai_dap"))
     assert got["preset"]["options"]["text_font"] == "bungee"
@@ -323,3 +324,179 @@ def test_what_counts_as_a_question():
     assert not series_questions.is_question("Hay quá")
     assert not series_questions.is_question("Xem thêm ở https://spam.example/abc nhé?")
     assert series_questions.key_of("12400F gánh 5070?") == series_questions.key_of("12400f có gánh 5070 ko")
+
+
+def test_the_old_kinds_are_read_as_series_codes(mcp_client, db):
+    from reels_api.series_kinds import code_of
+
+    _, _, tokens, _ = grant(mcp_client, db)
+    token = tokens["access_token"]
+    made = payload(make(db, mcp_client, token))
+    video = db.get(Video, made["video_id"])
+    assert code_of(video) == "giai_dap"
+    video.series_code = None
+    assert code_of(video) is None
+    video.content_type = "Ưu và nhược"
+    assert code_of(video) == "review"
+    video.content_type = ""
+    video.buildpc = {"x": 1}
+    assert code_of(video) == "buildpc_sansale"
+    listed = payload(call(mcp_client, token, "list_series"))["series"]
+    assert {"review", "buildpc_sansale", "so_sanh"} <= {item["code"] for item in listed if item.get("external")}
+    video.series_code = "giai_dap"
+    video.buildpc = None
+    db.commit()
+    mine = payload(call(mcp_client, token, "list_videos", series_code="giai_dap"))["videos"]
+    assert [row["id"] for row in mine] == [video.id]
+    assert not payload(call(mcp_client, token, "list_videos", series_code="deal_tuan"))["videos"]
+
+
+def test_the_caption_is_filled_from_the_template_and_empty_lines_are_left_out(mcp_client, db):
+    _, _, tokens, _ = grant(mcp_client, db)
+    made = payload(make(db, mcp_client, tokens["access_token"]))
+    video = db.get(Video, made["video_id"])
+    assert video.caption.startswith("🔥 GIẢI ĐÁP BUILD PC #01 | i5 12400F có gánh nổi RTX 5070 không?")
+    assert "1080P: CPU KÉO CHÂN" in video.caption and "{" not in video.caption
+    row = series.row_of(db, "meo_30s")
+    spec = series.definition(row)
+    caption = series.render_caption("meo_30s", spec, {"tip": "", "steps": []}, 3)
+    assert caption.splitlines() == ["Lưu lại để dùng khi cần, anh em muốn mẹo gì tiếp theo?"]
+
+
+def test_the_week_takes_turns_and_skips_a_series_that_is_off(mcp_client, db):
+    from datetime import date
+
+    from reels_api.models import TopicPlanItem
+
+    user, _, tokens, _ = grant(mcp_client, db)
+    token = tokens["access_token"]
+    monday, thursday = date(2026, 12, 14), date(2026, 12, 17)
+    assert series.series_for_date(db, monday) == "giai_dap"
+    first = series.series_for_date(db, thursday)
+    other = series.series_for_date(db, date(2026, 12, 24))
+    assert {first, other} == {"hang_re", "setup_goc_may"}
+    series.row_of(db, "hang_re").active = False
+    db.flush()
+    assert series.series_for_date(db, thursday) == "setup_goc_may" == series.series_for_date(db, date(2026, 12, 24))
+    group = first_topic(db)
+    db.add_all(
+        [
+            TopicPlanItem(knowledge_topic_id=group.id, day=1, position=1, topic="a"),
+            TopicPlanItem(knowledge_topic_id=group.id, day=4, position=1, topic="b"),
+            TopicPlanItem(knowledge_topic_id=group.id, day=None, position=1, topic="c"),
+        ]
+    )
+    db.commit()
+    done = payload(call(mcp_client, token, "assign_plan_series", knowledge_topic_id=group.id, start_date="2026-12-14"))[
+        "assigned"
+    ]
+    assert [(row["day"], row["series_code"]) for row in sorted(done, key=lambda row: row["day"])] == [
+        (1, "giai_dap"),
+        (4, "setup_goc_may"),
+    ]
+    assert call(mcp_client, token, "assign_plan_series", knowledge_topic_id=group.id, start_date="hôm nay")["isError"]
+
+
+def test_deal_suggestions_rank_by_discount_then_commission(mcp_client, db):
+    user, _, tokens, _ = grant(mcp_client, db)
+    cheap, plain = a_product(db, user, 600_000), a_product(db, user, 900_000)
+    cheap.reference_price, plain.reference_price = 1_000_000, 1_000_000
+    db.commit()
+    items = payload(call(mcp_client, tokens["access_token"], "suggest_deal_items"))["items"]
+    assert [(row["id"], row["discount_percent"]) for row in items[:2]] == [(cheap.id, 40), (plain.id, 10)]
+
+
+def test_a_reply_is_suggested_for_the_comment_that_asked(mcp_client, db):
+    user, _, tokens, _ = grant(mcp_client, db)
+    token = tokens["access_token"]
+    asked = PageComment(
+        publication_id=None,
+        remote_id="q1",
+        author_name="Khách",
+        message="Gánh nổi không?",
+        created_at=datetime.now(UTC),
+    )
+    old = payload(make(db, mcp_client, token))
+    post = Publication(
+        video_id=old["video_id"], platform="facebook", status="published", remote_id="123", created_by_id=user.id,
+        published_at=datetime.now(UTC), post_url="https://facebook.com/reel/123",
+    )  # fmt: skip
+    db.add(post)
+    db.flush()
+    asked.publication_id = post.id
+    db.add(asked)
+    db.commit()
+    assert call(mcp_client, token, "suggest_series_reply", video_id=old["video_id"])["isError"]  # no source comment yet
+    call(mcp_client, token, "set_series_data", video_id=old["video_id"], series_data={"source_comment_id": asked.id})
+    reply = payload(call(mcp_client, token, "suggest_series_reply", video_id=old["video_id"]))
+    assert reply["reply"] == "Tập này giải đáp câu của bạn nè: https://facebook.com/reel/123"
+
+
+def test_a_price_said_before_the_reveal_is_warned():
+    now = datetime(2026, 12, 14, tzinfo=UTC)
+    scene = Scene(voice_text="Món này giá 1 triệu 290 nghìn", series_card={"reveal": True, "price_deal": 1290000})
+    safe = Scene(voice_text="Đoán xem bao nhiêu", series_card={"reveal": True, "price_deal": 1290000})
+    spoken = Scene(voice_text="Giá 1.290.000 đồng", series_card={"reveal": True, "price_deal": 1290000})
+    check = series._OWN["guess_cards_hidden"]
+    assert not check({"mode": "guess_price"}, "", "", "", 0, now, [scene, safe])
+    assert [w["code"] for w in check({"mode": "guess_price"}, "", "", "", 0, now, [spoken])] == ["guess_price_spoken"]
+
+
+@pytest.fixture
+def member(client, db):
+    make_user(db)
+    login(client)
+    return client
+
+
+def test_the_series_screen_lists_edits_and_gathers(member, db):
+    client = member
+    listed = client.get("/api/series").json()
+    assert len(listed["series"]) == 16 and listed["week"]["1"] == ["giai_dap"] and listed["topics"]
+    giai_dap = next(row for row in listed["series"] if row["code"] == "giai_dap")
+    assert giai_dap["survey_default"] and giai_dap["next_episode"] == 1
+    edited = client.patch(
+        "/api/series/giai_dap", json={"survey_default": "Hỏi gì tiếp?", "hashtags": ["#a", "#b"], "active": False}
+    )
+    assert edited.status_code == 200 and edited.json()["active"] is False
+    after = next(row for row in client.get("/api/series").json()["series"] if row["code"] == "giai_dap")
+    assert after["survey_default"] == "Hỏi gì tiếp?" and after["hashtags"] == ["#a", "#b"]
+    assert client.patch("/api/series/giai_dap", json={"hashtags": ["thiếu thăng"]}).status_code == 400
+    assert client.patch("/api/series/giai_dap", json={"weekdays": [9]}).status_code == 400
+    assert client.patch("/api/series/khong_co", json={"active": True}).status_code == 400
+    assert client.get("/api/series/giai_dap/questions").json() == {"questions": []}
+    assert client.post("/api/series/giai_dap/questions/harvest").json() == {"questions": []}
+    assert client.post("/api/series/meo_30s/questions/harvest").status_code == 400
+
+
+def test_the_daily_harvest_runs_once_a_day(mcp_client, db, monkeypatch):
+    from datetime import timedelta
+
+    grant(mcp_client, db)
+    row = series.row_of(db, "giai_dap")
+    db.commit()
+    calls = []
+    monkeypatch.setattr(series_questions, "gather", lambda session, code, now=None: calls.append(code))
+
+    def factory():
+        return _Same(db)
+
+    series_questions.run_due(factory)
+    series_questions.run_due(factory)
+    assert calls.count("giai_dap") == 1 and "meo_30s" not in calls
+    row.overrides = {**row.overrides, "harvested_at": (datetime.now(UTC) - timedelta(hours=25)).isoformat()}
+    series_questions.run_due(factory)
+    assert calls.count("giai_dap") == 2
+
+
+class _Same:
+    """A session factory's context that hands back the test's own session and never closes it."""
+
+    def __init__(self, db):
+        self.db = db
+
+    def __enter__(self):
+        return self.db
+
+    def __exit__(self, *exc):
+        return False
