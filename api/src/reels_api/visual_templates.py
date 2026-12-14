@@ -448,7 +448,7 @@ def vs_arena_html(round_no: int, label: str, a: dict, b: dict, winner: str, seco
             f'<div id="bar{side}" style="width:0;height:100%;background:{bar};border-radius:13px"></div></div></div>'
         )
         script.append(
-            f'tl.fromTo("#card{side}", {{y: 60, opacity: 0}}, {{y: 0, opacity: 1, duration: {0.4 * f:.3f}, ease: "power3.out"}}, {0.5 * f:.3f});'
+            f'tl.fromTo("#card{side}", {{x: {-420 if side == "a" else 420}, opacity: 0}}, {{x: 0, opacity: 1, duration: {0.5 * f:.3f}, ease: "back.out(1.3)"}}, {0.5 * f:.3f});'
         )
         script.append(
             f'tl.to("#bar{side}", {{width: "{pct}%", duration: {1.0 * f:.3f}, ease: "power2.out"}}, {0.9 * f:.3f});'
@@ -459,15 +459,37 @@ def vs_arena_html(round_no: int, label: str, a: dict, b: dict, winner: str, seco
             )
         elif lost:
             script.append(f'tl.to("#card{side}", {{opacity: 0.45, duration: {0.3 * f:.3f}}}, {2.0 * f:.3f});')
+    win = winjs = ""
+    if winner in ("a", "b"):
+        wl = 40 if winner == "a" else 550
+        win = (
+            f'<div id="win" style="position:absolute;left:{wl + 120}px;top:960px;width:250px;height:70px;border-radius:35px;'
+            f"background:{ACCENT};color:#111;text-align:center;line-height:70px;font:400 40px Bungee;"
+            f'box-shadow:0 0 34px {ACCENT},0 5px 0 #000;opacity:0">WIN</div>'
+        )
+        winjs = (
+            f'tl.fromTo("#win", {{scale: 0, rotation: -14, opacity: 1}}, '
+            f'{{scale: 1, rotation: -4, duration: {0.4 * f:.3f}, ease: "back.out(3)"}}, {2.0 * f:.3f});'
+        )
     return f"""<div id="stage" style="position:absolute;left:0;top:0;width:1080px;height:1920px">
   <img src="assets/photo.jpg" style="position:absolute;left:0;top:0;width:1080px;height:1920px" />
   <div id="round" style="position:absolute;left:90px;width:900px;top:280px;height:96px;background:#111;border:4px solid {ACCENT};
     border-radius:14px;text-align:center;line-height:90px;font:400 44px Bungee;color:{ACCENT};opacity:0">ROUND {round_no} · {_esc(label, 24)}</div>
   {"".join(cards)}
-  <div id="vs" style="position:absolute;left:465px;top:1090px;width:150px;height:150px;border-radius:50%;background:{ACCENT};color:#111;
+  <div id="vs" style="position:absolute;left:465px;top:860px;width:150px;height:150px;border-radius:50%;background:{ACCENT};color:#111;
     text-align:center;line-height:150px;font:400 64px Bungee;box-shadow:0 0 30px {ACCENT},0 6px 0 #000;opacity:0">VS</div>
+  <div id="shock" style="position:absolute;left:440px;top:835px;width:200px;height:200px;border-radius:50%;border:6px solid {ACCENT};opacity:0"></div>
+  <div id="flash" style="position:absolute;left:0;top:0;width:1080px;height:1920px;background:#fff;opacity:0"></div>
+  <div id="sweep" style="position:absolute;left:-400px;top:0;width:300px;height:1920px;transform:skewX(-18deg);
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,0.28),transparent)"></div>
+  {win}
 </div>
 <script>
+tl.fromTo("#flash", {{opacity: 0.85}}, {{opacity: 0, duration: {0.35 * f:.3f}}}, {0.3 * f:.3f});
+tl.fromTo("#shock", {{scale: 0.4, opacity: 0.9}}, {{scale: 6, opacity: 0, duration: {0.8 * f:.3f}, ease: "power2.out"}}, {0.5 * f:.3f});
+tl.fromTo("#sweep", {{x: 0}}, {{x: 1900, duration: {1.1 * f:.3f}, ease: "power1.inOut"}}, {2.0 * f:.3f});
+tl.to("#vs", {{scale: 1.12, duration: 0.45, ease: "sine.inOut", yoyo: true, repeat: {max(1, int(seconds / 0.9))}}}, {0.9 * f:.3f});
+{winjs}
 tl.fromTo("#round", {{y: -300, opacity: 1}}, {{y: 0, duration: {0.5 * f:.3f}, ease: "bounce.out"}}, 0);
 tl.fromTo("#vs", {{scale: 0, opacity: 1}}, {{scale: 1, duration: {0.4 * f:.3f}, ease: "back.out(2.5)"}}, {0.3 * f:.3f});
 {chr(10).join(script)}
