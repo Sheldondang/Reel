@@ -500,6 +500,9 @@ def set_template(db: DbSession, storage: DirectoryStorage, me, scene_id: int, te
             seconds,
         )
         beeps = visual_templates.arena_sounds(seconds)
+    if template in series_clip.GENERIC and series_clip.available():
+        props = series_clip.generic_props(template, stored, seconds)
+        return _finish_remotion(db, storage, me, scene, template, stored, props, {})
     jpeg = None
     if atlas is not None:
         buffer = io.BytesIO()

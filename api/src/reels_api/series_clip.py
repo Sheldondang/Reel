@@ -76,6 +76,42 @@ def title_props(series: str, episode: int | None, title: str, seconds: float) ->
     }
 
 
+GENERIC = ("tier_board", "parts_table", "qa_reveal", "steps_flow", "legend", "spec_versus", "price_guess")
+
+
+def generic_props(template: str, stored: dict, seconds: float) -> dict:
+    """The composition's props of a template that draws its own background, from the parameters the template stored."""
+    base = {"theme": THEME, "seconds": seconds}
+    if template == "tier_board":
+        return {**base, "kind": "tier", "title": stored.get("title"), "items": stored["items"]}
+    if template == "parts_table":
+        keys = ("title", "items", "total", "budget")
+        return {**base, "kind": "parts", **{key: stored.get(key) for key in keys}}
+    if template == "qa_reveal":
+        return {
+            **base,
+            "kind": "qa",
+            "question": stored["question"],
+            "answers": stored["answers"],
+            "kicker": stored["kicker"],
+        }
+    if template == "steps_flow":
+        return {**base, "kind": "steps", "title": stored["title"], "steps": stored["steps"]}
+    if template == "legend":
+        keys = ("product", "year", "price", "points", "verdict")
+        return {**base, "kind": "legend", **{key: stored.get(key) for key in keys}}
+    if template == "spec_versus":
+        return {
+            **base,
+            "kind": "spec",
+            "game": stored["game"],
+            "release": stored["release"],
+            "min": stored["min"],
+            "rec": stored["rec"],
+        }
+    return {**base, "kind": "guess", "name": stored["name"], "hint": stored["hint"], "price": stored["price"]}
+
+
 def _copy_photo(storage: DirectoryStorage, key: str | None, video_id: int, name: str) -> str | None:
     """A stored copy of a picture (the clip takes the scene's own place, so the pictures must outlive it)."""
     if not key or not storage.exists(key):

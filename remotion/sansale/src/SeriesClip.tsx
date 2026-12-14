@@ -5,11 +5,13 @@ import {AbsoluteFill, Composition, Img, staticFile, useCurrentFrame, useVideoCon
 import {THEMES, Theme, rgba} from './themes';
 import {FONT, HF, hk, headVars} from './font';
 import {Flare, Rays, Sparks} from './Fx';
+import {SeriesScene, SceneProps} from './SeriesScenes';
 
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
 
 export type Side = {name: string; value: string; unit: string; pct: number; photo?: string};
 export type SeriesClipProps =
+  | SceneProps
   | {kind: 'vs'; theme: string; seconds: number; series: string; round: number; label: string; a: Side; b: Side; winner: 'a' | 'b' | 'tie'}
   | {kind: 'title'; theme: string; seconds: number; series: string; episode: number; title: string; photo?: string};
 
@@ -124,7 +126,8 @@ const Title: React.FC<Extract<SeriesClipProps, {kind: 'title'}>> = (p) => {
   );
 };
 
-export const SeriesClip: React.FC<SeriesClipProps> = (props) => (props.kind === 'vs' ? <Vs {...props} /> : <Title {...props} />);
+export const SeriesClip: React.FC<SeriesClipProps> = (props) =>
+  props.kind === 'vs' ? <Vs {...props} /> : props.kind === 'title' ? <Title {...props} /> : <SeriesScene {...(props as SceneProps)} />;
 
 const SAMPLE_A = {name: 'B760M', value: '1', unit: 'TRIỆU', pct: 66};
 const SAMPLE_B = {name: 'B650M', value: '1,5', unit: 'TRIỆU', pct: 100};

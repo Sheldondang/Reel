@@ -1,0 +1,312 @@
+// Các cảnh series còn lại (bảng xếp hạng, bảng linh kiện, hỏi đáp, các bước, huyền thoại, cấu hình game, đoán giá), cùng
+// bộ màu và hiệu ứng với SeriesClip.tsx. Dữ liệu là đúng các tham số của mẫu cùng tên trong api/src/reels_api/visual.py.
+import React from 'react';
+import {AbsoluteFill, useCurrentFrame, useVideoConfig, interpolate, spring, Easing} from 'remotion';
+import {THEMES, Theme, rgba} from './themes';
+import {FONT, HF, hk, headVars} from './font';
+import {Flare, Rays, Sparks} from './Fx';
+
+const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
+
+export type SceneProps =
+  | {kind: 'tier'; theme: string; seconds: number; title?: string | null; items: {name: string; tier: string}[]}
+  | {kind: 'parts'; theme: string; seconds: number; title: string; items: {role: string; name: string; price: number | null}[]; total: number | null; budget: number | null}
+  | {kind: 'qa'; theme: string; seconds: number; question: string; answers: string[]; kicker: string}
+  | {kind: 'steps'; theme: string; seconds: number; title: string; steps: {title: string; detail?: string; risk?: string | null}[]}
+  | {kind: 'legend'; theme: string; seconds: number; product: string; year: number; price: string; points: string[]; verdict: string}
+  | {kind: 'spec'; theme: string; seconds: number; game: string; release: string; min: Record<string, string>; rec: Record<string, string>}
+  | {kind: 'guess'; theme: string; seconds: number; name: string; hint: string; price: number};
+
+const money = (n: number) => n.toLocaleString('vi-VN').replace(/,/g, '.');
+
+// Mốc bắt đầu của n phần tử rải đều từ frame `from` tới 70% độ dài cảnh.
+const spread = (n: number, dur: number, from = 16) => {
+  const step = Math.max(5, Math.min(24, (dur * 0.7 - from) / Math.max(1, n)));
+  return (i: number) => Math.round(from + i * step);
+};
+
+const Stage: React.FC<{t: Theme; children: React.ReactNode; rays?: number}> = ({t, children, rays = 700}) => {
+  const f = useCurrentFrame();
+  return (
+    <AbsoluteFill style={{...headVars(t.font), overflow: 'hidden', background: t.bg}}>
+      <AbsoluteFill style={{background: `radial-gradient(circle at 50% 38%, ${rgba(t.primary, 0.28)}, transparent 62%)`}} />
+      <AbsoluteFill style={{
+        backgroundImage: `linear-gradient(${rgba(t.primary, 0.14)} 2px, transparent 2px), linear-gradient(90deg, ${rgba(t.primary, 0.14)} 2px, transparent 2px)`,
+        backgroundSize: '90px 90px', backgroundPosition: `${(f * 0.6) % 90}px ${(f * 1.1) % 90}px`,
+        WebkitMaskImage: 'radial-gradient(circle at 50% 45%, black 20%, transparent 78%)',
+      }} />
+      <Rays cx={540} cy={rays} color={t.primary} color2={t.highlight} />
+      {children}
+    </AbsoluteFill>
+  );
+};
+
+const Head: React.FC<{t: Theme; text: string; top?: number}> = ({t, text, top = 230}) => {
+  const f = useCurrentFrame();
+  const {fps} = useVideoConfig();
+  const p = spring({frame: f - 2, fps, config: {damping: 12}});
+  const size = Math.max(44, Math.min(84, Math.floor((1000 / Math.max(text.length, 1)) * 1.7)));
+  return (
+    <div style={{position: 'absolute', left: 40, width: 1000, top, textAlign: 'center', transform: `translateY(${(1 - p) * -260}px)`, opacity: p}}>
+      <span style={{display: 'inline-block', padding: '12px 36px', borderRadius: 18, border: `4px solid ${t.highlight}`, background: rgba('#000', 0.7), fontFamily: HF, fontWeight: 900,
+        fontSize: hk(size), color: t.highlight, lineHeight: 1.15, boxShadow: `0 0 30px ${rgba(t.highlight, 0.5)}`}}>{text}</span>
+    </div>
+  );
+};
+
+const pop = (f: number, at: number, fps: number, damping = 11) => spring({frame: f - at, fps, config: {damping, mass: 0.8}});
+
+// ---- Bảng xếp hạng thả rơi
+const TIER_ORDER = ['S', 'A', 'B', 'C', 'D'];
+const Tier: React.FC<Extract<SceneProps, {kind: 'tier'}>> = (p) => {
+  const t = THEMES[p.theme] ?? THEMES.cyberTim;
+  const f = useCurrentFrame();
+  const {fps, durationInFrames: dur} = useVideoConfig();
+  const at = spread(p.items.length, dur);
+  const color: Record<string, string> = {S: t.highlight, A: t.secondary, B: t.primary, C: '#7fb2d9', D: '#8a8fa3'};
+  const seen: Record<string, number> = {};
+  return (
+    <Stage t={t}>
+      <Head t={t} text={p.title || 'TIER LIST'} />
+      {TIER_ORDER.map((tier, row) => (
+        <div key={tier} style={{position: 'absolute', left: 50, width: 980, top: 420 + row * 215, height: 190, borderRadius: 22, background: rgba('#0e1020', 0.85), border: `3px solid ${rgba(color[tier], 0.7)}`}}>
+          <div style={{position: 'absolute', left: 0, top: 0, width: 150, height: '100%', borderRadius: '19px 0 0 19px', background: color[tier], color: '#111', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: HF, fontWeight: 900, fontSize: hk(96)}}>{tier}</div>
+        </div>
+      ))}
+      {p.items.map((item, i) => {
+        const row = Math.max(0, TIER_ORDER.indexOf(item.tier));
+        const col = (seen[item.tier] = (seen[item.tier] ?? -1) + 1);
+        const s = pop(f, at(i), fps, 9);
+        const glint = item.tier === 'S' && f > at(i) + 6 && f < at(i) + 18;
+        return (
+          <div key={i} style={{position: 'absolute', left: 215 + col * 270, top: 450 + row * 215, width: 250, height: 130, opacity: Math.min(1, s * 2), transform: `translateY(${(1 - s) * 700}px) scale(${0.6 + 0.4 * s})`,
+            borderRadius: 18, background: rgba(color[item.tier], 0.18), border: `4px solid ${color[item.tier]}`, boxShadow: `0 0 ${glint ? 44 : 18}px ${rgba(color[item.tier], 0.7)}`,
+            display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: 8, fontFamily: FONT, fontWeight: 800, fontSize: 30, color: '#fff', lineHeight: 1.15}}>{item.name}</div>
+        );
+      })}
+    </Stage>
+  );
+};
+
+// ---- Bảng linh kiện
+const Parts: React.FC<Extract<SceneProps, {kind: 'parts'}>> = (p) => {
+  const t = THEMES[p.theme] ?? THEMES.cyberTim;
+  const f = useCurrentFrame();
+  const {fps, durationInFrames: dur} = useVideoConfig();
+  const at = spread(p.items.length, dur * 0.85);
+  const totalAt = Math.round(dur * 0.78);
+  const shown = p.total ?? p.items.reduce((s, i) => s + (i.price ?? 0), 0);
+  const row = Math.min(150, Math.floor(980 / Math.max(p.items.length, 1)));
+  return (
+    <Stage t={t}>
+      <Head t={t} text={p.title} />
+      {p.items.map((item, i) => {
+        const s = pop(f, at(i), fps);
+        const count = item.price ? Math.round(item.price * interpolate(f, [at(i) + 4, at(i) + 22], [0, 1], {...clamp, easing: Easing.out(Easing.cubic)})) : null;
+        return (
+          <div key={i} style={{position: 'absolute', left: 50, width: 980, top: 410 + i * row, height: row - 14, opacity: Math.min(1, s * 2), transform: `translateX(${(1 - s) * -700}px)`, borderRadius: 18,
+            background: rgba('#0e1020', 0.9), border: `3px solid ${rgba(t.primary, 0.8)}`, display: 'flex', alignItems: 'center', gap: 20, padding: '0 22px'}}>
+            <span style={{padding: '6px 16px', borderRadius: 12, background: t.secondary, color: '#111', fontFamily: HF, fontWeight: 900, fontSize: hk(26), whiteSpace: 'nowrap'}}>{item.role}</span>
+            <span style={{flex: 1, fontFamily: FONT, fontWeight: 800, fontSize: 32, color: '#fff', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis'}}>{item.name}</span>
+            {count !== null && <span style={{fontFamily: HF, fontWeight: 900, fontSize: hk(38), color: t.highlight}}>{money(count)}đ</span>}
+          </div>
+        );
+      })}
+      {shown > 0 && (() => {
+        const s = pop(f, totalAt, fps, 9);
+        const n = Math.round(shown * interpolate(f, [totalAt, totalAt + 24], [0, 1], {...clamp, easing: Easing.out(Easing.cubic)}));
+        const pct = p.budget ? Math.min(100, (shown / p.budget) * 100) * interpolate(f, [totalAt + 10, totalAt + 40], [0, 1], clamp) : 0;
+        return (
+          <div style={{position: 'absolute', left: 50, width: 980, top: 410 + p.items.length * row + 10, textAlign: 'center', transform: `scale(${s})`, opacity: Math.min(1, s * 2)}}>
+            <div style={{fontFamily: FONT, fontWeight: 800, fontSize: 30, color: '#b9c6d6'}}>TỔNG</div>
+            <div style={{fontFamily: HF, fontWeight: 900, fontSize: hk(90), color: t.highlight, textShadow: `0 0 36px ${rgba(t.highlight, 0.7)}`}}>{money(n)}đ</div>
+            {p.budget ? (
+              <div style={{margin: '8px auto 0', width: 800, height: 26, borderRadius: 13, background: '#232846', overflow: 'hidden'}}>
+                <div style={{width: `${pct}%`, height: '100%', background: `linear-gradient(90deg, ${rgba(t.secondary, 0.6)}, ${t.secondary})`, boxShadow: `0 0 18px ${t.secondary}`}} />
+              </div>
+            ) : null}
+          </div>
+        );
+      })()}
+      <Sparks at={totalAt + 4} x={540} y={420 + p.items.length * row + 90} colors={[t.highlight, t.secondary, '#fff']} n={28} />
+    </Stage>
+  );
+};
+
+// ---- Hỏi đáp
+const Qa: React.FC<Extract<SceneProps, {kind: 'qa'}>> = (p) => {
+  const t = THEMES[p.theme] ?? THEMES.cyberTim;
+  const f = useCurrentFrame();
+  const {fps, durationInFrames: dur} = useVideoConfig();
+  const at = spread(p.answers.length, dur, 44);
+  const q = pop(f, 4, fps, 12);
+  return (
+    <Stage t={t}>
+      <div style={{position: 'absolute', left: 70, width: 940, top: 300, opacity: Math.min(1, q * 2), transform: `scale(${0.7 + 0.3 * q})`}}>
+        <div style={{fontFamily: HF, fontWeight: 900, fontSize: hk(30), color: t.secondary, marginBottom: 12, letterSpacing: 2}}>{p.kicker}</div>
+        <div style={{padding: '34px 38px', borderRadius: 26, border: `5px solid ${t.primary}`, background: rgba('#0e1020', 0.92), boxShadow: `0 0 44px ${rgba(t.primary, 0.55)}`,
+          fontFamily: HF, fontWeight: 900, fontSize: hk(58), lineHeight: 1.2, color: '#fff', clipPath: `inset(0 ${(1 - interpolate(f, [4, 26], [0, 1], clamp)) * 100}% 0 0)`}}>{p.question}</div>
+      </div>
+      {p.answers.map((a, i) => {
+        const s = pop(f, at(i), fps, 10);
+        const last = i === p.answers.length - 1;
+        const c = last ? t.highlight : t.secondary;
+        return (
+          <div key={i} style={{position: 'absolute', left: 70, width: 940, top: 760 + i * 200, height: 176, opacity: Math.min(1, s * 2), transform: `translateY(${(1 - s) * -320}px)`,
+            borderRadius: 22, border: `4px solid ${c}`, background: rgba(c, 0.12), boxShadow: last ? `0 0 44px ${rgba(c, 0.7)}` : 'none', display: 'flex', alignItems: 'center', gap: 24, padding: '0 28px'}}>
+            <div style={{width: 80, height: 80, borderRadius: '50%', flexShrink: 0, background: c, color: '#111', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: HF, fontWeight: 900, fontSize: hk(44)}}>{i + 1}</div>
+            <div style={{fontFamily: FONT, fontWeight: 800, fontSize: 38, color: '#fff', lineHeight: 1.2}}>{a}</div>
+            {last && <div style={{marginLeft: 'auto', padding: '6px 16px', borderRadius: 30, background: c, color: '#111', fontFamily: HF, fontWeight: 900, fontSize: hk(22), whiteSpace: 'nowrap'}}>ĐÁP ÁN</div>}
+          </div>
+        );
+      })}
+      <Sparks at={at(Math.max(0, p.answers.length - 1)) + 4} x={540} y={760 + Math.max(0, p.answers.length - 1) * 200 + 80} colors={[t.highlight, '#fff']} n={26} />
+    </Stage>
+  );
+};
+
+// ---- Các bước
+const RISK: Record<string, string> = {low: '#ffb627', mid: '#ff8a3d', high: '#ff4d5e', nhẹ: '#ffb627', vừa: '#ff8a3d', cao: '#ff4d5e'};
+const Steps: React.FC<Extract<SceneProps, {kind: 'steps'}>> = (p) => {
+  const t = THEMES[p.theme] ?? THEMES.cyberTim;
+  const f = useCurrentFrame();
+  const {fps, durationInFrames: dur} = useVideoConfig();
+  const at = spread(p.steps.length, dur, 20);
+  const gap = Math.min(250, Math.floor(1050 / Math.max(p.steps.length, 1)));
+  const line = interpolate(f, [14, dur * 0.7], [0, 1], clamp);
+  return (
+    <Stage t={t}>
+      <Head t={t} text={p.title} />
+      <div style={{position: 'absolute', left: 117, top: 440, width: 8, height: (p.steps.length - 1) * gap + 40, background: rgba(t.primary, 0.25), borderRadius: 4}}>
+        <div style={{width: '100%', height: `${line * 100}%`, background: t.primary, boxShadow: `0 0 18px ${t.primary}`, borderRadius: 4}} />
+      </div>
+      {p.steps.map((s, i) => {
+        const k = pop(f, at(i), fps, 10);
+        const risk = s.risk ? RISK[s.risk] ?? t.highlight : null;
+        return (
+          <div key={i} style={{position: 'absolute', left: 60, width: 960, top: 420 + i * gap, opacity: Math.min(1, k * 2), transform: `translateX(${(1 - k) * 400}px)`, display: 'flex', gap: 28, alignItems: 'flex-start'}}>
+            <div style={{width: 120, height: 120, borderRadius: '50%', flexShrink: 0, background: t.primary, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: HF, fontWeight: 900, fontSize: hk(60),
+              boxShadow: `0 0 30px ${rgba(t.primary, 0.8)}`, transform: `scale(${0.4 + 0.6 * k})`}}>{i + 1}</div>
+            <div style={{paddingTop: 6}}>
+              <div style={{fontFamily: HF, fontWeight: 900, fontSize: hk(46), color: '#fff', lineHeight: 1.15}}>{s.title}</div>
+              {s.detail ? <div style={{fontFamily: FONT, fontWeight: 600, fontSize: 30, color: '#b9c6d6', marginTop: 6, lineHeight: 1.25}}>{s.detail}</div> : null}
+              {risk ? <span style={{display: 'inline-block', marginTop: 8, padding: '4px 16px', borderRadius: 20, border: `3px solid ${risk}`, color: risk, fontFamily: FONT, fontWeight: 800, fontSize: 24}}>RỦI RO: {s.risk}</span> : null}
+            </div>
+          </div>
+        );
+      })}
+    </Stage>
+  );
+};
+
+// ---- Huyền thoại
+const Legend: React.FC<Extract<SceneProps, {kind: 'legend'}>> = (p) => {
+  const t = THEMES[p.theme] ?? THEMES.cyberTim;
+  const f = useCurrentFrame();
+  const {fps, durationInFrames: dur} = useVideoConfig();
+  const yearK = interpolate(f, [8, 40], [0, 1], {...clamp, easing: Easing.out(Easing.cubic)});
+  const year = Math.round(p.year - 10 + 10 * yearK);
+  const priceS = pop(f, 44, fps, 8);
+  const at = spread(p.points.length, dur, 62);
+  const verdictAt = Math.round(dur * 0.8);
+  const vs = pop(f, verdictAt, fps, 7);
+  return (
+    <Stage t={t}>
+      <Head t={t} text={p.product} />
+      <div style={{position: 'absolute', left: 0, width: 1080, top: 400, textAlign: 'center', fontFamily: HF, fontWeight: 900, fontSize: hk(190), color: '#fff', textShadow: `0 0 50px ${rgba(t.primary, 0.9)}`}}>{year}</div>
+      <div style={{position: 'absolute', left: 0, width: 1080, top: 640, textAlign: 'center', opacity: Math.min(1, priceS * 2), transform: `scale(${0.5 + 0.5 * priceS})`}}>
+        <span style={{padding: '8px 34px', borderRadius: 40, background: t.highlight, color: '#111', fontFamily: HF, fontWeight: 900, fontSize: hk(54)}}>GIÁ RA MẮT {p.price}</span>
+      </div>
+      {p.points.map((x, i) => {
+        const s = pop(f, at(i), fps);
+        return (
+          <div key={i} style={{position: 'absolute', left: 80, width: 920, top: 800 + i * 130, opacity: Math.min(1, s * 2), transform: `translateX(${(1 - s) * -500}px)`, display: 'flex', alignItems: 'center', gap: 22}}>
+            <div style={{width: 24, height: 24, borderRadius: '50%', background: t.secondary, boxShadow: `0 0 16px ${t.secondary}`, flexShrink: 0}} />
+            <div style={{fontFamily: FONT, fontWeight: 800, fontSize: 38, color: '#fff', lineHeight: 1.2}}>{x}</div>
+          </div>
+        );
+      })}
+      {p.verdict ? (
+        <div style={{position: 'absolute', left: 0, width: 1080, top: 800 + p.points.length * 130 + 30, textAlign: 'center', opacity: f >= verdictAt ? 1 : 0, transform: `scale(${2.4 - 1.4 * vs}) rotate(-6deg)`}}>
+          <span style={{display: 'inline-block', padding: '10px 40px', borderRadius: 16, border: `7px solid ${t.highlight}`, color: t.highlight, fontFamily: HF, fontWeight: 900, fontSize: hk(60), boxShadow: `0 0 40px ${rgba(t.highlight, 0.6)}`, background: rgba('#000', 0.6)}}>{p.verdict}</span>
+        </div>
+      ) : null}
+      <Sparks at={verdictAt + 2} x={540} y={900} colors={[t.highlight, '#fff']} n={28} />
+    </Stage>
+  );
+};
+
+// ---- Cấu hình game
+const SPEC_ROWS: [string, string][] = [['cpu', 'CPU'], ['gpu', 'GPU'], ['ram', 'RAM'], ['storage', 'Ổ CỨNG']];
+const Spec: React.FC<Extract<SceneProps, {kind: 'spec'}>> = (p) => {
+  const t = THEMES[p.theme] ?? THEMES.cyberTim;
+  const f = useCurrentFrame();
+  const {fps, durationInFrames: dur} = useVideoConfig();
+  const rows = SPEC_ROWS.filter(([k]) => p.min[k] || p.rec[k]);
+  const at = spread(rows.length, dur, 26);
+  return (
+    <Stage t={t}>
+      <Head t={t} text={p.game} />
+      {p.release ? <div style={{position: 'absolute', left: 0, width: 1080, top: 400, textAlign: 'center', fontFamily: FONT, fontWeight: 800, fontSize: 34, color: '#b9c6d6'}}>{p.release}</div> : null}
+      {[['TỐI THIỂU', t.secondary, 40], ['KHUYẾN NGHỊ', t.highlight, 550]].map(([label, c, left]) => (
+        <div key={label as string} style={{position: 'absolute', left: left as number, top: 480, width: 490, textAlign: 'center', padding: '10px 0', borderRadius: 16, background: c as string, color: '#111', fontFamily: HF, fontWeight: 900, fontSize: hk(34)}}>{label}</div>
+      ))}
+      {rows.map(([key, label], i) => {
+        const s = pop(f, at(i), fps);
+        return [p.min, p.rec].map((src, col) => (
+          <div key={`${key}${col}`} style={{position: 'absolute', left: col ? 550 : 40, top: 580 + i * 250, width: 490, height: 220, opacity: Math.min(1, s * 2), transform: `translateY(${(1 - s) * 120}px)`, borderRadius: 20,
+            border: `4px solid ${col ? t.highlight : t.secondary}`, background: rgba('#0e1020', 0.92), boxShadow: `0 0 ${s > 0.9 ? 28 : 8}px ${rgba(col ? t.highlight : t.secondary, 0.6)}`, padding: '18px 22px'}}>
+            <div style={{fontFamily: HF, fontWeight: 900, fontSize: hk(26), color: col ? t.highlight : t.secondary}}>{label}</div>
+            <div style={{fontFamily: FONT, fontWeight: 800, fontSize: 34, color: '#fff', marginTop: 8, lineHeight: 1.2}}>{src[key] || '—'}</div>
+          </div>
+        ));
+      })}
+    </Stage>
+  );
+};
+
+// ---- Đoán giá
+const Guess: React.FC<Extract<SceneProps, {kind: 'guess'}>> = (p) => {
+  const t = THEMES[p.theme] ?? THEMES.cyberTim;
+  const f = useCurrentFrame();
+  const {fps, durationInFrames: dur} = useVideoConfig();
+  const revealAt = Math.round(dur * 0.62);
+  const count = f < revealAt ? Math.max(1, 3 - Math.floor(((f - 20) / (revealAt - 20)) * 3)) : 0;
+  const shake = f < revealAt ? Math.sin(f * 2.3) * 10 : 0;
+  const s = pop(f, revealAt, fps, 7);
+  const flash = interpolate(f, [revealAt, revealAt + 3, revealAt + 14], [0, 0.6, 0], clamp);
+  const shock = interpolate(f, [revealAt, revealAt + 20], [0, 1], clamp);
+  return (
+    <Stage t={t} rays={1000}>
+      <Head t={t} text="ĐOÁN GIÁ" />
+      <div style={{position: 'absolute', left: 60, width: 960, top: 420, textAlign: 'center', fontFamily: HF, fontWeight: 900, fontSize: hk(66), color: '#fff', lineHeight: 1.15, textShadow: `0 0 26px ${rgba(t.primary, 0.8)}`}}>{p.name}</div>
+      {p.hint ? <div style={{position: 'absolute', left: 80, width: 920, top: 640, textAlign: 'center', fontFamily: FONT, fontWeight: 700, fontSize: 36, color: '#b9c6d6'}}>{p.hint}</div> : null}
+      {f < revealAt ? (
+        <>
+          <div style={{position: 'absolute', left: 0, width: 1080, top: 860, textAlign: 'center', fontFamily: HF, fontWeight: 900, fontSize: hk(230), color: t.highlight, transform: `translateX(${shake}px)`, textShadow: `0 0 50px ${rgba(t.highlight, 0.8)}`}}>???</div>
+          <div style={{position: 'absolute', left: 0, width: 1080, top: 1220, textAlign: 'center', fontFamily: HF, fontWeight: 900, fontSize: hk(150), color: t.secondary}}>{count}</div>
+        </>
+      ) : (
+        <>
+          <div style={{position: 'absolute', left: 340, top: 840, width: 400, height: 400, borderRadius: '50%', border: `8px solid ${t.highlight}`, opacity: 1 - shock, transform: `scale(${0.3 + shock * 3})`}} />
+          <div style={{position: 'absolute', left: 0, width: 1080, top: 900, textAlign: 'center', fontFamily: HF, fontWeight: 900, fontSize: hk(150), color: t.highlight, transform: `scale(${s})`, textShadow: `0 0 60px ${rgba(t.highlight, 0.9)}, 0 8px 0 #000`}}>{money(p.price)}đ</div>
+        </>
+      )}
+      <Sparks at={revealAt + 1} x={540} y={1000} colors={[t.highlight, t.secondary, '#fff']} n={40} power={1.2} />
+      <Flare at={revealAt} y={1000} color={t.primary} />
+      <AbsoluteFill style={{background: '#fff', opacity: flash}} />
+    </Stage>
+  );
+};
+
+export const SeriesScene: React.FC<SceneProps> = (p) => {
+  switch (p.kind) {
+    case 'tier': return <Tier {...p} />;
+    case 'parts': return <Parts {...p} />;
+    case 'qa': return <Qa {...p} />;
+    case 'steps': return <Steps {...p} />;
+    case 'legend': return <Legend {...p} />;
+    case 'spec': return <Spec {...p} />;
+    default: return <Guess {...p} />;
+  }
+};

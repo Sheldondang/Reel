@@ -64,3 +64,7 @@ HyperFrames templates stay as the fallback, but when Remotion is installed (`rem
 motion job: `scene.motion["remotion"]` carries the props and stored copies of the pictures (`series_clip.py`). The chain, the
 voice, the transitions and the render are unchanged. Other templates move to `SeriesClip` one series at a time, after the
 owner has watched a sample of the previous one. Render-node hand-off does not take these scenes.
+
+The templates that draw their own background (tier_board, parts_table, qa_reveal, steps_flow, legend, spec_versus,
+price_guess) are in `remotion/sansale/src/SeriesScenes.tsx`, rendered by the same `SeriesClip` composition. Still on
+HyperFrames: `price_slam`, `checklist_stamp`, `hud_specs`, `hologram_in`, which sit on a cut-out or studio picture.
