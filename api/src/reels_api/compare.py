@@ -58,6 +58,7 @@ PRESET = {
     "layout_profile": "balanced",
 }
 PRESET_MUSIC_VOLUME = 15
+PRESET_MUSIC = "Lofi Chill"  # the library track's name, matched from its start
 
 
 class CompareError(ValueError):

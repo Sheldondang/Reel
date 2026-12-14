@@ -1,8 +1,8 @@
 "use client";
 
-import { Button, Flex, Typography, App } from "antd";
+import { App, Button, Flex, Input, Typography } from "antd";
 import { useRef, useState } from "react";
-import { errorMessage, upload, type SceneData, type VideoDetail } from "@/lib/api";
+import { api, errorMessage, upload, type SceneData, type VideoDetail } from "@/lib/api";
 import { useEditor } from "./AutoSaveField";
 
 /**
@@ -14,17 +14,16 @@ export default function SceneImageB({ scene }: { scene: SceneData }) {
   const editor = useEditor();
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
+  const [link, setLink] = useState("");
   if (scene.layout !== "vs_title" && scene.layout !== "vs_split") {
     return null;
   }
-  async function pick(file: File | undefined) {
-    if (!file) {
-      return;
-    }
+  async function save(request: () => Promise<VideoDetail>) {
     setBusy(true);
     try {
       await editor.flush();
-      editor.onSaved(await upload<VideoDetail>(`/scenes/${scene.id}/image-b`, file));
+      editor.onSaved(await request());
+      setLink("");
     } catch (err) {
       message.error(errorMessage(err));
     } finally {
@@ -34,6 +33,9 @@ export default function SceneImageB({ scene }: { scene: SceneData }) {
       }
     }
   }
+  const pick = (file: File | undefined) =>
+    file ? save(() => upload<VideoDetail>(`/scenes/${scene.id}/image-b`, file)) : Promise.resolve();
+  const off = editor.locked || editor.readOnly;
   return (
     <Flex vertical gap={4} data-testid="scene-image-b">
       <Typography.Text type="secondary" style={{ fontSize: 12 }}>
@@ -69,6 +71,28 @@ export default function SceneImageB({ scene }: { scene: SceneData }) {
           onClick={() => input.current?.click()}
         >
           {scene.image_b_url ? "Đổi ảnh B" : "Tải ảnh B"}
+        </Button>
+      </Flex>
+      <Flex gap={6}>
+        <Input
+          size="small"
+          placeholder="Hoặc dán link ảnh sản phẩm B"
+          value={link}
+          disabled={off || busy}
+          onChange={(event) => setLink(event.target.value)}
+          onPressEnter={() =>
+            link.trim() &&
+            void save(() => api<VideoDetail>(`/scenes/${scene.id}/image-b/from-url`, "POST", { url: link.trim() }))
+          }
+        />
+        <Button
+          size="small"
+          disabled={off || busy || !link.trim()}
+          onClick={() =>
+            void save(() => api<VideoDetail>(`/scenes/${scene.id}/image-b/from-url`, "POST", { url: link.trim() }))
+          }
+        >
+          Lấy ảnh
         </Button>
       </Flex>
     </Flex>

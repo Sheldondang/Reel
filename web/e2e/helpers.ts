@@ -134,7 +134,7 @@ export async function openPanel(page: Page, title: string) {
 }
 
 /** Picks a tab of the video page's side panel. */
-export async function sideTab(page: Page, name: "Đăng bài" | "Bình luận & Sản phẩm" | "Thiết lập") {
+export async function sideTab(page: Page, name: "Đăng bài" | "Bình luận & Sản phẩm" | "Thiết lập" | "So sánh") {
   const tab = page.locator("[data-side-panel]").getByRole("tab", { name, exact: true });
   await tab.click();
   await expect(tab).toHaveAttribute("aria-selected", "true");

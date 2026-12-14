@@ -157,7 +157,7 @@ Video so sánh (loại nội dung **So sánh**) có thêm tab **So sánh** ở k
 - **Các hiệp:** mỗi hiệp là một cảnh so một tiêu chí; chọn bên thắng hoặc **Hoà**, dán link nguồn thông số. Bấm mũi tên để đổi thứ tự hiệp, tỉ số bên cạnh tính lại ngay; app cảnh báo khi tỉ số đã ngã ngũ trước hiệp cuối.
 - **Chốt theo nhu cầu** (tối đa 2 dòng) và **câu khảo sát** cuối video; công tắc **Vẽ bảng tỉ số trên video**.
 - Bấm **Lưu**: chữ các cảnh tiêu đề, hiệp và chốt tự cập nhật, trừ cảnh bạn đã tự sửa chữ. **Đổi A ↔ B** đổi hai bên, người thắng và ảnh nửa trái/phải.
-- Cảnh chia đôi có ảnh nửa trái (ảnh của cảnh) và nửa phải: bấm **Tải ảnh B** ở thẻ cảnh. Thiếu ảnh nửa phải thì app cảnh báo nhưng vẫn render.
+- Cảnh chia đôi có ảnh nửa trái (ảnh của cảnh) và nửa phải: bấm **Tải ảnh B** ở thẻ cảnh hoặc dán link ảnh rồi bấm **Lấy ảnh**. Thiếu ảnh nửa phải thì app cảnh báo nhưng vẫn render.
 - Bình luận dưới video ghi link hai sản phẩm thành hai dòng **A:** và **B:**.
 
 ## Khi gặp trục trặc

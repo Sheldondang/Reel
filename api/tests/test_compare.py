@@ -1,13 +1,15 @@
 """The "So sánh 2 sản phẩm" video (docs/decisions/2026-12-14-compare-video.md): its data and warnings, the score after
 each round, the text of its scenes, and making and changing one through MCP and the video page."""
 
+from types import SimpleNamespace
+
 import pytest
-from conftest import first_topic, login
+from conftest import first_topic, login, make_user
 from sqlalchemy import select
 from test_mcp import call, grant, mcp_client, payload  # noqa: F401  (mcp_client is a fixture)
 
-from reels_api import compare, compare_render
-from reels_api.models import Scene, Video
+from reels_api import compare, compare_render, remote_media
+from reels_api.models import MusicTrack, Scene, Video
 
 
 def side(name: str, short: str, price: int) -> dict:
@@ -240,3 +242,51 @@ def test_the_page_saves_the_data_and_a_duplicate_keeps_it(mcp_client, db, client
     copy = client.post(f"/api/videos/{video_id}/duplicate").json()
     assert copy["compare"]["product_a"]["short"] == "B650M"
     assert copy["title_scene"]["layout"] == "vs_title"
+
+
+def new_body(db, **extra) -> dict:
+    plain = {"read": "Đọc.", "keywords": ["bo mạch chủ"]}
+    return {
+        "knowledge_topic_id": first_topic(db).id,
+        "compare": data(winners=("a", "b", "tie")),
+        "title_scene": {"keywords": ["bo mạch chủ"]},
+        "scenes": [{"text": "B760M\nCON ĐẦU", "side": "a", **plain}, {"criterion_key": "price", **plain}],
+        **extra,
+    }
+
+
+def test_the_page_makes_a_compare_video_with_the_library_music_and_takes_photo_b_from_a_link(
+    client, db, storage, monkeypatch
+):
+    me = make_user(db)
+    login(client)
+    track = MusicTrack(
+        name="Lofi Chill (JonasBlakewood)",
+        topics=["chung"],
+        mood="piano",
+        storage_key="music/l.mp3",
+        created_by_id=me.id,
+    )
+    storage.save_bytes(track.storage_key, b"mp3")
+    db.add(track)
+    db.commit()
+    made = client.post("/api/compare-videos", json=new_body(db))
+    assert made.status_code == 201, made.text
+    video = db.get(Video, made.json()["id"])
+    assert (video.music_name, video.music_volume) == ("Lofi Chill (JonasBlakewood)", 15)
+    assert video.compare["format"] == "value" and video.options["text_font"] == "bungee"
+    bad = client.post("/api/compare-videos", json=new_body(db, compare={"format": "x"}))
+    assert bad.status_code == 422
+    title, split = scenes_of(db, video.id)[0], scenes_of(db, video.id)[2]
+    monkeypatch.setattr(remote_media, "download", lambda url, folder: SimpleNamespace(photo=(b"img", "png"), clip=None))
+    taken = client.post(f"/api/scenes/{split.id}/image-b/from-url", json={"url": "https://example.com/b.png"})
+    assert taken.status_code == 200, taken.text
+    db.refresh(split)
+    assert split.image_b_key and storage.exists(split.image_b_key)
+    # a scene that is no split has no right half
+    plain = scenes_of(db, video.id)[1]
+    assert (
+        client.post(f"/api/scenes/{plain.id}/image-b/from-url", json={"url": "https://example.com/b.png"}).status_code
+        == 409
+    )
+    assert title.layout == "vs_title"

@@ -33,3 +33,11 @@ From the owner's spec "Spec dạng video so sánh 2 sản phẩm" (draft 2). A t
 - The comment under the reel writes a compare video's two links as `A: <link>` and `B: <link>`, A first
   (`affiliate.comment_text`), instead of "<product name>: <link>".
 - A split scene's card has "Tải ảnh B" / "Đổi ảnh B" for the right half's photo (`SceneImageB`).
+
+## Follow-up (2026-12-15, 2)
+
+- The preset also takes the library's track named "Lofi Chill…" (first by id, not claimed on YouTube) at 15%, in place of
+  the music the video started with; no such track keeps the group's. The channel is still the group's Page's
+  (`brands.default_for`): the spec's `brand_id 9` is an id of the production database, so it is not hard-coded.
+- `POST /api/compare-videos` makes a video from its data (what MCP's `create_compare_video` does; both call
+  `compare_ops.make`), and `POST /api/scenes/{id}/image-b/from-url` takes the right half's photo from a link.

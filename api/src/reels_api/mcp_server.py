@@ -2296,34 +2296,21 @@ def create_mcp(app: FastAPI) -> FastMCP | None:
 
         def operation(db, me):
             group = _hand_group(db, knowledge_topic_id, "")
-            data = compare_ops.checked(compare)
-            title, content = compare_ops.prepare(
-                data, title_scene.model_dump(), [scene.model_dump() for scene in scenes]
-            )
-            if problem := script_text.too_many(len(content)):
-                raise ToolError(problem)
-            hand_title, hand_content = compare_ops.script_scene(title), [compare_ops.script_scene(c) for c in content]
-            body = videos.NewVideoBody(
-                topic=hand_title.text,
-                knowledge_topic_id=group.id,
-                mode="manual",
-                video_mode="slides",
-                source_note=source_note,
-            )
-            video = videos.start_video(
-                body, me, db, via=ASSISTANT, app=CALLING_APP.get(), hand=(hand_title, hand_content)
-            )
-            compare_ops.finish_new(db, video, data, title, content, apply_preset)
-            db.flush()
-            ids = [
-                data[side]["affiliate_product_id"]
-                for side in ("product_a", "product_b")
-                if data[side]["affiliate_product_id"]
-            ]
-            if ids:
-                affiliate_routes.set_video_products(
-                    video.id, affiliate_routes.VideoProductsBody(product_ids=ids), me, db
+            try:
+                video, hand_title, hand_content = compare_ops.make(
+                    db,
+                    me,
+                    group,
+                    compare,
+                    title_scene.model_dump(),
+                    [scene.model_dump() for scene in scenes],
+                    source_note,
+                    apply_preset,
+                    ASSISTANT,
+                    CALLING_APP.get(),
                 )
+            except ApiError as err:
+                raise ToolError(err.message) from None
             made = video_link(videos._saved(db, video))
             said = script_routes.describe(group, hand_title, hand_content)
             return {
