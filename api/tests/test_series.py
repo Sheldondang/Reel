@@ -4,9 +4,10 @@ title marker, the episode number and the warnings."""
 from datetime import UTC, datetime
 
 import pytest
-from conftest import first_topic, login, make_user
+from conftest import first_topic, login, make_user, make_video
 from sqlalchemy import select
 from test_mcp import call, grant, mcp_client, payload  # noqa: F401  (mcp_client is a fixture)
+from worker_helpers import add_user, committed  # noqa: F401  (committed is a fixture)
 
 from reels_api import series, series_questions
 from reels_api.models import AffiliateProduct, PageComment, Publication, Scene, SceneLayer, SceneSound, Video
@@ -668,3 +669,29 @@ def test_look_route_marks_the_video_for_the_moving_look(member, db):
     assert done.status_code == 200, done.text
     assert done.json()["templates_total"] >= 1
     assert (db.get(Video, made["id"]).options or {}).get("look") is True or done.json()["queued"] is None
+
+
+def test_series_clip_props_and_request(committed, storage):  # noqa: F811  (committed is a fixture)
+    from types import SimpleNamespace
+
+    from reels_api import series_clip
+
+    props = series_clip.vs_props(
+        1,
+        "GIÁ",
+        {"name": "A", "value": "1", "unit": "TRIỆU"},
+        {"name": "B", "value": "1,5", "unit": "TRIỆU"},
+        "a",
+        4.0,
+        "SO SÁNH",
+    )
+    assert (props["a"]["pct"], props["b"]["pct"], props["kind"]) == (67, 100, "vs")
+    assert series_clip.title_props("SO SÁNH", None, "TIÊU ĐỀ", 3.0)["episode"] == 1
+    user = add_user(committed)
+    with committed() as db:
+        video = make_video(db, storage, user)
+        scene = db.scalar(select(Scene).where(Scene.video_id == video.id, Scene.is_title.is_(False)).limit(1))
+        series_clip.request(db, storage, scene.id, props, {"a": scene.image_key}, SimpleNamespace(user_id=user.id))
+        stored = db.get(Scene, scene.id).motion
+        assert stored["pending"] and stored["remotion"]["props"]["round"] == 1
+        assert storage.exists(stored["remotion"]["photos"]["a"])

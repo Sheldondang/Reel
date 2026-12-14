@@ -281,7 +281,7 @@ def run(db: DbSession, job: Job, storage: DirectoryStorage) -> None:
         photo = storage.path(photo_key) if photo_key and storage.exists(photo_key) else None
         from . import render_nodes
 
-        if render_nodes.enabled(db):
+        if render_nodes.enabled(db) and not motion.get("remotion"):
             # A member's render machine runs HyperFrames; the api attaches its clip with `attach`.
             bundle = folder / "bundle"
             bundle.mkdir()
@@ -292,6 +292,16 @@ def run(db: DbSession, job: Job, storage: DirectoryStorage) -> None:
             manifest = {"kind": "motion", "html": motion["html"], "seconds": length, "photo": name}
             render_nodes.pack(db, storage, job, manifest, bundle)
             raise render_nodes.HandedOff
+        if motion.get("remotion"):
+            from . import series_clip
+            from .sansale_render import SansaleRenderError
+
+            try:
+                target = series_clip.render(folder, motion["remotion"], length, storage)
+            except SansaleRenderError as err:
+                raise MotionError(err.message, err.detail) from None
+            attach(db, storage, job, target)
+            return
         target = render_clip(folder, motion["html"], length, photo)
         attach(db, storage, job, target)
 

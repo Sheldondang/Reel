@@ -55,3 +55,12 @@ with no picture yet the ring stays empty (`visual.title_picture`).
   being flagged on every scene (`compare.latin_words`).
 - The "Tạo video" forms: `GET /api/series/{code}`, `POST /api/series/{code}/videos` (data + a "Tự viết" script) and
   `POST /api/compare-videos/simple` (two products and the rounds; scenes written from the data).
+
+## Remotion for the series scenes (2026-12-14)
+
+The owner wants every series to look like "Săn sale build PC" and "Review đơn" (Remotion, same themes, fonts and effects). The
+HyperFrames templates stay as the fallback, but when Remotion is installed (`remotion/node_modules`) the `vs_arena` and
+`series_title` templates are rendered by the `SeriesClip` composition (`remotion/sansale/src/SeriesClip.tsx`) through the same
+motion job: `scene.motion["remotion"]` carries the props and stored copies of the pictures (`series_clip.py`). The chain, the
+voice, the transitions and the render are unchanged. Other templates move to `SeriesClip` one series at a time, after the
+owner has watched a sample of the previous one. Render-node hand-off does not take these scenes.

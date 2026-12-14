@@ -1,0 +1,177 @@
+"""Series scenes dressed by Remotion, in the look of the "Săn Sale" videos (remotion/sansale/src/SeriesClip.tsx).
+
+A scene's `motion` may carry a `remotion` block (the composition's props and the stored copies of its pictures) instead of
+HyperFrames markup. The motion job renders it here into the same kind of clip, so the chain, the voice, the transitions
+and the render stay the ones every series video already has.
+"""
+
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+from PIL import Image
+from sqlalchemy.orm import Session as DbSession
+
+from . import sansale_render
+from .models import Scene
+from .storage import DirectoryStorage
+from .videos import lock_scene, new_key
+
+COMPOSITION = "SeriesClip"
+FPS = 30
+THEME = "cyberTim"  # PC_NEON's pink and violet is the closest of the template's themes; a series may set its own later
+RENDER_SECONDS = 10 * 60
+
+
+def available() -> bool:
+    try:
+        root = sansale_render.template_dir()
+    except sansale_render.SansaleRenderError:
+        return False
+    return (root / "node_modules" / ".bin" / "remotion").exists() or (
+        root / "node_modules" / ".bin" / "remotion.cmd"
+    ).exists()
+
+
+def _command(root: Path) -> list[str]:
+    """The Remotion CLI; Windows (a developer's machine) has only the .cmd shim."""
+    shim = root / "node_modules" / ".bin" / "remotion.cmd"
+    return [str(shim)] if sys.platform == "win32" and shim.exists() else sansale_render._remotion_command(root)
+
+
+def _pct(a: str, b: str, winner: str) -> tuple[int, int]:
+    from .visual_templates import _number
+
+    na, nb = _number(a), _number(b)
+    if na is not None and nb is not None and max(na, nb) > 0:
+        return round(100 * na / max(na, nb)), round(100 * nb / max(na, nb))
+    return (100, 60) if winner == "a" else (60, 100) if winner == "b" else (100, 100)
+
+
+def vs_props(round_no: int, label: str, a: dict, b: dict, winner: str, seconds: float, series: str) -> dict:
+    pa, pb = _pct(a["value"], b["value"], winner)
+    side = lambda d, pct: {"name": d["name"], "value": d["value"], "unit": d.get("unit") or "", "pct": pct}  # noqa: E731
+    return {
+        "kind": "vs",
+        "theme": THEME,
+        "seconds": seconds,
+        "series": series,
+        "round": round_no,
+        "label": label,
+        "a": side(a, pa),
+        "b": side(b, pb),
+        "winner": winner,
+    }
+
+
+def title_props(series: str, episode: int | None, title: str, seconds: float) -> dict:
+    return {
+        "kind": "title",
+        "theme": THEME,
+        "seconds": seconds,
+        "series": series,
+        "episode": episode or 1,
+        "title": title,
+    }
+
+
+def _copy_photo(storage: DirectoryStorage, key: str | None, video_id: int, name: str) -> str | None:
+    """A stored copy of a picture (the clip takes the scene's own place, so the pictures must outlive it)."""
+    if not key or not storage.exists(key):
+        return None
+    copy = new_key(video_id, name, key.rsplit(".", 1)[-1])
+    storage.save_file(copy, storage.path(key))
+    return copy
+
+
+def request(
+    db: DbSession, storage: DirectoryStorage, scene_id: int, props: dict, pictures: dict[str, str | None], me
+) -> dict:
+    """Queue the motion job of a Remotion clip. `pictures` maps the props' picture slots ("a", "b", "title") to the keys of
+    the scene's own pictures, copied here."""
+    from . import motion, routes_videos
+    from .videos import ensure_unlocked
+
+    seconds = motion.check_seconds(float(props["seconds"]))
+    video, scene = lock_scene(db, scene_id)
+    ensure_unlocked(db, video)
+    before = scene.motion or {}
+    for key in (before.get("remotion") or {}).get("photos", {}).values():
+        storage.delete(key)
+    photos = {}
+    for slot, key in pictures.items():
+        if copy := _copy_photo(storage, key, video.id, f"series-clip-{scene.id}-{slot}"):
+            photos[slot] = copy
+    stale = before.get("photo_key")
+    scene.motion = {
+        "html": "<!-- remotion -->",
+        "seconds": seconds,
+        "photo_key": None,
+        "clip_key": before.get("clip_key"),
+        "pending": True,
+        "remotion": {"props": props, "photos": photos},
+    }
+    routes_videos._enqueue(db, video, "motion", me, scene_id=scene.id)
+    payload = routes_videos._saved(db, video)
+    storage.delete(stale)
+    return payload
+
+
+def render(folder: Path, remotion: dict, seconds: float, storage: DirectoryStorage) -> Path:
+    """The clip of `remotion` (props and stored pictures) of `seconds`, as folder/motion.mp4."""
+    root = sansale_render.template_dir()
+    public = root / "sansale" / "public"
+    props = dict(remotion["props"])
+    props["seconds"] = seconds
+    copies: list[Path] = []
+    try:
+        for slot, key in (remotion.get("photos") or {}).items():
+            if not storage.exists(key):
+                continue
+            name = f"series-{folder.name}-{slot}.jpg"
+            with Image.open(storage.path(key)) as source:
+                picture = source.convert("RGB")
+            picture.thumbnail((900, 900))
+            picture.save(public / name, "JPEG", quality=90)
+            copies.append(public / name)
+            if props["kind"] == "vs" and slot in ("a", "b"):
+                props[slot] = {**props[slot], "photo": name}
+            elif slot == "title":
+                props["photo"] = name
+        props_file = folder / "props.json"
+        props_file.write_text(json.dumps(props, ensure_ascii=False), encoding="utf-8")
+        target = folder / "motion.mp4"
+        argv = [
+            *_command(root),
+            "render",
+            "sansale/src/index.ts",
+            COMPOSITION,
+            str(target),
+            f"--props={props_file}",
+            "--crf=18",
+            "--public-dir=sansale/public",
+            "--concurrency=2",
+            "--log=error",
+        ]
+        try:
+            done = subprocess.run(
+                argv, cwd=root, capture_output=True, text=True, timeout=RENDER_SECONDS, check=False, encoding="utf-8"
+            )
+        except subprocess.TimeoutExpired:
+            raise sansale_render.SansaleRenderError("Remotion render cảnh series quá lâu, đã dừng") from None
+        except OSError as err:
+            raise sansale_render.SansaleRenderError("Không chạy được Remotion", str(err)) from None
+        if done.returncode or not target.is_file():
+            raise sansale_render.SansaleRenderError(
+                "Remotion không dựng được cảnh series", (done.stderr or done.stdout)[-3000:]
+            )
+        return target
+    finally:
+        for copy in copies:
+            copy.unlink(missing_ok=True)
+
+
+def drop_photos(storage: DirectoryStorage, scene: Scene) -> None:
+    for key in ((scene.motion or {}).get("remotion") or {}).get("photos", {}).values():
+        storage.delete(key)

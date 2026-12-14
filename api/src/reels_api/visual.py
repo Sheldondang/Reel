@@ -360,7 +360,9 @@ def set_template(db: DbSession, storage: DirectoryStorage, me, scene_id: int, te
     left out comes from the product's price or the scene's series card), `hud_specs` (`callouts`, `rings`),
     `checklist_stamp` (`items`, `final`), `hologram_in`, `tier_board` (`items`, `title`) and `vs_arena` (from the compare
     data). The first four need a cut-out scene; the others do not."""
-    from . import motion, series_cards
+    from sqlalchemy import select
+
+    from . import motion, series_cards, series_clip
     from .models import SceneSound
 
     if template not in visual_templates.TEMPLATES:
@@ -449,6 +451,21 @@ def set_template(db: DbSession, storage: DirectoryStorage, me, scene_id: int, te
     elif template == "series_title":
         label = " ".join(str(params.get("label") or "SERIES").split())
         episode = params.get("episode") if isinstance(params.get("episode"), int) else None
+        if series_clip.available():
+            keys = [scene.image_key] if scene.image_key else []
+            keys += list(
+                db.scalars(
+                    select(Scene.image_key)
+                    .where(Scene.video_id == scene.video_id, Scene.image_key.is_not(None), Scene.id != scene.id)
+                    .order_by(Scene.position, Scene.id)
+                )
+            )
+            picture = next((key for key in keys if storage.exists(key)), None)
+            title_text = " ".join((scene.text or "").split()) or label
+            props = series_clip.title_props(label, episode, title_text, seconds)
+            return _finish_remotion(
+                db, storage, me, scene, template, {"label": label, "episode": episode}, props, {"title": picture}
+            )
         atlas = title_picture(scene, storage, db)
         markup = visual_templates.series_title_html(label, episode, seconds, atlas is not None)
         stored = {"label": label, "episode": episode}
@@ -461,6 +478,19 @@ def set_template(db: DbSession, storage: DirectoryStorage, me, scene_id: int, te
     else:
         (number, item), atlas, _ = _arena(db, storage, video, scene)
         info = video.compare
+        if series_clip.available():
+            props = series_clip.vs_props(
+                number + 1,
+                item["label"],
+                {"name": compare_label(info, "a"), "value": item["a"], "unit": item["unit"]},
+                {"name": compare_label(info, "b"), "value": item["b"], "unit": item["unit"]},
+                item["winner"],
+                seconds,
+                "SO SÁNH",
+            )
+            return _finish_remotion(
+                db, storage, me, scene, template, {}, props, {"a": scene.image_key, "b": scene.image_b_key}
+            )
         markup = visual_templates.vs_arena_html(
             number + 1,
             item["label"],
@@ -485,6 +515,21 @@ def set_template(db: DbSession, storage: DirectoryStorage, me, scene_id: int, te
     scene.visual = {**(scene.visual or {"kind": "photo"}), "template": template, "template_params": stored}
     db.flush()
     return motion.request(db, storage, scene_id, markup, seconds, me, atlas=jpeg)
+
+
+def _finish_remotion(db, storage, me, scene, template: str, stored: dict, props: dict, pictures: dict) -> dict:
+    """The Remotion clip of a template (series_clip.py): the same bookkeeping as the HyperFrames one, without its sounds."""
+    from . import series_clip as clip
+    from .models import SceneSound
+
+    card = dict(scene.series_card or {})
+    for sound_id in card.pop("template_sounds", []):
+        if (sound := db.get(SceneSound, sound_id)) is not None:
+            db.delete(sound)
+    scene.series_card = card
+    scene.visual = {**(scene.visual or {"kind": "photo"}), "template": template, "template_params": stored}
+    db.flush()
+    return clip.request(db, storage, scene.id, props, pictures, me)
 
 
 def compare_label(info: dict, side: str) -> str:
