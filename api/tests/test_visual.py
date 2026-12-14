@@ -297,3 +297,33 @@ def test_hud_specs_needs_points_on_the_product_and_warns_without_sources(mcp_cli
     assert scene.visual["template"] == "hud_specs" and scene.motion["pending"]
     _, warnings = visual.issues(db, db.get(Video, scene.video_id), [scene])
     assert [w for w in warnings if "hud_missing_source" in w.message]
+
+
+def test_a_cutout_scene_needs_no_photo_and_its_preview_is_the_studio_picture(mcp_client, db, storage, monkeypatch):
+    from reels_api import videos
+
+    _, _, tokens, _ = grant(mcp_client, db)
+    token = tokens["access_token"]
+    scene = second_scene(db, payload(make(db, mcp_client, token))["video_id"])
+    row = made_cutout(db, storage, monkeypatch)
+    scene.image_key = None
+    db.commit()
+    call(
+        mcp_client,
+        token,
+        "set_scene_visual",
+        scene_id=scene.id,
+        visual={"kind": "cutout", "cutout": {"asset_id": row.id}},
+    )
+    db.expire_all()
+    scene = db.get(type(scene), scene.id)
+    assert videos.scene_still(storage, scene) is None  # without the db it cannot know the theme
+    still = videos.scene_still(storage, scene, db=db)
+    assert still.size == (1080, 1920)
+    assert not [
+        i
+        for i in videos.run_checks(
+            db, db.get(Video, scene.video_id), *videos.split_scenes(db, db.get(Video, scene.video_id))
+        ).blocking
+        if i.scene_id == scene.id and "ảnh" in i.message and "tách nền" not in i.message
+    ]

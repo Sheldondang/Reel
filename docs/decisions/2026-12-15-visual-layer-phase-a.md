@@ -45,7 +45,12 @@ partly made here: the data, the six themes, the cut-out of a product picture and
   product is not followed). Text is HTML-escaped. Warnings `hud_missing_source` (no `source`) and `hud_too_many` (over 4); over
   6 is refused. On the 3D model it will follow the model's anchors (phase B).
 
-**Not done (spec phases A-rest, B, C).** `preview_scene_frame`, the "text or logo stuck on the product" OCR warning, choosing one of
+- **`preview_scene_frame`** is the existing "Xem khung hình của cảnh" (`scene_preview`): `videos.scene_still` now takes the
+  `db` and draws a cut-out scene's studio picture, so the preview, the thumbnail and the text-box editor show what the render
+  draws. A cut-out scene needs no photo of its own (the "has a picture" check accepts it). The preview shows the studio
+  picture, not the template's animation (that is a clip made by the motion job; look at its clip).
+
+**Not done (spec phases A-rest, B, C).** the "text or logo stuck on the product" OCR warning, choosing one of
 several pieces, `visual_defaults` per series as a column, `visual` carried by `create_video_from_series`, the 3D library and its
 motions, `vs_arena`, `checklist_stamp`, `tier_board`. These need Remotion/three.js work and a person's check of the rendered
 sample. Still to verify: the worker image build with rembg, a real cut on Shopee pictures, and one sample MP4 watched by a person.

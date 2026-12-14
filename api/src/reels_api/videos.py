@@ -985,7 +985,9 @@ def motion_cover_second(db: DbSession, video: Video) -> float | None:
     return title_poster_second(title) if title is not None else None
 
 
-def scene_still(storage: DirectoryStorage, scene: Scene, poster: bool = False) -> Path | Image.Image | None:
+def scene_still(
+    storage: DirectoryStorage, scene: Scene, poster: bool = False, db: DbSession | None = None
+) -> Path | Image.Image | None:
     """What the scene's first frame is drawn from: the clip's frame at its start time, or the photo. With `poster`
     (the thumbnail) a motion title is drawn from its settled frame."""
     if scene.video_key:
@@ -1001,6 +1003,14 @@ def scene_still(storage: DirectoryStorage, scene: Scene, poster: bool = False) -
             fitted = ImageOps.fit(frame.convert("RGB"), (FRAME_WIDTH, FRAME_HEIGHT), Image.Resampling.BICUBIC)
             return blur_image(fitted, tuple(tuple(box) for box in blurred))
         return frame
+    if db is not None and visual.is_cutout(scene):
+        # A cut-out scene shows its studio picture, as the render draws it (visual.py).
+        from .jobs import JobFailure
+
+        try:
+            return visual.studio_image(db, db.get(Video, scene.video_id), scene, storage)
+        except JobFailure:
+            return None
     if scene.image_key and storage.exists(scene.image_key):
         return storage.path(scene.image_key)
     return None
@@ -1011,7 +1021,7 @@ def refresh_thumbnail(db: DbSession, storage: DirectoryStorage, video: Video, ti
     if video.mode == "upload":
         return  # no scenes: its thumbnail is a frame of the file (upload_mp4.py)
     old = video.thumbnail_key
-    still = scene_still(storage, title, poster=True) if title is not None else None
+    still = scene_still(storage, title, poster=True, db=db) if title is not None else None
     if still is None:
         video.thumbnail_key = None
     else:
@@ -1034,7 +1044,7 @@ def scene_inputs(video: Video, title: Scene | None, scenes: list[Scene]) -> tupl
             scene.is_title,
             scene.text,
             scene.seconds,
-            own_picture or bool(scene.image_key or scene.video_key),
+            own_picture or bool(scene.image_key or scene.video_key) or visual.is_cutout(scene),
             scene.voice_text if spoken(video, scene) else "",
             made_voice_seconds(video, scene),
             None if backdrop else clip_seconds,
