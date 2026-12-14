@@ -6,7 +6,16 @@ scene's studio picture. Every number is computed here from the data and every mo
 
 import html as _html
 
-TEMPLATES = ("price_slam", "hud_specs", "checklist_stamp", "hologram_in", "tier_board", "vs_arena")
+TEMPLATES = (
+    "price_slam",
+    "hud_specs",
+    "checklist_stamp",
+    "hologram_in",
+    "tier_board",
+    "vs_arena",
+    "parts_table",
+    "qa_reveal",
+)
 ACCENT = "#FFD60A"
 RED = "#FF2D55"
 # The spec's beats, in seconds on a scene of FULL_LENGTH or more; a shorter scene plays them all, scaled down.
@@ -499,3 +508,146 @@ tl.fromTo("#vs", {{scale: 0, opacity: 1}}, {{scale: 1, duration: {0.4 * f:.3f}, 
 def arena_sounds(seconds: float) -> list[tuple[str, float]]:
     f = min(1.0, seconds / 3.0)
     return [("pop", round(0.3 * f, 2)), ("ding", round(2.0 * f, 2))]
+
+
+MAX_PARTS = 8
+MAX_ANSWERS = 5
+
+
+def parts_times(seconds: float, count: int) -> list[float]:
+    f = min(1.0, seconds / (0.8 + 0.45 * count + 1.6))
+    return [round((0.8 + 0.45 * i) * f, 3) for i in range(count)]
+
+
+def parts_table_html(title: str, items: list[dict], total: int | None, budget: int | None, seconds: float) -> str:
+    """ "Bảng linh kiện": a build's parts one row at a time (role chip, name, price counting up), then the total counts up
+    and, when there is a budget, a bar fills to show how much of it is spent. Rows are {role, name, price | None}."""
+    f = min(1.0, seconds / (0.8 + 0.45 * len(items) + 1.6))
+    times = parts_times(seconds, len(items))
+    pitch = min(150, 880 // max(len(items), 1))
+    height = pitch - 16
+    rows, script = [], []
+    for i, item in enumerate(items):
+        top = 430 + i * pitch
+        price = item.get("price")
+        rows.append(
+            f'<div id="pr{i}" style="position:absolute;left:46px;top:{top}px;width:988px;height:{height}px;border-radius:18px;'
+            f'background:linear-gradient(90deg,#1B2040,#12162E);border:3px solid {CYAN}66;opacity:0;overflow:hidden">'
+            f'<div style="position:absolute;left:0;top:0;width:190px;height:100%;background:{CYAN};color:#0B0818;{FONT_UI};'
+            f"font-weight:900;font-size:26px;text-align:center;display:flex;align-items:center;justify-content:center;"
+            f'padding:0 8px">{_esc(item["role"], 12).upper()}</div>'
+            f'<div style="position:absolute;left:208px;top:0;width:520px;height:100%;{FONT_UI};font-weight:800;font-size:31px;'
+            f'line-height:35px;display:flex;align-items:center;color:#fff">{_esc(item["name"], 46)}</div>'
+            f'<div id="pv{i}" style="position:absolute;right:20px;top:0;height:100%;display:flex;align-items:center;'
+            f'font:400 {38 if price else 28}px Bungee;color:{ACCENT}">{money(price) if price else "—"}</div></div>'
+        )
+        script.append(
+            f'tl.fromTo("#pr{i}", {{x: 700, opacity: 0}}, {{x: 0, opacity: 1, duration: {0.4 * f:.3f}, ease: "back.out(1.2)"}}, {times[i]:.3f});'
+        )
+        if price:
+            script.append(
+                f'tl.fromTo("#pv{i}", {{scale: 1.7}}, {{scale: 1, duration: {0.3 * f:.3f}, ease: "back.out(2)"}}, {times[i] + 0.25 * f:.3f});'
+            )
+    end = (times[-1] if times else 0) + 0.6 * f
+    foot_top = 430 + len(items) * pitch + 20
+    spent = (total or sum(i.get("price") or 0 for i in items)) or None
+    foot = ""
+    if spent:
+        pct = min(100, round(100 * spent / budget)) if budget else 100
+        foot = (
+            f'<div id="tot" style="position:absolute;left:46px;top:{foot_top}px;width:988px;height:150px;border-radius:20px;'
+            f'background:{ACCENT};color:#111;opacity:0;box-shadow:0 0 40px {ACCENT}AA">'
+            f'<div style="position:absolute;left:30px;top:18px;{FONT_UI};font-weight:900;font-size:30px">TỔNG</div>'
+            f'<div id="totv" style="position:absolute;right:30px;top:6px;font:400 74px/110px Bungee">0đ</div>'
+            + (
+                '<div style="position:absolute;left:30px;right:30px;bottom:14px;height:18px;border-radius:9px;background:#00000033">'
+                '<div id="bud" style="width:0;height:100%;border-radius:9px;background:#111"></div></div>'
+                if budget
+                else ""
+            )
+            + "</div>"
+        )
+        script.append(
+            f'tl.fromTo("#tot", {{y: 120, opacity: 0}}, {{y: 0, opacity: 1, duration: {0.4 * f:.3f}, ease: "back.out(1.5)"}}, {end:.3f});'
+        )
+        script.append(
+            f'tl.to({{n: 0}}, {{n: {spent}, duration: {0.9 * f:.3f}, ease: "power2.out", '
+            f'onUpdate: function() {{ document.getElementById("totv").textContent = Math.round(this.targets()[0].n).toString().replace(/\\B(?=(\\d{{3}})+(?!\\d))/g, ".") + "đ"; }}}}, {end:.3f});'
+        )
+        if budget:
+            script.append(
+                f'tl.to("#bud", {{width: "{pct}%", duration: {0.9 * f:.3f}, ease: "power2.out"}}, {end:.3f});'
+            )
+    size = max(46, min(88, int(1000 / max(len(title), 1) * 1.7)))
+    heading = (
+        f'<div id="ttl" style="position:absolute;left:40px;width:1000px;top:230px;height:170px;display:flex;align-items:center;'
+        f"justify-content:center;text-align:center;font:400 {size}px/1.05 Bungee;color:{ACCENT};"
+        f'text-shadow:0 6px 0 #000,0 0 36px {ACCENT}88;opacity:0">{_esc(title, 40)}</div>'
+        f'<script>tl.fromTo("#ttl", {{scale: 1.5, opacity: 0}}, {{scale: 1, opacity: 1, duration: 0.45, ease: "back.out(1.7)"}}, 0);</script>'
+    )
+    return f"""{stage_html(seconds, CYAN)}
+{heading}{"".join(rows)}{foot}
+<script>
+{chr(10).join(script)}
+</script>"""
+
+
+def parts_sounds(items: list[dict], seconds: float, with_total: bool) -> list[tuple[str, float]]:
+    beeps = [("pop", at + 0.25) for at in parts_times(seconds, len(items))]
+    if with_total:
+        f = min(1.0, seconds / (0.8 + 0.45 * len(items) + 1.6))
+        beeps.append(("ding", round((parts_times(seconds, len(items))[-1] if items else 0) + 0.7 * f, 3)))
+    return beeps
+
+
+def qa_times(seconds: float, count: int) -> list[float]:
+    f = min(1.0, seconds / (1.6 + 0.7 * count + 0.6))
+    return [round((1.6 + 0.7 * i) * f, 3) for i in range(count)]
+
+
+def qa_reveal_html(question: str, answers: list[str], kicker: str, seconds: float) -> str:
+    """ "Hỏi - đáp": a question card pops in with a wipe (the asker's kicker above it), then the answers drop in one by
+    one, numbered, the last one in gold with a glow ("ĐÁP ÁN")."""
+    f = min(1.0, seconds / (1.6 + 0.7 * len(answers) + 0.6))
+    times = qa_times(seconds, len(answers))
+    qsize = max(40, min(62, int(2600 / max(len(question), 1) + 30)))
+    script = [
+        'tl.fromTo("#qk", {y: -80, opacity: 0}, {y: 0, opacity: 1, duration: 0.4, ease: "back.out(2)"}, 0);',
+        f'tl.fromTo("#qc", {{scale: 0.6, opacity: 0}}, {{scale: 1, opacity: 1, duration: {0.5 * f:.3f}, ease: "back.out(1.6)"}}, {0.2 * f:.3f});',
+        f'tl.fromTo("#qt", {{clipPath: "inset(0 100% 0 0)"}}, {{clipPath: "inset(0 0% 0 0)", duration: {0.9 * f:.3f}, ease: "none"}}, {0.5 * f:.3f});',
+    ]
+    cards = []
+    pitch = min(190, 760 // max(len(answers), 1))
+    for i, text in enumerate(answers):
+        last = i == len(answers) - 1
+        top = 820 + i * pitch
+        color = ACCENT if last else CYAN
+        cards.append(
+            f'<div id="an{i}" style="position:absolute;left:46px;top:{top}px;width:988px;height:{pitch - 18}px;border-radius:20px;'
+            f"background:{'#2A2410' if last else 'linear-gradient(90deg,#1B2040,#12162E)'};border:4px solid {color};opacity:0;"
+            f'{"box-shadow:0 0 40px " + ACCENT + "99;" if last else ""}">'
+            f'<div style="position:absolute;left:0;top:0;width:110px;height:100%;background:{color};color:#111;font:400 62px Bungee;'
+            f'text-align:center;line-height:{pitch - 18}px;border-radius:14px 0 0 14px">{i + 1}</div>'
+            f'<div style="position:absolute;left:132px;right:20px;top:0;height:100%;display:flex;align-items:center;{FONT_UI};'
+            f'font-weight:800;font-size:32px;line-height:38px;color:{"#FFE680" if last else "#fff"}">{_esc(text, 90)}</div></div>'
+        )
+        script.append(
+            f'tl.fromTo("#an{i}", {{y: -140, opacity: 0, rotation: -3}}, {{y: 0, opacity: 1, rotation: 0, duration: {0.5 * f:.3f}, ease: "bounce.out"}}, {times[i]:.3f});'
+        )
+    return f"""{stage_html(seconds, PINK)}
+<div id="qk" style="position:absolute;left:46px;top:250px;width:500px;height:70px;border-radius:35px;background:{PINK};color:#fff;
+  {FONT_UI};font-weight:900;font-size:30px;text-align:center;line-height:70px;opacity:0">{_esc(kicker, 30)}</div>
+<div id="qc" style="position:absolute;left:46px;top:340px;width:988px;height:400px;border-radius:26px;background:#14172B;
+  border:4px solid {CYAN};box-shadow:0 0 44px {CYAN}77;opacity:0;overflow:hidden">
+  <div id="qt" style="position:absolute;left:36px;right:36px;top:0;height:100%;display:flex;align-items:center;
+    font:400 {qsize}px/1.2 Bungee;color:#fff">{_esc(question, 120)}</div></div>
+{"".join(cards)}
+<script>
+{chr(10).join(script)}
+</script>"""
+
+
+def qa_sounds(count: int, seconds: float) -> list[tuple[str, float]]:
+    return [("pop", 0.3)] + [
+        ("ding" if i == count - 1 else "pop", at + 0.3) for i, at in enumerate(qa_times(seconds, count))
+    ]

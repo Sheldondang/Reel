@@ -537,3 +537,37 @@ def test_backdrop_without_a_cutout_fills_the_frame(tmp_path):
 
     storage = DirectoryStorage(tmp_path)
     assert visual.backdrop(S(image_key=None), storage).size == (1080, 1920)
+
+
+def test_parts_and_qa_templates_validate_and_build_markup():
+    import pytest
+
+    from reels_api import series_look, visual, visual_templates
+    from reels_api.errors import ApiError
+
+    rows, title, total, budget = visual._parts(
+        {"items": [{"role": "CPU", "name": "R5 5600", "price": 2390000}], "total": 2390000}
+    )
+    html = visual_templates.parts_table_html(title, rows, total, budget, 6.0)
+    assert "R5 5600" in html and "2.390.000" in html
+    with pytest.raises(ApiError):
+        visual._parts({"items": []})
+    with pytest.raises(ApiError):
+        visual._qa({"question": "", "answers": ["a"]})
+    question, lines, kicker = visual._qa({"question": "Card nào?", "answers": ["A", "B"]})
+    assert "Card nào?" in visual_templates.qa_reveal_html(question, lines, kicker, 5.0)
+
+    from types import SimpleNamespace as S
+
+    video = S(
+        series_data={
+            "question": "Q?",
+            "verdicts": [{"case": "1080p", "result": "ổn"}],
+            "suggest": {"text": "Chọn X"},
+            "parts": [{"role": "GPU", "name": "RTX 4060", "price_deal": 7000000}],
+            "total": 7000000,
+            "budget": 8000000,
+        }
+    )
+    assert series_look.qa_of(video) == ("Q?", ["1080p: ổn", "Chọn X"])
+    assert series_look.parts_of(video) == ([{"role": "GPU", "name": "RTX 4060", "price": 7000000}], 7000000, 8000000)

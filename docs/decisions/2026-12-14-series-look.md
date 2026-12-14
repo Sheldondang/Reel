@@ -11,3 +11,11 @@ a fixed structure, only the backdrop, the products and the script change.
   sweeping light band), bigger rows and chips, a title that fits, rows sliding in and chips flying in with a bounce and a flash.
 - **Price scenes**: `price_slam` and `checklist_stamp` no longer need a cut-out; without one they sit on the scene's own photo, dimmed, or a neon gradient (`visual.backdrop`). `apply_series_look` turns a scene with a price card into `price_slam` and removes its still card.
   fallback when a template is not laid. A person must watch a sample MP4.
+
+## Parts table and Q&A
+
+- Two more templates, `parts_table` (rows slide in with their prices, the total counts up, a budget bar fills) and `qa_reveal`
+  (a question card, then numbered answers dropping in, the last in gold). Both use the neon stage and need no picture.
+- `apply_series_look` lays `qa_reveal` on the first content scene of a "Giải đáp" episode (question, verdicts or parts,
+  suggestion last) and `parts_table` on the last content scene of `cau_hinh_ngan_sach`, `pc_theo_nghe`, `nang_cap_may_cu`
+  and `giai_dap` (from `series_data`). The other series have no template yet.

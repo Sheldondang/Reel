@@ -200,6 +200,8 @@ PARAMS = {
     "hologram_in": set(),
     "tier_board": {"items", "title"},
     "vs_arena": set(),
+    "parts_table": {"items", "title", "total", "budget"},
+    "qa_reveal": {"question", "answers", "kicker"},
 }
 NEEDS_CUTOUT = {"hud_specs", "hologram_in"}  # price_slam and checklist_stamp fall back to `backdrop`
 
@@ -217,6 +219,35 @@ def _checklist(params: dict) -> tuple[list[dict], str | None]:
             raise invalid(f"Mục {number}: cần label và verdict là pass hoặc fail")
     final = params.get("final")
     return items, (str(final).strip() or None) if final else None
+
+
+def _parts(params: dict) -> tuple[list[dict], str, int | None, int | None]:
+    items = params.get("items")
+    if not isinstance(items, list) or not 1 <= len(items) <= visual_templates.MAX_PARTS:
+        raise invalid(f"parts_table cần items: 1–{visual_templates.MAX_PARTS} dòng {{role, name, price?}}")
+    clean = []
+    for item in items:
+        if not isinstance(item, dict) or not str(item.get("name", "")).strip():
+            raise invalid("Mỗi dòng của parts_table cần name (và role, price nếu có)")
+        price = item.get("price")
+        if price is not None and (not isinstance(price, int) or isinstance(price, bool) or price < 0):
+            raise invalid("price phải là số nguyên đồng, hoặc bỏ trống")
+        clean.append({"role": str(item.get("role") or "").strip(), "name": str(item["name"]).strip(), "price": price})
+    title = " ".join(str(params.get("title") or "CẤU HÌNH").split())
+    return clean, title, params.get("total"), params.get("budget")
+
+
+def _qa(params: dict) -> tuple[str, list[str], str]:
+    question = " ".join(str(params.get("question") or "").split())
+    answers = params.get("answers")
+    if not question:
+        raise invalid("qa_reveal cần question")
+    if not isinstance(answers, list) or not 1 <= len(answers) <= visual_templates.MAX_ANSWERS:
+        raise invalid(f"qa_reveal cần answers: 1–{visual_templates.MAX_ANSWERS} dòng chữ")
+    lines = [" ".join(str(a).split()) for a in answers]
+    if not all(lines):
+        raise invalid("Mỗi answers là một dòng chữ không trống")
+    return question, lines, " ".join(str(params.get("kicker") or "KHÁN GIẢ HỎI").split())
 
 
 def _tier_items(params: dict) -> tuple[list[dict], str | None]:
@@ -311,6 +342,16 @@ def set_template(db: DbSession, storage: DirectoryStorage, me, scene_id: int, te
         beeps = visual_templates.stamp_sounds(items, seconds)
     elif template == "hologram_in":
         markup, beeps = visual_templates.hologram_in_html(seconds), []
+    elif template == "parts_table":
+        items, title, total, budget = _parts(params)
+        markup = visual_templates.parts_table_html(title, items, total, budget, seconds)
+        stored = {"items": items, "title": title, "total": total, "budget": budget}
+        beeps = visual_templates.parts_sounds(items, seconds, bool(total or any(i["price"] for i in items)))
+    elif template == "qa_reveal":
+        question, lines, kicker = _qa(params)
+        markup = visual_templates.qa_reveal_html(question, lines, kicker, seconds)
+        stored = {"question": question, "answers": lines, "kicker": kicker}
+        beeps = visual_templates.qa_sounds(len(lines), seconds)
     elif template == "tier_board":
         items, title = _tier_items(params)
         markup = visual_templates.tier_board_html(items, title, seconds)

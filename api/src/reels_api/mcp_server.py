@@ -2533,14 +2533,25 @@ def create_mcp(app: FastAPI) -> FastMCP | None:
     @tool("Gắn mẫu hiệu ứng cho cảnh", read=False)
     async def set_scene_template(
         scene_id: int,
-        template: Literal["price_slam", "hud_specs", "checklist_stamp", "hologram_in", "tier_board", "vs_arena"],
+        template: Literal[
+            "price_slam",
+            "hud_specs",
+            "checklist_stamp",
+            "hologram_in",
+            "tier_board",
+            "vs_arena",
+            "parts_table",
+            "qa_reveal",
+        ],
         params: Annotated[
             dict,
             Field(
                 description="price_slam: {product_ref?, price_deal?, price_ref?, badge?: 'sale' | 'hot'}; "
                 "hud_specs: {callouts: [{point: [x, y] 0–1 trên ảnh sản phẩm, label, value, unit?, source?}] (2–4), rings?: true}; "
                 "checklist_stamp: {items: [{label, verdict: 'pass' | 'fail'}] (2–4), final?: chữ chốt}; "
-                "tier_board: {items: [{name, tier: 'S'..'D'}] (tối đa 12, mỗi hàng 4), title?}; hologram_in và vs_arena: {}"
+                "tier_board: {items: [{name, tier: 'S'..'D'}] (tối đa 12, mỗi hàng 4), title?}; "
+                "parts_table: {items: [{role, name, price?}] (tối đa 8), title?, total?, budget?}; "
+                "qa_reveal: {question, answers: [chữ] (tối đa 5, dòng cuối là đáp án), kicker?}; hologram_in và vs_arena: {}"
             ),
         ],
     ) -> dict:

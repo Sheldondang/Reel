@@ -8,9 +8,11 @@ that already has a template, so a member's choice stays. Decision: docs/decision
 
 from sqlalchemy.orm import Session as DbSession
 
-from . import visual
+from . import visual, visual_templates
 from .models import Scene
 from .videos import split_scenes
+
+PARTS_SERIES = ("cau_hinh_ngan_sach", "pc_theo_nghe", "nang_cap_may_cu", "giai_dap")
 
 
 def tier_boards(scenes: list[Scene]) -> dict[int, list[dict]]:
@@ -42,6 +44,35 @@ def _drop_still_card(db: DbSession, scene: Scene) -> None:
     db.flush()
 
 
+def parts_of(video) -> tuple[list[dict], int | None, int | None] | None:
+    """(rows, total, budget) of a series that lists parts, from its data; None when there is nothing to list."""
+    data = video.series_data or {}
+    source = data.get("upgrades") or data.get("parts") or []
+    rows = [
+        {"role": str(row.get("role") or ""), "name": str(row.get("name") or ""), "price": row.get("price_deal")}
+        for row in source
+        if row.get("name")
+    ][: visual_templates.MAX_PARTS]
+    if not rows:
+        return None
+    return rows, data.get("total"), data.get("budget")
+
+
+def qa_of(video) -> tuple[str, list[str]] | None:
+    """(question, answers) of a "Giải đáp" episode: its verdicts, else its parts, then the suggestion as the last line."""
+    data = video.series_data or {}
+    question = data.get("question")
+    if not question:
+        return None
+    lines = [f"{v['case']}: {v['result']}" for v in data.get("verdicts") or []]
+    if not lines:
+        lines = [p["name"] for p in data.get("parts") or []]
+    if suggest := (data.get("suggest") or {}).get("text"):
+        lines.append(suggest)
+    lines = lines[-visual_templates.MAX_ANSWERS :]
+    return (question, lines) if lines else None
+
+
 def apply(db: DbSession, storage, me, video_id: int) -> dict:
     from .videos import lock_video
 
@@ -50,10 +81,27 @@ def apply(db: DbSession, storage, me, video_id: int) -> dict:
     done: list[dict] = []
     skipped: list[dict] = []
     boards = tier_boards(scenes) if video.series_code == "tier_list" else {}
+    content = [scene for scene in scenes if not scene.is_title]
+    wanted: dict[int, tuple[str, dict]] = {}
+    if content and video.series_code == "giai_dap" and (asked := qa_of(video)):
+        wanted[content[0].id] = ("qa_reveal", {"question": asked[0], "answers": asked[1]})
+    if (
+        (len(content) > 1 or not wanted)
+        and content
+        and video.series_code in PARTS_SERIES
+        and (listed := parts_of(video))
+    ):
+        rows, total, budget = listed
+        wanted[content[-1].id] = (
+            "parts_table",
+            {"items": rows, "title": (video.title or "")[:40], "total": total, "budget": budget},
+        )
     for scene in scenes:
         if (scene.visual or {}).get("template"):
             continue
-        if video.compare and scene.layout == "vs_split":
+        if scene.id in wanted:
+            template, params = wanted[scene.id]
+        elif video.compare and scene.layout == "vs_split":
             template, params = "vs_arena", {}
         elif (scene.series_card or {}).get("price_deal") and not (scene.series_card or {}).get("reveal"):
             card = scene.series_card
