@@ -359,7 +359,7 @@ jobs:
       needs.web.result == 'success' && needs.e2e.result == 'success')) }}
     needs: [passed, api, api-image, worker, web, e2e]
     runs-on: ubuntu-latest
-    # Each of the two Coolify deployments is followed for up to 25 minutes.
+    # Each of the two Coolify deployments is followed for up to 15 minutes.
     timeout-minutes: 55
     environment: production
     concurrency:
@@ -368,7 +368,7 @@ jobs:
     steps:
       # Each webhook only queues a build on the server; follow that deployment until Coolify reports
       # it finished, so a failed build or migration stops what comes after. The api goes first: it
-      # runs the migrations the worker needs.
+      # runs the migrations the worker needs. A worker build takes 16-17 minutes, so each deployment is followed for 25.
       - name: Deploy api and worker on Coolify and wait
         env:
           COOLIFY_WEBHOOK: ${{ secrets.COOLIFY_WEBHOOK }}
