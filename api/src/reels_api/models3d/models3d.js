@@ -23,11 +23,11 @@
   var THEMES = {
     den_tim: theme(0x9b4dff, {}),
     do_den: theme(0xff2a3d, { shroud: 0x1a1214, darkAlu: 0x30222a, alu: 0xb0a0a4 }),
-    trang_bac: theme(0x22e3ff, { shroud: 0xe9ecf2, matteBlk: 0xdde1ea, darkAlu: 0xbfc5d2, gunAlu: 0xcdd2dc, alu: 0xf5f7fb, blade: 0xf0f2f7,
-      hub: 0xcfd4de, plastic: 0xe2e5ec, pcbBlk: 0xc9ceda, keyA: 0xeef0f5, keyB: 0xc3c9d6, label: 0x30343f, bright: true, bloom: 0.2, exposure: 0.8, env: 0.55 }),
+    trang_bac: theme(0x22e3ff, { shroud: 0xc9ceda, matteBlk: 0xb9bfcd, darkAlu: 0x9ea6b8, gunAlu: 0xaab2c3, alu: 0xdde2ec, blade: 0xcfd4e0,
+      hub: 0xa9afbe, plastic: 0xc2c7d4, pcbBlk: 0xa7aebf, keyA: 0xd3d7e2, keyB: 0xa3abbd, label: 0x30343f, bright: true, bloom: 0.2, exposure: 0.72, env: 0.45 }),
     xanh_navy: theme(0x3d8bff, { shroud: 0x101a33, matteBlk: 0x0b1226, darkAlu: 0x1f2d52, gunAlu: 0x2a3a66, alu: 0x9fb2d8, plastic: 0x121b34, keyA: 0x182546, keyB: 0x2a3d70 }),
-    hong_pastel: theme(0xff8fc1, { shroud: 0xf3d6e4, matteBlk: 0xe8c4d6, darkAlu: 0xd9aec6, gunAlu: 0xe2bcd0, alu: 0xfff0f7, blade: 0xf6dce8, hub: 0xe5b9cf,
-      plastic: 0xf0cddd, pcbBlk: 0xe2b8cc, keyA: 0xfbe6ef, keyB: 0xe9a9c6, label: 0x4a2a3b, bright: true, bloom: 0.2, exposure: 0.8, env: 0.55 }),
+    hong_pastel: theme(0xff8fc1, { shroud: 0xe3b5cd, matteBlk: 0xd29bb8, darkAlu: 0xc088a6, gunAlu: 0xcc97b2, alu: 0xf3d3e3, blade: 0xe8bfd5, hub: 0xc791ac,
+      plastic: 0xdca9c2, pcbBlk: 0xc98fac, keyA: 0xf1cfe0, keyB: 0xd987b0, label: 0x4a2a3b, bright: true, bloom: 0.2, exposure: 0.72, env: 0.45 }),
     den_vang: theme(0xffb300, { shroud: 0x17140d, darkAlu: 0x33291a, gunAlu: 0x4a3c22, alu: 0xd8c08a, wire: 0xd69a2d })
   };
   var SLOTS = ['shroud', 'matteBlk', 'darkAlu', 'gunAlu', 'alu', 'blade', 'hub', 'plastic', 'pcbBlk', 'keyA', 'keyB', 'label'];
@@ -135,9 +135,9 @@
   model('ram_ddr5_x2', '2 thanh RAM DDR5', ['led', 'heatspreader', 'pins', 'label'], function () {
     var g = new THREE.Group();
     [-1, 1].forEach(function (s) {
-      var d = new THREE.Group(); d.position.z = s * 1.4;
+      var d = new THREE.Group(); d.position.z = s * 2.6;
       box(13.5, 3.2, 0.2, mat('pcbBlk'), 0, 0, 0, d);
-      box(13.5, 3.9, 0.12, mat('gunAlu'), 0, 0.9, 0.36, d); box(13.5, 3.9, 0.12, mat('gunAlu'), 0, 0.9, -0.36, d);
+      box(13.5, 3.9, 0.12, mat('alu'), 0, 0.9, 0.36, d); box(13.5, 3.9, 0.12, mat('alu'), 0, 0.9, -0.36, d);
       box(13.3, 3.7, 0.5, mat('darkAlu'), 0, 0.9, 0, d);
       box(12.9, 0.7, 0.95, led(2.6), 0, 3.15, 0, d);
       box(13.3, 0.25, 0.95, mat('alu'), 0, 2.7, 0, d);
@@ -145,7 +145,7 @@
       for (var i = 0; i < 24; i++) box(0.22, 0.9, 0.06, gold, -6.2 + i * 0.5 + (i > 11 ? 0.4 : 0), -1.9, 0, d);
       g.add(d);
     });
-    anchor(g, 'led', 0, 5, 0); anchor(g, 'heatspreader', 0, 1.5, 2); anchor(g, 'pins', 0, -2, 1.4); anchor(g, 'label', 2.6, 1.4, 2);
+    anchor(g, 'led', 0, 5, 0); anchor(g, 'heatspreader', 0, 1.5, 3.2); anchor(g, 'pins', 0, -2, 2.6); anchor(g, 'label', 2.6, 1.4, 3.2);
     return g;
   }, 14);
 
@@ -313,8 +313,8 @@
     renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.outputColorSpace = THREE.SRGBColorSpace;
     var scene = new THREE.Scene(); scene.environment = makeEnv(renderer);
     var def = MODELS[o.model]; if (!def) throw new Error('unknown model ' + o.model);
-    var th = applyTheme(o.theme);
-    var root = new THREE.Group(), obj = def.build(); root.add(obj); obj.scale.setScalar(UNIT);
+    var root = new THREE.Group(), obj = def.build(); root.add(obj);
+    var th = applyTheme(o.theme); // after the build: materials are made lazily by the models obj.scale.setScalar(UNIT);
     var bb = new THREE.Box3().setFromObject(obj), c = bb.getCenter(new THREE.Vector3()); obj.position.sub(c);
     scene.add(root);
     renderer.toneMappingExposure = th.exposure;
@@ -327,7 +327,7 @@
     var sphere = new THREE.Box3().setFromObject(root).getBoundingSphere(new THREE.Sphere());
     // Far enough that the model's bounding sphere fits both the vertical and the (narrower) horizontal field of view.
     var halfV = THREE.MathUtils.degToRad(15), halfH = Math.atan(Math.tan(halfV) * W / H);
-    var dist = sphere.radius / Math.sin(Math.min(halfV, halfH)) * 0.8;
+    var dist = sphere.radius / Math.sin(Math.min(halfV, halfH)) * 0.98;
     var clip = new THREE.Plane(new THREE.Vector3(0, -1, 0), 100);
     var holo = new THREE.MeshBasicMaterial({ color: 0x22e3ff, wireframe: true, transparent: true, opacity: 0.8 });
     var list = []; root.traverse(function (m) { if (m.isMesh) { var ms = Array.isArray(m.material) ? m.material : [m.material]; ms.forEach(function (x) { if (list.indexOf(x) < 0) list.push(x); }); } });
