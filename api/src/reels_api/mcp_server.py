@@ -47,6 +47,7 @@ from . import (
     comment_replies,
     compare_ops,
     competitors,
+    cutout,
     duplicate,
     edit_log,
     food_comments,
@@ -57,6 +58,7 @@ from . import (
     media_tags,
     motion,
     muse_tasks,
+    product_images,
     product_specs,
     qc_config,
     remote_media,
@@ -75,6 +77,7 @@ from . import (
     topic_docs,
     upload_mp4,
     video_options,
+    visual_themes,
     youtube_claims,
     youtube_meta,
 )
@@ -97,6 +100,7 @@ from . import routes_templates as template_routes
 from . import routes_video_upload as upload_routes
 from . import routes_videos as videos
 from . import videos as videos_module
+from . import visual as visual_layer
 from .claude import ScriptOutputError, parse_output
 from .db import get_db
 from .errors import ApiError
@@ -104,6 +108,7 @@ from .mcp_auth import app_of, connection_for, public_url, registered, touch
 from .models import (
     AffiliateProduct,
     Brand,
+    Cutout,
     Fanpage,
     Job,
     KnowledgeTopic,
@@ -126,6 +131,8 @@ from .videos import content_types as team_content_types
 from .videos import is_card_layer, marks_of, text_position, video_name
 
 log = logging.getLogger(__name__)
+
+ThemeCode = Literal["den_tim", "do_den", "trang_bac", "xanh_navy", "hong_pastel", "den_vang"]
 
 # `videos.written_via` of a script the member's own Claude wrote here; the video page names it as such.
 ASSISTANT = "assistant"
@@ -2391,6 +2398,129 @@ def create_mcp(app: FastAPI) -> FastMCP | None:
             return changed(videos._saved(db, video))
 
         return await run_in_threadpool(invoke, operation, write=True)
+
+    @tool("Các bộ màu hình ảnh", read=True)
+    async def list_themes() -> dict:
+        """6 bộ màu chủ đề của lớp hình ảnh (den_tim, do_den, trang_bac, xanh_navy, hong_pastel, den_vang): mã, tên,
+        màu đèn LED, series hợp. Bộ màu chỉ đổi hình (viền sáng, nền studio), không đổi phông, chữ nhấn vàng, logo."""
+        return {"themes": visual_themes.listing(), "default": visual_themes.DEFAULT}
+
+    @tool("Đặt bộ màu cho video", read=False)
+    async def set_video_theme(video_id: int, theme: ThemeCode | None) -> dict:
+        """Đổi bộ màu cả video; null: theo mặc định của series (hoặc den_tim). Cảnh gắn sản phẩm có color_theme thì
+        vẫn dùng màu của sản phẩm."""
+        return await run_in_threadpool(
+            invoke,
+            lambda db, me: changed(videos._saved(db, visual_layer.set_video_theme(db, video_id, theme))),
+            write=True,
+        )
+
+    @tool("Đặt màu thật của sản phẩm", read=False)
+    async def set_product_color_theme(product_id: int, theme: ThemeCode | None) -> dict:
+        """Bộ màu khớp màu thật của sản phẩm (card trắng: trang_bac), để cảnh ảnh tách nền của sản phẩm đó không bị
+        viền màu khác. null: bỏ."""
+
+        def operation(db, me):
+            product = visual_layer.set_product_color_theme(db, product_id, theme)
+            return {"product_id": product.id, "color_theme": product.color_theme}
+
+        return await run_in_threadpool(invoke, operation, write=True)
+
+    @tool("Tách nền ảnh sản phẩm", read=False, external=True)
+    async def cutout_product_image(
+        product_id: Annotated[int | None, Field(description="id sản phẩm affiliate: dùng ảnh lưu sẵn của nó")] = None,
+        media_url: Annotated[
+            str | None, Field(max_length=2000, description="hoặc link ảnh; có thể kèm product_id")
+        ] = None,
+    ) -> dict:
+        """Tách nền một ảnh sản phẩm (rembg trên máy chủ, chạy nền vài giây đến vài chục giây). Trả về asset_id và
+        status (queued | done | failed) cùng cảnh báo (visual_cutout_suspect: tách có thể sai; visual_cutout_pieces:
+        ảnh ghép nhiều món). Gọi get_cutout để đợi kết quả; cùng một ảnh của cùng một sản phẩm không tách lại. Chỉ
+        dùng ảnh của chính sản phẩm đang gắn link hoặc trang hãng; link ảnh người dùng đưa thì họ chịu bản quyền."""
+        if product_id is None and not media_url:
+            raise ToolError("Cần product_id hoặc media_url")
+
+        def operation(db, me):
+            product = db.get(AffiliateProduct, product_id) if product_id is not None else None
+            if product_id is not None and product is None:
+                raise ToolError("Không có sản phẩm này")
+            storage = get_storage()
+            if media_url:
+                db.rollback()
+                with tempfile.TemporaryDirectory(prefix="reels_link_") as folder:
+                    try:
+                        media = remote_media.download(media_url, Path(folder))
+                    except remote_media.RemoteMediaError as err:
+                        raise ToolError(str(err)) from None
+                if media.photo is None:
+                    raise ToolError("Link này không phải ảnh")
+                data = media.photo[0]
+            else:
+                if not product.image_key or not storage.exists(
+                    product_images.key_of(product.image_key, product_images.LARGE)
+                ):
+                    raise ToolError("Sản phẩm chưa có ảnh lưu sẵn: đưa media_url hoặc tải ảnh lên cho sản phẩm")
+                data = storage.path(product_images.key_of(product.image_key, product_images.LARGE)).read_bytes()
+            return cutout.payload(cutout.request(db, storage, me, data, product))
+
+        return await run_in_threadpool(invoke, operation, write=True)
+
+    @tool("Xem kết quả tách nền", read=True)
+    async def get_cutout(asset_id: int) -> dict:
+        """Trạng thái một ảnh tách nền: queued (đang đợi hoặc đang tách), done (có preview_url, đường dẫn trên app)
+        hoặc failed (kèm lý do), cùng cảnh báo của bước kiểm tra."""
+
+        def operation(db, me):
+            found = db.get(Cutout, asset_id)
+            if found is None:
+                raise ToolError("Không có ảnh tách nền này")
+            return cutout.payload(found)
+
+        return await run_in_threadpool(invoke, operation)
+
+    @tool("Đặt hình cho cảnh", read=False)
+    async def set_scene_visual(
+        scene_id: int,
+        visual: Annotated[
+            dict | None,
+            Field(
+                description=(
+                    "{kind: 'photo' | 'cutout', theme?: mã bộ màu, cutout?: {asset_id, scale 0,3–2, offset [x,y] điểm ảnh, "
+                    "rotate ±45 độ, studio 'neon' | 'plain_dark' | 'theme_gradient'}}; null hoặc kind 'photo': ảnh thường"
+                )
+            ),
+        ],
+    ) -> dict:
+        """Đặt cách dựng hình của cảnh. kind 'cutout': ảnh sản phẩm đã tách nền (asset_id từ cutout_product_image) đặt
+        trên nền studio neon của kênh, bóng đổ dưới chân, viền sáng màu bộ màu; chuyển động là zoom chậm của ảnh.
+        Bộ màu: màu thật của sản phẩm (nếu có) > theme của cảnh > theme của video > mặc định của series. Chưa có
+        model3d, split, mẫu hiệu ứng (giai đoạn sau). Xem lại bằng "Xem khung hình của cảnh"; ảnh gốc của cảnh giữ nguyên."""
+        return await run_in_threadpool(
+            invoke,
+            lambda db, me: changed(videos._saved(db, visual_layer.set_scene_visual(db, scene_id, visual))),
+            write=True,
+        )
+
+    @tool("Gắn mẫu hiệu ứng cho cảnh", read=False)
+    async def set_scene_template(
+        scene_id: int,
+        template: Literal["price_slam"],
+        params: Annotated[
+            dict,
+            Field(description="price_slam: {product_ref?, price_deal?, price_ref?, badge?: 'sale' | 'hot'}"),
+        ],
+    ) -> dict:
+        """Phủ mẫu hiệu ứng lên cảnh đã có hình cutout (set_scene_visual). price_slam "Đập giá": giá cũ hiện rồi
+        gạch đỏ, giá mới đập xuống kèm rung khung, số đếm lùi từ giá cũ về giá deal, nhãn -X% (tính từ hai giá) xoay
+        vào, vệt sáng lướt qua giá; kèm âm coin và pop. Không có price_ref thì không có giá cũ, gạch, đếm và %.
+        Giá deal mặc định lấy từ sản phẩm của cảnh. Dựng như "Cảnh động": job chạy nền 1–3 phút, đọc lại video để xem;
+        cảnh thành clip dài bằng thời lượng cảnh (tối đa 10 giây). Mẫu chạy đủ nhịp khi cảnh từ 3,8 giây trở lên,
+        ngắn hơn thì nén nhịp. Các mẫu khác (hud_specs, vs_arena...) chưa có."""
+        return await run_in_threadpool(
+            invoke,
+            lambda db, me: changed(visual_layer.set_template(db, get_storage(), me, scene_id, template, params)),
+            write=True,
+        )
 
     @tool("Thêm cảnh", read=False)
     async def add_scene(video_id: int) -> dict:

@@ -359,8 +359,8 @@ jobs:
       needs.web.result == 'success' && needs.e2e.result == 'success')) }}
     needs: [passed, api, api-image, worker, web, e2e]
     runs-on: ubuntu-latest
-    # Each of the two Coolify deployments is followed for up to 15 minutes.
-    timeout-minutes: 35
+    # Each of the two Coolify deployments is followed for up to 25 minutes.
+    timeout-minutes: 55
     environment: production
     concurrency:
       group: deploy-production
@@ -381,7 +381,7 @@ jobs:
             echo "$response"
             deployment=$(echo "$response" | jq -r '.deployments[0].deployment_uuid')
             api_base="${1%%/deploy*}"
-            for i in $(seq 1 90); do
+            for i in $(seq 1 150); do
               status=$(curl --fail --silent --show-error "$api_base/deployments/$deployment" --header "$auth" | jq -r '.status')
               echo "$2 attempt $i: $status"
               case "$status" in
@@ -390,7 +390,7 @@ jobs:
               esac
               sleep 10
             done
-            echo "Coolify deployment $deployment ($2) did not finish within 15 minutes" >&2; return 1
+            echo "Coolify deployment $deployment ($2) did not finish within 25 minutes" >&2; return 1
           }
           deploy "$COOLIFY_WEBHOOK" api
           deploy "$COOLIFY_WORKER_WEBHOOK" worker

@@ -35,6 +35,7 @@ from . import (
     buildpc_script,
     compare_render,
     config,
+    cutout,
     facebook,
     fanpages,
     footage,
@@ -70,6 +71,7 @@ from . import (
     tiktok,
     tiktok_publish,
     upload_mp4,
+    visual,
     youtube_connections,
     youtube_publish,
 )
@@ -214,6 +216,8 @@ def run_job(
                 run_image_edit_job(db, job, storage)
             elif job.kind == "image_marks":
                 run_image_marks_job(db, job, storage)
+            elif job.kind == cutout.JOB_KIND:
+                cutout.run_job(db, job, storage)
             elif job.kind == "publish":
                 run_publish_job(db, job, storage)
             elif job.kind == "unpublish":
@@ -947,6 +951,13 @@ def run_render_job(db: DbSession, job: Job, storage: DirectoryStorage) -> None:
                         data["words"] = scene.words
                 if blurred := blur_of(scene):
                     data["video_blur"] = blurred
+            elif visual.is_cutout(scene):
+                # A product picture with its background taken away, in the studio of the video's theme (visual.py).
+                data = {
+                    "text": drawn_text(video, scene),
+                    "seconds": scene.seconds,
+                    "image": visual.draw(db, video, scene, folder, storage, index),
+                }
             else:
                 if not scene.image_key or not storage.exists(scene.image_key):
                     raise JobFailure(f"{label} chưa có ảnh trong storage, hãy gán lại ảnh rồi render")

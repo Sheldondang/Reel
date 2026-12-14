@@ -1,0 +1,245 @@
+"""The picture layer of a scene (docs/decisions/2026-12-15-visual-layer-phase-a.md): `scenes.visual` says how the scene's
+picture is made. `photo` (or none) is the scene's own photo as before; `cutout` is a product picture with its background
+taken away (cutout.py) placed in the studio of the video's theme (reels_render.studio). The studio picture is drawn here,
+at render time, and handed to the renderer as the scene's photo: the render core is untouched.
+
+Not made yet (Giai đoạn B and later of the spec): `model3d`, `split`, effect templates and the four new transitions; asking
+for them names that in the error instead of storing what would never be drawn."""
+
+import io
+from pathlib import Path
+
+from PIL import Image
+from sqlalchemy.orm import Session as DbSession
+
+from reels_render.studio import STUDIOS, studio_frame
+
+from . import visual_templates, visual_themes
+from .errors import ApiError
+from .models import AffiliateProduct, Cutout, Scene, Video
+from .script_rules import Issue
+from .storage import DirectoryStorage
+
+KINDS = ("photo", "cutout")
+LATER = ("model3d", "split")
+MAX_OFFSET = 600
+MAX_ROTATE = 45
+
+
+def invalid(message: str) -> ApiError:
+    return ApiError(422, "invalid_value", message)
+
+
+def normalised(db: DbSession, raw: dict | None) -> dict | None:
+    """The `visual` to store, checked; None for a plain photo (nothing to store)."""
+    if not raw:
+        return None
+    kind = raw.get("kind", "photo")
+    if kind in LATER:
+        raise invalid(f"Kiểu “{kind}” chưa có (thuộc giai đoạn sau của spec); hiện có photo và cutout")
+    if kind not in KINDS:
+        raise invalid(f"kind phải là một trong {', '.join(KINDS)}")
+    theme = raw.get("theme")
+    if theme is not None and not visual_themes.is_theme(theme):
+        raise invalid(f"theme phải là một trong {', '.join(visual_themes.THEMES)}")
+    if raw.get("template"):
+        raise invalid("Gắn mẫu hiệu ứng bằng set_scene_template, không đặt trong visual")
+    if kind == "photo":
+        return {"kind": "photo", "theme": theme} if theme else None
+    cut = raw.get("cutout") or {}
+    asset = db.get(Cutout, cut.get("asset_id")) if isinstance(cut.get("asset_id"), int) else None
+    if asset is None:
+        raise invalid("cutout.asset_id chưa có hoặc không đúng: gọi cutout_product_image trước")
+    offset = cut.get("offset", [0, 0])
+    if not (isinstance(offset, list | tuple) and len(offset) == 2 and all(isinstance(v, int | float) for v in offset)):
+        raise invalid("cutout.offset phải là [x, y] bằng điểm ảnh")
+    scale, rotate = cut.get("scale", 1.0), cut.get("rotate", 0)
+    if not isinstance(scale, int | float) or not 0.3 <= scale <= 2.0:
+        raise invalid("cutout.scale nằm trong 0,3–2")
+    if not isinstance(rotate, int | float) or abs(rotate) > MAX_ROTATE:
+        raise invalid(f"cutout.rotate nằm trong ±{MAX_ROTATE} độ")
+    studio = cut.get("studio", "neon")
+    if studio not in STUDIOS:
+        raise invalid(f"cutout.studio phải là một trong {', '.join(STUDIOS)}")
+    return {
+        "kind": "cutout",
+        "theme": theme,
+        "cutout": {
+            "asset_id": asset.id,
+            "scale": float(scale),
+            "offset": [max(-MAX_OFFSET, min(MAX_OFFSET, float(v))) for v in offset],
+            "rotate": float(rotate),
+            "studio": studio,
+        },
+    }
+
+
+def set_scene_visual(db: DbSession, scene_id: int, raw: dict | None) -> Video:
+    from .videos import ensure_unlocked, lock_scene
+
+    video, scene = lock_scene(db, scene_id)
+    ensure_unlocked(db, video)
+    if scene.layout in ("vs_title", "vs_split"):
+        raise ApiError(409, "split_scene", "Cảnh chia đôi của video so sánh có ảnh riêng, không đặt visual được")
+    scene.visual = normalised(db, raw)
+    db.flush()
+    return video
+
+
+def set_video_theme(db: DbSession, video_id: int, theme: str | None) -> Video:
+    from .videos import ensure_unlocked, lock_video
+
+    if theme is not None and not visual_themes.is_theme(theme):
+        raise invalid(f"theme phải là một trong {', '.join(visual_themes.THEMES)}")
+    video = lock_video(db, video_id)
+    ensure_unlocked(db, video)
+    video.theme = theme
+    db.flush()
+    return video
+
+
+def set_product_color_theme(db: DbSession, product_id: int, theme: str | None) -> AffiliateProduct:
+    if theme is not None and not visual_themes.is_theme(theme):
+        raise invalid(f"theme phải là một trong {', '.join(visual_themes.THEMES)}")
+    product = db.get(AffiliateProduct, product_id)
+    if product is None:
+        raise ApiError(404, "product_not_found", "Không có sản phẩm này")
+    product.color_theme = theme
+    db.flush()
+    return product
+
+
+def is_cutout(scene: Scene) -> bool:
+    return bool(scene.visual) and scene.visual.get("kind") == "cutout" and not scene.video_key
+
+
+def product_of(db: DbSession, video: Video, scene: Scene) -> AffiliateProduct | None:
+    """The product a scene is about: its series card's `product_ref`, else the cut-out's own product."""
+    ref = (scene.series_card or {}).get("product_ref")
+    if isinstance(ref, int):
+        return db.get(AffiliateProduct, ref)
+    asset = db.get(Cutout, ((scene.visual or {}).get("cutout") or {}).get("asset_id") or 0)
+    return db.get(AffiliateProduct, asset.product_id) if asset is not None and asset.product_id else None
+
+
+def studio_image(db: DbSession, video: Video, scene: Scene, storage: DirectoryStorage, index: int = 0) -> Image.Image:
+    """The studio picture of a cut-out scene."""
+    from .jobs import JobFailure
+
+    cut = scene.visual["cutout"]
+    asset = db.get(Cutout, cut["asset_id"])
+    if asset is None or asset.status != "done" or not asset.key or not storage.exists(asset.key):
+        raise JobFailure(f"Cảnh {index} dùng ảnh tách nền chưa xong hoặc đã mất, hãy tách lại rồi render")
+    led = visual_themes.THEMES[visual_themes.scene_theme(video, scene, product_of(db, video, scene))]["led"]
+    with Image.open(storage.path(asset.key)) as product:
+        return studio_frame(
+            product.convert("RGBA"), led, cut["studio"], cut["scale"], tuple(cut["offset"]), cut["rotate"]
+        )
+
+
+def draw(db: DbSession, video: Video, scene: Scene, folder: Path, storage: DirectoryStorage, index: int) -> str:
+    """The studio picture of a cut-out scene saved into `folder`; returns its file name."""
+    name = f"studio-{index:02d}.png"
+    studio_image(db, video, scene, storage, index).save(folder / name)
+    return name
+
+
+def set_template(db: DbSession, storage: DirectoryStorage, me, scene_id: int, template: str, params: dict) -> dict:
+    """Lays an effect template over the scene's studio picture (visual_templates.py): made as a "Cảnh động" clip by the
+    motion job, with its sounds. `price_slam` takes `product_ref`, `price_deal`, `price_ref`, `badge`; what is left out
+    comes from the product (its price) or the scene's series card."""
+    from . import motion, series_cards
+    from .models import SceneSound
+
+    if template not in visual_templates.TEMPLATES:
+        raise invalid(f"template phải là một trong {', '.join(visual_templates.TEMPLATES)} (các mẫu khác chưa có)")
+    unknown = set(params) - {"product_ref", "price_deal", "price_ref", "badge"}
+    if unknown:
+        raise invalid(f"price_slam không có tham số {', '.join(sorted(unknown))}")
+    badge = params.get("badge")
+    if badge not in (None, "sale", "hot"):
+        raise invalid("badge phải là sale, hot hoặc bỏ trống")
+    video, scene = lock_scene_unlocked(db, scene_id)
+    if not scene.visual or scene.visual.get("kind") != "cutout" or scene.video_key:
+        raise invalid("Mẫu hiệu ứng cần cảnh có hình cutout (set_scene_visual) và chưa là clip")
+    ref = params.get("product_ref") or (scene.series_card or {}).get("product_ref")
+    product = db.get(AffiliateProduct, ref) if ref else product_of(db, video, scene)
+    deal = params.get("price_deal") or (product.price if product is not None else None)
+    if not deal or deal <= 0:
+        raise invalid("Thiếu giá deal (template_price_missing): truyền price_deal hoặc dùng sản phẩm có giá trong kho")
+    reference = params.get("price_ref")
+    percent = series_cards.percent_off(deal, reference)
+    seconds = max(motion.MIN_SECONDS, min(motion.MAX_SECONDS, float(scene.seconds)))
+    markup = visual_templates.price_slam_html(deal, reference, percent, badge, seconds)
+    image = studio_image(db, video, scene, storage)
+    jpeg = io.BytesIO()
+    image.save(jpeg, "JPEG", quality=92)
+    card = dict(scene.series_card or {})
+    for sound_id in card.pop("slam_sounds", []):
+        if (sound := db.get(SceneSound, sound_id)) is not None:
+            db.delete(sound)
+    scene.series_card = card
+    sounds = [
+        series_cards._sound(db, scene, name, at)
+        for name, at in visual_templates.sound_times(seconds, bool(percent or badge))
+    ]
+    series_cards._remember(scene, "slam", [], sounds)
+    scene.visual = {
+        **scene.visual,
+        "template": template,
+        "template_params": {"price_deal": deal, "price_ref": reference, "badge": badge, "product_ref": ref},
+    }
+    db.flush()
+    return motion.request(db, storage, scene_id, markup, seconds, me, atlas=(jpeg.getvalue(), "jpg"))
+
+
+def lock_scene_unlocked(db: DbSession, scene_id: int) -> tuple[Video, Scene]:
+    from .videos import ensure_unlocked, lock_scene
+
+    video, scene = lock_scene(db, scene_id)
+    ensure_unlocked(db, video)
+    return video, scene
+
+
+def issues(db: DbSession, video: Video, scenes: list[Scene]) -> tuple[list[Issue], list[Issue]]:
+    """(blocking, warnings) of the picture layer, spec section 11: a cut-out scene whose cut is missing or not done is
+    blocking; one whose cut the check doubted, or whose product's own theme differs from the one in use, warns."""
+    blocking, warnings = [], []
+    for scene in scenes:
+        if not scene.visual or scene.visual.get("kind") != "cutout":
+            continue
+        asset = db.get(Cutout, scene.visual["cutout"]["asset_id"])
+        if asset is None or asset.status == "failed":
+            blocking.append(
+                Issue(
+                    "Cảnh dùng ảnh tách nền nhưng ảnh chưa có hoặc tách lỗi (visual_cutout_missing)", scene.id, "image"
+                )
+            )
+            continue
+        if asset.status == "queued":
+            blocking.append(
+                Issue(
+                    "Ảnh tách nền của cảnh đang được tách, đợi xong rồi render (visual_cutout_missing)",
+                    scene.id,
+                    "image",
+                )
+            )
+            continue
+        warnings.extend(
+            Issue(f"{item['message']} ({item['code']})", scene.id, "image") for item in asset.warnings or []
+        )
+        product = product_of(db, video, scene)
+        own = (scene.visual or {}).get("theme") or video.theme
+        if product is not None and visual_themes.is_theme(product.color_theme) and own and own != product.color_theme:
+            warnings.append(
+                Issue(
+                    f"Bộ màu {own} khác màu thật của sản phẩm ({product.color_theme}) (visual_theme_mismatch)",
+                    scene.id,
+                    "image",
+                )
+            )
+    return blocking, warnings
+
+
+def payload(db: DbSession, video: Video) -> dict:
+    return {"theme": video.theme, "theme_in_use": visual_themes.video_theme(video)}

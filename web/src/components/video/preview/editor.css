@@ -197,6 +197,49 @@
   }
 }
 
+@keyframes preview-digital_scan {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes preview-data_stream {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes preview-light_sweep_wipe {
+  from {
+    clip-path: inset(0 100% 0 0);
+    filter: brightness(1.8);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+    filter: brightness(1);
+  }
+}
+
+@keyframes preview-glitch_rgb {
+  0% {
+    transform: translateX(-4%);
+    filter: hue-rotate(40deg);
+  }
+  50% {
+    transform: translateX(3%);
+  }
+  100% {
+    transform: translateX(0);
+    filter: hue-rotate(0deg);
+  }
+}
+
 @keyframes preview-zoom {
   from {
     opacity: 0;

@@ -57,6 +57,7 @@ from . import (
     qc,
     qc_config,
     sansale,
+    visual,
     youtube_claims,
 )
 from .clips import ClipError, frame_at
@@ -921,6 +922,8 @@ def render_signature(video: Video, title: Scene | None, scenes: list[Scene]) -> 
             ),
             *([["sounds", [sound_fields(sound) for sound in scene.sounds]]] if scene.sounds else []),
             *([["music_level", scene.music_level]] if scene.music_level else []),
+            # The picture layer joins only when set, so MP4s rendered before it existed stay current.
+            *([["visual", scene.visual, video.theme or video.series_code]] if scene.visual else []),
             # PC Shopee's "Trên" joins only when chosen, so MP4s rendered before it existed stay current.
             *([["text_zone", scene.text_zone]] if scene.text_zone else []),
             # "Ẩn chữ sau X giây" joins only when set, so MP4s rendered before it existed stay current.
@@ -1090,6 +1093,9 @@ def run_checks(db: DbSession, video: Video, title: Scene | None, scenes: list[Sc
                 else PHOTO_LAYER_MISSING
             )
             checks.blocking.append(Issue(missing, scene.id, "image"))
+    visual_blocking, visual_warnings = visual.issues(db, video, ([title] if title else []) + scenes)
+    checks.blocking.extend(visual_blocking)
+    checks.warnings.extend(visual_warnings)
     checks.warnings.extend(tier_warnings(video, title, scenes))
     checks.warnings.extend(logo_warnings(video, scenes))
     checks.warnings.extend(inset_warnings(video, scenes))
@@ -1672,6 +1678,7 @@ def scene_payload(
         "side": scene.side,
         "criterion_key": scene.criterion_key,
         "keywords_b": scene.keywords_b or [],
+        "visual": scene.visual,
         "image_b_url": f"{image}/image-b?v={_version(scene.image_b_key)}" if scene.image_b_key else None,
         "text_hold_sec": scene.text_hold_sec,  # its own "Ẩn chữ sau X giây"; None: the video's
         "voice_id": scene.voice_id,  # its own voice; None: the video's
@@ -2039,6 +2046,7 @@ def video_payload(db: DbSession, video: Video) -> dict:
         "hand_written": video.hand_written,
         "buildpc": buildpc_state(video),
         "compare": compare_state(db, video, title, scenes),
+        **visual.payload(db, video),
         "kind": video.kind,
         "sansale": sansale_state(
             video, bool(products) or bool(sansale.buy_link_of(video)), _has_product_photo(video, products)
