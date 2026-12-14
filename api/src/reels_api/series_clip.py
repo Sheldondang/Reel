@@ -99,7 +99,8 @@ def title_props(series: str, episode: int | None, title: str, seconds: float) ->
     }
 
 
-COMPARE_ONLY = ("product_intro", "survey_poll")
+COMPARE_ONLY = ("product_intro", "survey_poll", "verdict_board")
+CARD = "scene_card"
 GENERIC = ("tier_board", "parts_table", "qa_reveal", "steps_flow", "legend", "spec_versus", "price_guess")
 
 
@@ -134,6 +135,14 @@ def generic_props(template: str, stored: dict, seconds: float) -> dict:
             "rec": stored["rec"],
         }
     return {**base, "kind": "guess", "name": stored["name"], "hint": stored["hint"], "price": stored["price"]}
+
+
+def card_props(index: int, total: int, seconds: float) -> dict:
+    return {"kind": "card", "theme": THEME, "seconds": seconds, "index": index, "total": total}
+
+
+def verdict_props(a: str, b: str, wins_a: int, wins_b: int, seconds: float) -> dict:
+    return {"kind": "verdict", "theme": THEME, "seconds": seconds, "a": a, "b": b, "wins_a": wins_a, "wins_b": wins_b}
 
 
 def intro_props(name: str, price: int | None, seconds: float) -> dict:
@@ -221,9 +230,9 @@ def render(folder: Path, remotion: dict, seconds: float, storage: DirectoryStora
             copies.append(public / name)
             if props["kind"] == "vs" and slot in ("a", "b"):
                 props[slot] = {**props[slot], "photo": name}
-            elif slot in ("title", "p", "bg"):
+            elif slot in ("title", "p", "bg", "photo"):
                 props["photo"] = name
-            elif props["kind"] == "poll" and slot in ("a", "b"):
+            elif props["kind"] in ("poll", "verdict") and slot in ("a", "b"):
                 props[f"photo_{slot}"] = name
         props_file = folder / "props.json"
         props_file.write_text(json.dumps(props, ensure_ascii=False), encoding="utf-8")

@@ -18,6 +18,8 @@ export type SceneProps =
   | {kind: 'guess'; theme: string; seconds: number; name: string; hint: string; price: number}
   | {kind: 'price'; theme: string; seconds: number; deal: number; ref: number | null; percent: number | null; badge: string | null; photo?: string}
   | {kind: 'stamp'; theme: string; seconds: number; items: {label: string; verdict: string}[]; final: string | null; photo?: string}
+  | {kind: 'card'; theme: string; seconds: number; index: number; total: number; photo?: string}
+  | {kind: 'verdict'; theme: string; seconds: number; a: string; b: string; wins_a: number; wins_b: number; photo_a?: string; photo_b?: string}
   | {kind: 'intro'; theme: string; seconds: number; name: string; price: number | null; photo?: string}
   | {kind: 'poll'; theme: string; seconds: number; a: string; b: string; photo_a?: string; photo_b?: string};
 
@@ -443,6 +445,75 @@ const Stamp: React.FC<Extract<SceneProps, {kind: 'stamp'}>> = (p) => {
   );
 };
 
+// ---- Thẻ ý: cảnh nói một ý không có dữ liệu riêng. Ảnh trong khung có góc ngắm, số thứ tự và tia quét; chữ do app vẽ đè lên.
+const Card: React.FC<Extract<SceneProps, {kind: 'card'}>> = (p) => {
+  const t = THEMES[p.theme] ?? THEMES.cyberTim;
+  const f = useCurrentFrame();
+  const {fps, durationInFrames: dur} = useVideoConfig();
+  const s = pop(f, 3, fps, 12);
+  const chip = pop(f, 12, fps, 9);
+  const scan = ((f * 9) % 1100) - 100;
+  const corner = (style: React.CSSProperties) => <div style={{position: 'absolute', width: 70, height: 70, borderColor: t.highlight, borderStyle: 'solid', borderWidth: 0, filter: `drop-shadow(0 0 8px ${t.highlight})`, ...style}} />;
+  return (
+    <Stage t={t} rays={820}>
+      {p.photo ? (
+        <AbsoluteFill>
+          <Img src={staticFile(p.photo)} style={{width: '100%', height: '100%', objectFit: 'cover', filter: 'blur(18px) brightness(0.3)', transform: 'scale(1.15)'}} />
+        </AbsoluteFill>
+      ) : null}
+      <div style={{position: 'absolute', left: 90, top: 330, width: 900, height: 900, borderRadius: 36, overflow: 'hidden', border: `6px solid ${t.primary}`, background: rgba('#000', 0.5),
+        boxShadow: `0 0 60px ${rgba(t.primary, 0.65)}`, opacity: Math.min(1, s * 2), transform: `scale(${0.8 + 0.2 * s})`}}>
+        {p.photo ? <Img src={staticFile(p.photo)} style={{width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${1.04 + (f / dur) * 0.1})`}} /> : null}
+        <div style={{position: 'absolute', left: 0, top: scan, width: '100%', height: 6, background: `linear-gradient(90deg, transparent, ${t.highlight}, transparent)`, opacity: 0.6, boxShadow: `0 0 18px ${t.highlight}`}} />
+      </div>
+      {corner({left: 70, top: 310, borderTopWidth: 8, borderLeftWidth: 8})}
+      {corner({left: 940, top: 310, borderTopWidth: 8, borderRightWidth: 8})}
+      {corner({left: 70, top: 1190, borderBottomWidth: 8, borderLeftWidth: 8})}
+      {corner({left: 940, top: 1190, borderBottomWidth: 8, borderRightWidth: 8})}
+      <div style={{position: 'absolute', left: 60, top: 240, display: 'flex', alignItems: 'center', gap: 14, transform: `translateX(${(1 - chip) * -300}px)`, opacity: Math.min(1, chip * 2)}}>
+        <span style={{padding: '8px 26px', borderRadius: 14, background: t.highlight, color: '#111', fontFamily: HF, fontWeight: 900, fontSize: hk(44)}}>{String(p.index).padStart(2, '0')}</span>
+        <span style={{fontFamily: HF, fontWeight: 900, fontSize: hk(28), color: rgba('#fff', 0.7)}}>/ {String(p.total).padStart(2, '0')}</span>
+      </div>
+    </Stage>
+  );
+};
+
+// ---- Kết luận: tỉ số các hiệp, bên thắng được vương miện và phát sáng (chữ nhu cầu / lựa chọn do app vẽ đè lên)
+const Verdict: React.FC<Extract<SceneProps, {kind: 'verdict'}>> = (p) => {
+  const t = THEMES[p.theme] ?? THEMES.cyberTim;
+  const f = useCurrentFrame();
+  const {fps, durationInFrames: dur} = useVideoConfig();
+  const lead = p.wins_a === p.wins_b ? null : p.wins_a > p.wins_b ? 'a' : 'b';
+  const crownAt = Math.round(dur * 0.45);
+  const crown = pop(f, crownAt, fps, 6);
+  return (
+    <Stage t={t} rays={900}>
+      {([['a', p.a, p.photo_a, p.wins_a, 40, t.secondary], ['b', p.b, p.photo_b, p.wins_b, 570, t.highlight]] as const).map(([side, name, photo, wins, left, c]) => {
+        const s = pop(f, side === 'a' ? 4 : 12, fps, 10);
+        const won = lead === side && f >= crownAt;
+        const dim = lead && lead !== side && f >= crownAt ? 0.5 : 1;
+        return (
+          <div key={side} style={{position: 'absolute', left, top: 520, width: 470, opacity: Math.min(1, s * 2) * dim, transform: `translateY(${(1 - s) * 400}px) scale(${won ? 1.06 : 1})`}}>
+            <div style={{height: 400, borderRadius: 28, border: `6px solid ${c}`, background: rgba('#0e1020', 0.92), boxShadow: `0 0 ${won ? 70 : 24}px ${rgba(c, 0.7)}`, display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden'}}>
+              {photo ? <Img src={staticFile(photo)} style={{maxWidth: '90%', maxHeight: '90%', objectFit: 'contain'}} /> : <div style={{fontFamily: HF, fontSize: hk(64), fontWeight: 900, color: rgba(c, 0.5)}}>{name.slice(0, 6)}</div>}
+            </div>
+            <div style={{textAlign: 'center', marginTop: 16, fontFamily: HF, fontWeight: 900, fontSize: hk(110), color: '#fff', textShadow: `0 0 30px ${rgba(c, 0.8)}`}}>
+              {Math.round(wins * interpolate(f, [16, 40], [0, 1], clamp))}
+            </div>
+            <div style={{textAlign: 'center', fontFamily: FONT, fontWeight: 800, fontSize: 28, color: '#b9c6d6'}}>HIỆP THẮNG</div>
+          </div>
+        );
+      })}
+      {lead ? (
+        <div style={{position: 'absolute', left: lead === 'a' ? 140 : 670, top: 360, width: 270, textAlign: 'center', opacity: f >= crownAt ? 1 : 0, transform: `scale(${crown}) rotate(${(1 - crown) * -25}deg)`}}>
+          <svg width={200} height={150} viewBox="0 0 200 150"><path d="M10 130 L20 40 L65 85 L100 15 L135 85 L180 40 L190 130 Z" fill={t.highlight} stroke="#111" strokeWidth={6} strokeLinejoin="round" /></svg>
+        </div>
+      ) : null}
+      <Sparks at={crownAt + 2} x={lead === 'b' ? 805 : 275} y={560} colors={[t.highlight, '#fff', t.secondary]} n={36} />
+    </Stage>
+  );
+};
+
 export const SeriesScene: React.FC<SceneProps> = (p) => {
   switch (p.kind) {
     case 'tier': return <Tier {...p} />;
@@ -453,6 +524,8 @@ export const SeriesScene: React.FC<SceneProps> = (p) => {
     case 'spec': return <Spec {...p} />;
     case 'price': return <Price {...p} />;
     case 'stamp': return <Stamp {...p} />;
+    case 'card': return <Card {...p} />;
+    case 'verdict': return <Verdict {...p} />;
     case 'intro': return <Intro {...p} />;
     case 'poll': return <Poll {...p} />;
     default: return <Guess {...p} />;

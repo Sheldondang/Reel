@@ -2549,6 +2549,8 @@ def create_mcp(app: FastAPI) -> FastMCP | None:
             "series_title",
             "product_intro",
             "survey_poll",
+            "scene_card",
+            "verdict_board",
         ],
         params: Annotated[
             dict,

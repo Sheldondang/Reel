@@ -145,6 +145,8 @@ def compare_scenes(video, scenes: list[Scene]) -> dict[int, tuple[str, dict]]:
         for side, scene in zip(("a", "b"), content[:first][:2], strict=False):
             out[scene.id] = ("product_intro", {"side": side})
     verdict = next((i for i, scene in enumerate(content) if scene.layout == "vs_verdict"), None)
+    if verdict is not None:
+        out[content[verdict].id] = ("verdict_board", {})
     if verdict is not None and verdict + 1 < len(content):
         out[content[verdict + 1].id] = ("survey_poll", {})
     return out
@@ -172,6 +174,18 @@ def pending(db: DbSession, video) -> list[tuple[Scene, str, dict]]:
             {"items": rows, "title": title[:40], "total": total, "budget": budget},
         )
     comparing = compare_scenes(video, scenes) if series_clip.available() else {}
+    taken = {*wanted, *comparing, *boards}
+    cards = {}
+    if video.series_code:
+        free = [
+            scene
+            for scene in content
+            if scene.id not in taken
+            and not scene.layout
+            and not (scene.series_card or {}).get("price_deal")
+            and not (scene.video_key and not (scene.motion or {}).get("clip_key"))
+        ]
+        cards = {scene.id: number for number, scene in enumerate(free, 1)} if series_clip.available() else {}
     found = []
     label = _label_of(video)
     if (
@@ -200,6 +214,8 @@ def pending(db: DbSession, video) -> list[tuple[Scene, str, dict]]:
                 params["badge"] = card["badge"]
         elif scene.id in boards:
             template, params = "tier_board", {"items": boards[scene.id], "title": title[:40] or None}
+        elif cards and scene.id in cards:
+            template, params = series_clip.CARD, {"index": cards[scene.id], "total": len(cards)}
         else:
             continue
         found.append((scene, template, params))

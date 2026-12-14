@@ -233,6 +233,8 @@ PARAMS = {
     "series_title": {"label", "episode"},
     "product_intro": {"side"},
     "survey_poll": set(),
+    "scene_card": {"index", "total"},
+    "verdict_board": set(),
 }
 NEEDS_CUTOUT = {"hud_specs", "hologram_in"}  # price_slam and checklist_stamp fall back to `backdrop`
 
@@ -387,6 +389,16 @@ def set_template(db: DbSession, storage: DirectoryStorage, me, scene_id: int, te
     elif template in ("price_slam", "checklist_stamp"):
         atlas = backdrop(scene, storage)
     stored: dict = {}
+    if template == series_clip.CARD:
+        if not series_clip.available():
+            raise invalid("scene_card cần Remotion trên máy chủ")
+        index, total = params.get("index"), params.get("total")
+        if not isinstance(index, int) or not isinstance(total, int) or not 1 <= index <= total:
+            raise invalid("scene_card cần index và total là số nguyên, 1 ≤ index ≤ total")
+        props = series_clip.card_props(index, total, seconds)
+        return _finish_remotion(
+            db, storage, me, scene, template, {"index": index, "total": total}, props, {"photo": scene.image_key}
+        )
     if template in series_clip.COMPARE_ONLY:
         return _compare_scene(db, storage, me, video, scene, template, params, seconds)
     if template == "price_slam":
@@ -548,6 +560,13 @@ def _compare_scene(db, storage, me, video, scene, template: str, params: dict, s
         props = series_clip.intro_props(compare_label(info, side), product.get("price_deal"), seconds)
         pictures = {"p": scene.image_b_key if side == "b" and scene.image_b_key else scene.image_key}
         stored = {"side": side}
+    elif template == "verdict_board":
+        rounds = info.get("criteria") or []
+        wins_a = sum(1 for item in rounds if item.get("winner") in ("a", "tie"))
+        wins_b = sum(1 for item in rounds if item.get("winner") in ("b", "tie"))
+        props = series_clip.verdict_props(compare_label(info, "a"), compare_label(info, "b"), wins_a, wins_b, seconds)
+        pictures = {"a": scene.image_key, "b": scene.image_b_key}
+        stored = {}
     else:
         props = series_clip.poll_props(compare_label(info, "a"), compare_label(info, "b"), seconds)
         pictures = {"a": scene.image_key, "b": scene.image_b_key}

@@ -75,3 +75,7 @@ extension when present, then `POST /api/series/videos/{id}/look`); AI pictures c
 
 `price_slam` and `checklist_stamp` on a scene without a cut-out are Remotion too (the scene's photo, dimmed, as the backdrop);
 with a cut-out, and `hud_specs` and `hologram_in`, they stay on HyperFrames (the studio picture is drawn by the api).
+
+Every content scene of a series video that has no template of its own gets `scene_card` (a framed picture with a scan line and a
+counter; plain-layout scenes with a picture only), so no series scene is left as a bare slide. "So sánh" also has a
+`verdict_board` (the rounds' score, a crown on the leader) for the verdict scene.

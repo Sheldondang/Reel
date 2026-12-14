@@ -22,6 +22,8 @@ TEMPLATES = (
     "series_title",
     "product_intro",
     "survey_poll",
+    "scene_card",
+    "verdict_board",
 )
 ACCENT = "#FFD60A"
 RED = "#FF2D55"
