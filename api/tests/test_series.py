@@ -571,3 +571,32 @@ def test_parts_and_qa_templates_validate_and_build_markup():
     )
     assert series_look.qa_of(video) == ("Q?", ["1080p: ổn", "Chọn X"])
     assert series_look.parts_of(video) == ([{"role": "GPU", "name": "RTX 4060", "price": 7000000}], 7000000, 8000000)
+
+
+def test_every_remaining_series_asks_for_its_template():
+    from types import SimpleNamespace as S
+
+    import pytest
+
+    from reels_api import series_look, visual
+    from reels_api.errors import ApiError
+
+    scenes = [S(id=1), S(id=2), S(id=3)]
+
+    def ask(code, data):
+        return series_look.single_of(S(series_code=code, series_data=data), scenes)
+
+    steps = ask("sua_loi_pc", {"symptom": "Không lên hình", "steps": [{"title": "Rút điện", "risk": "power"}]})
+    assert steps[1][0] == "steps_flow" and visual._steps(steps[1][1])[0][0]["risk"] == "power"
+    assert ask("meo_30s", {"tip": "Dọn bụi", "steps": ["Tắt máy", "Thổi bụi"]})[1][0] == "steps_flow"
+    legend = ask("huyen_thoai", {"product": "GTX 1080 Ti", "launch_year": 2017, "launch_price": "16tr", "why": ["a"]})
+    assert visual._legend(legend[1][1])[1] == 2017
+    game = ask("cau_hinh_game_moi", {"game": "G", "min": {"cpu": "i5"}, "recommended": {"cpu": "i7"}})
+    assert game[1][0] == "spec_versus" and visual._specs(game[1][1])[0] == "G"
+    guesses = ask("doan_gia", {"items": [{"name": "A", "price_deal": 100000}, {"name": "B", "price_deal": 200000}]})
+    assert [guesses[i][0] for i in sorted(guesses)] == ["price_guess", "price_guess"] and 1 not in guesses
+    checks = [{"label": "a", "verdict": "pass"}, {"label": "b", "verdict": "fail"}]
+    assert ask("hang_re", {"checks": checks, "final": "TẠM ĐƯỢC"})[3][0] == "checklist_stamp"
+    assert ask("doan_gia", {"mode": "which_pricier", "items": [{"name": "A", "price_deal": 1}]}) == {}
+    with pytest.raises(ApiError):
+        visual._guess({"name": "x", "price": 0})

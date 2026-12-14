@@ -19,3 +19,13 @@ a fixed structure, only the backdrop, the products and the script change.
 - `apply_series_look` lays `qa_reveal` on the first content scene of a "Giải đáp" episode (question, verdicts or parts,
   suggestion last) and `parts_table` on the last content scene of `cau_hinh_ngan_sach`, `pc_theo_nghe`, `nang_cap_may_cu`
   and `giai_dap` (from `series_data`). The other series have no template yet.
+
+## The rest of the series
+
+- Four more templates: `steps_flow` (numbered steps along a growing line, amber and red risk tags), `legend` (the launch year
+  counts up, the launch price slams, reasons slide in, a verdict stamp lands), `spec_versus` (minimum and recommended specs in
+  two columns, row by row) and `price_guess` (a shaking "???", a 3-2-1 countdown, the price slams with a flash).
+- `apply_series_look` lays them from `series_data`: `sua_loi_pc` and `meo_30s` get `steps_flow`, `huyen_thoai` `legend`,
+  `cau_hinh_game_moi` `spec_versus`, `doan_gia` (guess mode) one `price_guess` per scene, `hang_re` `checklist_stamp` from its
+  checks, `deal_tuan` and `setup_goc_may` `parts_table`. The single-template ones go on the first content scene (the hook is
+  left alone), the closing ones on the last.

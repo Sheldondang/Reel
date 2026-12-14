@@ -651,3 +651,205 @@ def qa_sounds(count: int, seconds: float) -> list[tuple[str, float]]:
     return [("pop", 0.3)] + [
         ("ding" if i == count - 1 else "pop", at + 0.3) for i, at in enumerate(qa_times(seconds, count))
     ]
+
+
+def _title_html(title: str, top: int = 230, height: int = 170) -> str:
+    size = max(44, min(88, int(1000 / max(len(title), 1) * 1.7)))
+    return (
+        f'<div id="ttl" style="position:absolute;left:40px;width:1000px;top:{top}px;height:{height}px;display:flex;'
+        f"align-items:center;justify-content:center;text-align:center;font:400 {size}px/1.05 Bungee;color:{ACCENT};"
+        f'text-shadow:0 6px 0 #000,0 0 36px {ACCENT}88;opacity:0">{_esc(title, 44)}</div>'
+        '<script>tl.fromTo("#ttl", {scale: 1.5, opacity: 0}, {scale: 1, opacity: 1, duration: 0.45, ease: "back.out(1.7)"}, 0);</script>'
+    )
+
+
+MAX_STEPS = 6
+RISK_COLOR = {"none": CYAN, "low": "#FFB703", "power": RED}
+RISK_TAG = {"low": "CẨN THẬN", "power": "TẮT NGUỒN"}
+
+
+def steps_times(seconds: float, count: int) -> list[float]:
+    f = min(1.0, seconds / (0.9 + 0.8 * count + 0.5))
+    return [round((0.9 + 0.8 * i) * f, 3) for i in range(count)]
+
+
+def steps_flow_html(title: str, steps: list[dict], seconds: float) -> str:
+    """ "Các bước": a vertical line grows down while numbered steps pop in along it, each with its title and detail; a step with
+    a risk gets an amber or red tag. Steps are {title, detail, risk}."""
+    f = min(1.0, seconds / (0.9 + 0.8 * len(steps) + 0.5))
+    times = steps_times(seconds, len(steps))
+    pitch = min(230, 1320 // max(len(steps), 1))
+    cards, script = [], []
+    for i, step in enumerate(steps):
+        top = 440 + i * pitch
+        color = RISK_COLOR.get(step.get("risk"), CYAN)
+        tag = RISK_TAG.get(step.get("risk"))
+        detail = (
+            f'<div style="{FONT_UI};font-weight:600;font-size:26px;line-height:31px;color:#B8C4E0;margin-top:6px">{_esc(step.get("detail") or "", 90)}</div>'
+            if step.get("detail")
+            else ""
+        )
+        cards.append(
+            f'<div id="st{i}" style="position:absolute;left:46px;top:{top}px;width:988px;height:{pitch - 22}px;opacity:0">'
+            f'<div style="position:absolute;left:0;top:0;width:100px;height:100px;border-radius:50%;background:{color};color:#111;'
+            f'font:400 56px/100px Bungee;text-align:center;box-shadow:0 0 30px {color}AA">{i + 1}</div>'
+            f'<div style="position:absolute;left:128px;right:0;top:0;min-height:100px;padding:14px 22px;border-radius:20px;'
+            f'background:linear-gradient(90deg,#1B2040,#12162E);border:3px solid {color}88">'
+            f'<div style="{FONT_UI};font-weight:900;font-size:34px;line-height:38px;color:#fff">{_esc(step["title"], 60)}</div>{detail}</div>'
+            + (
+                f'<div style="position:absolute;right:16px;top:-16px;padding:4px 16px;border-radius:14px;background:{color};color:#111;'
+                f'{FONT_UI};font-weight:900;font-size:22px">{tag}</div>'
+                if tag
+                else ""
+            )
+            + "</div>"
+        )
+        script.append(
+            f'tl.fromTo("#st{i}", {{x: -120, opacity: 0, scale: 0.9}}, {{x: 0, opacity: 1, scale: 1, duration: {0.45 * f:.3f}, ease: "back.out(1.5)"}}, {times[i]:.3f});'
+        )
+    last = times[-1] if times else 0
+    return f"""{stage_html(seconds, CYAN)}
+{_title_html(title)}
+<div id="spine" style="position:absolute;left:94px;top:480px;width:6px;height:{max(pitch * len(steps) - 120, 10)}px;border-radius:3px;
+  background:linear-gradient({CYAN},{PINK});transform-origin:top;transform:scaleY(0)"></div>
+{"".join(cards)}
+<script>
+tl.to("#spine", {{scaleY: 1, duration: {max(last, 0.4):.3f}, ease: "none"}}, {0.9 * f:.3f});
+{chr(10).join(script)}
+</script>"""
+
+
+def steps_sounds(count: int, seconds: float) -> list[tuple[str, float]]:
+    return [("pop", at + 0.2) for at in steps_times(seconds, count)]
+
+
+def legend_html(product: str, year: int, price: str, points: list[str], verdict: str, seconds: float) -> str:
+    """ "Huyền thoại": the launch year counts up from a decade earlier, the launch price slams in, the reasons follow, and
+    a verdict stamp lands at the end ("today")."""
+    f = min(1.0, seconds / (1.0 + 0.7 * len(points) + 1.6))
+    cards, script = [], []
+    for i, text in enumerate(points[:4]):
+        top = 1010 + i * 150
+        cards.append(
+            f'<div id="pt{i}" style="position:absolute;left:60px;top:{top}px;width:960px;height:128px;border-radius:18px;'
+            f"background:linear-gradient(90deg,#2A2410,#14172B);border-left:12px solid {ACCENT};opacity:0;{FONT_UI};"
+            f'font-weight:800;font-size:31px;line-height:36px;color:#fff;display:flex;align-items:center;padding:0 28px">{_esc(text, 80)}</div>'
+        )
+        script.append(
+            f'tl.fromTo("#pt{i}", {{x: 600, opacity: 0}}, {{x: 0, opacity: 1, duration: {0.45 * f:.3f}, ease: "power3.out"}}, {(1.5 + 0.7 * i) * f:.3f});'
+        )
+    stamp_at = (1.5 + 0.7 * min(len(points), 4)) * f
+    stamp = (
+        f'<div id="vd" style="position:absolute;left:140px;top:{1010 + min(len(points), 4) * 150 + 10}px;width:800px;height:120px;'
+        f"border:8px solid {RED};border-radius:16px;color:{RED};font:400 56px/104px Bungee;text-align:center;opacity:0;"
+        f'background:#00000099">{_esc(verdict, 22)}</div>'
+        f'<script>tl.fromTo("#vd", {{scale: 3, rotation: -12, opacity: 0}}, {{scale: 1, rotation: -3, opacity: 1, duration: {0.35 * f:.3f}, ease: "power4.in"}}, {stamp_at:.3f});'
+        f'tl.to("#stage2", {{x: 12, y: -8, duration: 0.06, yoyo: true, repeat: 5}}, {stamp_at + 0.35 * f:.3f});</script>'
+        if verdict
+        else ""
+    )
+    return f"""{stage_html(seconds, ACCENT)}
+<div id="stage2" style="position:absolute;left:0;top:0;width:1080px;height:1920px">
+<div style="position:absolute;left:0;width:1080px;top:230px;text-align:center;{FONT_UI};font-weight:900;font-size:36px;color:{CYAN};letter-spacing:6px">HUYỀN THOẠI</div>
+<div style="position:absolute;left:40px;width:1000px;top:290px;height:130px;display:flex;align-items:center;justify-content:center;text-align:center;font:400 {max(44, min(84, int(1000 / max(len(product), 1) * 1.7)))}px/1.05 Bungee;color:#fff;text-shadow:0 6px 0 #000">{_esc(product, 40)}</div>
+<div id="yr" style="position:absolute;left:0;width:1080px;top:470px;text-align:center;font:400 220px/230px Bungee;color:{ACCENT};text-shadow:0 8px 0 #000,0 0 60px {ACCENT}88">{year - 10}</div>
+<div id="pc" style="position:absolute;left:0;width:1080px;top:740px;text-align:center;font:400 80px/90px Bungee;color:#fff;opacity:0;text-shadow:0 5px 0 #000">{_esc(price, 24)}</div>
+<div style="position:absolute;left:0;width:1080px;top:850px;text-align:center;{FONT_UI};font-weight:800;font-size:30px;color:#9FB3C8;opacity:0.9">GIÁ RA MẮT</div>
+{"".join(cards)}{stamp}
+</div>
+<script>
+tl.to({{n: {year - 10}}}, {{n: {year}, duration: {1.0 * f:.3f}, ease: "power2.out", onUpdate: function() {{ document.getElementById("yr").textContent = Math.round(this.targets()[0].n); }}}}, 0);
+tl.fromTo("#pc", {{scale: 2.4, opacity: 0}}, {{scale: 1, opacity: 1, duration: {0.4 * f:.3f}, ease: "back.out(1.8)"}}, {1.0 * f:.3f});
+{chr(10).join(script)}
+</script>"""
+
+
+def legend_sounds(points: int, has_verdict: bool, seconds: float) -> list[tuple[str, float]]:
+    f = min(1.0, seconds / (1.0 + 0.7 * points + 1.6))
+    beeps = [("coin", round(1.0 * f, 2))] + [
+        ("pop", round((1.5 + 0.7 * i) * f + 0.2, 2)) for i in range(min(points, 4))
+    ]
+    if has_verdict:
+        beeps.append(("wrong", round((1.5 + 0.7 * min(points, 4)) * f + 0.3, 2)))
+    return beeps
+
+
+SPEC_KEYS = (("cpu", "CPU"), ("gpu", "GPU"), ("ram", "RAM"), ("storage", "Ổ CỨNG"))
+
+
+def spec_versus_html(game: str, release: str, low: dict, rec: dict, seconds: float) -> str:
+    """ "Cấu hình game": two columns, MIN (cyan) and KHUYẾN NGHỊ (gold), their spec rows lighting up one pair at a time."""
+    rows = [
+        (label, low.get(key) or "—", rec.get(key) or "—") for key, label in SPEC_KEYS if low.get(key) or rec.get(key)
+    ]
+    f = min(1.0, seconds / (1.0 + 0.7 * len(rows) + 0.6))
+    cards, script = [], []
+    for i, (label, a, b) in enumerate(rows):
+        top = 640 + i * 250
+        cards.append(
+            f'<div id="sp{i}" style="position:absolute;left:46px;top:{top}px;width:988px;height:230px;opacity:0">'
+            f'<div style="position:absolute;left:0;top:0;width:988px;height:46px;{FONT_UI};font-weight:900;font-size:28px;color:#9FB3C8;'
+            f'letter-spacing:4px">{label}</div>'
+            f'<div style="position:absolute;left:0;top:52px;width:482px;height:170px;border-radius:18px;background:#12162E;border:4px solid {CYAN};'
+            f"{FONT_UI};font-weight:800;font-size:30px;line-height:35px;color:#fff;display:flex;align-items:center;justify-content:center;"
+            f'text-align:center;padding:10px 16px">{_esc(a, 46)}</div>'
+            f'<div style="position:absolute;left:506px;top:52px;width:482px;height:170px;border-radius:18px;background:#2A2410;border:4px solid {ACCENT};'
+            f"box-shadow:0 0 30px {ACCENT}66;{FONT_UI};font-weight:800;font-size:30px;line-height:35px;color:#FFE680;display:flex;"
+            f'align-items:center;justify-content:center;text-align:center;padding:10px 16px">{_esc(b, 46)}</div></div>'
+        )
+        script.append(
+            f'tl.fromTo("#sp{i}", {{y: 90, opacity: 0}}, {{y: 0, opacity: 1, duration: {0.45 * f:.3f}, ease: "back.out(1.4)"}}, {(1.0 + 0.7 * i) * f:.3f});'
+        )
+    return f"""{stage_html(seconds, CYAN)}
+{_title_html(game, 230, 150)}
+<div style="position:absolute;left:0;width:1080px;top:408px;text-align:center;{FONT_UI};font-weight:800;font-size:30px;color:#9FB3C8">{_esc(release, 30)}</div>
+<div id="hd" style="position:absolute;left:46px;top:480px;width:988px;height:110px;opacity:0">
+  <div style="position:absolute;left:0;top:0;width:482px;height:100px;border-radius:50px;background:{CYAN};color:#0B0818;font:400 40px/100px Bungee;text-align:center">TỐI THIỂU</div>
+  <div style="position:absolute;left:506px;top:0;width:482px;height:100px;border-radius:50px;background:{ACCENT};color:#111;font:400 40px/100px Bungee;text-align:center">KHUYẾN NGHỊ</div></div>
+{"".join(cards)}
+<script>
+tl.fromTo("#hd", {{scale: 0.7, opacity: 0}}, {{scale: 1, opacity: 1, duration: {0.4 * f:.3f}, ease: "back.out(2)"}}, {0.4 * f:.3f});
+{chr(10).join(script)}
+</script>"""
+
+
+def spec_sounds(count: int, seconds: float) -> list[tuple[str, float]]:
+    f = min(1.0, seconds / (1.0 + 0.7 * count + 0.6))
+    return [("pop", round((1.0 + 0.7 * i) * f + 0.2, 2)) for i in range(count)]
+
+
+def price_guess_html(name: str, hint: str, price: int, seconds: float) -> str:
+    """ "Đoán giá": the product's name and hint, a shaking "???" with a 3-2-1 countdown, then the price slams in gold with a
+    flash and a shockwave."""
+    f = min(1.0, seconds / 5.0)
+    return f"""{stage_html(seconds, PINK)}
+{_title_html(name, 250, 200)}
+<div style="position:absolute;left:60px;width:960px;top:480px;text-align:center;{FONT_UI};font-weight:800;font-size:34px;line-height:42px;color:#B8C4E0">{_esc(hint, 100)}</div>
+<div style="position:absolute;left:0;width:1080px;top:700px;text-align:center;{FONT_UI};font-weight:900;font-size:40px;color:{CYAN};letter-spacing:8px">GIÁ BAO NHIÊU?</div>
+<div id="q" style="position:absolute;left:0;width:1080px;top:820px;text-align:center;font:400 260px/270px Bungee;color:#fff;text-shadow:0 8px 0 #000,0 0 50px {PINK}">???</div>
+<div id="cd" style="position:absolute;left:0;width:1080px;top:1200px;text-align:center;font:400 200px/210px Bungee;color:{ACCENT};opacity:0;text-shadow:0 8px 0 #000">3</div>
+<div id="shock" style="position:absolute;left:340px;top:900px;width:400px;height:400px;border-radius:50%;border:8px solid {ACCENT};opacity:0"></div>
+<div id="pr" style="position:absolute;left:0;width:1080px;top:820px;text-align:center;font:400 {120 if price < 10_000_000 else 100}px/270px Bungee;color:{ACCENT};opacity:0;text-shadow:0 8px 0 #000,0 0 60px {ACCENT}AA">{money(price)}</div>
+<div id="flash" style="position:absolute;left:0;top:0;width:1080px;height:1920px;background:#fff;opacity:0"></div>
+<script>
+tl.to("#q", {{x: 10, rotation: 2, duration: 0.07, yoyo: true, repeat: {int(3.4 * f / 0.07)}}}, {0.6 * f:.3f});
+tl.fromTo("#cd", {{scale: 2, opacity: 1}}, {{scale: 1, opacity: 0.2, duration: 0.8 * {f:.3f}, ease: "power2.in", onStart: function() {{ document.getElementById("cd").textContent = "3"; }}}}, {1.2 * f:.3f});
+tl.fromTo("#cd", {{scale: 2, opacity: 1}}, {{scale: 1, opacity: 0.2, duration: 0.8 * {f:.3f}, ease: "power2.in", onStart: function() {{ document.getElementById("cd").textContent = "2"; }}}}, {2.0 * f:.3f});
+tl.fromTo("#cd", {{scale: 2, opacity: 1}}, {{scale: 1, opacity: 0.2, duration: 0.8 * {f:.3f}, ease: "power2.in", onStart: function() {{ document.getElementById("cd").textContent = "1"; }}}}, {2.8 * f:.3f});
+tl.set("#q", {{opacity: 0}}, {3.7 * f:.3f});
+tl.set("#cd", {{opacity: 0}}, {3.7 * f:.3f});
+tl.fromTo("#flash", {{opacity: 0.9}}, {{opacity: 0, duration: 0.35}}, {3.7 * f:.3f});
+tl.fromTo("#pr", {{scale: 3, opacity: 0}}, {{scale: 1, opacity: 1, duration: 0.35, ease: "power4.in"}}, {3.7 * f:.3f});
+tl.fromTo("#shock", {{scale: 0.3, opacity: 0.9}}, {{scale: 4, opacity: 0, duration: 0.8, ease: "power2.out"}}, {4.0 * f:.3f});
+tl.to("#pr", {{scale: 1.06, duration: 0.5, ease: "sine.inOut", yoyo: true, repeat: 8}}, {4.2 * f:.3f});
+</script>"""
+
+
+def guess_sounds(seconds: float) -> list[tuple[str, float]]:
+    f = min(1.0, seconds / 5.0)
+    return [
+        ("pop", round(1.2 * f, 2)),
+        ("pop", round(2.0 * f, 2)),
+        ("pop", round(2.8 * f, 2)),
+        ("coin", round(3.7 * f, 2)),
+    ]

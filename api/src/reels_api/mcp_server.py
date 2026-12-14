@@ -2551,7 +2551,11 @@ def create_mcp(app: FastAPI) -> FastMCP | None:
                 "checklist_stamp: {items: [{label, verdict: 'pass' | 'fail'}] (2–4), final?: chữ chốt}; "
                 "tier_board: {items: [{name, tier: 'S'..'D'}] (tối đa 12, mỗi hàng 4), title?}; "
                 "parts_table: {items: [{role, name, price?}] (tối đa 8), title?, total?, budget?}; "
-                "qa_reveal: {question, answers: [chữ] (tối đa 5, dòng cuối là đáp án), kicker?}; hologram_in và vs_arena: {}"
+                "qa_reveal: {question, answers: [chữ] (tối đa 5, dòng cuối là đáp án), kicker?}; "
+                "steps_flow: {steps: [{title, detail?, risk?: none|low|power}] (tối đa 6), title?}; "
+                "legend: {product, year, price, points?: [chữ] (tối đa 4), verdict?}; "
+                "spec_versus: {game, release?, min: {cpu, gpu, ram, storage}, rec: {...}}; "
+                "price_guess: {name, hint?, price}; hologram_in và vs_arena: {}"
             ),
         ],
     ) -> dict:

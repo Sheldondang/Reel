@@ -12,7 +12,7 @@ from . import visual, visual_templates
 from .models import Scene
 from .videos import split_scenes
 
-PARTS_SERIES = ("cau_hinh_ngan_sach", "pc_theo_nghe", "nang_cap_may_cu", "giai_dap")
+PARTS_SERIES = ("cau_hinh_ngan_sach", "pc_theo_nghe", "nang_cap_may_cu", "giai_dap", "deal_tuan", "setup_goc_may")
 
 
 def tier_boards(scenes: list[Scene]) -> dict[int, list[dict]]:
@@ -47,10 +47,14 @@ def _drop_still_card(db: DbSession, scene: Scene) -> None:
 def parts_of(video) -> tuple[list[dict], int | None, int | None] | None:
     """(rows, total, budget) of a series that lists parts, from its data; None when there is nothing to list."""
     data = video.series_data or {}
-    source = data.get("upgrades") or data.get("parts") or []
+    source = data.get("upgrades") or data.get("parts") or data.get("items") or []
     rows = [
-        {"role": str(row.get("role") or ""), "name": str(row.get("name") or ""), "price": row.get("price_deal")}
-        for row in source
+        {
+            "role": str(row.get("role") or f"DEAL {number}"),
+            "name": str(row.get("name") or ""),
+            "price": row.get("price_deal"),
+        }
+        for number, row in enumerate(source, 1)
         if row.get("name")
     ][: visual_templates.MAX_PARTS]
     if not rows:
@@ -73,6 +77,52 @@ def qa_of(video) -> tuple[str, list[str]] | None:
     return (question, lines) if lines else None
 
 
+def single_of(video, content: list[Scene]) -> dict[int, tuple[str, dict]]:
+    """The one template a series' data asks for (steps, legend, specs, guesses, checks), by scene id."""
+    data, code = video.series_data or {}, video.series_code
+    if not content or not data:
+        return {}
+    first, last = content[0].id, content[-1].id
+    if code == "sua_loi_pc" and data.get("steps"):
+        steps = [
+            {"title": step["title"], "detail": step.get("detail", ""), "risk": step.get("risk", "none")}
+            for step in data["steps"][: visual_templates.MAX_STEPS]
+        ]
+        return {first: ("steps_flow", {"steps": steps, "title": data.get("symptom") or "CÁC BƯỚC"})}
+    if code == "meo_30s" and data.get("steps"):
+        steps = [{"title": text} for text in data["steps"][: visual_templates.MAX_STEPS]]
+        return {first: ("steps_flow", {"steps": steps, "title": data.get("tip") or "MẸO 30 GIÂY"})}
+    if code == "huyen_thoai" and data.get("launch_year"):
+        params = {
+            "product": data["product"],
+            "year": data["launch_year"],
+            "price": data.get("launch_price") or "",
+            "points": data.get("why") or [],
+            "verdict": data.get("today_verdict") or "",
+        }
+        return {first: ("legend", params)}
+    if code == "cau_hinh_game_moi" and data.get("game"):
+        params = {
+            "game": data["game"],
+            "release": data.get("release_date") or "",
+            "min": data.get("min") or {},
+            "rec": data.get("recommended") or {},
+        }
+        return {first: ("spec_versus", params)}
+    if code == "doan_gia" and data.get("mode", "guess_price") == "guess_price":
+        return {
+            scene.id: (
+                "price_guess",
+                {"name": item.get("name") or "Sản phẩm", "hint": item.get("hint") or "", "price": item["price_deal"]},
+            )
+            for scene, item in zip(content[1:] or content, data.get("items") or [], strict=False)
+        }
+    if code == "hang_re" and 2 <= len(data.get("checks") or []) <= visual_templates.MAX_ITEMS:
+        items = [{"label": check["label"], "verdict": check["verdict"]} for check in data["checks"]]
+        return {last: ("checklist_stamp", {"items": items, "final": data.get("final")})}
+    return {}
+
+
 def apply(db: DbSession, storage, me, video_id: int) -> dict:
     from .videos import lock_video
 
@@ -83,6 +133,7 @@ def apply(db: DbSession, storage, me, video_id: int) -> dict:
     boards = tier_boards(scenes) if video.series_code == "tier_list" else {}
     content = [scene for scene in scenes if not scene.is_title]
     wanted: dict[int, tuple[str, dict]] = {}
+    wanted.update(single_of(video, content))
     if content and video.series_code == "giai_dap" and (asked := qa_of(video)):
         wanted[content[0].id] = ("qa_reveal", {"question": asked[0], "answers": asked[1]})
     if (

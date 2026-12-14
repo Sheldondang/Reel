@@ -202,6 +202,10 @@ PARAMS = {
     "vs_arena": set(),
     "parts_table": {"items", "title", "total", "budget"},
     "qa_reveal": {"question", "answers", "kicker"},
+    "steps_flow": {"steps", "title"},
+    "legend": {"product", "year", "price", "points", "verdict"},
+    "spec_versus": {"game", "release", "min", "rec"},
+    "price_guess": {"name", "hint", "price"},
 }
 NEEDS_CUTOUT = {"hud_specs", "hologram_in"}  # price_slam and checklist_stamp fall back to `backdrop`
 
@@ -248,6 +252,49 @@ def _qa(params: dict) -> tuple[str, list[str], str]:
     if not all(lines):
         raise invalid("Mỗi answers là một dòng chữ không trống")
     return question, lines, " ".join(str(params.get("kicker") or "KHÁN GIẢ HỎI").split())
+
+
+def _steps(params: dict) -> tuple[list[dict], str]:
+    steps = params.get("steps")
+    if not isinstance(steps, list) or not 1 <= len(steps) <= visual_templates.MAX_STEPS:
+        raise invalid(
+            f"steps_flow cần steps: 1–{visual_templates.MAX_STEPS} bước {{title, detail?, risk?: none | low | power}}"
+        )
+    clean = []
+    for step in steps:
+        if not isinstance(step, dict) or not str(step.get("title", "")).strip():
+            raise invalid("Mỗi bước của steps_flow cần title")
+        risk = step.get("risk") or "none"
+        if risk not in ("none", "low", "power"):
+            raise invalid("risk phải là none, low hoặc power")
+        clean.append(
+            {"title": str(step["title"]).strip(), "detail": str(step.get("detail") or "").strip(), "risk": risk}
+        )
+    return clean, " ".join(str(params.get("title") or "CÁC BƯỚC").split())
+
+
+def _legend(params: dict) -> tuple[str, int, str, list[str], str]:
+    product = " ".join(str(params.get("product") or "").split())
+    year, price = params.get("year"), " ".join(str(params.get("price") or "").split())
+    if not product or not isinstance(year, int) or isinstance(year, bool) or not 1980 <= year <= 2100 or not price:
+        raise invalid("legend cần product, year (số năm) và price (chữ)")
+    points = [" ".join(str(p).split()) for p in params.get("points") or [] if str(p).strip()]
+    return product, year, price, points[:4], " ".join(str(params.get("verdict") or "").split())
+
+
+def _specs(params: dict) -> tuple[str, str, dict, dict]:
+    game = " ".join(str(params.get("game") or "").split())
+    low, rec = params.get("min"), params.get("rec")
+    if not game or not isinstance(low, dict) or not isinstance(rec, dict):
+        raise invalid("spec_versus cần game, min và rec ({cpu, gpu, ram, storage})")
+    return game, " ".join(str(params.get("release") or "").split()), low, rec
+
+
+def _guess(params: dict) -> tuple[str, str, int]:
+    name, price = " ".join(str(params.get("name") or "").split()), params.get("price")
+    if not name or not isinstance(price, int) or isinstance(price, bool) or price <= 0:
+        raise invalid("price_guess cần name và price (số nguyên đồng)")
+    return name, " ".join(str(params.get("hint") or "").split()), price
 
 
 def _tier_items(params: dict) -> tuple[list[dict], str | None]:
@@ -352,6 +399,28 @@ def set_template(db: DbSession, storage: DirectoryStorage, me, scene_id: int, te
         markup = visual_templates.qa_reveal_html(question, lines, kicker, seconds)
         stored = {"question": question, "answers": lines, "kicker": kicker}
         beeps = visual_templates.qa_sounds(len(lines), seconds)
+    elif template == "steps_flow":
+        steps, title = _steps(params)
+        markup = visual_templates.steps_flow_html(title, steps, seconds)
+        stored = {"steps": steps, "title": title}
+        beeps = visual_templates.steps_sounds(len(steps), seconds)
+    elif template == "legend":
+        product, year, price, points, verdict = _legend(params)
+        markup = visual_templates.legend_html(product, year, price, points, verdict, seconds)
+        stored = {"product": product, "year": year, "price": price, "points": points, "verdict": verdict}
+        beeps = visual_templates.legend_sounds(len(points), bool(verdict), seconds)
+    elif template == "spec_versus":
+        game, release, low, rec = _specs(params)
+        markup = visual_templates.spec_versus_html(game, release, low, rec, seconds)
+        stored = {"game": game, "release": release, "min": low, "rec": rec}
+        beeps = visual_templates.spec_sounds(
+            sum(1 for key, _ in visual_templates.SPEC_KEYS if low.get(key) or rec.get(key)), seconds
+        )
+    elif template == "price_guess":
+        name, hint, price = _guess(params)
+        markup = visual_templates.price_guess_html(name, hint, price, seconds)
+        stored = {"name": name, "hint": hint, "price": price}
+        beeps = visual_templates.guess_sounds(seconds)
     elif template == "tier_board":
         items, title = _tier_items(params)
         markup = visual_templates.tier_board_html(items, title, seconds)
