@@ -2638,11 +2638,11 @@ def scene_preview(
 ) -> Response:
     scene = _scene(db, scene_id)
     video = db.get(Video, scene.video_id)
-    still = scene_still(storage, scene)
+    still = scene_still(storage, scene, db=db)
     if is_backdrop(video) and any(is_half_layer(layer) for layer in scene.layers):
         # As the render lays it: the title scene's picture runs under a scene with an inset photo.
         title = split_scenes(db, video)[0]
-        still = (scene_still(storage, title) if title is not None else None) or still
+        still = (scene_still(storage, title, db=db) if title is not None else None) or still
     if still is None:
         raise ApiError(404, "file_not_found", "Cảnh chưa có ảnh hoặc không lấy được khung hình từ video")
     frame = frames.compose_frame(
@@ -2775,7 +2775,7 @@ def scene_frame(
     """The scene's first frame without its text box, which the text box is dragged over. A framed photo
     ("Khung ảnh") moves with the box: `anchor` "bottom" lays it out for a box in the lower half, else the upper."""
     scene = _scene(db, scene_id)
-    still = scene_still(storage, scene)
+    still = scene_still(storage, scene, db=db)
     if still is None:
         raise ApiError(404, "file_not_found", "Cảnh chưa có ảnh hoặc không lấy được khung hình từ video")
     video = db.get(Video, scene.video_id)

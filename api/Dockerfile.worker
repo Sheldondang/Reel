@@ -50,6 +50,9 @@ RUN python -c "import sys, urllib.request; urllib.request.urlretrieve(sys.argv[1
     && echo "$TEXT_DETECT_SHA256  $TEXT_DETECT_MODEL_PATH" | sha256sum -c - \
     && chmod a+r "$TEXT_DETECT_MODEL_PATH"
 
+# "Tách nền" of a product picture (api/src/reels_api/cutout.py): rembg's ISNet model (about 170 MB), fetched once at build
+# into U2NET_HOME, so a cut needs no network. A build whose model cannot load fails here.
+ENV U2NET_HOME=/opt/rembg
 # "Săn Sale" videos: the pinned Remotion packages (remotion/package-lock.json), the Chrome Headless Shell Remotion renders
 # with, and the template with its fonts and sounds (remotion/sansale), so a render needs no network.
 # The app user owns the folder from the start (COPY --chown, npm run as it), so no later chown -R rewrites it as a second
@@ -66,7 +69,8 @@ COPY worker/pyproject.toml worker/
 COPY worker/src worker/src
 COPY api/pyproject.toml api/
 COPY api/src api/src
-RUN pip install ./worker "./api[inpaint]" && mkdir -p /data/storage && chown app /data/storage \
+RUN pip install ./worker "./api[inpaint,cutout]" && mkdir -p /data/storage && chown app /data/storage \
+    && python -c "from rembg import new_session; new_session('isnet-general-use')" && chmod -R a+rX /opt/rembg \
     && chown -R app /opt/hyperframes/cache
 
 USER app

@@ -513,6 +513,8 @@ class Video(Base):
     sansale: Mapped[dict | None] = mapped_column(JSONB)
     # "So sánh 2 sản phẩm" (compare.py): the two products, the rounds and the verdict; null for every other video.
     compare: Mapped[dict | None] = mapped_column(JSONB)
+    # The colour theme of the video's pictures (visual_themes.py); None: the series' default, else "den_tim".
+    theme: Mapped[str | None] = mapped_column(String(16))
     # "Loại nội dung": what kind of content a member says it is (Hướng dẫn, Mẹo nhanh...), free text; "" for none.
     content_type: Mapped[str] = mapped_column(String(40), default="", server_default="")
     # "Series" (series.py): the series the video is an episode of, its own data (checked by that series' schema) and its
@@ -565,6 +567,9 @@ class Scene(Base):
     # A series scene's own data (series_cards.py): {product_ref, reveal, reveal_after_sec, badge, verdict, tier_item,
     # layer_ids, sound_ids}; null for every other scene.
     series_card: Mapped[dict | None] = mapped_column(JSONB)
+    # The picture layer of the scene (visual.py): {kind: photo | cutout, theme, cutout: {asset_id, scale, offset, rotate,
+    # studio}}; None: the scene's own photo as it is.
+    visual: Mapped[dict | None] = mapped_column(JSONB)
     image_key: Mapped[str | None] = mapped_column(String(200))
     # "upload" or the Pixabay URL the image came from: "Tìm lại ảnh" must pick a different one.
     image_source: Mapped[str | None] = mapped_column(Text)
@@ -1675,6 +1680,25 @@ class MediaItem(Base):
     created_by: Mapped[User] = relationship()
 
 
+class Cutout(Base):
+    """A product picture with its background taken away (cutout.py): the source picture, the transparent PNG and what the
+    check found. Kept so the same picture is never cut twice (`product_id` plus `source_hash`)."""
+
+    __tablename__ = "cutouts"
+    __table_args__ = (UniqueConstraint("product_id", "source_hash", name="uq_cutouts_product_source"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    product_id: Mapped[int | None] = mapped_column(ForeignKey("affiliate_products.id", ondelete="SET NULL"), index=True)
+    source_hash: Mapped[str] = mapped_column(String(64))
+    source_key: Mapped[str] = mapped_column(String(200))
+    key: Mapped[str | None] = mapped_column(String(200))  # the transparent PNG, once cut
+    status: Mapped[str] = mapped_column(String(8), default="queued", server_default="queued")  # queued | done | failed
+    warnings: Mapped[list] = mapped_column(JSONB, default=list, server_default="[]")
+    error: Mapped[str | None] = mapped_column(Text)
+    created_by_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
 class MusicTrack(Base):
     """A track in the team library. Choosing it for a video copies the file into the video's folder, so editing
     or deleting the track never changes a video."""
@@ -1827,6 +1851,8 @@ class AffiliateProduct(Base):
     lookup_requested_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     lookup_by_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
     lookup_error: Mapped[str | None] = mapped_column(Text)
+    # The theme that matches the product's real colour (visual_themes.py), so a white card is not shown on black.
+    color_theme: Mapped[str | None] = mapped_column(String(16))
     shop_name: Mapped[str] = mapped_column(String(200))
     shop_type: Mapped[str] = mapped_column(String(16))  # a key of affiliate.SHOP_TYPES
     rating: Mapped[float] = mapped_column(Float)

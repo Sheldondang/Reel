@@ -52,6 +52,13 @@ SCENE_TRANSITIONS: dict[str, Transition] = {
     "blur": Transition("Nhoè ngang", "hblur"),
     "pixel": Transition("Vỡ điểm ảnh", "pixelize"),
     "smooth_slide": Transition("Lướt mượt", "smoothleft"),
+    # The picture layer's purpose-made transitions (docs/decisions/2026-12-15-visual-layer-phase-a.md), made of FFmpeg's own
+    # xfade modes: close to the spec's look (a scanning line, falling columns, a soft light sweep, a sliced glitch), not
+    # its custom shaders.
+    "digital_scan": Transition("Quét số", "wiperight"),
+    "data_stream": Transition("Dòng dữ liệu", "vuslice"),
+    "light_sweep_wipe": Transition("Quét sáng", "smoothright"),
+    "glitch_rgb": Transition("Nhiễu cắt lát", "hlslice"),
 }
 
 COLOR_PRESETS: dict[str, ColorPreset] = {

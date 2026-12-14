@@ -101,3 +101,18 @@ def test_a_render_with_a_scene_transition_and_a_black_and_white_scene(tmp_path):
     assert abs(r - g) < 4 and abs(g - b) < 4
     r, g, b = ImageStat.Stat(red).mean
     assert r > g + 80
+
+
+@pytest.mark.parametrize(
+    ("name", "xfade"),
+    [
+        ("digital_scan", "wiperight"),
+        ("data_stream", "vuslice"),
+        ("light_sweep_wipe", "smoothright"),
+        ("glitch_rgb", "hlslice"),
+    ],
+)
+def test_the_picture_layer_transitions_are_xfade_modes_the_graph_uses(name, xfade):
+    timeline = build_timeline([2, 2])
+    graph = build_filter_graph([(0, 0), (0, 0)], timeline, None, transitions=[None, name])
+    assert f"xfade=transition={xfade}:duration=0.400000" in graph

@@ -57,6 +57,7 @@ from . import (
     qc,
     qc_config,
     sansale,
+    visual,
     youtube_claims,
 )
 from .clips import ClipError, frame_at
@@ -921,6 +922,8 @@ def render_signature(video: Video, title: Scene | None, scenes: list[Scene]) -> 
             ),
             *([["sounds", [sound_fields(sound) for sound in scene.sounds]]] if scene.sounds else []),
             *([["music_level", scene.music_level]] if scene.music_level else []),
+            # The picture layer joins only when set, so MP4s rendered before it existed stay current.
+            *([["visual", scene.visual, video.theme or video.series_code]] if scene.visual else []),
             # PC Shopee's "Trên" joins only when chosen, so MP4s rendered before it existed stay current.
             *([["text_zone", scene.text_zone]] if scene.text_zone else []),
             # "Ẩn chữ sau X giây" joins only when set, so MP4s rendered before it existed stay current.
@@ -982,7 +985,9 @@ def motion_cover_second(db: DbSession, video: Video) -> float | None:
     return title_poster_second(title) if title is not None else None
 
 
-def scene_still(storage: DirectoryStorage, scene: Scene, poster: bool = False) -> Path | Image.Image | None:
+def scene_still(
+    storage: DirectoryStorage, scene: Scene, poster: bool = False, db: DbSession | None = None
+) -> Path | Image.Image | None:
     """What the scene's first frame is drawn from: the clip's frame at its start time, or the photo. With `poster`
     (the thumbnail) a motion title is drawn from its settled frame."""
     if scene.video_key:
@@ -998,6 +1003,14 @@ def scene_still(storage: DirectoryStorage, scene: Scene, poster: bool = False) -
             fitted = ImageOps.fit(frame.convert("RGB"), (FRAME_WIDTH, FRAME_HEIGHT), Image.Resampling.BICUBIC)
             return blur_image(fitted, tuple(tuple(box) for box in blurred))
         return frame
+    if db is not None and visual.is_cutout(scene):
+        # A cut-out scene shows its studio picture, as the render draws it (visual.py).
+        from .jobs import JobFailure
+
+        try:
+            return visual.studio_image(db, db.get(Video, scene.video_id), scene, storage)
+        except JobFailure:
+            return None
     if scene.image_key and storage.exists(scene.image_key):
         return storage.path(scene.image_key)
     return None
@@ -1008,7 +1021,7 @@ def refresh_thumbnail(db: DbSession, storage: DirectoryStorage, video: Video, ti
     if video.mode == "upload":
         return  # no scenes: its thumbnail is a frame of the file (upload_mp4.py)
     old = video.thumbnail_key
-    still = scene_still(storage, title, poster=True) if title is not None else None
+    still = scene_still(storage, title, poster=True, db=db) if title is not None else None
     if still is None:
         video.thumbnail_key = None
     else:
@@ -1031,7 +1044,7 @@ def scene_inputs(video: Video, title: Scene | None, scenes: list[Scene]) -> tupl
             scene.is_title,
             scene.text,
             scene.seconds,
-            own_picture or bool(scene.image_key or scene.video_key),
+            own_picture or bool(scene.image_key or scene.video_key) or visual.is_cutout(scene),
             scene.voice_text if spoken(video, scene) else "",
             made_voice_seconds(video, scene),
             None if backdrop else clip_seconds,
@@ -1090,6 +1103,9 @@ def run_checks(db: DbSession, video: Video, title: Scene | None, scenes: list[Sc
                 else PHOTO_LAYER_MISSING
             )
             checks.blocking.append(Issue(missing, scene.id, "image"))
+    visual_blocking, visual_warnings = visual.issues(db, video, ([title] if title else []) + scenes)
+    checks.blocking.extend(visual_blocking)
+    checks.warnings.extend(visual_warnings)
     checks.warnings.extend(tier_warnings(video, title, scenes))
     checks.warnings.extend(logo_warnings(video, scenes))
     checks.warnings.extend(inset_warnings(video, scenes))
@@ -1672,6 +1688,7 @@ def scene_payload(
         "side": scene.side,
         "criterion_key": scene.criterion_key,
         "keywords_b": scene.keywords_b or [],
+        "visual": scene.visual,
         "image_b_url": f"{image}/image-b?v={_version(scene.image_b_key)}" if scene.image_b_key else None,
         "text_hold_sec": scene.text_hold_sec,  # its own "Ẩn chữ sau X giây"; None: the video's
         "voice_id": scene.voice_id,  # its own voice; None: the video's
@@ -2039,6 +2056,7 @@ def video_payload(db: DbSession, video: Video) -> dict:
         "hand_written": video.hand_written,
         "buildpc": buildpc_state(video),
         "compare": compare_state(db, video, title, scenes),
+        **visual.payload(db, video),
         "kind": video.kind,
         "sansale": sansale_state(
             video, bool(products) or bool(sansale.buy_link_of(video)), _has_product_photo(video, products)

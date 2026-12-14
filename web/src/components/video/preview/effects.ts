@@ -23,7 +23,11 @@ export type SceneTransition =
   | "dissolve"
   | "blur"
   | "pixel"
-  | "smooth_slide";
+  | "smooth_slide"
+  | "digital_scan"
+  | "data_stream"
+  | "light_sweep_wipe"
+  | "glitch_rgb";
 
 export const SCENE_TRANSITIONS: { value: SceneTransition; label: string }[] = [
   { value: "fade", label: "Mờ dần" },
@@ -39,6 +43,10 @@ export const SCENE_TRANSITIONS: { value: SceneTransition; label: string }[] = [
   { value: "blur", label: "Nhoè ngang" },
   { value: "pixel", label: "Vỡ điểm ảnh" },
   { value: "smooth_slide", label: "Lướt mượt" },
+  { value: "digital_scan", label: "Quét số" },
+  { value: "data_stream", label: "Dòng dữ liệu" },
+  { value: "light_sweep_wipe", label: "Quét sáng" },
+  { value: "glitch_rgb", label: "Nhiễu cắt lát" },
 ];
 
 /** The video's transition between scenes (reels_render.options.TRANSITIONS), on Cài đặt › Thiết lập mặc định, the
