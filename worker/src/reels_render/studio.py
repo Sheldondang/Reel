@@ -20,8 +20,8 @@ BOX_WIDTH = 860
 BOX_HEIGHT = 940
 CENTRE = (FRAME_WIDTH // 2, 880)
 SHADOW_OPACITY = 0.35
-GLOW_OPACITY = 0.35
-GLOW_RADIUS = 24
+GLOW_OPACITY = 0.75
+GLOW_RADIUS = 34
 MAX_SCALE = 2.0
 MIN_SCALE = 0.3
 
@@ -124,7 +124,7 @@ def studio_frame(
 def alpha_share(product: Image.Image) -> float:
     """The share of the picture the product covers (alpha above half), for the "tách nền có thể sai" check."""
     alpha = product.convert("RGBA").getchannel("A")
-    covered = sum(1 for value in alpha.getdata() if value > 127)
+    covered = alpha.point(lambda value: 255 if value > 127 else 0).histogram()[255]
     return covered / max(1, alpha.width * alpha.height)
 
 

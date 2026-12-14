@@ -3,6 +3,7 @@ scene's `visual`, its checks and the studio picture drawn at render time."""
 
 import io
 
+from conftest import make_user
 from PIL import Image, ImageDraw
 from sqlalchemy import select
 from test_mcp import call, grant, mcp_client, payload  # noqa: F401  (mcp_client is a fixture)
@@ -33,7 +34,7 @@ def fake_cut(data: bytes) -> bytes:
 
 def made_cutout(db, storage, monkeypatch, product=None, data=None) -> Cutout:
     monkeypatch.setattr(cutout, "remove_background", fake_cut)
-    user = db.scalar(select(User))
+    user = db.scalar(select(User)) or make_user(db)
     row = cutout.request(db, storage, user, data or png(), product)
     db.commit()
     job = db.scalar(select(Job).where(Job.kind == cutout.JOB_KIND).order_by(Job.id.desc()))
@@ -72,14 +73,14 @@ def test_the_video_and_product_themes_are_set_and_checked(mcp_client, db, storag
     assert db.get(Video, made["video_id"]).theme == "do_den"
     bad = call(mcp_client, token, "set_video_theme", video_id=made["video_id"], theme="xanh_la")
     assert bad["isError"]
-    product = a_product(db, db.scalar(select(User)))
+    product = a_product(db, db.scalar(select(User)) or make_user(db))
     call(mcp_client, token, "set_product_color_theme", product_id=product.id, theme="trang_bac")
     db.refresh(product)
     assert product.color_theme == "trang_bac"
 
 
 def test_a_cutout_is_cut_trimmed_cached_and_checked(db, storage, monkeypatch):
-    user = db.scalar(select(User))
+    user = db.scalar(select(User)) or make_user(db)
     product = a_product(db, user)
     row = made_cutout(db, storage, monkeypatch, product)
     assert row.status == "done" and row.warnings == []
@@ -90,7 +91,7 @@ def test_a_cutout_is_cut_trimmed_cached_and_checked(db, storage, monkeypatch):
 
 
 def test_a_cut_that_covers_almost_nothing_or_is_in_pieces_warns(db, storage, monkeypatch):
-    user = db.scalar(select(User))
+    user = db.scalar(select(User)) or make_user(db)
     thin = Image.new("RGBA", (400, 300), (255, 255, 255, 255))
     ImageDraw.Draw(thin).rectangle([10, 10, 30, 30], fill=(0, 0, 0, 255))
     out = io.BytesIO()
@@ -111,7 +112,7 @@ def test_a_cut_that_covers_almost_nothing_or_is_in_pieces_warns(db, storage, mon
 
 
 def test_a_failed_cut_keeps_why_and_is_tried_again_on_the_next_request(db, storage, monkeypatch):
-    user = db.scalar(select(User))
+    user = db.scalar(select(User)) or make_user(db)
 
     def broken(data):
         raise cutout.CutoutUnavailable("Máy này chưa cài rembg để tách nền")
@@ -164,7 +165,7 @@ def test_a_theme_that_differs_from_the_products_colour_warns(mcp_client, db, sto
     _, _, tokens, _ = grant(mcp_client, db)
     token = tokens["access_token"]
     scene = second_scene(db, payload(make(db, mcp_client, token))["video_id"])
-    product = a_product(db, db.scalar(select(User)))
+    product = a_product(db, db.scalar(select(User)) or make_user(db))
     product.color_theme = "trang_bac"
     row = made_cutout(db, storage, monkeypatch, product)
     call(
@@ -247,7 +248,7 @@ def test_a_price_slam_scene_gets_its_sounds_and_a_motion_job(mcp_client, db, sto
     assert not done.get("isError"), done
     db.expire_all()
     scene = db.get(type(scene), scene.id)
-    assert scene.visual["template"] == "price_slam" and scene.motion["pending"] and "1.890.000đ" in scene.motion["html"]
+    assert scene.visual["template"] == "price_slam" and scene.motion["pending"] and "v: 1890000" in scene.motion["html"]
     assert {s.sound for s in db.scalars(select(SceneSound).where(SceneSound.scene_id == scene.id))} >= {"coin", "pop"}
     assert db.scalar(select(Job).where(Job.kind == "motion", Job.scene_id == scene.id)) is not None
 
@@ -333,7 +334,7 @@ def test_writing_stuck_on_the_product_warns_but_writing_in_the_removed_backgroun
     from reels_api import image_edit
 
     monkeypatch.setattr(image_edit, "find_marks", lambda data: [[0.4, 0.4, 0.2, 0.1]])  # over the middle: the product
-    user = db.scalar(select(User))
+    user = db.scalar(select(User)) or make_user(db)
     row = made_cutout(db, storage, monkeypatch)
     assert [w["code"] for w in row.warnings] == ["visual_cutout_text"]
     monkeypatch.setattr(image_edit, "find_marks", lambda data: [[0.0, 0.0, 0.05, 0.05]])  # a corner: transparent

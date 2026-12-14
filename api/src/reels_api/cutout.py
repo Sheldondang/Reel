@@ -144,13 +144,14 @@ def run_job(db: DbSession, job: Job, storage: DirectoryStorage) -> None:
             small = io.BytesIO()
             raw.convert("RGB").save(small, "PNG")
         cut = Image.open(io.BytesIO(remove_background(small.getvalue()))).convert("RGBA")
+        found = warnings_of(cut)  # judged on the whole frame, before the trim and its margin change the share
         cut = trimmed(cut)
         out = io.BytesIO()
         cut.save(out, "PNG")
         key = f"cutouts/{cutout.id}-{cutout.source_hash[:8]}.png"
         storage.save_bytes(key, out.getvalue())
         cutout.key, cutout.status, cutout.error = key, "done", None
-        cutout.warnings = warnings_of(cut) + text_marks(cut)
+        cutout.warnings = found + text_marks(cut)
     except CutoutUnavailable as err:
         cutout.status, cutout.error = "failed", str(err)
     except Exception as err:  # noqa: BLE001 - any failure of the model or the picture is kept for the member to read
