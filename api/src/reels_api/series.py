@@ -17,10 +17,10 @@ from sqlalchemy.orm import Session as DbSession
 
 from . import outro
 from .errors import ApiError
-from .models import KnowledgeTopic, Publication, Scene, Series, Video
+from .models import KnowledgeTopic, Publication, Scene, Series, Video, VideoAffiliateProduct
 from .script_text import ScriptScene
 
-CURRENT_PHASE = 1  # series of a later phase are listed but cannot be made yet
+CURRENT_PHASE = 3  # series of a later phase are listed but cannot be made yet
 PC_SHOPEE_TOPIC_ID = 14  # "PC Shopee", the group the catalog is made for (set on a series row when it exists)
 
 # The look every PC series shares (video #886 and #1135): `options` go through the video's PATCH like the Thiết lập tab.
@@ -186,6 +186,81 @@ class NewGame(Data):
 class Tip(Data):
     tip: str
     steps: list[str] = []
+
+
+class Check(Data):
+    label: str
+    verdict: Literal["pass", "fail"]
+    detail: str = ""
+    source: str = ""
+
+
+class CheapGear(Data):
+    product: str
+    product_ref: int | None = None
+    price_deal: int | None = None
+    checks: list[Check]
+    no_fail_reason: str = ""
+    final: Literal["ĐÁNG MUA", "TẠM ĐƯỢC", "BỎ QUA"]
+    who_for: str = ""
+    affiliate_product_id: int | None = None
+    replacement_product_id: int | None = None
+
+
+class WeekItem(Data):
+    product_ref: int
+    name: str = ""
+    price_deal: int
+    price_ref: int | None = None
+    voucher_note: str = ""
+    checked_at: datetime | None = None
+
+
+class WeeklyDeal(Data):
+    week_of: str
+    valid_until: str
+    items: list[WeekItem]
+
+
+class DeskItem(Data):
+    product_ref: int
+    role: str
+    name: str = ""
+    price_deal: int
+    checked_at: datetime | None = None
+
+
+class DeskSetup(Data):
+    budget: int
+    items: list[DeskItem]
+    total: int | None = None
+
+
+class GuessItem(Data):
+    product_ref: int
+    name: str = ""
+    price_deal: int
+    hint: str = ""
+
+
+class PriceGuess(Data):
+    mode: Literal["guess_price", "which_pricier"] = "guess_price"
+    items: list[GuessItem]
+
+
+class TierEntry(Data):
+    name: str
+    tier: Literal["S", "A", "B", "C", "D"]
+    reason: str = ""
+    product_ref: int | None = None
+    source: str = ""
+
+
+class TierList(Data):
+    category: str
+    price_range: str = ""
+    criteria: str = ""
+    items: list[TierEntry]
 
 
 def _slots(*items: tuple) -> list[dict]:
@@ -392,16 +467,137 @@ CATALOG: dict[str, dict] = {
         "data": Tip,
         "checks": ["duration_max_30"],
     },
+    "hang_re": {
+        "name": "Hàng rẻ có dùng được không",
+        "goal": "affiliate",
+        "phase": 2,
+        "weekdays": [4],
+        "title_marker": "HÀNG RẺ #{n}",
+        "title_example": "HÀNG RẺ #01 / TẢN 99 NGHÌN / DÙNG ĐƯỢC KHÔNG?",
+        "scenes": {"min": 5, "max": 8},
+        "slots": _slots(
+            ("hook", True, "Món gì, giá bao nhiêu", None),
+            ("price", True, "Giá + thẻ giá (set_scene_product)", None),
+            ("check", True, "Mỗi cảnh kiểm một điểm, kèm dấu kết luận (set_scene_verdict)", [3, 4]),
+            ("final", True, "Kết luận chung", None),
+            SURVEY,
+        ),
+        "products": [1, 2],
+        "duration_sec": [35, 55],
+        "caption_template": "🔥 HÀNG RẺ #{n} | {product}\n{survey} (có link tiếp thị)",
+        "hashtags": ["#hangre", "#phukienpc", "#pcgaming"],
+        "survey_default": "Anh em từng mua món nào rẻ mà xịn bất ngờ? Kể mình nghe với.",
+        "comment_harvest": False,
+        "data": CheapGear,
+        "checks": ["has_fail_or_reason", "skip_not_main"],
+    },
+    "deal_tuan": {
+        "name": "Deal tuần",
+        "goal": "affiliate",
+        "phase": 2,
+        "weekdays": [5],
+        "title_marker": "DEAL TUẦN #{n}",
+        "title_example": "DEAL TUẦN #05 / 5 MÓN NGON / ĐẾN 20/12",
+        "scenes": {"min": 5, "max": 7},
+        "slots": _slots(
+            ("hook", True, "Số món và hạn deal", None),
+            ("deal", True, "Mỗi cảnh một món + thẻ giá", [3, 5]),
+            SURVEY,
+        ),
+        "products": [3, 5],
+        "duration_sec": [30, 45],
+        "caption_template": "🔥 DEAL TUẦN #{n} | đến {valid_until}\nGiá sau ưu đãi có thể thay đổi.\n{survey} (có link tiếp thị)",
+        "hashtags": ["#dealtuan", "#shopee", "#pcgaming"],
+        "survey_default": "Tuần sau anh em muốn mình săn deal món gì?",
+        "comment_harvest": True,
+        "data": WeeklyDeal,
+        "checks": ["deal_not_expired"],
+        "price_hours": 24,
+    },
+    "setup_goc_may": {
+        "name": "Setup góc máy",
+        "goal": "affiliate",
+        "phase": 2,
+        "weekdays": [4],
+        "title_marker": "SETUP #{n}",
+        "title_example": "SETUP #01 / BÀN LÀM VIỆC / DƯỚI 3 TRIỆU",
+        "scenes": {"min": 6, "max": 9},
+        "slots": _slots(
+            ("hook", True, "Ngân sách", None),
+            ("item", True, "Mỗi món một cảnh + thẻ giá", [4, 6]),
+            ("total", True, "Tổng tiền", None),
+            SURVEY,
+        ),
+        "products": [4, 8],
+        "duration_sec": [35, 55],
+        "caption_template": "🔥 SETUP GÓC MÁY #{n} | {budget}\n{survey} (có link tiếp thị)",
+        "hashtags": ["#setupgocmay", "#phukienpc", "#pcgaming"],
+        "survey_default": "Góc máy anh em đang thiếu món gì nhất?",
+        "comment_harvest": False,
+        "data": DeskSetup,
+        "checks": ["total_within_budget"],
+        "price_hours": PRICE_HOURS,
+    },
+    "doan_gia": {
+        "name": "Đoán giá linh kiện",
+        "goal": "engagement",
+        "phase": 2,
+        "weekdays": [7],
+        "title_marker": "ĐOÁN GIÁ #{n}",
+        "title_example": "ĐOÁN GIÁ #01 / MÓN NÀY BAO NHIÊU?",
+        "scenes": {"min": 4, "max": 7},
+        "slots": _slots(
+            ("hook", True, "Luật chơi", None),
+            ("guess", True, "Mỗi món một cảnh: đoán đi (thẻ giá che) rồi mở giá", [2, 4]),
+            SURVEY,
+        ),
+        "products": [1, 4],
+        "duration_sec": [30, 50],
+        "caption_template": "🔥 ĐOÁN GIÁ #{n}\n{survey} (có link tiếp thị)",
+        "hashtags": ["#doangia", "#pcgaming", "#phancung"],
+        "survey_default": "Anh em đoán đúng mấy món? Bình luận điểm nhé.",
+        "comment_harvest": False,
+        "data": PriceGuess,
+        "checks": ["guess_cards_hidden"],
+    },
+    "tier_list": {
+        "name": "Tier list",
+        "goal": "engagement",
+        "phase": 3,
+        "weekdays": [6],
+        "title_marker": "TIER LIST #{n}",
+        "title_example": "TIER LIST #01 / XẾP HẠNG VGA / TẦM 5–10 TRIỆU",
+        "scenes": {"min": 7, "max": 11},
+        "slots": _slots(
+            ("hook", True, "Hạng mục và tầm giá", None),
+            ("criteria", True, "Tiêu chí xếp hạng", None),
+            ("item", True, "Mỗi cảnh thả một món vào bảng (set_tier_item)", [5, 8]),
+            ("board", True, "Cả bảng (set_tier_item full_board)", None),
+            SURVEY,
+        ),
+        "products": [0, 8],
+        "duration_sec": [45, 70],
+        "caption_template": "🔥 TIER LIST #{n} | {category}\n{survey}",
+        "hashtags": ["#tierlist", "#pcgaming", "#vga"],
+        "survey_default": "Anh em thấy mình xếp sai con nào? Cãi ở bình luận nhé.",
+        "comment_harvest": False,
+        "data": TierList,
+        "checks": ["tier_items_ok"],
+    },
 }
 
-# Later phases: listed in `list_series`, not makeable yet (docs/decisions/2026-12-14-series-catalog.md).
-LOCKED = {
-    "hang_re": ("Hàng rẻ có dùng được không", 2),
-    "deal_tuan": ("Deal tuần", 2),
-    "setup_goc_may": ("Setup góc máy", 2),
-    "doan_gia": ("Đoán giá linh kiện", 2),
-    "tier_list": ("Tier list", 3),
+# What each day of the week is for (docs/decisions/2026-12-14-series-phase-2-3.md): every series that may take the day;
+# several take it in turns, week by week. `so_sanh` and `buildpc_sansale` are made elsewhere.
+WEEK = {
+    1: ["giai_dap"],
+    2: ["buildpc_sansale"],
+    3: ["so_sanh"],
+    4: ["hang_re", "setup_goc_may"],
+    5: ["deal_tuan"],
+    6: ["so_sanh", "tier_list"],
+    7: ["huyen_thoai", "doan_gia", "meo_30s"],
 }
+# A series that is off takes the next one of the same day, else the first series of the same goal.
 
 
 def invalid(message: str) -> ApiError:
@@ -476,11 +672,12 @@ def listing(db: DbSession, knowledge_topic_id: int | None = None) -> list[dict]:
         for row in rows.values()
         if knowledge_topic_id is None or row.knowledge_topic_id in (None, knowledge_topic_id)
     ]
-    locked = [
-        {"code": code, "name": name, "phase": phase, "makeable": False, "active": False}
-        for code, (name, phase) in LOCKED.items()
-    ]
-    return shown + locked
+    return shown
+
+
+def schedule() -> dict:
+    """The default week: weekday (1 Monday ... 7 Sunday) to the series that take it in turns."""
+    return {str(day): codes for day, codes in WEEK.items()}
 
 
 def full(db: DbSession, code: str) -> dict:
@@ -597,7 +794,7 @@ def price_of(item: dict) -> int | None:
 
 
 def checks(
-    row: Series, video: Video, title: Scene | None, scenes: list[Scene], now: datetime | None = None
+    row: Series, video: Video, title: Scene | None, scenes: list[Scene], now: datetime | None = None, products: int = 0
 ) -> list[dict]:
     """Every warning for a video of the series: the shared ones, then the series' own (all `warning` here: the one
     blocking check, `series_schema_invalid`, refuses the data when it is written)."""
@@ -624,7 +821,7 @@ def checks(
             out.append(warn("series_survey_last", "Cảnh nội dung cuối chưa phải câu khảo sát"))
     if number and not _plain(title_text).startswith(_plain(marker(spec, number))):
         out.append(warn("series_title_marker", f"Tiêu đề thiếu chữ nhận diện “{marker(spec, number)}” ở dòng 1"))
-    linked = _affiliate_count(data)
+    linked = max(_affiliate_count(data), products)
     low_p, high_p = spec["products"]
     if not low_p <= linked <= high_p:
         out.append(warn("series_product_count", f"Có {linked} sản phẩm gắn link, series cho {low_p}–{high_p}"))
@@ -638,32 +835,34 @@ def checks(
     if left:
         out.append(warn("series_latin_in_voice", "Lời đọc còn chữ chưa phiên âm: " + ", ".join(left[:6])))
     for name in spec["checks"]:
-        out += _OWN[name](data, title_text, shown, said, seconds, now)
+        out += _OWN[name](data, title_text, shown, said, seconds, now, scenes)
     return out
 
 
 def _priced_items(data: dict) -> list[dict]:
-    return [*data.get("parts", []), *data.get("upgrades", [])]
+    return [*data.get("parts", []), *data.get("upgrades", []), *data.get("items", [])]
 
 
 def _affiliate_count(data: dict) -> int:
     count = sum(1 for item in _priced_items(data) if item.get("affiliate_product_id"))
     count += 1 if (data.get("suggest") or {}).get("affiliate_product_id") else 0
     count += 1 if data.get("affiliate_product_id") else 0
+    count += 1 if data.get("product_ref") else 0
+    count += sum(1 for item in data.get("items", []) if item.get("product_ref"))
     return count + len(data.get("affiliate_product_ids", []))
 
 
-def _title_has_model(data, title, shown, said, seconds, now):
+def _title_has_model(data, title, shown, said, seconds, now, scenes=()):
     return [] if MODEL.search(title) else [warn("title_has_model", "Tiêu đề chưa có mã model nào (vd 12400F, 5070)")]
 
 
-def _no_bottleneck_percent(data, title, shown, said, seconds, now):
+def _no_bottleneck_percent(data, title, shown, said, seconds, now, scenes=()):
     if PERCENT_NEAR_BOTTLENECK.search(shown) or PERCENT_NEAR_BOTTLENECK.search(said):
         return [warn("no_bottleneck_percent", "Không nói “% nghẽn cổ chai”: hãy nói theo độ phân giải và nhu cầu")]
     return []
 
 
-def _bench_has_source(data, title, shown, said, seconds, now):
+def _bench_has_source(data, title, shown, said, seconds, now, scenes=()):
     missing = [item["game"] for item in data.get("bench", []) if not item.get("source")]
     return [warn("bench_has_source", "Bench thiếu nguồn: " + ", ".join(missing))] if missing else []
 
@@ -677,20 +876,21 @@ def _sum_within(parts: list[dict], budget: int | None, code: str, label: str) ->
     return []
 
 
-def _total_within_budget(data, title, shown, said, seconds, now):
-    found = _sum_within(data.get("parts", []), data.get("budget"), "total_within_budget", "Tổng")
+def _total_within_budget(data, title, shown, said, seconds, now, scenes=()):
+    lines = data.get("parts") or data.get("items") or []
+    found = _sum_within(lines, data.get("budget"), "total_within_budget", "Tổng")
     stated = data.get("total")
-    real = sum(price_of(part) or 0 for part in data.get("parts", []))
+    real = sum(price_of(part) or 0 for part in lines)
     if stated is not None and real and stated != real:
         found.append(warn("total_mismatch", f"Tổng ghi {stated} khác tổng các món {real}"))
     return found
 
 
-def _upgrades_total_within_budget(data, title, shown, said, seconds, now):
+def _upgrades_total_within_budget(data, title, shown, said, seconds, now, scenes=()):
     return _sum_within(data.get("upgrades", []), data.get("budget"), "total_within_budget", "Tổng các món nâng")
 
 
-def _safety_note(data, title, shown, said, seconds, now):
+def _safety_note(data, title, shown, said, seconds, now, scenes=()):
     out = []
     steps = data.get("steps", [])
     if (
@@ -703,15 +903,15 @@ def _safety_note(data, title, shown, said, seconds, now):
     return out
 
 
-def _launch_facts_have_source(data, title, shown, said, seconds, now):
+def _launch_facts_have_source(data, title, shown, said, seconds, now, scenes=()):
     return [] if data.get("launch_price_source") else [warn("launch_facts_have_source", "Giá lúc ra mắt chưa có nguồn")]
 
 
-def _software_has_source(data, title, shown, said, seconds, now):
+def _software_has_source(data, title, shown, said, seconds, now, scenes=()):
     return [] if data.get("software_source") else [warn("software_has_source", "Phần mềm nghề chưa có nguồn")]
 
 
-def _requirements_have_official_source(data, title, shown, said, seconds, now):
+def _requirements_have_official_source(data, title, shown, said, seconds, now, scenes=()):
     out = []
     if not str(data.get("source", "")).startswith("http"):
         out.append(
@@ -727,8 +927,59 @@ def _requirements_have_official_source(data, title, shown, said, seconds, now):
     return out
 
 
-def _duration_max_30(data, title, shown, said, seconds, now):
+def _duration_max_30(data, title, shown, said, seconds, now, scenes=()):
     return [warn("duration_max_30", f"Mẹo 30 giây mà lời đọc ước tính {seconds:g} giây")] if seconds > 30 else []
+
+
+def _has_fail_or_reason(data, title, shown, said, seconds, now, scenes=()):
+    if any(check["verdict"] == "fail" for check in data.get("checks", [])) or data.get("no_fail_reason"):
+        return []
+    return [
+        warn("has_fail_or_reason", "Không có điểm nào “fail”: hãy ghi no_fail_reason vì sao món này không có điểm yếu")
+    ]
+
+
+def _skip_not_main(data, title, shown, said, seconds, now, scenes=()):
+    if data.get("final") == "BỎ QUA" and data.get("affiliate_product_id"):
+        return [
+            warn("skip_not_main", "Món kết luận BỎ QUA không gắn link làm sản phẩm chính: dùng replacement_product_id")
+        ]
+    return []
+
+
+def _deal_not_expired(data, title, shown, said, seconds, now, scenes=()):
+    try:
+        last = datetime.fromisoformat(str(data.get("valid_until", "")))
+    except ValueError:
+        return [warn("deal_not_expired", "valid_until cần là ngày dạng 2026-12-20")]
+    if last.tzinfo is None:
+        last = last.replace(tzinfo=UTC)
+    if now > last + timedelta(days=1):
+        return [warn("deal_not_expired", "Deal đã quá hạn valid_until, đừng đăng")]
+    return []
+
+
+def _guess_cards_hidden(data, title, shown, said, seconds, now, scenes=()):
+    if data.get("mode") == "which_pricier":
+        return []
+    cards = [(scene.series_card or {}) for scene in scenes]
+    shown_prices = [card for card in cards if card.get("product_ref") and not card.get("reveal")]
+    if shown_prices:
+        return [warn("guess_cards_hidden", f"{len(shown_prices)} cảnh đoán giá chưa che giá: đặt reveal=true")]
+    return []
+
+
+def _tier_items_ok(data, title, shown, said, seconds, now, scenes=()):
+    items = data.get("items", [])
+    out = []
+    if not 5 <= len(items) <= 8:
+        out.append(warn("tier_items_ok", f"Có {len(items)} món, tier list cần 5–8"))
+    missing = [item["name"] for item in items if not item.get("reason")]
+    if missing:
+        out.append(warn("tier_items_ok", "Món chưa có lý do xếp hạng: " + ", ".join(missing[:5])))
+    if items and len({item["tier"] for item in items}) == 1:
+        out.append(warn("tier_items_ok", "Mọi món cùng một hàng: bảng chưa có ý nghĩa xếp hạng"))
+    return out
 
 
 _OWN = {
@@ -742,6 +993,11 @@ _OWN = {
     "software_has_source": _software_has_source,
     "requirements_have_official_source": _requirements_have_official_source,
     "duration_max_30": _duration_max_30,
+    "has_fail_or_reason": _has_fail_or_reason,
+    "skip_not_main": _skip_not_main,
+    "deal_not_expired": _deal_not_expired,
+    "guess_cards_hidden": _guess_cards_hidden,
+    "tier_items_ok": _tier_items_ok,
 }
 
 
@@ -755,7 +1011,10 @@ def video_warnings(db: DbSession, video: Video) -> list[dict]:
     )
     title = next((scene for scene in rows if scene.is_title), None)
     content = [scene for scene in rows if not scene.is_title and not outro.is_outro(scene)]
-    return checks(row, video, title, content)
+    products = db.scalar(
+        select(func.count()).select_from(VideoAffiliateProduct).where(VideoAffiliateProduct.video_id == video.id)
+    )
+    return checks(row, video, title, content, products=products or 0)
 
 
 # --- Making and changing a video of a series ---

@@ -75,7 +75,7 @@ class User(Base):
     telegram_linked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     telegram_link_code_hash: Mapped[str | None] = mapped_column(String(64))
     telegram_link_expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
-    telegram_muted: Mapped[list] = mapped_column(JSONB, default=list, server_default=text("'[]'::jsonb"))
+    telegram_muted: Mapped[list] = mapped_column(JSONB, default=list, server_default="[]")
 
     # The director (migration 0154, docs/decisions/2026-12-02-departments.md): set by `python -m reels_api set-director`,
     # makes and runs departments. The department the member works in, if any: one at most.
@@ -335,6 +335,9 @@ class TopicPlanItem(Base):
     pain_group: Mapped[str] = mapped_column(String(100), default="", server_default="")
     pain: Mapped[str] = mapped_column(Text, default="", server_default="")
     hook: Mapped[str] = mapped_column(Text, default="", server_default="")
+    # The series the idea is for (series.py) and the comment it came from ("Câu hỏi chờ", series_questions.py).
+    series_code: Mapped[str | None] = mapped_column(String(40))
+    source_comment_id: Mapped[int | None] = mapped_column(Integer)
     video_id: Mapped[int | None] = mapped_column(ForeignKey("videos.id", ondelete="SET NULL"), unique=True)
     # Who added the idea (by hand, or by saving a plan or a Backlog list): only they delete it.
     created_by_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
@@ -376,8 +379,8 @@ class VideoReference(Base):
     seconds: Mapped[float | None] = mapped_column(Float)
     transcript: Mapped[str] = mapped_column(Text, default="", server_default="")
     # The same words with their seconds, [{"text", "start", "end"}]: "Edit từ footage" cuts and captions by them.
-    words: Mapped[list] = mapped_column(JSONB, default=list, server_default=text("'[]'::jsonb"))
-    frames: Mapped[list] = mapped_column(JSONB, default=list, server_default=text("'[]'::jsonb"))
+    words: Mapped[list] = mapped_column(JSONB, default=list, server_default="[]")
+    frames: Mapped[list] = mapped_column(JSONB, default=list, server_default="[]")
     analysis: Mapped[str] = mapped_column(Text, default="", server_default="")
     analyzed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_by_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
@@ -559,6 +562,9 @@ class Scene(Base):
     # so their searches use these; the Vietnamese list stays for Openverse and for display.
     keywords_en: Mapped[list] = mapped_column(JSONB, default=list)
     image_prompt: Mapped[str] = mapped_column(Text, default="")
+    # A series scene's own data (series_cards.py): {product_ref, reveal, reveal_after_sec, badge, verdict, tier_item,
+    # layer_ids, sound_ids}; null for every other scene.
+    series_card: Mapped[dict | None] = mapped_column(JSONB)
     image_key: Mapped[str | None] = mapped_column(String(200))
     # "upload" or the Pixabay URL the image came from: "Tìm lại ảnh" must pick a different one.
     image_source: Mapped[str | None] = mapped_column(Text)
@@ -1483,7 +1489,7 @@ class Article(Base):
     kind: Mapped[str] = mapped_column(String(32))  # one of ARTICLE_KINDS
     topic: Mapped[str] = mapped_column(Text, default="", server_default="")  # what it is about ("Chủ đề")
     caption: Mapped[str] = mapped_column(Text, default="", server_default="")
-    hashtags: Mapped[list] = mapped_column(JSONB, default=list, server_default=text("'[]'::jsonb"))
+    hashtags: Mapped[list] = mapped_column(JSONB, default=list, server_default="[]")
     # "Từ khóa tìm ảnh" (the stock search's words), the AI photo's prompt ("Nâng cao: Prompt ảnh AI") and the shape
     # an AI photo is made in, one of ARTICLE_IMAGE_ASPECTS.
     image_query: Mapped[str] = mapped_column(Text, default="", server_default="")
@@ -1494,7 +1500,7 @@ class Article(Base):
     # "Đăng kèm bình luận": the plan script's pinned comments are written under the post once it is live.
     post_comments_enabled: Mapped[bool] = mapped_column(Boolean, default=True, server_default=true())
     # Product ideas to search Shopee for ("Tìm sản phẩm"), and that search, as on a video (affiliate_rounds.suggest).
-    affiliates: Mapped[list] = mapped_column(JSONB, default=list, server_default=text("'[]'::jsonb"))
+    affiliates: Mapped[list] = mapped_column(JSONB, default=list, server_default="[]")
     suggest_requested_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     suggest_by_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
     suggested_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
@@ -1551,7 +1557,7 @@ class ArticlePlan(Base):
     post_times: Mapped[list] = mapped_column(
         JSONB, default=lambda: ["07:00", "11:30", "20:00"], server_default=text('\'["07:00", "11:30", "20:00"]\'')
     )
-    topic_group_ids: Mapped[list] = mapped_column(JSONB, default=list, server_default=text("'[]'::jsonb"))
+    topic_group_ids: Mapped[list] = mapped_column(JSONB, default=list, server_default="[]")
     kind_mix: Mapped[dict] = mapped_column(JSONB, default=dict, server_default=text("'{}'::jsonb"))  # kind -> %
     tone: Mapped[str] = mapped_column(Text, default="", server_default="")
     # Who the Page's comments are written for ("35–55 tuổi"), read by "Tạo bình luận ghim" (slot_comments.py).
@@ -1595,17 +1601,17 @@ class ArticlePlanSlot(Base):
     hook: Mapped[str] = mapped_column(Text)
     body: Mapped[str] = mapped_column(Text, default="", server_default="")
     cta: Mapped[str] = mapped_column(Text, default="", server_default="")
-    hashtags: Mapped[list] = mapped_column(JSONB, default=list, server_default=text("'[]'::jsonb"))
+    hashtags: Mapped[list] = mapped_column(JSONB, default=list, server_default="[]")
     image_brief: Mapped[str] = mapped_column(Text, default="", server_default="")
-    image_urls: Mapped[list] = mapped_column(JSONB, default=list, server_default=text("'[]'::jsonb"))
+    image_urls: Mapped[list] = mapped_column(JSONB, default=list, server_default="[]")
     kind: Mapped[str | None] = mapped_column(String(32))  # one of ARTICLE_KINDS
     knowledge_topic_id: Mapped[int | None] = mapped_column(ForeignKey("knowledge_topics.id", ondelete="SET NULL"))
-    keywords: Mapped[list] = mapped_column(JSONB, default=list, server_default=text("'[]'::jsonb"))
+    keywords: Mapped[list] = mapped_column(JSONB, default=list, server_default="[]")
     source: Mapped[str] = mapped_column(String(8), default="manual", server_default="manual")
     # "Bình luận ghim" (slot_comments.py): up to 5 comments of {"type", "text"}, in the order they are posted under
     # the article; `pin_index` is the one to pin. `comments_edited` is set when a member changes them by hand, so a
     # bulk "Tạo bình luận ghim" leaves them alone.
-    pinned_comments: Mapped[list] = mapped_column(JSONB, default=list, server_default=text("'[]'::jsonb"))
+    pinned_comments: Mapped[list] = mapped_column(JSONB, default=list, server_default="[]")
     pin_index: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
     comments_source: Mapped[str | None] = mapped_column(String(8))  # one of ARTICLE_SLOT_SOURCES
     comments_edited: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
@@ -1662,7 +1668,7 @@ class MediaItem(Base):
     source_url: Mapped[str | None] = mapped_column(Text)  # the link it came from, kept for a copyright claim
     seconds: Mapped[float | None] = mapped_column(Float)  # a clip's length
     # What it shows, for looking it up (media_tags.py, migration 0077): lowercase, no accents, "-" between words.
-    tags: Mapped[list] = mapped_column(JSONB, default=list, server_default=text("'[]'::jsonb"))
+    tags: Mapped[list] = mapped_column(JSONB, default=list, server_default="[]")
     created_by_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
@@ -2314,3 +2320,22 @@ class Series(Base):
     active: Mapped[bool] = mapped_column(Boolean, default=True, server_default=true())
     episode_start: Mapped[int] = mapped_column(Integer, default=1, server_default="1")
     overrides: Mapped[dict] = mapped_column(JSONB, default=dict, server_default=text("'{}'::jsonb"))
+
+
+class SeriesQuestion(Base):
+    """A question members asked in the comments of a series' videos ("Câu hỏi chờ", series_questions.py): the same
+    question from several people is one row with their count; "Thêm vào kế hoạch" turns it into a plan idea."""
+
+    __tablename__ = "series_questions"
+    __table_args__ = (UniqueConstraint("series_code", "key", name="uq_series_questions_key"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    series_code: Mapped[str] = mapped_column(String(40), index=True)
+    key: Mapped[str] = mapped_column(String(200))
+    text: Mapped[str] = mapped_column(Text)
+    asker_count: Mapped[int] = mapped_column(Integer, default=1, server_default="1")
+    comment_ids: Mapped[list] = mapped_column(JSONB, default=list, server_default="[]")
+    video_id: Mapped[int | None] = mapped_column(ForeignKey("videos.id", ondelete="SET NULL"))
+    status: Mapped[str] = mapped_column(String(12), default="pending", server_default="pending")  # | promoted
+    plan_item_id: Mapped[int | None] = mapped_column(ForeignKey("topic_plan_items.id", ondelete="SET NULL"))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
