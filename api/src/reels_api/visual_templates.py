@@ -329,7 +329,12 @@ def tier_board_html(items: list[dict], title: str | None, seconds: float) -> str
             f'<div id="chip{i}" style="position:absolute;left:{left}px;top:{top}px;width:184px;height:74px;border-radius:12px;'
             f"background:#fff;color:#111;{FONT_UI};font-weight:800;font-size:25px;line-height:28px;text-align:center;"
             f'display:flex;align-items:center;justify-content:center;padding:4px 8px;overflow:hidden;border-bottom:6px solid {TIER_COLORS[tier]};opacity:0">'
-            f"{_esc(item['name'], 28)}"
+            + (
+                f'<img src="{item["thumb"]}" style="width:56px;height:56px;object-fit:contain;margin-right:6px" />'
+                if item.get("thumb")
+                else ""
+            )
+            + f"{_esc(item['name'], 28 if not item.get('thumb') else 14)}"
             + (
                 f'<span id="gl{i}" style="position:absolute;top:0;left:0;width:50px;height:100%;transform:skewX(-20deg) translateX(-200px);'
                 f'background:linear-gradient(90deg,transparent,rgba(255,215,10,0.8),transparent)"></span>'

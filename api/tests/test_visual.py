@@ -404,6 +404,8 @@ def test_checklist_and_tier_board_are_checked_and_queue_a_motion_job(mcp_client,
     assert {"success", "wrong"} <= sounds
     assert tpl("tier_board", items=[{"name": f"m{i}", "tier": "S"} for i in range(5)])["isError"]  # 4 per row
     assert tpl("tier_board", items=[{"name": "m", "tier": "Z"}])["isError"]
+    assert tpl("tier_board", items=[{"name": "m", "tier": "S", "cutout_id": 99999}])["isError"]  # no such cut-out
+    assert tpl("tier_board", items=[{"name": "m", "tier": "S", "foo": 1}])["isError"]
     assert tpl("vs_arena")["isError"]  # not a compare scene
     assert tpl("bogus")["isError"]
 
@@ -477,3 +479,21 @@ def test_a_3d_scene_queues_a_motion_job_and_is_checked(mcp_client, db, storage):
         many.append(clone)
     _, warnings = visual.issues(db, video, many)
     assert [w for w in warnings if "visual_model3d_many" in w.message]
+
+
+def test_a_tier_board_item_can_carry_a_cutout_picture(mcp_client, db, storage, monkeypatch):
+    _, _, tokens, _ = grant(mcp_client, db)
+    token = tokens["access_token"]
+    scene = second_scene(db, payload(make(db, mcp_client, token))["video_id"])
+    row = made_cutout(db, storage, monkeypatch)
+
+    def tpl(name, **params):
+        return call(mcp_client, token, "set_scene_template", scene_id=scene.id, template=name, params=params)
+
+    shown = tpl("tier_board", items=[{"name": "RTX", "tier": "S", "cutout_id": row.id}, {"name": "GTX", "tier": "C"}])
+    assert not shown.get("isError"), shown
+    db.expire_all()
+    job = db.scalar(select(Job).where(Job.kind == "motion").order_by(Job.id.desc()))
+    assert job is not None
+    stored = db.get(type(scene), scene.id).visual["template_params"]["items"]
+    assert stored[0]["cutout_id"] == row.id and "thumb" not in stored[0]  # the picture is not kept in the scene

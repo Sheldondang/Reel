@@ -23,3 +23,8 @@ Date: 2026-12-15. Follows [phase A](2026-12-15-visual-layer-phase-a.md).
 
 A HyperFrames render of a 3D scene, the Docker build with three.js, render speed at 1080×1920 and a person watching a
 sample MP4 are still open. The models were only checked in headless Chromium screenshots.
+
+## Tier board with pictures
+
+A `tier_board` item may carry `cutout_id`; its cut-out is shrunk to a 56 px palette PNG and inlined as a data URI in the
+chip (the markup may not point outside). Only the id is stored on the scene, never the picture.

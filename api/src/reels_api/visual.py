@@ -22,6 +22,7 @@ from .models import AffiliateProduct, Cutout, Scene, Video
 from .script_rules import Issue
 from .storage import DirectoryStorage
 
+THUMB = 56  # px, a tier board chip's picture
 KINDS = ("photo", "cutout", "model3d")
 LATER = ("split",)
 MOTION_PARAMS = {
@@ -292,11 +293,38 @@ def _tier_items(params: dict) -> tuple[list[dict], str | None]:
     for number, item in enumerate(items, 1):
         if not isinstance(item, dict) or not str(item.get("name", "")).strip() or item.get("tier") not in count:
             raise invalid(f"Món {number}: cần name và tier S, A, B, C hoặc D")
+        if unknown := set(item) - {"name", "tier", "cutout_id"}:
+            raise invalid(f"Món {number} không có trường {', '.join(sorted(unknown))}")
+        if item.get("cutout_id") is not None and not isinstance(item["cutout_id"], int):
+            raise invalid(f"Món {number}: cutout_id là số id ảnh tách nền")
         count[item["tier"]] += 1
         if count[item["tier"]] > visual_templates.PER_TIER:
             raise invalid(f"Hàng {item['tier']} chứa tối đa {visual_templates.PER_TIER} món")
     title = params.get("title")
     return items, (str(title).strip() or None) if title else None
+
+
+def _thumbs(db: DbSession, storage: DirectoryStorage, items: list[dict]) -> list[dict]:
+    """The items with `thumb`: a small data URI of each item's cut-out picture (`cutout_id`), for the tier board chips.
+    Inlined because the markup may not point outside; small and palette-coloured to stay far under motion.MAX_MARKUP."""
+    import base64
+
+    made = []
+    for number, item in enumerate(items, 1):
+        found = item.get("cutout_id")
+        if found is None:
+            made.append(item)
+            continue
+        asset = db.get(Cutout, found)
+        if asset is None or asset.status != "done" or not asset.key or not storage.exists(asset.key):
+            raise invalid(f"Món {number}: ảnh tách nền {found} chưa có hoặc chưa xong")
+        with Image.open(storage.path(asset.key)) as source:
+            small = source.convert("RGBA")
+        small.thumbnail((THUMB, THUMB))
+        out = io.BytesIO()
+        small.quantize(colors=48, method=Image.Quantize.FASTOCTREE).save(out, "PNG", optimize=True)
+        made.append({**item, "thumb": "data:image/png;base64," + base64.b64encode(out.getvalue()).decode()})
+    return made
 
 
 def _arena(db: DbSession, storage: DirectoryStorage, video: Video, scene: Scene) -> tuple[str, Image.Image, list]:
@@ -381,7 +409,7 @@ def set_template(db: DbSession, storage: DirectoryStorage, me, scene_id: int, te
         markup, beeps = visual_templates.hologram_in_html(seconds), []
     elif template == "tier_board":
         items, title = _tier_items(params)
-        markup = visual_templates.tier_board_html(items, title, seconds)
+        markup = visual_templates.tier_board_html(_thumbs(db, storage, items), title, seconds)
         stored = {"items": items, "title": title}
         beeps = visual_templates.tier_sounds(items, seconds)
     else:
