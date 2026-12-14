@@ -192,18 +192,37 @@ def find_tools() -> tuple[str, Path]:
     raise MotionError("Máy chủ chưa cài GSAP cho HyperFrames", f"no node_modules/gsap beside {cli}")
 
 
+MODELS3D_MARK = "data-models3d"  # a markup that draws 3D parts (visual_templates.model3d_html) carries this attribute
+MODELS3D_LIB = Path(__file__).parent / "models3d" / "models3d.js"
+
+
+def find_three(cli: str) -> Path:
+    """three.js (UMD build) installed beside the HyperFrames CLI, like GSAP (api/Dockerfile.worker)."""
+    for folder in Path(cli).resolve().parents:
+        three = folder / "node_modules" / "three" / "build" / "three.min.js"
+        if three.is_file():
+            return three
+    raise MotionError("Máy chủ chưa cài three.js cho cảnh 3D", f"no node_modules/three beside {cli}")
+
+
 def composition(markup: str, seconds: float, photo: str | None) -> str:
     """The HyperFrames project's index.html: a 1080×1920 root of `seconds`, a paused GSAP timeline `tl` the markup
     adds its motion to, the template's font, and the markup inside the root."""
     from reels_render.textbox import FONT_PATH, FONTS
 
     photo_note = f"<!-- Ảnh của cảnh: assets/{photo} -->" if photo else ""
+    three = (
+        '<script src="assets/three.min.js"></script>\n    <script src="assets/models3d.js"></script>'
+        if MODELS3D_MARK in markup
+        else ""
+    )
     return f"""<!doctype html>
 <html lang="vi">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width={WIDTH}, height={HEIGHT}" />
     <script src="assets/gsap.min.js"></script>
+    {three}
     <style>
       @font-face {{ font-family: "Be Vietnam Pro"; src: url("assets/{FONT_PATH.name}"); font-weight: 100 900; }}
       @font-face {{ font-family: "Bungee"; src: url("assets/{FONTS["bungee"].name}"); font-weight: 400; }}
@@ -246,6 +265,9 @@ def render_clip(folder: Path, markup: str, seconds: float, photo: Path | None) -
     assets = project / "assets"
     assets.mkdir(parents=True)
     shutil.copyfile(gsap, assets / "gsap.min.js")
+    if MODELS3D_MARK in markup:
+        shutil.copyfile(find_three(cli), assets / "three.min.js")
+        shutil.copyfile(MODELS3D_LIB, assets / "models3d.js")
     shutil.copyfile(FONT_PATH, assets / FONT_PATH.name)
     shutil.copyfile(FONTS["bungee"], assets / FONTS["bungee"].name)
     name = None

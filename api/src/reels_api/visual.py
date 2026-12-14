@@ -7,22 +7,38 @@ Not made yet (Giai đoạn B and later of the spec): `model3d`, `split`, effect 
 for them names that in the error instead of storing what would never be drawn."""
 
 import io
+import re
 from pathlib import Path
 
 from PIL import Image
 from sqlalchemy.orm import Session as DbSession
 
-from reels_render.studio import STUDIOS, point_on_frame, studio_frame
+from reels_render.studio import STUDIOS, background, point_on_frame, studio_frame
 from reels_render.versus import split_frame
 
-from . import visual_templates, visual_themes
+from . import parts3d, visual_templates, visual_themes
 from .errors import ApiError
 from .models import AffiliateProduct, Cutout, Scene, Video
 from .script_rules import Issue
 from .storage import DirectoryStorage
 
-KINDS = ("photo", "cutout")
-LATER = ("model3d", "split")
+KINDS = ("photo", "cutout", "model3d")
+LATER = ("split",)
+MOTION_PARAMS = {
+    "start_deg",
+    "speed_deg_s",
+    "float_amp",
+    "arc_deg",
+    "elev_from",
+    "elev_to",
+    "flip_end_s",
+    "land_s",
+    "dur_s",
+    "holo_s",
+    "solidify_s",
+    "at_s",
+    "intensity",
+}
 MAX_OFFSET = 600
 MAX_ROTATE = 45
 
@@ -47,6 +63,25 @@ def normalised(db: DbSession, raw: dict | None) -> dict | None:
         raise invalid("Gắn mẫu hiệu ứng bằng set_scene_template, không đặt trong visual")
     if kind == "photo":
         return {"kind": "photo", "theme": theme} if theme else None
+    if kind == "model3d":
+        spec = raw.get("model3d") or {}
+        if not parts3d.is_model(spec.get("model_id")):
+            raise invalid(f"model3d.model_id phải là một trong {', '.join(parts3d.MODELS)} (xem list_models)")
+        motion = spec.get("motion", "turntable")
+        if motion not in parts3d.MOTIONS:
+            raise invalid(f"model3d.motion phải là một trong {', '.join(parts3d.MOTIONS)}")
+        params = spec.get("motion_params") or {}
+        if (
+            not isinstance(params, dict)
+            or set(params) - MOTION_PARAMS
+            or not all(isinstance(v, int | float) for v in params.values())
+        ):
+            raise invalid(f"model3d.motion_params chỉ nhận số, với các khoá {', '.join(sorted(MOTION_PARAMS))}")
+        return {
+            "kind": "model3d",
+            "theme": theme,
+            "model3d": {"model_id": spec["model_id"], "motion": motion, "motion_params": params},
+        }
     cut = raw.get("cutout") or {}
     asset = db.get(Cutout, cut.get("asset_id")) if isinstance(cut.get("asset_id"), int) else None
     if asset is None:
@@ -85,6 +120,57 @@ def set_scene_visual(db: DbSession, scene_id: int, raw: dict | None) -> Video:
     scene.visual = normalised(db, raw)
     db.flush()
     return video
+
+
+def is_model3d(scene: Scene) -> bool:
+    return bool(scene.visual) and scene.visual.get("kind") == "model3d"
+
+
+def make_model3d(
+    db: DbSession, storage: DirectoryStorage, me, scene_id: int, callouts: list[dict] | None = None
+) -> dict:
+    """Queues the motion job that draws the scene's 3D part (spec 5, 6): the studio background under a canvas that
+    `models3d.js` draws, with HUD lines that follow the model's anchors when `callouts` are given."""
+    from . import motion
+
+    video, scene = lock_scene_unlocked(db, scene_id)
+    if not is_model3d(scene):
+        raise invalid("Cảnh chưa có hình model3d (set_scene_visual)")
+    spec = scene.visual["model3d"]
+    theme = visual_themes.scene_theme(video, scene, product_of(db, video, scene))
+    seconds = max(motion.MIN_SECONDS, min(motion.MAX_SECONDS, float(scene.seconds)))
+    times = parts3d.hud_times(seconds, len(callouts or []))
+    shown = [
+        {
+            "anchor": c["anchor"],
+            "label": str(c["label"])[:40],
+            "value": c["value"],
+            "unit": str(c.get("unit") or "")[:12],
+            "at": at,
+        }
+        for c, at in zip(callouts or [], times, strict=True)
+    ]
+    markup = parts3d.model3d_markup(spec["model_id"], theme, spec["motion"], spec["motion_params"], seconds, shown)
+    jpeg = io.BytesIO()
+    background("neon", visual_themes.THEMES[theme]["led"]).convert("RGB").save(jpeg, "JPEG", quality=92)
+    return motion.request(db, storage, scene_id, markup, seconds, me, atlas=(jpeg.getvalue(), "jpg"))
+
+
+def model_callouts(scene: Scene, raw: object) -> list[dict]:
+    """HUD callouts for a 3D scene: {anchor (one of the model's), label, value, unit?, source?}."""
+    anchors = parts3d.MODELS[scene.visual["model3d"]["model_id"]]["anchors"]
+    if not isinstance(raw, list) or not raw:
+        raise invalid("hud_specs cần callouts: mỗi mục {anchor, label, value, unit, source}")
+    if len(raw) > visual_templates.MAX_CALLOUTS + 2:
+        raise invalid(
+            f"Tối đa {visual_templates.MAX_CALLOUTS + 2} callout một cảnh (khuyên {visual_templates.MAX_CALLOUTS})"
+        )
+    for number, item in enumerate(raw, 1):
+        if not isinstance(item, dict) or item.get("anchor") not in anchors:
+            raise invalid(f"callout {number}: anchor phải là một trong {', '.join(anchors)}")
+        if not str(item.get("label", "")).strip() or item.get("value") in (None, ""):
+            raise invalid(f"callout {number}: cần label và value")
+    return raw
 
 
 def set_video_theme(db: DbSession, video_id: int, theme: str | None) -> Video:
@@ -247,6 +333,13 @@ def set_template(db: DbSession, storage: DirectoryStorage, me, scene_id: int, te
     video, scene = lock_scene_unlocked(db, scene_id)
     if scene.video_key and not (scene.motion or {}).get("clip_key"):
         raise invalid("Cảnh đang là clip của người dùng; mẫu hiệu ứng dựng thay cho ảnh của cảnh")
+    if is_model3d(scene):
+        if template != "hud_specs":
+            raise invalid("Cảnh model3d hiện chỉ gắn thêm được hud_specs (callout bám theo anchor của mô hình)")
+        callouts = model_callouts(scene, params.get("callouts"))
+        scene.visual = {**scene.visual, "template": "hud_specs", "template_params": {"callouts": callouts}}
+        db.flush()
+        return make_model3d(db, storage, me, scene_id, callouts)
     cut = bool(scene.visual) and scene.visual.get("kind") == "cutout"
     if template in NEEDS_CUTOUT and not cut:
         raise invalid(f"{template} cần cảnh có hình cutout (set_scene_visual)")
@@ -338,6 +431,37 @@ def issues(db: DbSession, video: Video, scenes: list[Scene]) -> tuple[list[Issue
     """(blocking, warnings) of the picture layer, spec section 11: a cut-out scene whose cut is missing or not done is
     blocking; one whose cut the check doubted, or whose product's own theme differs from the one in use, warns."""
     blocking, warnings = [], []
+    models = [scene for scene in scenes if is_model3d(scene)]
+    for scene in models:
+        chosen = (scene.visual.get("model3d") or {}).get("model_id")
+        if not parts3d.is_model(chosen):
+            blocking.append(
+                Issue(f"Model 3D “{chosen}” không có trong thư viện (visual_model_unknown)", scene.id, "image")
+            )
+        callouts = (scene.visual.get("template_params") or {}).get("callouts") or []
+        warnings.extend(
+            Issue(f"Thông số “{item.get('label', '')}” chưa có nguồn (hud_missing_source)", scene.id, "image")
+            for item in callouts
+            if not item.get("source")
+        )
+        if len(callouts) > visual_templates.MAX_CALLOUTS:
+            warnings.append(Issue("Quá 4 callout trong một cảnh (hud_too_many)", scene.id, "image"))
+        if re.search(r"\b(rtx|gtx|rx|ryzen|core i\d|i[3579]-\d{4,5})\s*\d*", scene.text or "", re.I):
+            warnings.append(
+                Issue(
+                    "Lời nhắc tên linh kiện cụ thể nhưng hình là model 3D chung (visual_brand_on_generic)",
+                    scene.id,
+                    "image",
+                )
+            )
+    if len(models) > parts3d.MAX_PER_VIDEO:
+        warnings.append(
+            Issue(
+                f"Video có {len(models)} cảnh model 3D, nên tối đa {parts3d.MAX_PER_VIDEO} (visual_model3d_many)",
+                None,
+                "image",
+            )
+        )
     for scene in scenes:
         if not scene.visual or scene.visual.get("kind") != "cutout":
             continue

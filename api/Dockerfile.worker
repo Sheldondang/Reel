@@ -26,9 +26,9 @@ ENV HYPERFRAMES_CACHE_DIR=/opt/hyperframes/cache HYPERFRAMES_NO_UPDATE_CHECK=1 H
     DO_NOT_TRACK=1 HYPERFRAMES_SKIP_SKILLS=1 HYPERFRAMES_NO_OPTIONAL_INSTALL=1 PATH=/opt/hyperframes/node_modules/.bin:$PATH
 RUN ln -s /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
     && mkdir -p /opt/hyperframes && cd /opt/hyperframes \
-    && npm init -y >/dev/null && npm install --no-fund --no-audit hyperframes@0.9.19 gsap@3.15.0 \
+    && npm init -y >/dev/null && npm install --no-fund --no-audit hyperframes@0.9.19 gsap@3.15.0 three@0.152.2 \
     && hyperframes browser ensure \
-    && printf '#!/bin/sh\n# Every address but this machine (HyperFrames serves the scene on loopback) goes to a dead proxy.\nexec "%s" --proxy-server=http://127.0.0.1:9 "$@"\n' "$(hyperframes browser path)" > /opt/hyperframes/chrome-offline \
+    && printf '#!/bin/sh\n# Every address but this machine (HyperFrames serves the scene on loopback) goes to a dead proxy.\nexec "%s" --proxy-server=http://127.0.0.1:9 --use-angle=swiftshader --enable-unsafe-swiftshader --ignore-gpu-blocklist "$@"\n' "$(hyperframes browser path)" > /opt/hyperframes/chrome-offline \
     && chmod -R a+rX /opt/hyperframes && chmod a+x /opt/hyperframes/chrome-offline
 # The markup of a "Cảnh động" is written by an AI: its Chrome reaches nothing outside the container.
 ENV PRODUCER_HEADLESS_SHELL_PATH=/opt/hyperframes/chrome-offline

@@ -58,6 +58,7 @@ from . import (
     media_tags,
     motion,
     muse_tasks,
+    parts3d,
     product_images,
     product_specs,
     qc_config,
@@ -2478,6 +2479,20 @@ def create_mcp(app: FastAPI) -> FastMCP | None:
 
         return await run_in_threadpool(invoke, operation)
 
+    def _set_visual(db, me, scene_id, visual):
+        video = visual_layer.set_scene_visual(db, scene_id, visual)
+        scene = db.get(Scene, scene_id)
+        if visual_layer.is_model3d(scene):  # a 3D part is a clip made by the motion job
+            return changed(visual_layer.make_model3d(db, get_storage(), me, scene_id))
+        return changed(videos._saved(db, video))
+
+    @tool("Các mô hình 3D", read=True)
+    async def list_models() -> dict:
+        """Thư viện 14 mô hình 3D tự dựng (không logo hãng): model_id, tên, các anchor (điểm gắn HUD) và các chuyển động
+        (turntable, hero_orbit, flip_reveal, scan_reveal, hologram_in, light_sweep). Dùng với set_scene_visual kind
+        'model3d' cho cảnh minh họa chung (giải đáp, mẹo, cấu hình); nói về đúng một model thì dùng ảnh tách nền."""
+        return {"models": parts3d.listing(), "motions": list(parts3d.MOTIONS), "max_per_video": parts3d.MAX_PER_VIDEO}
+
     @tool("Đặt hình cho cảnh", read=False)
     async def set_scene_visual(
         scene_id: int,
@@ -2485,7 +2500,8 @@ def create_mcp(app: FastAPI) -> FastMCP | None:
             dict | None,
             Field(
                 description=(
-                    "{kind: 'photo' | 'cutout', theme?: mã bộ màu, cutout?: {asset_id, scale 0,3–2, offset [x,y] điểm ảnh, "
+                    "{kind: 'photo' | 'cutout' | 'model3d', theme?: mã bộ màu, model3d?: {model_id (list_models), motion?: turntable | hero_orbit | "
+                    "flip_reveal | scan_reveal | hologram_in | light_sweep, motion_params?: số}, cutout?: {asset_id, scale 0,3–2, offset [x,y] điểm ảnh, "
                     "rotate ±45 độ, studio 'neon' | 'plain_dark' | 'theme_gradient'}}; null hoặc kind 'photo': ảnh thường"
                 )
             ),
@@ -2493,11 +2509,11 @@ def create_mcp(app: FastAPI) -> FastMCP | None:
     ) -> dict:
         """Đặt cách dựng hình của cảnh. kind 'cutout': ảnh sản phẩm đã tách nền (asset_id từ cutout_product_image) đặt
         trên nền studio neon của kênh, bóng đổ dưới chân, viền sáng màu bộ màu; chuyển động là zoom chậm của ảnh.
-        Bộ màu: màu thật của sản phẩm (nếu có) > theme của cảnh > theme của video > mặc định của series. Chưa có
-        model3d, split, mẫu hiệu ứng (giai đoạn sau). Xem lại bằng "Xem khung hình của cảnh"; ảnh gốc của cảnh giữ nguyên."""
+        Bộ màu: màu thật của sản phẩm (nếu có) > theme của cảnh > theme của video > mặc định của series. kind 'model3d': model 3D dựng sẵn (xem list_models), cảnh chạy bằng job cảnh động.
+        Chưa có split. Xem lại bằng "Xem khung hình của cảnh"; ảnh gốc của cảnh giữ nguyên."""
         return await run_in_threadpool(
             invoke,
-            lambda db, me: changed(videos._saved(db, visual_layer.set_scene_visual(db, scene_id, visual))),
+            lambda db, me: _set_visual(db, me, scene_id, visual),
             write=True,
         )
 

@@ -426,3 +426,54 @@ def test_role_transitions_fill_only_scenes_without_their_own(mcp_client, db):
     assert {int(key): value for key, value in done["transitions_set"].items()} == expected
     db.expire_all()
     assert db.get(Scene, scenes[1].id).transition == "zoom"
+
+
+def test_the_3d_registry_matches_the_javascript_library():
+    from reels_api import parts3d
+
+    assert sorted(parts3d.script_ids()) == sorted(parts3d.MODELS)
+    for model_id, spec in parts3d.MODELS.items():
+        assert sorted(parts3d.script_anchors(model_id)) == sorted(spec["anchors"]), model_id
+
+
+def test_the_3d_markup_is_allowed_and_marked_for_the_libraries():
+    from reels_api import motion, parts3d
+
+    callouts = [
+        {"anchor": parts3d.MODELS["gpu_3fan"]["anchors"][0], "label": "VRAM", "value": "16", "unit": "GB", "at": 1.0}
+    ]
+    markup = parts3d.model3d_markup("gpu_3fan", "den_tim", "turntable", {}, 6.0, callouts)
+    motion.check_markup(markup)
+    assert 'data-models3d="1"' in markup and motion.MODELS3D_MARK in markup
+    assert "assets/models3d.js" in motion.composition(markup, 6.0, None)
+
+
+def test_a_3d_scene_queues_a_motion_job_and_is_checked(mcp_client, db, storage):
+    from reels_api import parts3d
+
+    _, _, tokens, _ = grant(mcp_client, db)
+    token = tokens["access_token"]
+    scene = second_scene(db, payload(make(db, mcp_client, token))["video_id"])
+    listed = payload(call(mcp_client, token, "list_models"))
+    assert {m["model_id"] for m in listed["models"]} == set(parts3d.MODELS)
+    bad = {"kind": "model3d", "model3d": {"model_id": "gpu_9000"}}
+    assert call(mcp_client, token, "set_scene_visual", scene_id=scene.id, visual=bad)["isError"]
+    good = {"kind": "model3d", "model3d": {"model_id": "gpu_3fan", "motion": "hero_orbit"}}
+    done = call(mcp_client, token, "set_scene_visual", scene_id=scene.id, visual=good)
+    assert not done.get("isError"), done
+    db.expire_all()
+    assert db.scalar(select(Job).where(Job.kind == "motion")) is not None
+    row = db.get(type(scene), scene.id)
+    assert row.visual["model3d"]["motion"] == "hero_orbit"
+    video = db.get(Video, row.video_id)
+    blocking, _ = visual.issues(db, video, [row])
+    assert not blocking
+    row.visual = {**row.visual, "model3d": {**row.visual["model3d"], "model_id": "nope"}}
+    blocking, _ = visual.issues(db, video, [row])
+    assert "visual_model_unknown" in blocking[0].message
+    many = []
+    for _ in range(4):
+        clone = type(scene)(video_id=video.id, text="x", visual=good)
+        many.append(clone)
+    _, warnings = visual.issues(db, video, many)
+    assert [w for w in warnings if "visual_model3d_many" in w.message]
