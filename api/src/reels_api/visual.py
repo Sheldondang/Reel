@@ -504,6 +504,13 @@ def set_template(db: DbSession, storage: DirectoryStorage, me, scene_id: int, te
             seconds,
         )
         beeps = visual_templates.arena_sounds(seconds)
+    if template in ("price_slam", "checklist_stamp") and not cut and series_clip.available():
+        if template == "price_slam":
+            percent = series_cards.percent_off(stored["price_deal"], stored.get("price_ref"))
+            props = series_clip.price_props(stored, percent, seconds)
+        else:
+            props = series_clip.stamp_props(stored, seconds)
+        return _finish_remotion(db, storage, me, scene, template, stored, props, {"bg": scene.image_key})
     if template in series_clip.GENERIC and series_clip.available():
         props = series_clip.generic_props(template, stored, seconds)
         return _finish_remotion(db, storage, me, scene, template, stored, props, {})

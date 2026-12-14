@@ -16,6 +16,8 @@ export type SceneProps =
   | {kind: 'legend'; theme: string; seconds: number; product: string; year: number; price: string; points: string[]; verdict: string}
   | {kind: 'spec'; theme: string; seconds: number; game: string; release: string; min: Record<string, string>; rec: Record<string, string>}
   | {kind: 'guess'; theme: string; seconds: number; name: string; hint: string; price: number}
+  | {kind: 'price'; theme: string; seconds: number; deal: number; ref: number | null; percent: number | null; badge: string | null; photo?: string}
+  | {kind: 'stamp'; theme: string; seconds: number; items: {label: string; verdict: string}[]; final: string | null; photo?: string}
   | {kind: 'intro'; theme: string; seconds: number; name: string; price: number | null; photo?: string}
   | {kind: 'poll'; theme: string; seconds: number; a: string; b: string; photo_a?: string; photo_b?: string};
 
@@ -354,6 +356,93 @@ const Poll: React.FC<Extract<SceneProps, {kind: 'poll'}>> = (p) => {
   );
 };
 
+// Nền của cảnh giá / tem: ảnh của cảnh làm tối và mờ, không có ảnh thì nền neon.
+const Shaded: React.FC<{t: Theme; photo?: string; children: React.ReactNode}> = ({t, photo, children}) => (
+  <Stage t={t} rays={1100}>
+    {photo ? (
+      <AbsoluteFill>
+        <Img src={staticFile(photo)} style={{width: '100%', height: '100%', objectFit: 'cover', filter: 'blur(3px) brightness(0.42)'}} />
+      </AbsoluteFill>
+    ) : null}
+    {children}
+  </Stage>
+);
+
+// ---- Đập giá
+const Price: React.FC<Extract<SceneProps, {kind: 'price'}>> = (p) => {
+  const t = THEMES[p.theme] ?? THEMES.cyberTim;
+  const f = useCurrentFrame();
+  const {fps} = useVideoConfig();
+  const slamAt = p.ref ? 34 : 14;
+  const slam = pop(f, slamAt, fps, 7);
+  const shake = f >= slamAt && f < slamAt + 14 ? Math.sin(f * 3) * 12 * (1 - (f - slamAt) / 14) : 0;
+  const count = p.ref ? Math.round(p.ref - (p.ref - p.deal) * interpolate(f, [slamAt, slamAt + 22], [0, 1], {...clamp, easing: Easing.out(Easing.cubic)})) : p.deal;
+  const disc = pop(f, slamAt + 12, fps, 8);
+  const glint = ((f - slamAt - 30) % 48 + 48) % 48;
+  const badge = p.badge === 'hot' ? 'HOT' : p.badge === 'sale' ? 'SALE' : null;
+  return (
+    <Shaded t={t} photo={p.photo}>
+      {p.ref ? (
+        <div style={{position: 'absolute', left: 0, width: 1080, top: 760, textAlign: 'center', fontFamily: HF, fontWeight: 900, fontSize: hk(70), color: '#9aa5b8',
+          opacity: interpolate(f, [4, 14], [0, 1], clamp), textDecoration: 'line-through', textDecorationColor: '#ff4d5e', textDecorationThickness: 8}}>{money(p.ref)}đ</div>
+      ) : null}
+      <div style={{position: 'absolute', left: 0, width: 1080, top: 860, textAlign: 'center', opacity: f >= slamAt - 2 ? 1 : 0, transform: `translateX(${shake}px) scale(${2.2 - 1.2 * slam})`}}>
+        <span style={{fontFamily: HF, fontWeight: 900, fontSize: hk(170), color: t.highlight, textShadow: `0 0 60px ${rgba(t.highlight, 0.9)}, 0 10px 0 #000`, position: 'relative'}}>
+          {money(count)}đ
+          {glint < 18 && <span style={{position: 'absolute', top: 0, left: `${(glint / 18) * 110 - 10}%`, width: 70, height: '100%', background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.75), transparent)', transform: 'skewX(-18deg)', mixBlendMode: 'overlay'}} />}
+        </span>
+      </div>
+      {p.percent ? (
+        <div style={{position: 'absolute', left: 740, top: 1090, width: 230, height: 230, borderRadius: '50%', background: '#ff2d55', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center',
+          fontFamily: HF, fontWeight: 900, fontSize: hk(76), boxShadow: '0 0 44px #ff2d55, 0 8px 0 #000', transform: `scale(${disc}) rotate(${(1 - disc) * 160 + 10}deg)`, opacity: Math.min(1, disc)}}>-{p.percent}%</div>
+      ) : null}
+      {badge ? (
+        <div style={{position: 'absolute', left: 90, top: 1110, padding: '8px 30px', borderRadius: 14, background: t.primary, color: '#fff', fontFamily: HF, fontWeight: 900, fontSize: hk(54), transform: `rotate(-6deg) scale(${disc})`, boxShadow: `0 0 30px ${rgba(t.primary, 0.8)}`}}>{badge}</div>
+      ) : null}
+      <Sparks at={slamAt + 2} x={540} y={960} colors={[t.highlight, '#fff', t.primary]} n={40} power={1.2} />
+      <Flare at={slamAt} y={960} color={t.highlight} />
+    </Shaded>
+  );
+};
+
+// ---- Đóng dấu đạt / không đạt
+const Stamp: React.FC<Extract<SceneProps, {kind: 'stamp'}>> = (p) => {
+  const t = THEMES[p.theme] ?? THEMES.cyberTim;
+  const f = useCurrentFrame();
+  const {fps, durationInFrames: dur} = useVideoConfig();
+  const at = spread(p.items.length, dur * 0.85, 14);
+  const finalAt = Math.round(dur * 0.82);
+  const fin = pop(f, finalAt, fps, 8);
+  return (
+    <Shaded t={t} photo={p.photo}>
+      {p.items.map((item, i) => {
+        const ok = item.verdict === 'pass';
+        const c = ok ? '#22c55e' : '#ef4444';
+        const row = pop(f, at(i), fps, 12);
+        const st = pop(f, at(i) + 8, fps, 8);
+        const shake = f >= at(i) + 8 && f < at(i) + 16 ? Math.sin(f * 4) * 6 : 0;
+        return (
+          <div key={i}>
+            <div style={{position: 'absolute', left: 90, width: 900, top: 760 + i * 130, height: 110, borderRadius: 14, background: rgba('#0e1020', 0.92), border: '3px solid #2a2f55', opacity: Math.min(1, row * 2),
+              transform: `translateX(${(1 - row) * -700}px)`, fontFamily: FONT, fontWeight: 800, fontSize: 40, lineHeight: '104px', paddingLeft: 30, color: '#fff'}}>{item.label}</div>
+            <svg width={104} height={104} viewBox="0 0 112 112" style={{position: 'absolute', left: 90 + 900 - 134 + shake, top: 763 + i * 130, opacity: f >= at(i) + 8 ? 1 : 0, transform: `scale(${2.6 - 1.6 * st}) rotate(${-8 * st}deg)`}}>
+              <circle cx={56} cy={56} r={54} fill={c} />
+              {ok
+                ? <path d="M22 56 L46 80 L90 30" fill="none" stroke="#fff" strokeWidth={14} strokeLinecap="round" strokeLinejoin="round" />
+                : <path d="M28 28 L84 84 M84 28 L28 84" fill="none" stroke="#fff" strokeWidth={14} strokeLinecap="round" />}
+            </svg>
+          </div>
+        );
+      })}
+      {p.final ? (
+        <div style={{position: 'absolute', left: 0, width: 1080, top: 760 + p.items.length * 130 + 30, textAlign: 'center', opacity: f >= finalAt ? 1 : 0, transform: `scale(${2.2 - 1.2 * fin}) rotate(-4deg)`}}>
+          <span style={{display: 'inline-block', padding: '10px 40px', borderRadius: 16, border: `7px solid ${t.highlight}`, color: t.highlight, fontFamily: HF, fontWeight: 900, fontSize: hk(58), background: rgba('#000', 0.65), boxShadow: `0 0 40px ${rgba(t.highlight, 0.6)}`}}>{p.final}</span>
+        </div>
+      ) : null}
+    </Shaded>
+  );
+};
+
 export const SeriesScene: React.FC<SceneProps> = (p) => {
   switch (p.kind) {
     case 'tier': return <Tier {...p} />;
@@ -362,6 +451,8 @@ export const SeriesScene: React.FC<SceneProps> = (p) => {
     case 'steps': return <Steps {...p} />;
     case 'legend': return <Legend {...p} />;
     case 'spec': return <Spec {...p} />;
+    case 'price': return <Price {...p} />;
+    case 'stamp': return <Stamp {...p} />;
     case 'intro': return <Intro {...p} />;
     case 'poll': return <Poll {...p} />;
     default: return <Guess {...p} />;

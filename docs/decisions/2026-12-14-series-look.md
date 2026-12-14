@@ -72,3 +72,6 @@ HyperFrames: `price_slam`, `checklist_stamp`, `hud_specs`, `hologram_in`, which 
 "So sánh" also gets Remotion scenes for the two product introductions and the survey (`product_intro`, `survey_poll`; Remotion
 only, no HyperFrames fallback). The video page has one "Dựng video series" button (fetch Google photos through the Chrome
 extension when present, then `POST /api/series/videos/{id}/look`); AI pictures cost money and stay a separate button.
+
+`price_slam` and `checklist_stamp` on a scene without a cut-out are Remotion too (the scene's photo, dimmed, as the backdrop);
+with a cut-out, and `hud_specs` and `hologram_in`, they stay on HyperFrames (the studio picture is drawn by the api).

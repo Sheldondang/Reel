@@ -144,6 +144,22 @@ def poll_props(a: str, b: str, seconds: float) -> dict:
     return {"kind": "poll", "theme": THEME, "seconds": seconds, "a": a, "b": b}
 
 
+def price_props(stored: dict, percent: int | None, seconds: float) -> dict:
+    return {
+        "kind": "price",
+        "theme": THEME,
+        "seconds": seconds,
+        "deal": stored["price_deal"],
+        "ref": stored.get("price_ref"),
+        "percent": percent,
+        "badge": stored.get("badge"),
+    }
+
+
+def stamp_props(stored: dict, seconds: float) -> dict:
+    return {"kind": "stamp", "theme": THEME, "seconds": seconds, "items": stored["items"], "final": stored.get("final")}
+
+
 def _copy_photo(storage: DirectoryStorage, key: str | None, video_id: int, name: str) -> str | None:
     """A stored copy of a picture (the clip takes the scene's own place, so the pictures must outlive it)."""
     if not key or not storage.exists(key):
@@ -205,7 +221,7 @@ def render(folder: Path, remotion: dict, seconds: float, storage: DirectoryStora
             copies.append(public / name)
             if props["kind"] == "vs" and slot in ("a", "b"):
                 props[slot] = {**props[slot], "photo": name}
-            elif slot in ("title", "p"):
+            elif slot in ("title", "p", "bg"):
                 props["photo"] = name
             elif props["kind"] == "poll" and slot in ("a", "b"):
                 props[f"photo_{slot}"] = name

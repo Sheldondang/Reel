@@ -695,3 +695,12 @@ def test_series_clip_props_and_request(committed, storage):  # noqa: F811  (comm
         stored = db.get(Scene, scene.id).motion
         assert stored["pending"] and stored["remotion"]["props"]["round"] == 1
         assert storage.exists(stored["remotion"]["photos"]["a"])
+
+
+def test_price_and_stamp_props():
+    from reels_api import series_clip
+
+    price = series_clip.price_props({"price_deal": 1490000, "price_ref": 2190000, "badge": "hot"}, 32, 4.0)
+    assert (price["kind"], price["deal"], price["ref"], price["percent"]) == ("price", 1490000, 2190000, 32)
+    stamp = series_clip.stamp_props({"items": [{"label": "A", "verdict": "pass"}], "final": None}, 3.0)
+    assert stamp["kind"] == "stamp" and stamp["items"][0]["verdict"] == "pass"
