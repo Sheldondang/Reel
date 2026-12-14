@@ -15,6 +15,7 @@ import PostToast from "@/components/video/PostToast";
 import PublishTab, { type SideTab } from "@/components/video/PublishTab";
 import { usePostRound, type PostOutcome } from "@/components/video/postRound";
 import { QcChip } from "@/components/video/QcCard";
+import SeriesBuildButton from "@/components/video/SeriesBuildButton";
 import { FoldedStatus, RenderButtons, RenderStatus, showFirstBlocking } from "@/components/video/RenderBar";
 import SampleCard from "@/components/video/SampleCard";
 import SceneCard from "@/components/video/SceneCard";
@@ -683,6 +684,9 @@ export default function VideoPage() {
               >
                 Viết kịch bản
               </Button>
+            )}
+            {video.series_code && video.has_script && !job && !video.locked && (
+              <SeriesBuildButton video={video} disabled={busy} />
             )}
             {/* "Săn Sale Build PC": the narration, then every scene as a "Cảnh động", one after another. */}
             {video.buildpc && !job && (

@@ -99,6 +99,7 @@ def title_props(series: str, episode: int | None, title: str, seconds: float) ->
     }
 
 
+COMPARE_ONLY = ("product_intro", "survey_poll")
 GENERIC = ("tier_board", "parts_table", "qa_reveal", "steps_flow", "legend", "spec_versus", "price_guess")
 
 
@@ -133,6 +134,14 @@ def generic_props(template: str, stored: dict, seconds: float) -> dict:
             "rec": stored["rec"],
         }
     return {**base, "kind": "guess", "name": stored["name"], "hint": stored["hint"], "price": stored["price"]}
+
+
+def intro_props(name: str, price: int | None, seconds: float) -> dict:
+    return {"kind": "intro", "theme": THEME, "seconds": seconds, "name": name, "price": price}
+
+
+def poll_props(a: str, b: str, seconds: float) -> dict:
+    return {"kind": "poll", "theme": THEME, "seconds": seconds, "a": a, "b": b}
 
 
 def _copy_photo(storage: DirectoryStorage, key: str | None, video_id: int, name: str) -> str | None:
@@ -196,8 +205,10 @@ def render(folder: Path, remotion: dict, seconds: float, storage: DirectoryStora
             copies.append(public / name)
             if props["kind"] == "vs" and slot in ("a", "b"):
                 props[slot] = {**props[slot], "photo": name}
-            elif slot == "title":
+            elif slot in ("title", "p"):
                 props["photo"] = name
+            elif props["kind"] == "poll" and slot in ("a", "b"):
+                props[f"photo_{slot}"] = name
         props_file = folder / "props.json"
         props_file.write_text(json.dumps(props, ensure_ascii=False), encoding="utf-8")
         target = folder / "motion.mp4"

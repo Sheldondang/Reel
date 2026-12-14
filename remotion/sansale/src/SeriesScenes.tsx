@@ -1,7 +1,7 @@
 // Các cảnh series còn lại (bảng xếp hạng, bảng linh kiện, hỏi đáp, các bước, huyền thoại, cấu hình game, đoán giá), cùng
 // bộ màu và hiệu ứng với SeriesClip.tsx. Dữ liệu là đúng các tham số của mẫu cùng tên trong api/src/reels_api/visual.py.
 import React from 'react';
-import {AbsoluteFill, useCurrentFrame, useVideoConfig, interpolate, spring, Easing} from 'remotion';
+import {AbsoluteFill, Img, staticFile, useCurrentFrame, useVideoConfig, interpolate, spring, Easing} from 'remotion';
 import {THEMES, Theme, rgba} from './themes';
 import {FONT, HF, hk, headVars} from './font';
 import {Flare, Rays, Sparks} from './Fx';
@@ -15,7 +15,9 @@ export type SceneProps =
   | {kind: 'steps'; theme: string; seconds: number; title: string; steps: {title: string; detail?: string; risk?: string | null}[]}
   | {kind: 'legend'; theme: string; seconds: number; product: string; year: number; price: string; points: string[]; verdict: string}
   | {kind: 'spec'; theme: string; seconds: number; game: string; release: string; min: Record<string, string>; rec: Record<string, string>}
-  | {kind: 'guess'; theme: string; seconds: number; name: string; hint: string; price: number};
+  | {kind: 'guess'; theme: string; seconds: number; name: string; hint: string; price: number}
+  | {kind: 'intro'; theme: string; seconds: number; name: string; price: number | null; photo?: string}
+  | {kind: 'poll'; theme: string; seconds: number; a: string; b: string; photo_a?: string; photo_b?: string};
 
 const money = (n: number) => n.toLocaleString('vi-VN').replace(/,/g, '.');
 
@@ -299,6 +301,59 @@ const Guess: React.FC<Extract<SceneProps, {kind: 'guess'}>> = (p) => {
   );
 };
 
+// ---- Giới thiệu một sản phẩm (chữ tên do app vẽ đè lên; ở đây chỉ có ảnh, vòng sáng và giá)
+const Intro: React.FC<Extract<SceneProps, {kind: 'intro'}>> = (p) => {
+  const t = THEMES[p.theme] ?? THEMES.cyberTim;
+  const f = useCurrentFrame();
+  const {fps} = useVideoConfig();
+  const s = pop(f, 4, fps, 10);
+  const spin = f * 1.4;
+  const price = p.price ? Math.round(p.price * interpolate(f, [34, 62], [0, 1], {...clamp, easing: Easing.out(Easing.cubic)})) : null;
+  const chip = pop(f, 34, fps, 9);
+  return (
+    <Stage t={t} rays={900}>
+      <div style={{position: 'absolute', left: 90, top: 420, width: 900, height: 900, borderRadius: 60, overflow: 'hidden', border: `8px solid ${t.primary}`, background: rgba('#000', 0.55),
+        boxShadow: `0 0 70px ${rgba(t.primary, 0.7)}, inset 0 0 70px ${rgba(t.primary, 0.3)}`, transform: `scale(${0.4 + 0.6 * s}) rotate(${(1 - s) * -8}deg)`, opacity: Math.min(1, s * 2),
+        display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
+        {p.photo ? <Img src={staticFile(p.photo)} style={{width: '92%', height: '92%', objectFit: 'contain', transform: `scale(${1 + f / 900})`}} /> : <div style={{fontFamily: HF, fontSize: hk(120), fontWeight: 900, color: rgba(t.primary, 0.5)}}>{p.name.slice(0, 6)}</div>}
+        <div style={{position: 'absolute', left: -200 + ((f * 18) % 1400), top: 0, width: 160, height: '100%', transform: 'skewX(-18deg)', background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.18), transparent)'}} />
+      </div>
+      <div style={{position: 'absolute', left: 60, top: 390, width: 960, height: 960, borderRadius: '50%', border: `4px dashed ${rgba(t.highlight, 0.5)}`, transform: `rotate(${spin}deg)`, opacity: 0.6 * s}} />
+      {price !== null && (
+        <div style={{position: 'absolute', left: 0, width: 1080, top: 1380, textAlign: 'center', transform: `scale(${chip})`, opacity: Math.min(1, chip * 2)}}>
+          <span style={{display: 'inline-block', padding: '10px 40px', borderRadius: 44, background: t.highlight, color: '#111', fontFamily: HF, fontWeight: 900, fontSize: hk(60), boxShadow: `0 0 40px ${rgba(t.highlight, 0.7)}`}}>{money(price)}đ</span>
+        </div>
+      )}
+      <Sparks at={8} x={540} y={870} colors={[t.highlight, t.primary, '#fff']} n={30} />
+    </Stage>
+  );
+};
+
+// ---- Khảo sát: hai sản phẩm đối mặt, nút A / B nhấp nháy
+const Poll: React.FC<Extract<SceneProps, {kind: 'poll'}>> = (p) => {
+  const t = THEMES[p.theme] ?? THEMES.cyberTim;
+  const f = useCurrentFrame();
+  const {fps} = useVideoConfig();
+  return (
+    <Stage t={t} rays={1000}>
+      {[['A', p.a, p.photo_a, 40, 1, t.secondary], ['B', p.b, p.photo_b, 570, -1, t.highlight]].map(([k, name, photo, left, dir, c]) => {
+        const s = pop(f, k === 'A' ? 4 : 12, fps, 10);
+        const beat = 1 + 0.04 * Math.sin(f / 5 + (k === 'B' ? Math.PI : 0));
+        return (
+          <div key={k as string} style={{position: 'absolute', left: left as number, top: 700, width: 470, opacity: Math.min(1, s * 2), transform: `translateX(${(1 - s) * (dir as number) * -500}px) scale(${beat})`}}>
+            <div style={{height: 420, borderRadius: 28, border: `6px solid ${c}`, background: rgba('#0e1020', 0.92), boxShadow: `0 0 44px ${rgba(c as string, 0.6)}`, display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden'}}>
+              {photo ? <Img src={staticFile(photo as string)} style={{maxWidth: '90%', maxHeight: '90%', objectFit: 'contain'}} /> : <div style={{fontFamily: HF, fontSize: hk(70), fontWeight: 900, color: rgba(c as string, 0.5)}}>{(name as string).slice(0, 6)}</div>}
+            </div>
+            <div style={{margin: '22px auto 0', width: 130, height: 130, borderRadius: '50%', background: c as string, color: '#111', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: HF, fontWeight: 900, fontSize: hk(76), boxShadow: `0 0 36px ${c}`}}>{k}</div>
+          </div>
+        );
+      })}
+      <div style={{position: 'absolute', left: 465, top: 840, width: 150, height: 150, borderRadius: '50%', background: '#fff', color: '#111', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: HF, fontWeight: 900, fontSize: hk(66),
+        transform: `scale(${pop(f, 20, fps, 7)}) rotate(${Math.sin(f / 6) * 6}deg)`, boxShadow: `0 0 36px ${t.primary}`}}>?</div>
+    </Stage>
+  );
+};
+
 export const SeriesScene: React.FC<SceneProps> = (p) => {
   switch (p.kind) {
     case 'tier': return <Tier {...p} />;
@@ -307,6 +362,8 @@ export const SeriesScene: React.FC<SceneProps> = (p) => {
     case 'steps': return <Steps {...p} />;
     case 'legend': return <Legend {...p} />;
     case 'spec': return <Spec {...p} />;
+    case 'intro': return <Intro {...p} />;
+    case 'poll': return <Poll {...p} />;
     default: return <Guess {...p} />;
   }
 };

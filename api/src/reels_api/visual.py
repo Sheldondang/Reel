@@ -231,6 +231,8 @@ PARAMS = {
     "spec_versus": {"game", "release", "min", "rec"},
     "price_guess": {"name", "hint", "price"},
     "series_title": {"label", "episode"},
+    "product_intro": {"side"},
+    "survey_poll": set(),
 }
 NEEDS_CUTOUT = {"hud_specs", "hologram_in"}  # price_slam and checklist_stamp fall back to `backdrop`
 
@@ -385,6 +387,8 @@ def set_template(db: DbSession, storage: DirectoryStorage, me, scene_id: int, te
     elif template in ("price_slam", "checklist_stamp"):
         atlas = backdrop(scene, storage)
     stored: dict = {}
+    if template in series_clip.COMPARE_ONLY:
+        return _compare_scene(db, storage, me, video, scene, template, params, seconds)
     if template == "price_slam":
         ref = params.get("product_ref") or (scene.series_card or {}).get("product_ref")
         product = db.get(AffiliateProduct, ref) if ref else product_of(db, video, scene)
@@ -518,6 +522,30 @@ def set_template(db: DbSession, storage: DirectoryStorage, me, scene_id: int, te
     scene.visual = {**(scene.visual or {"kind": "photo"}), "template": template, "template_params": stored}
     db.flush()
     return motion.request(db, storage, scene_id, markup, seconds, me, atlas=jpeg)
+
+
+def _compare_scene(db, storage, me, video, scene, template: str, params: dict, seconds: float) -> dict:
+    """The product introduction and the survey of a "So sánh" video, drawn by Remotion only (series_clip.py)."""
+    from . import series_clip
+
+    if not video.compare:
+        raise invalid(f"{template} chỉ dùng cho video so sánh")
+    if not series_clip.available():
+        raise invalid(f"{template} cần Remotion trên máy chủ")
+    info = video.compare
+    if template == "product_intro":
+        side = params.get("side")
+        if side not in ("a", "b"):
+            raise invalid("product_intro cần side là a hoặc b")
+        product = info[f"product_{side}"]
+        props = series_clip.intro_props(compare_label(info, side), product.get("price_deal"), seconds)
+        pictures = {"p": scene.image_b_key if side == "b" and scene.image_b_key else scene.image_key}
+        stored = {"side": side}
+    else:
+        props = series_clip.poll_props(compare_label(info, "a"), compare_label(info, "b"), seconds)
+        pictures = {"a": scene.image_key, "b": scene.image_b_key}
+        stored = {}
+    return _finish_remotion(db, storage, me, scene, template, stored, props, pictures)
 
 
 def _finish_remotion(db, storage, me, scene, template: str, stored: dict, props: dict, pictures: dict) -> dict:

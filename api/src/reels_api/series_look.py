@@ -8,7 +8,7 @@ that already has a template, so a member's choice stays. Decision: docs/decision
 
 from sqlalchemy.orm import Session as DbSession
 
-from . import visual, visual_templates
+from . import series_clip, visual, visual_templates
 from .errors import ApiError
 from .models import Scene
 from .videos import split_scenes
@@ -133,6 +133,23 @@ def _label_of(video) -> str:
     return (series.CATALOG.get(video.series_code or "") or {}).get("name", "")
 
 
+def compare_scenes(video, scenes: list[Scene]) -> dict[int, tuple[str, dict]]:
+    """The "So sánh" scenes that are not a round: the two product introductions before the first round and the survey after
+    the verdict."""
+    if not video.compare:
+        return {}
+    out: dict[int, tuple[str, dict]] = {}
+    content = [scene for scene in scenes if not scene.is_title]
+    first = next((i for i, scene in enumerate(content) if scene.layout == "vs_split"), None)
+    if first is not None:
+        for side, scene in zip(("a", "b"), content[:first][:2], strict=False):
+            out[scene.id] = ("product_intro", {"side": side})
+    verdict = next((i for i, scene in enumerate(content) if scene.layout == "vs_verdict"), None)
+    if verdict is not None and verdict + 1 < len(content):
+        out[content[verdict + 1].id] = ("survey_poll", {})
+    return out
+
+
 def pending(db: DbSession, video) -> list[tuple[Scene, str, dict]]:
     """(scene, template, params) of every scene the video's data asks a template for that has none yet, in scene order."""
     title_scene, scenes = split_scenes(db, video)
@@ -154,6 +171,7 @@ def pending(db: DbSession, video) -> list[tuple[Scene, str, dict]]:
             "parts_table",
             {"items": rows, "title": title[:40], "total": total, "budget": budget},
         )
+    comparing = compare_scenes(video, scenes) if series_clip.available() else {}
     found = []
     label = _label_of(video)
     if (
@@ -170,6 +188,8 @@ def pending(db: DbSession, video) -> list[tuple[Scene, str, dict]]:
             template, params = wanted[scene.id]
         elif video.compare and scene.layout == "vs_split":
             template, params = "vs_arena", {}
+        elif scene.id in comparing:
+            template, params = comparing[scene.id]
         elif (scene.series_card or {}).get("price_deal") and not (scene.series_card or {}).get("reveal"):
             card = scene.series_card
             template = "price_slam"

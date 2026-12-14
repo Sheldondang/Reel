@@ -887,6 +887,8 @@ export type CompareState = CompareData & {
 };
 
 export type VideoDetail = VideoRow & {
+  /** The series the video belongs to (the Series screen), else null. */
+  series_code: string | null;
   /** The day its media is deleted, only in the 3 days before (and only while the cleanup is on); else null. */
   media_due_at: string | null;
   /** Null for a video made without them (everything before Muse wrote them). */

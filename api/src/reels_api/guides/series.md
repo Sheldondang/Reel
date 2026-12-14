@@ -18,3 +18,4 @@ Bảng cuối trang cho biết thứ mấy làm series nào; ngày có nhiều s
 ## Tạo video
 Ở mỗi dòng series bấm **Tạo video**: chọn nhóm, nhập dữ liệu của series (ví dụ các hạng của bảng xếp hạng, linh kiện của cấu hình) và dán kịch bản (khối đầu là tiêu đề). Với **So sánh 2 sản phẩm** nhập hai sản phẩm, các hiệp và kết luận. Bấm **Tạo video** rồi app mở video vừa tạo trong trình chỉnh sửa. Review đơn và Săn sale build PC có màn hình riêng.
 Muốn video có hiệu ứng động: trong trình chỉnh sửa bấm **⋯ → Gắn hiệu ứng động cho các cảnh**; app dựng từng cảnh một (mỗi cảnh 1–3 phút).
+Ở màn hình video của series có nút **Dựng video series**: app lấy ảnh Google cho cảnh thiếu ảnh (cần tiện ích Chrome; ảnh AI vẫn là nút riêng vì mất tiền) rồi dựng từng cảnh thành cảnh động. Xong thì bấm Render.

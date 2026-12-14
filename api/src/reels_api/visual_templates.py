@@ -20,6 +20,8 @@ TEMPLATES = (
     "spec_versus",
     "price_guess",
     "series_title",
+    "product_intro",
+    "survey_poll",
 )
 ACCENT = "#FFD60A"
 RED = "#FF2D55"

@@ -16,6 +16,34 @@ function keywordsOf(scene: SceneData): string {
   return words || scene.text.split("\n")[0].replaceAll("*", "").trim();
 }
 
+/** Every scene of `missing` with keywords gets the first Google photo the api accepts; how many did, of how many. */
+export async function fillFromGoogle(
+  missing: SceneData[],
+  editor: { onSaved: (video: VideoDetail) => void },
+): Promise<{ filled: number; total: number; captcha: boolean }> {
+  const wanted = missing.filter((scene) => keywordsOf(scene));
+  const found = await findGooglePhotos(wanted.map(keywordsOf));
+  let filled = 0;
+  for (const [index, result] of found.results.entries()) {
+    const scene = wanted[index];
+    for (const photo of result.photos.slice(0, TRIES_PER_SCENE)) {
+      try {
+        editor.onSaved(
+          await api<VideoDetail>(`/scenes/${scene.id}/media-from-url`, "POST", { url: photo.url, auto: true }),
+        );
+        filled += 1;
+        break;
+      } catch (err) {
+        // A stock site, a site that refuses the download, not a photo: the next result.
+        if (!(err instanceof ApiError) || err.status >= 500) {
+          throw err;
+        }
+      }
+    }
+  }
+  return { filled, total: wanted.length, captcha: Boolean(found.captcha) };
+}
+
 /**
  * "Lấy ảnh Google cho cảnh thiếu ảnh": with the team's Chrome extension, Google Ảnh is searched in the member's own
  * browser for every scene without a photo or clip, and the first photo the api accepts is put on it, marked "Tự
@@ -39,28 +67,8 @@ export default function GooglePhotosButton({ video, disabled }: { video: VideoDe
     setWorking(true);
     try {
       await editor.flush();
-      const wanted = missing.filter((scene) => keywordsOf(scene));
-      const found = await findGooglePhotos(wanted.map(keywordsOf));
-      let filled = 0;
-      for (const [index, result] of found.results.entries()) {
-        const scene = wanted[index];
-        for (const photo of result.photos.slice(0, TRIES_PER_SCENE)) {
-          try {
-            editor.onSaved(
-              await api<VideoDetail>(`/scenes/${scene.id}/media-from-url`, "POST", { url: photo.url, auto: true }),
-            );
-            filled += 1;
-            break;
-          } catch (err) {
-            // A stock site, a site that refuses the download, not a photo: the next result.
-            if (!(err instanceof ApiError) || err.status >= 500) {
-              throw err;
-            }
-          }
-        }
-      }
-      const total = wanted.length;
-      if (found.captcha) {
+      const { filled, total, captcha } = await fillFromGoogle(missing, editor);
+      if (captcha) {
         modal.warning({
           title: "Google hỏi CAPTCHA",
           content: `Đã lấy ảnh cho ${filled}/${total} cảnh. Hãy giải CAPTCHA trong tab Google vừa mở rồi bấm lại để lấy tiếp.`,

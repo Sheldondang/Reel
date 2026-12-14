@@ -68,3 +68,7 @@ owner has watched a sample of the previous one. Render-node hand-off does not ta
 The templates that draw their own background (tier_board, parts_table, qa_reveal, steps_flow, legend, spec_versus,
 price_guess) are in `remotion/sansale/src/SeriesScenes.tsx`, rendered by the same `SeriesClip` composition. Still on
 HyperFrames: `price_slam`, `checklist_stamp`, `hud_specs`, `hologram_in`, which sit on a cut-out or studio picture.
+
+"So sánh" also gets Remotion scenes for the two product introductions and the survey (`product_intro`, `survey_poll`; Remotion
+only, no HyperFrames fallback). The video page has one "Dựng video series" button (fetch Google photos through the Chrome
+extension when present, then `POST /api/series/videos/{id}/look`); AI pictures cost money and stay a separate button.
