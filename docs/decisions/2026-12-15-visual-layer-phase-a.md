@@ -69,5 +69,12 @@ partly made here: the data, the six themes, the cut-out of a product picture and
 scenes, `list_models`, `visual_model_unknown`, `hud_specs` following anchors). The spec points to `Ma nguon mau 3D.zip` for
 the drafts of the models and the themes' material table; it is not in the repository nor on the machine, and 3D shapes cannot
 be judged without seeing them, so this waits for the zip, three.js in the worker image and a render check of the server's speed
-(spec section 12). Also still open: the compare scoreboard's number flip, the by-role default transitions, `visual_defaults`
-as a `series` column and `visual` through `create_video_from_series`.
+(spec section 12).
+
+- **By-role transitions** are a tool, `apply_role_transitions` (not applied on creation, so no existing preset changes): the first
+  content scene gets `digital_scan`, the last `light_sweep_wipe`, each compare round after the first `glitch_rgb`, only on scenes
+  with no transition of their own. A series' default theme is already read from `visual_themes.SERIES_THEME` when a video has
+  no `theme`, so `visual_defaults.theme` needs no column.
+
+Still open: the compare scoreboard's number flip (it is a still overlay in the render core), `visual_defaults.slots` as a
+`series` column and `visual` passed through `create_video_from_series`.

@@ -2536,6 +2536,18 @@ def create_mcp(app: FastAPI) -> FastMCP | None:
             write=True,
         )
 
+    @tool("Đặt chuyển cảnh theo vai trò cảnh", read=False)
+    async def apply_role_transitions(video_id: int) -> dict:
+        """Gắn chuyển cảnh mặc định theo vai trò (chỉ cảnh chưa có chuyển cảnh riêng): cảnh nội dung đầu tiên (sang phần
+        mới) digital_scan, cảnh cuối (chốt kết quả) light_sweep_wipe, và với video so sánh mỗi hiệp từ hiệp 2 là
+        glitch_rgb. Cảnh liệt kê nối tiếp giữ chuyển cảnh của cả video. Sửa từng cảnh bằng set_scene_effects sau đó."""
+
+        def operation(db, me):
+            made = visual_layer.role_transitions(db, video_id)
+            return {**changed(videos._saved(db, made["video"])), "transitions_set": made["set"]}
+
+        return await run_in_threadpool(invoke, operation, write=True)
+
     @tool("Thêm cảnh", read=False)
     async def add_scene(video_id: int) -> dict:
         """Thêm một cảnh trống ở cuối video; đọc lại video để lấy ID cảnh mới rồi sửa nó."""

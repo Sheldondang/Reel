@@ -405,3 +405,23 @@ def test_checklist_and_tier_board_are_checked_and_queue_a_motion_job(mcp_client,
     assert tpl("tier_board", items=[{"name": "m", "tier": "Z"}])["isError"]
     assert tpl("vs_arena")["isError"]  # not a compare scene
     assert tpl("bogus")["isError"]
+
+
+def test_role_transitions_fill_only_scenes_without_their_own(mcp_client, db):
+    from reels_api.models import Scene
+
+    _, _, tokens, _ = grant(mcp_client, db)
+    token = tokens["access_token"]
+    made = payload(make(db, mcp_client, token))
+    scenes = list(
+        db.scalars(
+            select(Scene).where(Scene.video_id == made["video_id"], Scene.is_title.is_(False)).order_by(Scene.position)
+        )
+    )
+    scenes[1].transition = "zoom"
+    db.commit()
+    done = payload(call(mcp_client, token, "apply_role_transitions", video_id=made["video_id"]))
+    expected = {scenes[0].id: "digital_scan", scenes[-1].id: "light_sweep_wipe"}
+    assert {int(key): value for key, value in done["transitions_set"].items()} == expected
+    db.expire_all()
+    assert db.get(Scene, scenes[1].id).transition == "zoom"

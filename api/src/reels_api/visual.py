@@ -383,3 +383,29 @@ def issues(db: DbSession, video: Video, scenes: list[Scene]) -> tuple[list[Issue
 
 def payload(db: DbSession, video: Video) -> dict:
     return {"theme": video.theme, "theme_in_use": visual_themes.video_theme(video)}
+
+
+def role_transitions(db: DbSession, video_id: int) -> dict:
+    """The default transitions by the scene's role (spec section 8), laid only on scenes that have none of their own:
+    the first content scene after the title (a new part) `digital_scan`, the last scene (the conclusion)
+    `light_sweep_wipe`, and in a compare video every round after the first `glitch_rgb`. Returns what was set."""
+    from .videos import ensure_unlocked, lock_video, split_scenes
+
+    video = lock_video(db, video_id)
+    ensure_unlocked(db, video)
+    _, scenes = split_scenes(db, video)
+    chosen: dict[int, str] = {}
+    if scenes:
+        chosen[scenes[0].id] = "digital_scan"
+    if len(scenes) > 1:
+        chosen[scenes[-1].id] = "light_sweep_wipe"
+    rounds = [scene for scene in scenes if scene.layout == "vs_split"]
+    for scene in rounds[1:]:
+        chosen[scene.id] = "glitch_rgb"
+    changed = {}
+    for scene in scenes:
+        if scene.id in chosen and not scene.transition:
+            scene.transition = chosen[scene.id]
+            changed[scene.id] = chosen[scene.id]
+    db.flush()
+    return {"video": video, "set": changed}
