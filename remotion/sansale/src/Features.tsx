@@ -137,7 +137,7 @@ export const OwnFeatureScene: React.FC<{feat: Feature; t: Theme; frames: number;
         {feat.transparent && <div style={{position: 'absolute', left: W * 0.15, right: W * 0.15, bottom: 10, height: 70, borderRadius: '50%', background: rgba(t.primary, 0.35), filter: 'blur(34px)'}} />}
         <div style={{position: 'absolute', left: room, right: room, top: (H - H / ZOOM) / 2, bottom: (H - H / ZOOM) / 2, transform: `translateX(${x}px) scale(${scale})`}}>
           {feat.video
-            ? <Loop durationInFrames={Math.max(1, Math.round((feat.videoSeconds ?? 3) * fps))}><OffthreadVideo src={staticFile(feat.photo)} muted style={{width: '100%', height: '100%', objectFit: 'contain', display: 'block'}} /></Loop>
+            ? <Loop durationInFrames={Math.max(1, Math.round((feat.videoSeconds ?? 3) * fps))}><OffthreadVideo src={staticFile(feat.photo)} muted={!feat.sound} style={{width: '100%', height: '100%', objectFit: 'contain', display: 'block'}} /></Loop>
             : <Img src={staticFile(feat.photo)} style={{width: '100%', height: '100%', objectFit: 'contain', display: 'block', filter: feat.transparent ? SOFT_SHADOW : undefined}} />}
         </div>
       </div>

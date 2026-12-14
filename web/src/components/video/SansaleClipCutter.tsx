@@ -129,7 +129,8 @@ function Cutter({
           </>
         )}
         <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-          Clip được cắt thành đoạn này, bỏ tiếng, rồi lặp lại trong cảnh tính năng.
+          Clip được cắt thành đoạn này rồi lặp lại trong cảnh tính năng. Muốn nghe tiếng clip thì bật “Giữ tiếng clip”
+          sau khi cắt.
         </Typography.Text>
       </Flex>
     </Modal>

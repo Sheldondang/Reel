@@ -90,11 +90,13 @@ def props_of(
     if features := stored.get("features"):
         episode["features"] = []
         for item in features:
-            shown = {k: v for k, v in item.items() if k not in ("id", "photo_media", "photo_query")}
+            shown = {k: v for k, v in item.items() if k not in ("id", "photo_media", "photo_query", "clip_sound")}
             if mine := own.get(str(item.get("photo_media"))):
                 shown["photo"], shown["transparent"] = mine["file"], mine["transparent"]
                 if mine.get("video"):
                     shown["video"], shown["videoSeconds"] = True, mine["videoSeconds"]
+                    if item.get("clip_sound") and mine.get("sound"):
+                        shown["sound"] = True
                 if "point" in shown:
                     shown["aspect"] = mine["aspect"]
             else:
@@ -143,7 +145,7 @@ def copy_own_photos(storage: DirectoryStorage, video: Video, public: Path, job_i
         aspect = round(item["width"] / item["height"], 4)
         found[media_id] = {"file": name, "transparent": item["transparent"], "aspect": aspect}
         if item.get("kind") == "video":
-            found[media_id] |= {"video": True, "videoSeconds": item["seconds"]}
+            found[media_id] |= {"video": True, "videoSeconds": item["seconds"], "sound": bool(item.get("has_sound"))}
     return found
 
 

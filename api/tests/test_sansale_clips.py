@@ -8,7 +8,7 @@ import pytest
 from conftest import needs_ffmpeg
 from test_sansale import REVIEW_READY
 
-from reels_api import clips, sansale, sansale_photos, sansale_render
+from reels_api import clips, sansale, sansale_photos, sansale_render, sansale_voice
 from reels_api.errors import ApiError
 from reels_api.storage import DirectoryStorage
 
@@ -33,7 +33,7 @@ def new_video() -> SimpleNamespace:
 
 
 @needs_ffmpeg
-def test_a_clip_is_cut_to_the_chosen_range_without_sound_and_listed_with_its_length(sample, tmp_path):
+def test_a_clip_is_cut_to_the_chosen_range_with_its_sound_and_listed_with_its_length(sample, tmp_path):
     storage, video = DirectoryStorage(tmp_path / "storage"), new_video()
     added = sansale_photos.add_clip(None, storage, video, 1, sample, 1.0, 3.0)
     assert (added["kind"], added["seconds"], added["transparent"]) == ("video", 3.0, False)
@@ -46,7 +46,7 @@ def test_a_clip_is_cut_to_the_chosen_range_without_sound_and_listed_with_its_len
         ["ffprobe", "-v", "error", "-show_entries", "stream=codec_type", "-of", "csv=p=0", str(storage.path(item["file"]))],
         capture_output=True, text=True, check=True,
     ).stdout.split()  # fmt: skip
-    assert streams == ["video"]  # no sound: the voice and the music are the video's
+    assert streams == ["video", "audio"] and added["has_sound"] is True  # heard only when the feature asks
     again = sansale_photos.add_clip(None, storage, video, 1, sample, 1.0, 3.0)
     assert again["media_id"] == added["media_id"] and len(video.sansale["photos"]) == 1  # the same range once
 
@@ -80,3 +80,26 @@ def test_the_render_tells_the_template_a_feature_is_a_clip_with_its_length():
     own = {"1": {"file": "clip-3-1.mp4", "transparent": False, "aspect": 1.3333, "video": True, "videoSeconds": 3.0}}
     feature = sansale_render.props_of(video, None, own=own)["ep"]["features"][0]
     assert feature["photo"] == "clip-3-1.mp4" and feature["video"] is True and feature["videoSeconds"] == 3.0
+
+
+def test_a_feature_that_keeps_its_clip_sound_is_heard_and_not_read_over():
+    first, *rest = REVIEW_READY["features"]
+    raw = {
+        **REVIEW_READY,
+        "features": [{**first, "caption": "Gõ thử nghe", "photo_media": 1, "clip_sound": True}, *rest],
+    }
+    episode = sansale.settle(sansale.check_episode(raw, "sansale-review"))
+    assert "Gõ thử nghe" not in [line["caption"] for line in sansale_voice.lines_of(episode)]
+    video = SimpleNamespace(id=3, sansale={"episode": episode})
+    clip = {"file": "c.mp4", "transparent": False, "aspect": 1.3333, "video": True, "videoSeconds": 3.0}
+    heard = sansale_render.props_of(video, None, own={"1": {**clip, "sound": True}})["ep"]["features"][0]
+    assert heard["sound"] is True and "clip_sound" not in heard
+    silent = sansale_render.props_of(video, None, own={"1": {**clip, "sound": False}})["ep"]["features"][0]
+    assert "sound" not in silent
+
+
+def test_the_sound_tick_goes_with_the_clip():
+    first, *rest = REVIEW_READY["features"]
+    raw = {**REVIEW_READY, "features": [{**first, "photo_media": None, "clip_sound": True}, *rest]}
+    episode = sansale.settle(sansale.check_episode(raw, "sansale-review"))
+    assert "clip_sound" not in episode["features"][0]

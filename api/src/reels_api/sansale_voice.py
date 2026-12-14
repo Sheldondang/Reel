@@ -130,8 +130,16 @@ def lines_of(episode: dict) -> list[dict]:
     labels = LABELS | sansale_intro.LABELS
     for index in range(len(episode.get("features") or [])):
         labels[feature_key(episode, index)] = f"Tính năng {index + 1}"
+    # A feature that keeps its clip's own sound is not read over it.
+    heard = {
+        feature_key(episode, index)
+        for index, item in enumerate(episode.get("features") or [])
+        if item.get("clip_sound")
+    }
     found = []
     for key, caption in captions_of(episode).items():
+        if key in heard:
+            continue
         caption = caption.strip()
         text = (typed.get(key) or "").strip() or caption or (verdict_text(episode) if key == "verdict" else "")
         if text:

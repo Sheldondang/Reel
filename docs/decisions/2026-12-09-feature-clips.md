@@ -10,4 +10,7 @@ cùng chỗ với ảnh trong `videos.sansale["photos"]` với `kind: "video"` v
 - **Chỉ cảnh Tính năng**: cảnh Sản phẩm chỉ nhận ảnh (422 "chỉ nhận ảnh"); MCP "Xem ảnh của cảnh" báo cảnh dùng clip.
 - **Chọn đoạn bằng thanh kéo** (`SansaleClipCutter`): clip chọn xong phát lặp giữa hai tay kéo, hai tay luôn cách nhau 2–4 giây và nằm trong clip; clip ngắn hơn 2 giây bị từ chối ngay trong cửa sổ.
 - **Chưa làm**: clip không vào "Kho tư liệu" như ảnh.
+- **Đổi 2026-12-14 (chủ dự án yêu cầu, để nghe tiếng gõ phím)**: clip được cắt **giữ tiếng**; mỗi tính năng có công tắc "Giữ tiếng clip"
+  (`features[].clip_sound`, mặc định tắt). Bật: cảnh phát tiếng clip, không đọc giọng ở cảnh đó, nhạc còn 12%. Clip tải lên trước đó
+  không có tiếng, phải tải lại.
 Cần người xem một MP4 Review có cảnh clip (render template) theo `docs/ux-guidelines.md`.

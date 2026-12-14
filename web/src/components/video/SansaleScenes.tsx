@@ -298,7 +298,7 @@ export default function SansaleScenes({
       edit({
         feature_mode: "own_photo",
         features: features.map((item, at) =>
-          at === scene.feature ? { ...item, photo_media: photo.media_id, point: null } : item,
+          at === scene.feature ? { ...item, photo_media: photo.media_id, point: null, clip_sound: false } : item,
         ),
       });
     } catch (err) {
@@ -324,7 +324,7 @@ export default function SansaleScenes({
         edit({
           feature_mode: "own_photo",
           features: features.map((item, at) =>
-            at === scene.feature ? { ...item, photo_media: photo.media_id, point: null } : item,
+            at === scene.feature ? { ...item, photo_media: photo.media_id, point: null, clip_sound: false } : item,
           ),
         });
       }
@@ -836,6 +836,8 @@ export default function SansaleScenes({
             suggestion={suggestedQuery(episode.brand || episode.shortName || "", feature.label)}
             busy={uploading}
             onPicture={(source) => putPicture(scene, source)}
+            sound={feature.clip_sound}
+            onSound={(clip_sound) => editFeature(index, { clip_sound })}
             onClip={isReview ? (file, start, seconds) => void putClip(scene, file, start, seconds) : undefined}
             onRemove={() => removePicture(scene)}
             onQuery={(photo_query) => editFeature(index, { photo_query })}

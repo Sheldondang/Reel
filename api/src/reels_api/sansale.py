@@ -423,6 +423,7 @@ def _features(raw, draft: bool, limit: int = FEATURES_MAX) -> list[dict]:
                     **_own_photo(item),
                     **_point(item.get("point")),
                     **_source_and_star(item),
+                    **({"clip_sound": True} if item.get("clip_sound") else {}),
                 }
             )
         except ApiError as err:  # say which one, so a tool that sent three knows where to look
@@ -630,6 +631,8 @@ def _keep_points(episode: dict, before: dict) -> None:
     for item in episode.get("features") or []:
         if "point" in item and stale(item, previous.get(item.get("id")) or {}, ("photo_media",)):
             del item["point"]
+        if item.get("photo_media") is None:
+            item.pop("clip_sound", None)  # only a clip has a sound to keep
 
 
 def settle(episode: dict, before: dict | None = None) -> dict:
