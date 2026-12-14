@@ -79,3 +79,7 @@ with a cut-out, and `hud_specs` and `hologram_in`, they stay on HyperFrames (the
 Every content scene of a series video that has no template of its own gets `scene_card` (a framed picture with a scan line and a
 counter; plain-layout scenes with a picture only), so no series scene is left as a bare slide. "So sánh" also has a
 `verdict_board` (the rounds' score, a crown on the leader) for the verdict scene.
+
+A series video (or any compare video) opens on its own board (`web/src/components/video/SeriesBoard.tsx`) instead of the
+slide editor's list: four steps, one build button, the scenes as tiles by role, the full scene card one click away; "Xem dạng
+slide cũ" returns to the list. The right-hand panels (voice, music, publish) are the page's own.
