@@ -159,7 +159,12 @@ def link_post_id(token: str) -> int | None:
 
 
 def create_container(
-    page: Page, ig_user_id: str, text: str, video_url: str = "", cover_second: float | None = None
+    page: Page,
+    ig_user_id: str,
+    text: str,
+    video_url: str = "",
+    cover_second: float | None = None,
+    ai_label: bool = True,
 ) -> tuple[str, str]:
     """A Reel container: its id (what the publish is sent to) and the `uri` Meta gave to send the file to ("" when it
     gave none). With a `video_url` Instagram fetches the MP4 itself; without, it waits for the file by resumable
@@ -172,6 +177,7 @@ def create_container(
         **how,
         caption=text,
         share_to_feed="true",
+        **({"is_ai_generated": "true"} if ai_label else {}),
         **({"thumb_offset": round(cover_second * 1000)} if cover_second is not None else {}),
     )
     uri = reply.get("uri") if isinstance(reply, dict) else None

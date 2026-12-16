@@ -599,3 +599,26 @@ def test_other_jobs_cut_off_by_a_restart_are_still_not_run_again(committed, read
     worker.recover_interrupted(committed)
     with committed() as db:
         assert [j.status for j in db.scalars(select(Job).where(Job.video_id == video_id))] == ["failed"]
+
+
+@pytest.mark.parametrize(("ticked", "sent"), [(True, "true"), (False, None)])
+def test_instagram_is_told_about_ai_only_when_the_post_says_so(committed, ready, fakes, ticked, sent):
+    user, storage, video_id, page_id = ready
+    with committed() as db:
+        video = db.get(Video, video_id)
+        db.add(
+            Publication(
+                video_id=video_id,
+                platform="instagram",
+                status="pending",
+                created_by_id=user.id,
+                fanpage_id=page_id,
+                remote_mp4_key=video.mp4_key,
+                post_text="Ăn vừng đen",
+                ai_label=ticked,
+            )
+        )
+        db.commit()
+    send(committed, ready)
+    ((_, container),) = fakes.instagram_containers.items()
+    assert container["is_ai_generated"] == sent

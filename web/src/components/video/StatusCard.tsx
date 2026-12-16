@@ -8,7 +8,21 @@ import {
   LoadingOutlined,
   TikTokOutlined,
 } from "@ant-design/icons";
-import { App, Button, Card, Collapse, Flex, Input, Modal, Popconfirm, Radio, Select, Tooltip, Typography } from "antd";
+import {
+  App,
+  Button,
+  Card,
+  Checkbox,
+  Collapse,
+  Flex,
+  Input,
+  Modal,
+  Popconfirm,
+  Radio,
+  Select,
+  Tooltip,
+  Typography,
+} from "antd";
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import ApproveVideoButton from "@/components/actions/ApproveVideoButton";
@@ -561,6 +575,7 @@ export function Platforms({
   const [mode, setMode] = useState<"now" | "later">(planned ? "later" : "now");
   const [when, setWhen] = useState(planned ? vietnamInputValue(planned) : "");
   const [open, setOpen] = useState(!compact);
+  const [aiLabel, setAiLabel] = useState(true);
 
   // Facebook: the member's own Page of the video's group, else the one they last posted to, else the only one.
   const mine = myPages(video.fanpages, me.id);
@@ -648,13 +663,18 @@ export function Platforms({
           fanpage_id: fanpage,
           scheduled_at: mode === "later" ? fromVietnamInput(when) : null,
           auto_comment: true,
+          ai_label: aiLabel,
         },
       });
     }
     if (picked.includes("instagram") && fanpage !== null) {
       steps.push({
         platform: "instagram",
-        body: { fanpage_id: fanpage, scheduled_at: mode === "later" ? fromVietnamInput(when) : null },
+        body: {
+          fanpage_id: fanpage,
+          scheduled_at: mode === "later" ? fromVietnamInput(when) : null,
+          ai_label: aiLabel,
+        },
       });
     }
     // TikTok and YouTube go now whatever the mode: a draft and a private upload; YouTube keeps the time as a reminder.
@@ -844,6 +864,11 @@ export function Platforms({
           />
         )}
       </Flex>
+      {timed && (
+        <Checkbox checked={aiLabel} disabled={posting} onChange={(event) => setAiLabel(event.target.checked)}>
+          Gắn nhãn AI (nội dung do AI tạo)
+        </Checkbox>
+      )}
       {samePage && picked.includes("facebook") && (
         <Typography.Text type="danger" style={{ fontSize: 12.5 }}>
           Bản MP4 này đang có trên Fanpage đó. Hãy render bản mới hoặc xóa bài cũ.

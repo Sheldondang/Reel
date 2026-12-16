@@ -30,6 +30,7 @@ export default function QueueButton({
   const [open, setOpen] = useState(false);
   const [page, setPage] = useState<number>(OWN_PAGE);
   const [autoComment, setAutoComment] = useState(true);
+  const [aiLabel, setAiLabel] = useState(true);
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(() => {
@@ -63,6 +64,7 @@ export default function QueueButton({
         video_id: video.id,
         fanpage_id: page === OWN_PAGE ? null : page,
         auto_comment: autoComment,
+        ai_label: aiLabel,
       });
       if (page !== OWN_PAGE) await saveLastChoice({ fanpage_id: page });
       setItem(answer.item);
@@ -150,6 +152,9 @@ export default function QueueButton({
           />
           <Checkbox checked={autoComment} onChange={(event) => setAutoComment(event.target.checked)}>
             Tự bình luận khi bài lên (bình luận ghim kèm link sản phẩm Shopee đã chọn)
+          </Checkbox>
+          <Checkbox checked={aiLabel} onChange={(event) => setAiLabel(event.target.checked)}>
+            Gắn nhãn AI (nội dung do AI tạo)
           </Checkbox>
           <Typography.Text type="secondary">
             Khung giờ của mỗi Page đặt ở{" "}

@@ -29,6 +29,7 @@ class PublishBody(BaseModel):
     fanpage_id: int
     # None: now. Else the time it goes out, at least 15 minutes and at most 29 days ahead, as for Facebook.
     scheduled_at: datetime | None = None
+    ai_label: bool = True
 
 
 @router.post("/videos/{video_id}/publish", status_code=201)
@@ -94,6 +95,7 @@ def publish(
         fanpage_id=fanpage.id,
         created_by_id=me.user_id,
         remote_mp4_key=video.mp4_key,
+        ai_label=body.ai_label,
         # The caption as sent, so "Thử lại" sends the same and a lost answer is found by it.
         post_text=instagram.caption(hashtags.post_text(video.caption, video.hashtags)),
     )

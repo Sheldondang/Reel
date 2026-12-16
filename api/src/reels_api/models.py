@@ -973,6 +973,7 @@ class PageQueueItem(Base):
     video_id: Mapped[int] = mapped_column(ForeignKey("videos.id", ondelete="CASCADE"))
     position: Mapped[int] = mapped_column(Integer)
     auto_comment: Mapped[bool] = mapped_column(Boolean, default=True, server_default=true())
+    ai_label: Mapped[bool] = mapped_column(Boolean, default=True, server_default=true())
     added_by_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
     added_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     tried_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
@@ -1266,6 +1267,8 @@ class Publication(Base):
     # "Tự bình luận" on get one by themselves; `comment_id` is Facebook's, so the comment is edited, never posted twice.
     auto_comment: Mapped[bool] = mapped_column(Boolean, default=False, server_default=text("false"))
     comment_id: Mapped[str | None] = mapped_column(String(64))
+    # "Gắn nhãn AI": sent to Facebook and Instagram as `is_ai_generated`. TikTok and YouTube always say so.
+    ai_label: Mapped[bool] = mapped_column(Boolean, default=True, server_default=true())
     comment_text: Mapped[str | None] = mapped_column(Text)  # what was sent last
     # The video's "Bình luận thêm" written under it: Facebook's ids and the texts sent, by place, so each is edited.
     extra_comment_ids: Mapped[list] = mapped_column(JSONB, default=list, server_default="[]")

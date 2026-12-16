@@ -74,7 +74,9 @@ def _post(db: DbSession, page: Page, ig_user_id: str, post: Publication, storage
     db.commit()
     link = instagram.video_link(post.id)
     cover = motion_cover_second(db, db.get(Video, post.video_id))
-    post.remote_id, upload_uri = instagram.create_container(page, ig_user_id, post.post_text or "", link, cover)
+    post.remote_id, upload_uri = instagram.create_container(
+        page, ig_user_id, post.post_text or "", link, cover, post.ai_label
+    )
     db.commit()
     if link:
         log.info("Instagram container %s of post %s fetches its MP4 from our link", post.remote_id, post.id)

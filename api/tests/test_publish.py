@@ -1327,3 +1327,14 @@ def test_a_reel_link_is_refused_for_a_reel_of_another_post_and_for_another_membe
     db.commit()
     refused = an.post(f"/api/posts/{post.id}/reel-link", json={"url": "facebook.com/reel/1441436111474608"})
     assert refused.status_code == 403
+
+
+@pytest.mark.parametrize(("ticked", "sent"), [(True, "true"), (False, None)])
+def test_facebook_is_told_about_ai_only_when_the_post_says_so(committed, ready, fakes, ticked, sent):
+    user, storage, video_id = ready
+    with committed() as db:
+        db.execute(update(Publication).where(Publication.video_id == video_id).values(ai_label=ticked))
+        db.commit()
+    job = run_publish(committed, storage, video_id, user.id)
+    assert job.status == "done", (job.error, job.error_detail)
+    assert only_reel(fakes)["is_ai_generated"] == sent

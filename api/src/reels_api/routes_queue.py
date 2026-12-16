@@ -26,6 +26,7 @@ class AddBody(BaseModel):
     video_id: int
     fanpage_id: int | None = None  # None: the member's own Page of the video's topic group
     auto_comment: bool = True
+    ai_label: bool = True
 
 
 class PageBody(BaseModel):
@@ -177,6 +178,7 @@ def add(body: AddBody, me: Session = Depends(current_member), db: DbSession = De
         video_id=video.id,
         position=page_queue.next_position(db, page.id),
         auto_comment=body.auto_comment,
+        ai_label=body.ai_label,
         added_by_id=me.user_id,
     )
     db.add(item)
