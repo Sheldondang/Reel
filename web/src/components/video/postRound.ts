@@ -6,10 +6,13 @@ import type { PlatformKey } from "@/lib/postResults";
 
 /** One platform of "Đăng lên N nền tảng": the request that starts its job. */
 export type PostStep =
-  | { platform: "facebook"; body: { fanpage_id: number; scheduled_at: string | null; auto_comment: boolean } }
+  | {
+      platform: "facebook";
+      body: { fanpage_id: number; scheduled_at: string | null; auto_comment: boolean; ai_label: boolean };
+    }
   | { platform: "tiktok"; body: { account_id: number; mode: "draft"; privacy_level: null } }
   | { platform: "youtube"; body: { channel_id: number; title: string; planned_at: string | null } }
-  | { platform: "instagram"; body: { fanpage_id: number; scheduled_at: string | null } };
+  | { platform: "instagram"; body: { fanpage_id: number; scheduled_at: string | null; ai_label: boolean } };
 
 /** Posted at a set time rather than now: a Facebook or Instagram post with "Hẹn giờ". */
 function isScheduled(step: PostStep): boolean {

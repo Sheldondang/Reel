@@ -1746,7 +1746,7 @@ def _as_reel_status(found: dict) -> dict:
 def _finish_reel(db: DbSession, page: facebook.Page, video: Video, post: Publication) -> None:
     description = hashtags.post_text(video.caption, video.hashtags)
     try:
-        facebook.finish(page, post.remote_id, description, post.scheduled_at)
+        facebook.finish(page, post.remote_id, description, post.scheduled_at, post.ai_label)
     except FacebookError as err:
         # Only a refusal proves Facebook will not publish it; a lost or 5xx answer proves nothing.
         if 400 <= err.status < 500:

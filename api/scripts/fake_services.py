@@ -1412,6 +1412,7 @@ class FakeServices:
                 self.facebook_finish_fails -= 1
                 return 500, {"error": {"message": "Service unavailable", "code": 2}}
             reel["description"] = form.get("description")
+            reel["is_ai_generated"] = form.get("is_ai_generated")
             reel["video_state"] = form.get("video_state")
             reel["scheduled_publish_time"] = form.get("scheduled_publish_time")
             if not self.facebook_finish_draft:
@@ -1731,6 +1732,7 @@ class FakeServices:
                 container_id = str(17900000000000 + len(self.instagram_containers) + 1)
                 self.instagram_containers[container_id] = {
                     "caption": form.get("caption", ""),
+                    "is_ai_generated": form.get("is_ai_generated"),
                     "video_url": form.get("video_url", ""),
                     # Instagram fetches a `video_url` itself, so such a container needs no upload to start processing.
                     "bytes": 1 if form.get("video_url") else 0,

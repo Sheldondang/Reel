@@ -111,6 +111,7 @@ export function PublishButton({
     setOpen(true);
   }
   const [autoComment, setAutoComment] = useState(true);
+  const [aiLabel, setAiLabel] = useState(true);
   const [busy, setBusy] = useState(false);
   // The member's own Page of the video's group, else the Page they last posted to (B3), else the only one.
   const [lastPage, setLastPage] = useState<number | null>(null);
@@ -140,6 +141,7 @@ export function PublishButton({
           fanpage_id: fanpage,
           scheduled_at,
           auto_comment: autoComment,
+          ai_label: aiLabel,
           allow_overlap: allowOverlap,
         }),
       );
@@ -222,6 +224,9 @@ export function PublishButton({
         )}
         <Checkbox checked={autoComment} onChange={(event) => setAutoComment(event.target.checked)}>
           Tự bình luận khi bài lên (bình luận ghim kèm link sản phẩm Shopee đã chọn)
+        </Checkbox>
+        <Checkbox checked={aiLabel} onChange={(event) => setAiLabel(event.target.checked)}>
+          Gắn nhãn AI (nội dung do AI tạo)
         </Checkbox>
         <Typography.Text type="secondary">
           Đăng bản MP4 mới nhất kèm caption và hashtag đã lưu. Facebook không cho ghim bằng API, nên vẫn ghim bình luận

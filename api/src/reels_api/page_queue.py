@@ -234,6 +234,7 @@ def _fill_page(db: DbSession, page: Fanpage, slots: list[datetime], at: datetime
                 slot_timezone=zone,
                 created_by_id=item.added_by_id,
                 auto_comment=item.auto_comment,
+                ai_label=item.ai_label,
             )
         )
         db.add(Job(video_id=video.id, kind="publish", status="queued", created_by_id=item.added_by_id))

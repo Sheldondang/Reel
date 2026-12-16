@@ -305,6 +305,8 @@ class PublishBody(BaseModel):
     scheduled_at: datetime | None = None
     # "Tự bình luận": the worker writes the affiliate comment under the reel once it is live (post_comments.py).
     auto_comment: bool = True
+    # "Gắn nhãn AI": Facebook is told the video was made with AI.
+    ai_label: bool = True
     # "Vẫn hẹn": the Page already has a post at that time and the member said two at once is meant.
     allow_overlap: bool = False
 
@@ -1142,7 +1144,7 @@ def publish(
     elif post.remote_id and post.fanpage_id != fanpage.id:
         raise ApiError(409, "other_fanpage", "Video đã tải lên Fanpage khác, hãy đăng lại trên Fanpage đó")
     post.fanpage_id, post.scheduled_at, post.created_by_id = fanpage.id, when, me.user_id
-    post.auto_comment = body.auto_comment
+    post.auto_comment, post.ai_label = body.auto_comment, body.ai_label
     _enqueue(db, video, "publish", me)
     return _saved(db, video)
 

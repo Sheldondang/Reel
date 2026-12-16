@@ -284,11 +284,13 @@ def upload(page: Page, upload_url: str, path: Path) -> None:
         _send(request, UPLOAD_TIMEOUT)
 
 
-def finish(page: Page, video_id: str, description: str, scheduled_at: datetime | None) -> None:
+def finish(page: Page, video_id: str, description: str, scheduled_at: datetime | None, ai_label: bool) -> None:
     """Publish now, or let Facebook publish at `scheduled_at`."""
     fields = {"upload_phase": "finish", "video_id": video_id, "description": description, "video_state": "PUBLISHED"}
     if scheduled_at is not None:
         fields |= {"video_state": "SCHEDULED", "scheduled_publish_time": str(int(scheduled_at.timestamp()))}
+    if ai_label:
+        fields["is_ai_generated"] = "true"
     _publish_call(page, fields)
 
 
