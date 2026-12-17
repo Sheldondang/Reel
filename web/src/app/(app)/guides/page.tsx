@@ -25,6 +25,8 @@ const SCREENS: Record<string, string> = {
   competitors: "Phân tích đối thủ",
   muse: "Muse",
   buildpc: "Cấu hình Build PC",
+  series: "Series",
+  "template-videos": "Video mẫu",
 };
 const OTHER = "Khác";
 
