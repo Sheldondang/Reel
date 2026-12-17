@@ -84,7 +84,14 @@ def engine_lists() -> dict[str, list[str]]:
     not a fixed list); `anim`, `sfx`, `fx` and `ease` are the spec's."""
     folder = tool_dir()
     if folder not in _lists:
-        source = (folder / "engine" / "engine.js").read_text(encoding="utf-8")
+        try:
+            source = (folder / "engine" / "engine.js").read_text(encoding="utf-8")
+        except OSError:
+            raise ApiError(
+                503,
+                "engine_missing",
+                f"Máy chủ chưa có bộ dựng video mẫu ({folder}). Kiểm tra MATCAT_DIR hoặc thư mục tools/video-mat-cat-2d.",
+            ) from None
         types = sorted(set(re.findall(r"^\s*D\.(\w+)\s*=", source, re.M)))
         block = source[source.index("const TOOL = {") :]
         tools = sorted(set(re.findall(r"^    (\w+):", block[: block.index("\n  };")], re.M)))
