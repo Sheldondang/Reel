@@ -354,3 +354,21 @@ def test_a_voice_is_read_sentence_by_sentence_by_the_studios_voice_service(an, d
         ).stdout
     )
     assert 17.5 < seconds < 18.5  # 15 × (0.5 s + 0.7 s of silence)
+
+
+@pytest.mark.parametrize("path", SAMPLES, ids=lambda p: p.stem)
+def test_every_sample_script_saves_through_the_api(an, topic, path):
+    tv_id = an.post("/api/template-videos", json={"topic_id": topic.id, "idea": path.stem}).json()["id"]
+    saved = an.put(f"/api/template-videos/{tv_id}/script", json={"script_json": sample(path.stem)})
+    assert saved.status_code == 200, saved.text
+    assert saved.json()["has_script"] is True
+
+
+def test_a_server_without_the_engine_folder_says_so_instead_of_a_500(an, topic, monkeypatch, tmp_path):
+    """The api image once shipped without tools/video-mat-cat-2d: every save died with FileNotFoundError."""
+    tv_id = an.post("/api/template-videos", json={"topic_id": topic.id, "idea": "x"}).json()["id"]
+    script = sample()
+    monkeypatch.setenv("MATCAT_DIR", str(tmp_path))
+    saved = an.put(f"/api/template-videos/{tv_id}/script", json={"script_json": script})
+    assert saved.status_code == 503
+    assert saved.json()["code"] == "engine_missing" and "MATCAT_DIR" in saved.json()["message"]
