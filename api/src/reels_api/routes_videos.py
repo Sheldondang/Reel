@@ -45,6 +45,7 @@ from . import (
     image_providers,
     knowledge,
     llm,
+    mat_cat,
     media_cleanup,
     music_claims,
     music_topics,
@@ -94,6 +95,7 @@ from .models import (
     Publication,
     Scene,
     Session,
+    TemplateVideoJob,
     TopicDoc,
     TopicPlanItem,
     User,
@@ -2420,9 +2422,11 @@ def list_jobs(
                 titles[owner] = f"Bài viết · {article.topic or articles.KIND_LABELS[article.kind]}"
             elif job.video_id is None:
                 group = db.get(KnowledgeTopic, job.knowledge_topic_id)
-                what = {text_looks.JOB_KIND: "Chữ & phụ đề", script_split.JOB_KIND: "Tạo video Tự viết"}.get(
-                    job.kind, "Kế hoạch 30 ngày"
-                )
+                what = {
+                    text_looks.JOB_KIND: "Chữ & phụ đề",
+                    script_split.JOB_KIND: "Tạo video Tự viết",
+                    mat_cat.JOB_KIND: "Video mẫu Mặt cắt 2D",
+                }.get(job.kind, "Kế hoạch 30 ngày")
                 titles[owner] = f"{what} · {group.name}"
             else:
                 video = db.get(Video, job.video_id)
@@ -2489,7 +2493,12 @@ def cancel_job(job_id: int, me: Session = Depends(current_member), db: DbSession
         if job.kind == "motion":
             motion.fail_pending(db, job)
         render_nodes.clean(get_storage(), job.id)
-    if job.plan_slot_id is not None or job.kind == script_split.JOB_KIND:
+    if job.kind == mat_cat.JOB_KIND:
+        tv = db.get(TemplateVideoJob, job.params["tv"], with_for_update=True)
+        if tv is not None and tv.status in mat_cat.BUSY:
+            tv.status = mat_cat.settled(tv)
+            db.commit()
+    if job.plan_slot_id is not None or job.kind in (script_split.JOB_KIND, mat_cat.JOB_KIND):
         return {"id": job.id, "status": job.status}
     if job.article_id is not None:
         return article_posts.payload(db, db.get(Article, job.article_id))
@@ -2508,6 +2517,8 @@ def retry_job(job_id: int, me: Session = Depends(current_member), db: DbSession 
     if owner is None:
         raise ApiError(404, "job_not_found", "Không tìm thấy job")
     video_id, topic_id, article_id, slot_id = owner
+    if db.scalar(select(Job.kind).where(Job.id == job_id)) == mat_cat.JOB_KIND:
+        raise ApiError(409, "template_video_retry", "Hãy bấm dựng lại ở trang Video mẫu")
     if slot_id is not None:
         return _retry_slot_comments(db, job_id, slot_id, me)
     if article_id is not None:

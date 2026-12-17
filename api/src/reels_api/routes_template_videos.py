@@ -1,0 +1,230 @@
+""" "Video mẫu" › "Mặt cắt 2D" (mat_cat.py, mat_cat_ops.py, docs/decisions/2026-12-17-template-video-mat-cat-2d.md).
+
+Long steps (the AI's script, stills, draft, voice matching, final) are jobs for the worker: they answer 202 with the job's id
+and the page polls GET /api/template-videos/{id}."""
+
+from pathlib import Path
+
+from fastapi import APIRouter, Depends, File, UploadFile
+from fastapi.responses import FileResponse, PlainTextResponse
+from pydantic import BaseModel, Field
+from sqlalchemy.orm import Session as DbSession
+
+from . import mat_cat, mat_cat_ops
+from .db import get_db
+from .errors import ApiError
+from .models import Session
+from .sessions import current_member
+from .storage import DirectoryStorage, get_storage
+from .uploads import read_limited
+
+router = APIRouter(prefix="/api/template-videos")
+
+
+class NewBody(BaseModel):
+    template_key: str = mat_cat.TEMPLATE_KEY
+    topic_id: int
+    idea: str = Field(default="", max_length=mat_cat_ops.MAX_IDEA)
+    plan_item_id: int | None = None
+    script_json: dict | None = None
+
+
+class ScriptBody(BaseModel):
+    script_json: dict
+
+
+class StillsBody(BaseModel):
+    times: list[float] | None = None
+
+
+class TimingBody(BaseModel):
+    timing: list[list[float]]
+
+
+class PublishBody(BaseModel):
+    title: str = Field(default="", max_length=300)
+    caption: str = Field(default="", max_length=6000)
+    hashtags: list[str] = Field(default_factory=list, max_length=60)
+    pinned_comment_text: str = Field(default="", max_length=3000)
+
+
+def accepted(job) -> dict:
+    return {"job_run_id": job.id, "status": "queued"}
+
+
+@router.get("")
+def list_template_videos(
+    topic_id: int | None = None, me: Session = Depends(current_member), db: DbSession = Depends(get_db)
+) -> dict:
+    return {"items": mat_cat_ops.listing(db, topic_id)}
+
+
+@router.get("/lists")
+def engine_lists(me: Session = Depends(current_member)) -> dict:
+    """The `type`, `pose` and `tool` the engine can draw, for the script editor (read from the engine, not fixed)."""
+    return {"template_key": mat_cat.TEMPLATE_KEY, "name": mat_cat.TEMPLATE_NAME, **mat_cat.engine_lists()}
+
+
+@router.post("", status_code=201)
+def create_template_video(
+    body: NewBody, me: Session = Depends(current_member), db: DbSession = Depends(get_db)
+) -> dict:
+    tv = mat_cat_ops.create(db, me, body.topic_id, body.idea, body.plan_item_id, body.script_json, body.template_key)
+    return mat_cat_ops.payload(db, tv)
+
+
+@router.get("/{tv_id}")
+def get_template_video(tv_id: int, me: Session = Depends(current_member), db: DbSession = Depends(get_db)) -> dict:
+    return mat_cat_ops.payload(db, mat_cat_ops.get(db, tv_id))
+
+
+@router.delete("/{tv_id}", status_code=204)
+def delete_template_video(
+    tv_id: int,
+    me: Session = Depends(current_member),
+    db: DbSession = Depends(get_db),
+    storage: DirectoryStorage = Depends(get_storage),
+) -> None:
+    mat_cat_ops.delete(db, storage, tv_id)
+
+
+@router.post("/{tv_id}/generate-script", status_code=202)
+def generate_script(tv_id: int, me: Session = Depends(current_member), db: DbSession = Depends(get_db)) -> dict:
+    return accepted(mat_cat_ops.queue(db, me, tv_id, "script"))
+
+
+@router.put("/{tv_id}/script")
+def save_script(
+    tv_id: int, body: ScriptBody, me: Session = Depends(current_member), db: DbSession = Depends(get_db)
+) -> dict:
+    tv = mat_cat_ops.get(db, tv_id, lock=True)
+    mat_cat_ops.save_script(db, tv, body.script_json)
+    db.commit()
+    return mat_cat_ops.payload(db, tv)
+
+
+@router.post("/{tv_id}/check")
+def check_script(
+    tv_id: int, body: ScriptBody, me: Session = Depends(current_member), db: DbSession = Depends(get_db)
+) -> dict:
+    """The page's "Kiểm tra": the checks of a script that is not saved yet."""
+    tv = mat_cat_ops.get(db, tv_id)
+    return mat_cat.validate(body.script_json, mat_cat.banned_of(db, tv))
+
+
+@router.post("/{tv_id}/stills", status_code=202)
+def make_stills(
+    tv_id: int, body: StillsBody | None = None, me: Session = Depends(current_member), db: DbSession = Depends(get_db)
+) -> dict:
+    return accepted(mat_cat_ops.queue(db, me, tv_id, "stills", body.times if body else None))
+
+
+@router.post("/{tv_id}/render", status_code=202)
+def render_draft(tv_id: int, me: Session = Depends(current_member), db: DbSession = Depends(get_db)) -> dict:
+    return accepted(mat_cat_ops.queue(db, me, tv_id, "draft"))
+
+
+@router.get("/{tv_id}/voice-script.txt")
+def voice_script(
+    tv_id: int, me: Session = Depends(current_member), db: DbSession = Depends(get_db)
+) -> PlainTextResponse:
+    text = mat_cat_ops.voice_text(mat_cat_ops.get(db, tv_id))
+    return PlainTextResponse(text, headers={"Content-Disposition": f'attachment; filename="loi-doc-{tv_id}.txt"'})
+
+
+@router.post("/{tv_id}/voice", status_code=202)
+def upload_voice(
+    tv_id: int,
+    file: UploadFile = File(...),
+    me: Session = Depends(current_member),
+    db: DbSession = Depends(get_db),
+    storage: DirectoryStorage = Depends(get_storage),
+) -> dict:
+    extension = Path(file.filename or "").suffix.lower().lstrip(".")
+    data = read_limited(file, mat_cat.MAX_VOICE_BYTES, "File giọng quá 50 MB")
+    return accepted(mat_cat_ops.attach_voice(db, storage, me, tv_id, data, extension))
+
+
+@router.post("/{tv_id}/generate-voice", status_code=202)
+def generate_voice(tv_id: int, me: Session = Depends(current_member), db: DbSession = Depends(get_db)) -> dict:
+    """Reads every sentence with the group's voice (real TTS calls, one per sentence) and matches the times."""
+    return accepted(mat_cat_ops.queue(db, me, tv_id, "voice"))
+
+
+@router.put("/{tv_id}/timing")
+def save_timing(
+    tv_id: int, body: TimingBody, me: Session = Depends(current_member), db: DbSession = Depends(get_db)
+) -> dict:
+    return mat_cat_ops.payload(db, mat_cat_ops.save_timing(db, tv_id, body.timing))
+
+
+@router.post("/{tv_id}/render-final", status_code=202)
+def render_final(tv_id: int, me: Session = Depends(current_member), db: DbSession = Depends(get_db)) -> dict:
+    return accepted(mat_cat_ops.queue(db, me, tv_id, "final"))
+
+
+@router.post("/{tv_id}/publish")
+def publish(
+    tv_id: int,
+    body: PublishBody,
+    me: Session = Depends(current_member),
+    db: DbSession = Depends(get_db),
+    storage: DirectoryStorage = Depends(get_storage),
+) -> dict:
+    video, again = mat_cat_ops.publish(
+        db, storage, me, tv_id, body.title, body.caption, body.hashtags, body.pinned_comment_text
+    )
+    return {
+        "video_id": video.id,
+        "already_sent": again,
+        "template_video": mat_cat_ops.payload(db, mat_cat_ops.get(db, tv_id)),
+    }
+
+
+def _file(storage: DirectoryStorage, key: str | None, media_type: str) -> FileResponse:
+    if not key or not storage.exists(key):
+        raise ApiError(404, "file_not_found", "Chưa có file này")
+    return FileResponse(storage.path(key), media_type=media_type, headers={"Cache-Control": "private, max-age=300"})
+
+
+@router.get("/{tv_id}/stills/{n}")
+def still(
+    tv_id: int,
+    n: int,
+    me: Session = Depends(current_member),
+    db: DbSession = Depends(get_db),
+    storage: DirectoryStorage = Depends(get_storage),
+) -> FileResponse:
+    stills = mat_cat_ops.get(db, tv_id).stills or []
+    return _file(storage, stills[n]["key"] if 0 <= n < len(stills) else None, "image/jpeg")
+
+
+@router.get("/{tv_id}/draft.mp4")
+def draft_video(
+    tv_id: int,
+    me: Session = Depends(current_member),
+    db: DbSession = Depends(get_db),
+    storage: DirectoryStorage = Depends(get_storage),
+) -> FileResponse:
+    return _file(storage, mat_cat_ops.get(db, tv_id).draft_key, "video/mp4")
+
+
+@router.get("/{tv_id}/final.mp4")
+def final_video(
+    tv_id: int,
+    me: Session = Depends(current_member),
+    db: DbSession = Depends(get_db),
+    storage: DirectoryStorage = Depends(get_storage),
+) -> FileResponse:
+    return _file(storage, mat_cat_ops.get(db, tv_id).final_key, "video/mp4")
+
+
+@router.get("/{tv_id}/voice")
+def voice_file(
+    tv_id: int,
+    me: Session = Depends(current_member),
+    db: DbSession = Depends(get_db),
+    storage: DirectoryStorage = Depends(get_storage),
+) -> FileResponse:
+    key = mat_cat_ops.get(db, tv_id).voice_key
+    return _file(storage, key, mat_cat.VOICE_TYPES.get((key or "").rsplit(".", 1)[-1], "application/octet-stream"))

@@ -1702,6 +1702,56 @@ class Cutout(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
+class TemplateVideoJob(Base):
+    """A "Video mẫu" video made by code from a script (mat_cat.py): `script_json` is the contract between the AI, the page
+    and the render engine in tools/video-mat-cat-2d. `status` runs draft → stills_running/stills_ready → rendering/rendered →
+    final_rendering/final_ready → published, or failed with `error`; every render is a row of TemplateVideoRender."""
+
+    __tablename__ = "template_video_jobs"
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    template_key: Mapped[str] = mapped_column(String(40))  # "mat-cat-2d"
+    topic_id: Mapped[int] = mapped_column(ForeignKey("knowledge_topics.id", ondelete="CASCADE"), index=True)
+    plan_item_id: Mapped[int | None] = mapped_column(ForeignKey("topic_plan_items.id", ondelete="SET NULL"))
+    idea: Mapped[str] = mapped_column(Text, default="", server_default="")
+    title: Mapped[str] = mapped_column(String(300), default="", server_default="")
+    script_json: Mapped[dict | None] = mapped_column(JSONB)
+    script_version: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    voice_key: Mapped[str | None] = mapped_column(String(200))
+    timing_json: Mapped[list | None] = mapped_column(JSONB)  # [[t0, t1], ...] seconds, one pair per sentence
+    timeline_json: Mapped[dict | None] = mapped_column(JSONB)  # what the engine reported: duration, sentence times
+    stills: Mapped[list | None] = mapped_column(JSONB)  # [{t, key}]
+    draft_key: Mapped[str | None] = mapped_column(String(200))
+    final_key: Mapped[str | None] = mapped_column(String(200))
+    status: Mapped[str] = mapped_column(String(20), default="draft", server_default="draft")
+    error: Mapped[str | None] = mapped_column(Text)
+    video_id: Mapped[int | None] = mapped_column(ForeignKey("videos.id", ondelete="SET NULL"))
+    published_version: Mapped[int | None] = mapped_column(Integer)  # the script_version the video was sent with
+    created_by_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
+    )
+
+    created_by: Mapped[User] = relationship()
+
+
+class TemplateVideoRender(Base):
+    """One render of a template video (stills, draft, final or the voice timing) and its log, to find what went wrong."""
+
+    __tablename__ = "template_video_renders"
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    job_id: Mapped[int] = mapped_column(ForeignKey("template_video_jobs.id", ondelete="CASCADE"), index=True)
+    kind: Mapped[str] = mapped_column(String(12))
+    script_version: Mapped[int] = mapped_column(Integer)
+    started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    duration_s: Mapped[float | None] = mapped_column(Float)
+    ok: Mapped[bool | None] = mapped_column(Boolean)
+    log: Mapped[str] = mapped_column(Text, default="", server_default="")
+
+
 class MusicTrack(Base):
     """A track in the team library. Choosing it for a video copies the file into the video's folder, so editing
     or deleting the track never changes a video."""

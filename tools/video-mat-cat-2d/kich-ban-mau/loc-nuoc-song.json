@@ -1,0 +1,1484 @@
+{
+ "meta": {
+  "title": "Lọc nước sông thành nước uống",
+  "watermark": "Tèo Tự Chế",
+  "endCard": "Nhà bạn lọc nước bằng cách nào?",
+  "endCta": "Bình luận nhé!",
+  "syllablesPerSec": 5.0,
+  "gap": 0.22,
+  "lead": 0.3,
+  "tail": 3.2,
+  "subY": 0.775
+ },
+ "world": {
+  "camera": {
+   "x": 260,
+   "y": -260,
+   "zoom": 1.0
+  },
+  "objects": [
+   {
+    "type": "cloud",
+    "x": 120,
+    "y": -760,
+    "parallax": 0.15,
+    "size": 1.3,
+    "z": -20
+   },
+   {
+    "type": "cloud",
+    "x": 760,
+    "y": -820,
+    "parallax": 0.15,
+    "size": 1.0,
+    "z": -20
+   },
+   {
+    "type": "cloud",
+    "x": 1300,
+    "y": -700,
+    "parallax": 0.15,
+    "size": 1.2,
+    "z": -20
+   },
+   {
+    "type": "hills",
+    "x": 600,
+    "y": 420,
+    "h": 700,
+    "w": 9000,
+    "parallax": 0.4,
+    "color": "#9fcf8f",
+    "z": -15
+   },
+   {
+    "type": "hills",
+    "x": 900,
+    "y": 300,
+    "h": 520,
+    "w": 9000,
+    "parallax": 0.6,
+    "color": "#7fbf6f",
+    "seed": 2,
+    "z": -14
+   },
+   {
+    "type": "house",
+    "x": -760,
+    "y": 0,
+    "z": -6
+   },
+   {
+    "type": "house",
+    "x": 3560,
+    "y": 0,
+    "z": -6
+   },
+   {
+    "type": "tree",
+    "x": -380,
+    "y": 0,
+    "h": 420,
+    "z": -5
+   },
+   {
+    "type": "tree",
+    "x": 640,
+    "y": 0,
+    "h": 360,
+    "z": -7
+   },
+   {
+    "type": "tree",
+    "x": 1760,
+    "y": 0,
+    "h": 440,
+    "z": -7
+   },
+   {
+    "type": "tree",
+    "x": 2250,
+    "y": 0,
+    "h": 380,
+    "z": -7
+   },
+   {
+    "type": "tree",
+    "x": 3300,
+    "y": 0,
+    "h": 400,
+    "z": -7
+   },
+   {
+    "type": "bush",
+    "x": 1150,
+    "y": -20,
+    "w": 180,
+    "z": -6
+   },
+   {
+    "type": "bush",
+    "x": 2720,
+    "y": -20,
+    "w": 150,
+    "z": -6
+   },
+   {
+    "type": "ground",
+    "x": 1500,
+    "y": 0,
+    "w": 9000,
+    "z": -4
+   },
+   {
+    "type": "river",
+    "x": 0,
+    "y": 0,
+    "w": 640,
+    "depth": 240,
+    "z": -3,
+    "color": "#5f8fa0"
+   },
+   {
+    "id": "teo",
+    "type": "character",
+    "x": 470,
+    "y": 0,
+    "face": -1,
+    "pose": "stand",
+    "z": 30
+   }
+  ]
+ },
+ "sentences": [
+  {
+   "text": "Múc 1 xô nước sông, thế là bạn có nước uống.",
+   "add": [
+    {
+     "id": "xo",
+     "type": "bucket",
+     "x": 370,
+     "y": 0,
+     "level": 0.8,
+     "waterColor": "#8a6a3c",
+     "murk": 0.9,
+     "anim": "drop",
+     "at": "@xô",
+     "z": 25
+    }
+   ],
+   "tween": [
+    {
+     "id": "teo",
+     "at": "@nước uống",
+     "dur": 0.01,
+     "set": {
+      "pose": "cheer"
+     }
+    }
+   ]
+  },
+  {
+   "text": "Nhưng nước *đục ngầu* vì đầy bùn đất lơ lửng,",
+   "cam": {
+    "x": 380,
+    "y": -170,
+    "zoom": 2.3,
+    "dur": 0.7
+   },
+   "add": [
+    {
+     "id": "lb_bun",
+     "type": "label",
+     "text": "Bùn đất lơ lửng!",
+     "x": 370,
+     "y": -250,
+     "size": 40,
+     "color": "#ffc21a",
+     "anim": "pop",
+     "at": "@bùn đất",
+     "z": 50
+    },
+    {
+     "id": "ar_bun",
+     "type": "arrow",
+     "x": 370,
+     "y": -235,
+     "dx": 0,
+     "dy": 80,
+     "width": 9,
+     "anim": "draw",
+     "at": "@bùn đất+0.1",
+     "z": 50
+    }
+   ],
+   "tween": [
+    {
+     "id": "teo",
+     "at": 0,
+     "dur": 0.01,
+     "set": {
+      "pose": "think",
+      "mouth": "open"
+     }
+    }
+   ]
+  },
+  {
+   "text": "nên bạn đổ vào thùng, khuấy 1 chút ^phèn chua^ cho bùn kết lại và lắng xuống đáy.",
+   "cam": {
+    "x": 860,
+    "y": -560,
+    "zoom": 1.3,
+    "dur": 1.0
+   },
+   "remove": [
+    "lb_bun",
+    "ar_bun"
+   ],
+   "add": [
+    {
+     "id": "chan1",
+     "type": "stand",
+     "x": 900,
+     "y": 0,
+     "w": 300,
+     "h": 560,
+     "anim": "grow",
+     "at": 0.1,
+     "z": 5
+    },
+    {
+     "id": "nuoc1",
+     "type": "water",
+     "x": 900,
+     "y": -578,
+     "w": 224,
+     "h": 330,
+     "color": "#8a6a3c",
+     "murk": 1.0,
+     "anim": "wipe",
+     "dur": 0.9,
+     "at": "@thùng+0.35",
+     "z": 9
+    },
+    {
+     "id": "thung1",
+     "type": "tank",
+     "x": 900,
+     "y": -560,
+     "w": 260,
+     "h": 360,
+     "color": "#3d7cc9",
+     "anim": "drop",
+     "at": "@thùng",
+     "z": 10
+    },
+    {
+     "id": "phen",
+     "type": "alum",
+     "x": 900,
+     "y": -960,
+     "w": 80,
+     "anim": "pop",
+     "at": "@phèn chua",
+     "z": 12,
+     "sfx": "ding"
+    },
+    {
+     "id": "lb_phen",
+     "type": "label",
+     "text": "Phèn chua",
+     "x": 900,
+     "y": -1060,
+     "size": 40,
+     "color": "#ffc21a",
+     "anim": "pop",
+     "at": "@phèn chua+0.1",
+     "z": 50,
+     "sfx": false
+    },
+    {
+     "id": "lang",
+     "type": "particles",
+     "mode": "sink",
+     "x": 900,
+     "y": -585,
+     "w": 200,
+     "h": 300,
+     "count": 45,
+     "size": 5,
+     "speed": 0.45,
+     "color": "#5a3a1c",
+     "anim": "fade",
+     "at": "@kết lại",
+     "z": 11,
+     "sfx": false
+    },
+    {
+     "id": "bun1",
+     "type": "layer",
+     "kind": "mud",
+     "x": 900,
+     "y": -578,
+     "w": 224,
+     "h": 46,
+     "anim": "wipe",
+     "dur": 1.2,
+     "at": "@đáy-0.3",
+     "z": 11,
+     "sfx": false
+    }
+   ],
+   "tween": [
+    {
+     "id": "teo",
+     "at": 0,
+     "dur": 1.3,
+     "set": {
+      "x": 690,
+      "face": 1,
+      "pose": "stand",
+      "mouth": "closed"
+     }
+    },
+    {
+     "id": "teo",
+     "at": "@khuấy",
+     "dur": 0.01,
+     "set": {
+      "pose": "point"
+     }
+    },
+    {
+     "id": "phen",
+     "at": "@kết lại",
+     "dur": 0.6,
+     "set": {
+      "y": -700,
+      "alpha": 0
+     }
+    },
+    {
+     "id": "nuoc1",
+     "at": "@lắng",
+     "dur": 2.2,
+     "set": {
+      "color": "#a9c7c4",
+      "murk": 0.12
+     }
+    }
+   ]
+  },
+  {
+   "text": "Nhưng nước trong vẫn còn ^cặn nhỏ^ mắt thường không thấy,",
+   "cam": {
+    "x": 900,
+    "y": -740,
+    "zoom": 2.1,
+    "dur": 0.8
+   },
+   "remove": [
+    "lb_phen",
+    "phen",
+    "lang"
+   ],
+   "add": [
+    {
+     "id": "can",
+     "type": "particles",
+     "mode": "float",
+     "x": 900,
+     "y": -640,
+     "w": 200,
+     "h": 250,
+     "count": 70,
+     "size": 2.2,
+     "color": "#6b4a2a",
+     "anim": "fade",
+     "at": "@cặn nhỏ",
+     "z": 12,
+     "sfx": false
+    },
+    {
+     "id": "lb_can",
+     "type": "label",
+     "text": "Cặn li ti",
+     "x": 900,
+     "y": -950,
+     "size": 40,
+     "color": "#ffc21a",
+     "anim": "pop",
+     "at": "@cặn nhỏ+0.1",
+     "z": 50
+    }
+   ]
+  },
+  {
+   "text": "nên bạn làm thùng lọc: dưới cùng là ^sỏi to^, rồi ^sỏi nhỏ^, trên cùng là ^cát mịn^.",
+   "cam": {
+    "x": 1470,
+    "y": -470,
+    "zoom": 1.45,
+    "dur": 1.0
+   },
+   "remove": [
+    "lb_can"
+   ],
+   "add": [
+    {
+     "id": "chan2",
+     "type": "stand",
+     "x": 1450,
+     "y": 0,
+     "w": 340,
+     "h": 200,
+     "anim": "grow",
+     "at": 0.2,
+     "z": 5
+    },
+    {
+     "id": "thung2",
+     "type": "tank",
+     "x": 1450,
+     "y": -200,
+     "w": 300,
+     "h": 520,
+     "color": "#2f9e6e",
+     "anim": "drop",
+     "at": "@thùng lọc",
+     "z": 10
+    },
+    {
+     "id": "soito",
+     "type": "layer",
+     "kind": "bigGravel",
+     "x": 1450,
+     "y": -218,
+     "w": 264,
+     "h": 90,
+     "label": "Sỏi to",
+     "anim": "drop",
+     "dropH": 450,
+     "at": "@sỏi to",
+     "z": 11
+    },
+    {
+     "id": "soinho",
+     "type": "layer",
+     "kind": "gravel",
+     "x": 1450,
+     "y": -308,
+     "w": 264,
+     "h": 90,
+     "label": "Sỏi nhỏ",
+     "anim": "drop",
+     "dropH": 380,
+     "at": "@sỏi nhỏ",
+     "z": 11
+    },
+    {
+     "id": "cat",
+     "type": "layer",
+     "kind": "sand",
+     "x": 1450,
+     "y": -398,
+     "w": 264,
+     "h": 150,
+     "label": "Cát mịn",
+     "anim": "drop",
+     "dropH": 300,
+     "at": "@cát mịn",
+     "z": 11
+    }
+   ],
+   "tween": [
+    {
+     "id": "teo",
+     "at": 0,
+     "dur": 1.2,
+     "set": {
+      "x": 1080,
+      "pose": "stand"
+     }
+    },
+    {
+     "id": "teo",
+     "at": "@sỏi to",
+     "dur": 0.01,
+     "set": {
+      "pose": "point"
+     }
+    }
+   ]
+  },
+  {
+   "text": "Nước thấm từ trên xuống, cát giữ lại cặn, sỏi đỡ cho cát không trôi.",
+   "cam": {
+    "x": 1270,
+    "y": -440,
+    "zoom": 0.98,
+    "dur": 1.1
+   },
+   "add": [
+    {
+     "id": "ong1",
+     "type": "pipe",
+     "x": 1030,
+     "y": -800,
+     "points": [
+      [
+       0,
+       0
+      ],
+      [
+       365,
+       0
+      ],
+      [
+       365,
+       60
+      ]
+     ],
+     "thick": 22,
+     "flow": true,
+     "anim": "draw",
+     "dur": 0.8,
+     "at": 0,
+     "z": 8
+    },
+    {
+     "id": "giot",
+     "type": "drips",
+     "x": 1450,
+     "y": -548,
+     "w": 200,
+     "h": 190,
+     "count": 16,
+     "speed": 0.9,
+     "anim": "fade",
+     "at": "@thấm",
+     "z": 12,
+     "sfx": false
+    },
+    {
+     "id": "nuoc2",
+     "type": "water",
+     "x": 1450,
+     "y": -548,
+     "w": 264,
+     "h": 150,
+     "level": 0,
+     "color": "#7fb3c9",
+     "opacity": 0.6,
+     "anim": "none",
+     "at": "@thấm",
+     "z": 12
+    },
+    {
+     "id": "ket",
+     "type": "particles",
+     "mode": "float",
+     "x": 1450,
+     "y": -548,
+     "w": 250,
+     "h": 14,
+     "count": 45,
+     "size": 3.5,
+     "color": "#5a3a1c",
+     "anim": "fade",
+     "at": "@cát giữ",
+     "z": 13,
+     "sfx": false
+    },
+    {
+     "id": "voi2",
+     "type": "tap",
+     "x": 1300,
+     "y": -240,
+     "flow": 0,
+     "flowLen": 96,
+     "flowColor": "#8fd0f5",
+     "anim": "pop",
+     "at": "@cát giữ",
+     "z": 14,
+     "flip": -1
+    },
+    {
+     "id": "xo2",
+     "type": "bucket",
+     "x": 1247,
+     "y": 0,
+     "w": 120,
+     "h": 120,
+     "level": 0,
+     "waterColor": "#8fd0f5",
+     "color": "#e24b3b",
+     "handle": false,
+     "anim": "drop",
+     "at": "@cát giữ+0.2",
+     "z": 13
+    },
+    {
+     "id": "ar_soi",
+     "type": "arrow",
+     "x": 1450,
+     "y": -340,
+     "dx": 0,
+     "dy": 70,
+     "color": "#ffc21a",
+     "width": 10,
+     "anim": "draw",
+     "at": "@sỏi đỡ",
+     "z": 50
+    }
+   ],
+   "tween": [
+    {
+     "id": "nuoc2",
+     "at": "@thấm",
+     "dur": 1.5,
+     "set": {
+      "level": 0.45
+     }
+    },
+    {
+     "id": "voi2",
+     "at": "@cát giữ+0.5",
+     "dur": 0.4,
+     "set": {
+      "flow": 1
+     }
+    },
+    {
+     "id": "xo2",
+     "at": "@cát giữ+0.8",
+     "dur": 3.0,
+     "set": {
+      "level": 0.7
+     }
+    },
+    {
+     "id": "teo",
+     "at": 0,
+     "dur": 0.01,
+     "set": {
+      "pose": "stand"
+     }
+    }
+   ]
+  },
+  {
+   "text": "Nhưng nước vẫn còn *mùi hôi*, nên chèn thêm 1 lớp ^than hoạt tính^ để hút mùi và màu.",
+   "cam": {
+    "x": 1540,
+    "y": -470,
+    "zoom": 1.65,
+    "dur": 0.9
+   },
+   "remove": [
+    "ar_soi"
+   ],
+   "add": [
+    {
+     "id": "hoi",
+     "type": "smoke",
+     "x": 1247,
+     "y": -120,
+     "h": 230,
+     "color": "#a6c94a",
+     "anim": "fade",
+     "at": "@mùi hôi",
+     "z": 40,
+     "sfx": "whoosh"
+    },
+    {
+     "id": "lb_hoi",
+     "type": "label",
+     "text": "Mùi hôi!",
+     "x": 1230,
+     "y": -400,
+     "size": 44,
+     "color": "#5be35b",
+     "anim": "pop",
+     "at": "@mùi hôi+0.1",
+     "z": 50,
+     "sfx": false
+    },
+    {
+     "id": "than",
+     "type": "layer",
+     "kind": "charcoal",
+     "x": 1450,
+     "y": -398,
+     "w": 264,
+     "h": 70,
+     "label": "Than hoạt tính",
+     "labelColor": "#ffc21a",
+     "anim": "growX",
+     "dur": 0.5,
+     "at": "@than hoạt tính",
+     "z": 11
+    }
+   ],
+   "remove_note": "đẩy lớp cát lên để chèn than",
+   "tween": [
+    {
+     "id": "cat",
+     "at": "@chèn",
+     "dur": 0.6,
+     "set": {
+      "y": -468
+     }
+    },
+    {
+     "id": "nuoc2",
+     "at": "@chèn",
+     "dur": 0.6,
+     "set": {
+      "y": -618,
+      "h": 90
+     }
+    },
+    {
+     "id": "ket",
+     "at": "@chèn",
+     "dur": 0.6,
+     "set": {
+      "y": -618
+     }
+    },
+    {
+     "id": "giot",
+     "at": "@chèn",
+     "dur": 0.6,
+     "set": {
+      "y": -618,
+      "h": 120
+     }
+    },
+    {
+     "id": "hoi",
+     "at": "@hút mùi",
+     "dur": 0.6,
+     "set": {
+      "alpha": 0
+     }
+    },
+    {
+     "id": "lb_hoi",
+     "at": "@hút mùi",
+     "dur": 0.4,
+     "set": {
+      "alpha": 0
+     }
+    },
+    {
+     "id": "xo2",
+     "at": "@hút mùi",
+     "dur": 1.0,
+     "set": {
+      "waterColor": "#9fdcff"
+     }
+    }
+   ]
+  },
+  {
+   "text": "Nhưng *vi khuẩn* chỉ to cỡ 1 phần nghìn milimet, lọt qua kẽ cát dễ dàng.",
+   "cam": {
+    "x": 1450,
+    "y": -520,
+    "zoom": 1.55,
+    "dur": 0.7
+   },
+   "remove": [
+    "hoi",
+    "lb_hoi"
+   ],
+   "add": [
+    {
+     "id": "lup",
+     "type": "lens",
+     "x": 1430,
+     "y": -280,
+     "r": 220,
+     "count": 5,
+     "anim": "pop",
+     "at": "@vi khuẩn",
+     "z": 60
+    },
+    {
+     "id": "lb_vk",
+     "type": "label",
+     "text": "0,001 mm",
+     "x": 1430,
+     "y": -760,
+     "size": 54,
+     "color": "#ff3b30",
+     "anim": "pop",
+     "at": "@phần nghìn",
+     "z": 61
+    }
+   ],
+   "tween": [
+    {
+     "id": "teo",
+     "at": "@vi khuẩn",
+     "dur": 0.01,
+     "set": {
+      "pose": "think",
+      "mouth": "open"
+     }
+    }
+   ]
+  },
+  {
+   "text": "Vậy bạn ^đun sôi^ nước, sôi sùng sục 1 phút là diệt gần hết vi khuẩn.",
+   "cam": {
+    "x": 2020,
+    "y": -330,
+    "zoom": 1.55,
+    "dur": 1.1
+   },
+   "remove": [
+    "lup",
+    "lb_vk"
+   ],
+   "add": [
+    {
+     "id": "da1",
+     "type": "box",
+     "x": 1912,
+     "y": 0,
+     "w": 54,
+     "h": 90,
+     "radius": 14,
+     "fill": "#8a8f94",
+     "anim": "pop",
+     "at": 0.3,
+     "z": 9,
+     "sfx": false
+    },
+    {
+     "id": "da2",
+     "type": "box",
+     "x": 2088,
+     "y": 0,
+     "w": 54,
+     "h": 90,
+     "radius": 14,
+     "fill": "#7d8287",
+     "anim": "pop",
+     "at": 0.35,
+     "z": 9,
+     "sfx": false
+    },
+    {
+     "id": "lua",
+     "type": "fire",
+     "x": 2000,
+     "y": -4,
+     "w": 120,
+     "h": 100,
+     "anim": "grow",
+     "at": "@đun sôi",
+     "z": 8
+    },
+    {
+     "id": "noi",
+     "type": "pot",
+     "x": 2000,
+     "y": -90,
+     "w": 230,
+     "h": 160,
+     "level": 0.75,
+     "boil": 0,
+     "anim": "drop",
+     "at": "@đun sôi-0.2",
+     "z": 10
+    },
+    {
+     "id": "vk_noi",
+     "type": "bacteria",
+     "x": 2000,
+     "y": -115,
+     "w": 170,
+     "h": 80,
+     "count": 6,
+     "size": 10,
+     "anim": "fade",
+     "at": "@nước",
+     "z": 11,
+     "sfx": false
+    },
+    {
+     "id": "dongho",
+     "type": "timer",
+     "text": "1 PHÚT",
+     "x": 2000,
+     "y": -520,
+     "size": 74,
+     "value": 0,
+     "anim": "pop",
+     "at": "@1 phút",
+     "z": 60
+    },
+    {
+     "id": "x_vk",
+     "type": "cross",
+     "x": 2000,
+     "y": -100,
+     "r": 55,
+     "anim": "pop",
+     "at": "@diệt",
+     "z": 62
+    }
+   ],
+   "tween": [
+    {
+     "id": "teo",
+     "at": 0,
+     "dur": 1.6,
+     "set": {
+      "x": 2190,
+      "face": -1,
+      "pose": "stand",
+      "mouth": "closed"
+     }
+    },
+    {
+     "id": "noi",
+     "at": "@sôi sùng sục",
+     "dur": 0.8,
+     "set": {
+      "boil": 1
+     }
+    },
+    {
+     "id": "dongho",
+     "at": "@1 phút",
+     "dur": 1.6,
+     "set": {
+      "value": 1
+     },
+     "ease": "linear"
+    },
+    {
+     "id": "vk_noi",
+     "at": "@diệt",
+     "dur": 0.6,
+     "set": {
+      "alpha": 0
+     }
+    }
+   ]
+  },
+  {
+   "text": "Hết củi thì đổ vào ^chai nhựa trong^, phơi nắng 6 tiếng, tia cực tím sẽ làm việc thay bếp.",
+   "cam": {
+    "x": 2470,
+    "y": -520,
+    "zoom": 1.2,
+    "dur": 1.0
+   },
+   "remove": [
+    {
+     "id": "lua",
+     "at": "@hết củi"
+    },
+    "dongho",
+    "x_vk",
+    "vk_noi"
+   ],
+   "add": [
+    {
+     "id": "chai",
+     "type": "roof",
+     "x": 2500,
+     "y": 0,
+     "w": 380,
+     "h": 280,
+     "anim": "grow",
+     "at": 0.4,
+     "z": 6
+    },
+    {
+     "id": "c1",
+     "type": "bottle",
+     "x": 2420,
+     "y": -282,
+     "w": 54,
+     "h": 140,
+     "rot": 0.14,
+     "anim": "drop",
+     "at": "@chai nhựa trong",
+     "z": 9
+    },
+    {
+     "id": "c2",
+     "type": "bottle",
+     "x": 2490,
+     "y": -273,
+     "w": 54,
+     "h": 140,
+     "rot": 0.14,
+     "anim": "drop",
+     "at": "@chai nhựa trong+0.15",
+     "z": 9
+    },
+    {
+     "id": "c3",
+     "type": "bottle",
+     "x": 2560,
+     "y": -263,
+     "w": 54,
+     "h": 140,
+     "rot": 0.14,
+     "anim": "drop",
+     "at": "@chai nhựa trong+0.3",
+     "z": 9
+    },
+    {
+     "id": "mattroi",
+     "type": "sun",
+     "x": 2280,
+     "y": -1020,
+     "r": 80,
+     "anim": "pop",
+     "at": "@phơi nắng",
+     "z": 4
+    },
+    {
+     "id": "gio6",
+     "type": "timer",
+     "text": "6 TIẾNG",
+     "x": 2690,
+     "y": -820,
+     "size": 68,
+     "anim": "pop",
+     "at": "@6 tiếng",
+     "z": 60
+    },
+    {
+     "id": "uv",
+     "type": "rays",
+     "x": 2300,
+     "y": -330,
+     "len": 600,
+     "slant": 0.32,
+     "count": 3,
+     "spacing": 80,
+     "color": "rgba(170,90,255,0.9)",
+     "anim": "fade",
+     "at": "@tia cực tím",
+     "z": 8,
+     "sfx": "whoosh"
+    },
+    {
+     "id": "lb_uv",
+     "type": "label",
+     "text": "Tia UV",
+     "x": 2240,
+     "y": -620,
+     "size": 44,
+     "color": "#d3a6ff",
+     "anim": "pop",
+     "at": "@tia cực tím+0.1",
+     "z": 60,
+     "sfx": false
+    }
+   ],
+   "tween": [
+    {
+     "id": "teo",
+     "at": 0,
+     "dur": 0.01,
+     "set": {
+      "pose": "shrug"
+     }
+    },
+    {
+     "id": "teo",
+     "at": "@chai",
+     "dur": 1.2,
+     "set": {
+      "x": 2700,
+      "face": -1,
+      "pose": "stand"
+     }
+    },
+    {
+     "id": "teo",
+     "at": "@tia cực tím",
+     "dur": 0.01,
+     "set": {
+      "pose": "point"
+     }
+    }
+   ]
+  },
+  {
+   "text": "Nhưng để nước trong xô hở, *muỗi* đẻ trứng và tay múc lại làm bẩn,",
+   "cam": {
+    "x": 2990,
+    "y": -230,
+    "zoom": 1.9,
+    "dur": 1.0
+   },
+   "remove": [
+    "gio6",
+    "lb_uv"
+   ],
+   "add": [
+    {
+     "id": "xo3",
+     "type": "bucket",
+     "x": 2950,
+     "y": 0,
+     "w": 150,
+     "h": 150,
+     "level": 0.75,
+     "waterColor": "#8fd0f5",
+     "color": "#e9a23b",
+     "handle": false,
+     "anim": "drop",
+     "at": "@xô hở",
+     "z": 10
+    },
+    {
+     "id": "muoi",
+     "type": "mosquito",
+     "x": 2950,
+     "y": -190,
+     "size": 1.5,
+     "range": 50,
+     "anim": "pop",
+     "at": "@muỗi",
+     "z": 20
+    },
+    {
+     "id": "trung",
+     "type": "particles",
+     "mode": "float",
+     "x": 2950,
+     "y": -110,
+     "w": 110,
+     "h": 6,
+     "count": 14,
+     "size": 3,
+     "color": "#222222",
+     "anim": "fade",
+     "at": "@đẻ trứng",
+     "z": 12,
+     "sfx": false
+    },
+    {
+     "id": "vk_xo",
+     "type": "bacteria",
+     "x": 2950,
+     "y": -25,
+     "w": 100,
+     "h": 50,
+     "count": 4,
+     "size": 8,
+     "anim": "fade",
+     "at": "@tay múc",
+     "z": 12,
+     "sfx": false
+    },
+    {
+     "id": "lb_tay",
+     "type": "label",
+     "text": "Tay bẩn!",
+     "x": 2950,
+     "y": -330,
+     "size": 40,
+     "color": "#ff3b30",
+     "anim": "pop",
+     "at": "@tay múc",
+     "z": 60
+    }
+   ],
+   "tween": [
+    {
+     "id": "teo",
+     "at": 0,
+     "dur": 1.2,
+     "set": {
+      "x": 3130,
+      "face": -1,
+      "pose": "stand"
+     }
+    },
+    {
+     "id": "teo",
+     "at": "@muỗi",
+     "dur": 0.01,
+     "set": {
+      "pose": "think",
+      "mouth": "open"
+     }
+    }
+   ]
+  },
+  {
+   "text": "nên bạn trữ trong ^chum có nắp và vòi^, rót ra chứ không nhúng cốc.",
+   "cam": {
+    "x": 3040,
+    "y": -290,
+    "zoom": 1.55,
+    "dur": 0.8
+   },
+   "remove": [
+    "xo3",
+    "muoi",
+    "trung",
+    "vk_xo",
+    "lb_tay"
+   ],
+   "add": [
+    {
+     "id": "chum",
+     "type": "jar",
+     "x": 2900,
+     "y": 0,
+     "w": 240,
+     "h": 300,
+     "lid": false,
+     "level": 0.72,
+     "anim": "pop",
+     "at": "@chum",
+     "z": 10
+    },
+    {
+     "id": "voi3",
+     "type": "tap",
+     "x": 3002,
+     "y": -150,
+     "flow": 0,
+     "flowLen": 50,
+     "flowColor": "#9fdcff",
+     "anim": "pop",
+     "at": "@vòi",
+     "z": 11
+    },
+    {
+     "id": "coc",
+     "type": "cup",
+     "x": 3055,
+     "y": 0,
+     "w": 66,
+     "h": 82,
+     "level": 0.05,
+     "anim": "pop",
+     "at": "@rót",
+     "z": 12
+    },
+    {
+     "id": "x_coc",
+     "type": "cross",
+     "x": 3210,
+     "y": -330,
+     "r": 38,
+     "anim": "pop",
+     "at": "@không nhúng",
+     "z": 60
+    },
+    {
+     "id": "lb_coc",
+     "type": "label",
+     "text": "Nhúng cốc",
+     "x": 3210,
+     "y": -420,
+     "size": 34,
+     "color": "#ffffff",
+     "anim": "pop",
+     "at": "@không nhúng",
+     "z": 60,
+     "sfx": false
+    }
+   ],
+   "tween": [
+    {
+     "id": "teo",
+     "at": 0,
+     "dur": 0.9,
+     "set": {
+      "x": 3280,
+      "pose": "stand",
+      "mouth": "closed"
+     }
+    },
+    {
+     "id": "chum",
+     "at": "@nắp",
+     "dur": 0.01,
+     "set": {
+      "lid": true
+     }
+    },
+    {
+     "id": "voi3",
+     "at": "@rót+0.2",
+     "dur": 0.3,
+     "set": {
+      "flow": 1
+     }
+    },
+    {
+     "id": "coc",
+     "at": "@rót+0.4",
+     "dur": 1.6,
+     "set": {
+      "level": 0.75
+     }
+    },
+    {
+     "id": "voi3",
+     "at": "@rót+2.0",
+     "dur": 0.3,
+     "set": {
+      "flow": 0
+     }
+    }
+   ]
+  },
+  {
+   "text": "Lưu ý: lọc và đun không khử được *thuốc trừ sâu* hay kim loại nặng, sông gần nhà máy thì bỏ qua.",
+   "cam": {
+    "x": 1750,
+    "y": -520,
+    "zoom": 0.62,
+    "dur": 1.2
+   },
+   "remove": [
+    "x_coc",
+    "lb_coc"
+   ],
+   "add": [
+    {
+     "id": "canhbao",
+     "type": "label",
+     "text": "⚠ Không khử được hóa chất",
+     "x": 1750,
+     "y": -1250,
+     "size": 96,
+     "box": "#ffd23f",
+     "color": "#1a1a1a",
+     "anim": "pop",
+     "at": "@thuốc trừ sâu",
+     "z": 70
+    }
+   ],
+   "fx": [
+    {
+     "type": "shake",
+     "at": "@thuốc trừ sâu",
+     "amp": 10,
+     "dur": 0.4
+    }
+   ],
+   "tween": [
+    {
+     "id": "teo",
+     "at": 0,
+     "dur": 0.01,
+     "set": {
+      "pose": "shrug"
+     }
+    }
+   ]
+  },
+  {
+   "text": "Thêm 1 lát ^chanh^ cho sang, còn ^đá^ thì thôi vì đá ngoài quán chưa chắc đã sạch.",
+   "cam": {
+    "x": 3080,
+    "y": -170,
+    "zoom": 2.4,
+    "dur": 1.1
+   },
+   "remove": [
+    "canhbao"
+   ],
+   "add": [
+    {
+     "id": "lb_da",
+     "type": "label",
+     "text": "Đá? Thôi!",
+     "x": 3055,
+     "y": -250,
+     "size": 34,
+     "color": "#ffc21a",
+     "anim": "pop",
+     "at": "@đá",
+     "z": 60
+    }
+   ],
+   "tween": [
+    {
+     "id": "coc",
+     "at": "@chanh",
+     "dur": 0.01,
+     "set": {
+      "lemon": true
+     }
+    },
+    {
+     "id": "teo",
+     "at": "@chanh",
+     "dur": 0.01,
+     "set": {
+      "pose": "point"
+     }
+    }
+   ]
+  },
+  {
+   "text": "Chúc mừng, bạn đã có ^nước sạch^ tự chế.",
+   "cam": {
+    "x": 2050,
+    "y": -500,
+    "zoom": 0.72,
+    "dur": 1.3
+   },
+   "remove": [
+    "lb_da"
+   ],
+   "add": [
+    {
+     "id": "ok1",
+     "type": "check",
+     "x": 1450,
+     "y": -760,
+     "r": 80,
+     "anim": "pop",
+     "at": "@nước sạch",
+     "z": 70,
+     "sfx": "ding"
+    },
+    {
+     "id": "ok2",
+     "type": "check",
+     "x": 2900,
+     "y": -360,
+     "r": 80,
+     "anim": "pop",
+     "at": "@nước sạch+0.25",
+     "z": 70,
+     "sfx": "ding"
+    }
+   ],
+   "tween": [
+    {
+     "id": "teo",
+     "at": 0,
+     "dur": 0.01,
+     "set": {
+      "pose": "cheer",
+      "mouth": "open"
+     }
+    }
+   ]
+  }
+ ]
+}

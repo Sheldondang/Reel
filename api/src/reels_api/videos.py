@@ -214,6 +214,7 @@ JOB_KINDS = {
     "tiktok_publish": "Đăng TikTok",
     "youtube_publish": "Tải lên YouTube",
     "ig_publish": "Đăng Instagram",
+    "matcat": "Video mẫu Mặt cắt 2D",
 }
 # What a post can still be cancelled or deleted from; `cancelled` and `deleted` are final.
 LIVE_POST_STATUSES = ("scheduled", "published")

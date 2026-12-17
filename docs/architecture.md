@@ -1634,6 +1634,16 @@ was opened with. Set on Kho kiến thức › Cài đặt nhóm › Đăng YouTu
 `series` row per series for what members change. A video made from one (`create_video_from_series`) carries `series_code`,
 `series_data` (checked by the series' model) and `episode_no`; `series.checks` gives its warnings.
 
+### "Video mẫu" › Mặt cắt 2D
+
+A video drawn only by code from a JSON script (`mat_cat.py`, `mat_cat_ops.py`, `routes_template_videos.py`, the page
+`web/src/app/(app)/template-videos`; [decision](decisions/2026-12-17-template-video-mat-cat-2d.md)). Tables
+`template_video_jobs` (script, version, voice, timing, stills, draft, final, status, the sent video) and
+`template_video_renders` (a log per run). Every step (script by AI, stills, draft, voice timing, final) is a `matcat` job on
+the normal queue that runs `tools/video-mat-cat-2d/render.mjs` (Node + `playwright-core` + Chrome + FFmpeg) as it is; the
+api only writes the script file, reads what it prints (`khung i/N` progress, the per-sentence times) and stores the files
+under `template-videos/<id>/`. The send to Chờ duyệt is `upload_mp4.create` with the key `matcat-<id>-v<script_version>`.
+
 ### ChatGPT and Claude MCP connection
 
 The optional private MCP endpoint uses member-authorized OAuth delegation, stateless Streamable

@@ -1,0 +1,27 @@
+<!-- screen: template-videos -->
+# Hướng dẫn: Video mẫu › Mặt cắt 2D – Tèo Tự Chế
+
+**Video mẫu** dựng video hoàn toàn bằng code theo một mẫu có sẵn, không cần ảnh hay clip nguồn. Mẫu **Mặt cắt 2D – Tèo Tự Chế** làm video 1080×1920 dài 50–70 giây: minh họa 2D nhìn ngang mặt cắt (thấy bên trong đất, bể, hầm), lời đọc theo vòng "Nhưng… / nên…", mỗi câu có vật mọc ra đúng lúc đọc tới từ khóa, nhân vật Tèo làm từng việc. Âm thanh gồm lời đọc và hiệu ứng tự sinh theo hành động trên hình, không có nhạc nền.
+
+## Tạo mới
+Bấm **Tạo mới**, nhập ý tưởng (ví dụ "Bếp Hoàng Cầm"), chọn nhóm chủ đề và (không bắt buộc) ý tưởng của kế hoạch 30 ngày. Chỉ dùng nhân vật Tèo của kênh; không vẽ lại hay vẽ gần giống nhân vật, tên, câu thoại đặc trưng của kênh khác.
+
+## Bảy bước
+Thanh bước ở đầu trang cho bấm sang bất kỳ bước nào.
+
+1. **Ý tưởng:** xem lại ý tưởng và nhóm.
+2. **Kịch bản:** bấm **AI viết kịch bản** (dùng API của nhóm nên có tính phí, chỉ gọi một lần) hoặc dán JSON ở tab **JSON thô**. Tab **Bảng câu** cho sửa lời đọc từng câu (`*đỏ*`, `^vàng^`, `~xanh lá~` đổi màu từ khóa). **Kiểm tra** báo lỗi và cảnh báo; **Lưu kịch bản** chỉ lưu được khi hết lỗi.
+   - Lỗi chặn lưu: id trùng; "tween" hoặc "remove" trỏ tới id chưa có; "@từ khóa" không có trong lời của câu (báo đúng câu và từ khóa); kiểu hình, dáng, dụng cụ không hợp lệ; quá 90 giây; lời đọc có từ cấm của nhóm.
+   - Cảnh báo (không chặn): không nằm trong 12–16 câu hoặc 50–70 giây; câu mà Tèo chưa làm gì.
+   - Lưu kịch bản mới thì ảnh tĩnh, bản nháp, bản cuối của kịch bản cũ bị bỏ.
+3. **Xem trước:** **Dựng ảnh tĩnh** (khoảng 10 giây) cho mỗi câu một ảnh ở 75% thời lượng câu. Bấm ảnh để xem lớn, **Sửa câu** đưa về đúng câu.
+4. **Bản nháp:** video theo nhịp ước tính 5 âm tiết/giây, có phụ đề và hiệu ứng, chưa có giọng. Dựng khoảng 2 phút.
+5. **Giọng đọc:** bấm **Tạo giọng bằng giọng của nhóm** (mỗi câu một lần gọi TTS, có thể tính phí), hoặc tải `lời đọc.txt`, tự tạo giọng (VieNeu hoặc thu tay), đọc đúng từng câu theo thứ tự và ngắt nghỉ khoảng 0,3 giây giữa các câu, rồi tải file `.wav`/`.mp3` (tối đa 50 MB) lên. App tách thời gian từng câu bằng các khoảng lặng và hiện dạng sóng với mốc từng câu và bảng; thấy sai thì kéo mốc hoặc sửa số rồi **Lưu thời gian**.
+6. **Bản cuối:** dựng lại theo giọng thật rồi xem.
+7. **Gửi duyệt:** nhập tiêu đề, caption, hashtag, bình luận ghim rồi **Gửi sang Chờ duyệt**. App tạo một video "MP4 tải lên" ở Chờ duyệt, hẹn giờ và đăng làm ở màn **Video**. Bấm lại với cùng kịch bản không tạo video trùng; sửa kịch bản và dựng lại bản cuối thì gửi được video mới.
+
+## Khi dựng lỗi
+Trạng thái **Lỗi** kèm lý do, và log của lần dựng mở được ngay dưới thanh bước. Một video lỗi không ảnh hưởng video khác. Sửa kịch bản hoặc bấm dựng lại. Mỗi video chỉ chạy một bước tại một thời điểm.
+
+## Trợ lý (Claude, Muse)
+Qua kết nối MCP có các công cụ `template_video_create`, `template_video_update_script`, `template_video_stills`, `template_video_render`, `template_video_attach_voice`, `template_video_render_final`, `template_video_publish` và `template_video_get` để theo dõi.

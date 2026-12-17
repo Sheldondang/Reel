@@ -54,6 +54,8 @@ from . import (
     footage_tools,
     frames,
     jobs,
+    mat_cat,
+    mat_cat_ops,
     mcp_competitors,
     media_tags,
     motion,
@@ -4451,6 +4453,193 @@ def create_mcp(app: FastAPI) -> FastMCP | None:
             }
 
         return await run_in_threadpool(invoke, operation)
+
+    @tool("Đọc video mẫu Mặt cắt 2D", read=True)
+    async def template_video_get(
+        template_video_id: int,
+        include_script: Annotated[bool, Field(description="Kèm kịch bản JSON đầy đủ (dài)")] = False,
+    ) -> dict:
+        """Trạng thái một video "Mặt cắt 2D – Tèo Tự Chế" (Video mẫu): status, lỗi, tiến độ, kết quả kiểm tra kịch bản
+        (errors chặn lưu, warnings chỉ nhắc), thời gian từng câu, link ảnh tĩnh/bản nháp/bản cuối. Các bước dựng chạy
+        nền: gọi lại tool này để biết đã xong chưa (status stills_ready, rendered, final_ready, failed)."""
+
+        def operation(db, me):
+            payload = mat_cat_ops.payload(db, mat_cat_ops.get(db, template_video_id))
+            if not include_script:
+                payload.pop("script_json", None)
+            return payload
+
+        return await run_in_threadpool(invoke, operation)
+
+    @tool("Tạo video mẫu Mặt cắt 2D", read=False)
+    async def template_video_create(
+        topic_id: int,
+        idea: Annotated[str, Field(max_length=2000, description='Ý tưởng, ví dụ "Bếp Hoàng Cầm"')] = "",
+        plan_item_id: Annotated[
+            int | None, Field(description="Ý tưởng của kế hoạch 30 ngày thuộc nhóm topic_id")
+        ] = None,
+        script_json: Annotated[
+            dict | None,
+            Field(description="Kịch bản đã viết sẵn theo định dạng mục 5 của spec; bỏ trống để AI viết sau"),
+        ] = None,
+        generate_script: Annotated[
+            bool, Field(description="Cho AI của Studio viết kịch bản từ idea (tốn tiền API)")
+        ] = False,
+    ) -> dict:
+        """Tạo job Video mẫu "Mặt cắt 2D – Tèo Tự Chế": video 1080×1920 dài 50–70 giây vẽ hoàn toàn bằng code, lời đọc
+        theo vòng "Nhưng… / nên…", nhân vật Tèo. Có script_json thì kịch bản được kiểm tra ngay (sai thì báo đúng câu và
+        từ khóa); không có thì dùng template_video_update_script hoặc generate_script. Luồng: kịch bản → template_video_stills
+        → template_video_render (bản nháp) → template_video_attach_voice → template_video_render_final →
+        template_video_publish (ra video MP4 tải lên ở Chờ duyệt)."""
+
+        def operation(db, me):
+            tv = mat_cat_ops.create(db, me, topic_id, idea, plan_item_id, script_json)
+            if generate_script and script_json is None:
+                mat_cat_ops.queue(db, me, tv.id, "script")
+            return mat_cat_ops.payload(db, mat_cat_ops.get(db, tv.id))
+
+        return await run_in_threadpool(invoke, operation, write=True)
+
+    @tool("Lưu kịch bản video mẫu Mặt cắt 2D", read=False)
+    async def template_video_update_script(template_video_id: int, script_json: dict) -> dict:
+        """Lưu kịch bản (thay cả kịch bản cũ; ảnh tĩnh, bản nháp, bản cuối của kịch bản cũ bị bỏ). Kịch bản phải qua kiểm
+        tra: id duy nhất, tween/remove trỏ id đã có, mọi "@từ khóa" có trong lời của câu, type/anim/pose/tool hợp lệ,
+        không quá 90 giây, lời đọc không có từ cấm của nhóm. Sai thì lỗi nêu câu và từ khóa. Cảnh báo (12–16 câu, 50–70
+        giây, Tèo chưa làm gì ở câu nào) có trong checks.warnings."""
+
+        def operation(db, me):
+            tv = mat_cat_ops.get(db, template_video_id, lock=True)
+            mat_cat_ops.save_script(db, tv, script_json)
+            db.commit()
+            return mat_cat_ops.payload(db, tv)
+
+        return await run_in_threadpool(invoke, operation, write=True)
+
+    @tool("Xem ảnh tĩnh video mẫu Mặt cắt 2D", read=False, images=True)
+    async def template_video_stills(
+        template_video_id: int,
+        make: Annotated[
+            bool, Field(description="true: dựng lại ảnh tĩnh (nền, mất khoảng 10 giây); false: xem ảnh đã dựng")
+        ] = False,
+        times: Annotated[
+            list[float] | None,
+            Field(max_length=40, description="Giây lấy ảnh khi make; bỏ trống = mỗi câu một ảnh ở 75%"),
+        ] = None,
+        sentences: Annotated[
+            list[int] | None, Field(max_length=16, description="Chỉ xem ảnh của các câu này (đếm từ 1)")
+        ] = None,
+    ) -> list:
+        """Ảnh tĩnh mỗi câu (ở 75% thời lượng câu) để duyệt hình trước khi dựng video. Chưa có ảnh hoặc kịch bản vừa đổi
+        thì gọi với make true, đợi vài chục giây (xem template_video_get), rồi gọi lại với make false để xem. Xem để
+        kiểm tra vật có đúng chỗ, chữ có đọc được, Tèo có làm việc khớp lời không."""
+
+        def operation(db, me):
+            if make:
+                job = mat_cat_ops.queue(db, me, template_video_id, "stills", times)
+                return [f"Đã xếp job dựng ảnh tĩnh #{job.id}; gọi lại với make false sau vài chục giây."]
+            tv = mat_cat_ops.get(db, template_video_id)
+            if not tv.stills:
+                raise ApiError(409, "no_stills", "Chưa có ảnh tĩnh: gọi với make true trước")
+            content: list = [
+                f"{len(tv.stills)} ảnh tĩnh của kịch bản bản {tv.script_version} (trạng thái {tv.status})."
+            ]
+            for n, one in enumerate(tv.stills, start=1):
+                if sentences and n not in sentences:
+                    continue
+                with PILImage.open(get_storage().path(one["key"])) as frame:
+                    content += [f"Ảnh {n} (giây {one['t']:g})", _jpeg(frame)]
+            return content
+
+        return await run_in_threadpool(invoke, operation, write=True)
+
+    @tool("Dựng bản nháp video mẫu Mặt cắt 2D", read=False)
+    async def template_video_render(template_video_id: int) -> dict:
+        """Dựng bản nháp theo nhịp ước tính (5 âm tiết/giây), có phụ đề và hiệu ứng âm thanh, chưa có giọng. Chạy nền
+        2–3 phút: theo dõi bằng template_video_get (status rendered thì xem draft_url)."""
+
+        def operation(db, me):
+            job = mat_cat_ops.queue(db, me, template_video_id, "draft")
+            return {"job_run_id": job.id, "status": "queued"}
+
+        return await run_in_threadpool(invoke, operation, write=True)
+
+    @tool("Tạo giọng đọc cho video mẫu Mặt cắt 2D", read=False, external=True)
+    async def template_video_generate_voice(template_video_id: int) -> dict:
+        """Tạo giọng đọc bằng dịch vụ giọng của Studio (giọng của nhóm, giọng phụ khi hết key): mỗi câu một lần gọi TTS
+        (tốn tiền, không gọi lặp), nối các câu cách nhau 0,7 giây rồi tự khớp thời gian từng câu. Chạy nền: theo dõi bằng
+        template_video_get (có timing đủ số câu thì dựng bản cuối). Có file giọng sẵn thì dùng template_video_attach_voice."""
+
+        def operation(db, me):
+            job = mat_cat_ops.queue(db, me, template_video_id, "voice")
+            return {"job_run_id": job.id, "status": "queued"}
+
+        return await run_in_threadpool(invoke, operation, write=True)
+
+    @tool("Gắn giọng đọc cho video mẫu Mặt cắt 2D", read=False, external=True)
+    async def template_video_attach_voice(
+        template_video_id: int,
+        voice_url: Annotated[
+            str, Field(max_length=2000, description="Link http(s) tải được tới file .wav hoặc .mp3 (≤ 50 MB)")
+        ],
+    ) -> dict:
+        """Gắn file giọng đọc (mỗi câu của voice-script đọc đúng thứ tự, ngắt nghỉ ~0,3 giây giữa các câu). Studio tách
+        thời gian từng câu bằng khoảng lặng (nền, vài giây); xong thì template_video_get có timing: kiểm tra đủ số
+        câu rồi mới template_video_render_final. Lời cần đọc: sentences trong script_json hoặc GET voice-script.txt."""
+
+        def operation(db, me):
+            try:
+                with tempfile.TemporaryDirectory(prefix="matcat_voice_") as folder:
+                    remote_media.check_url(voice_url)
+                    target = Path(folder) / "voice"
+                    remote_media._fetch(voice_url, target, mat_cat.MAX_VOICE_BYTES, "File giọng quá 50 MB")
+                    extension = voice_url.split("?")[0].rsplit(".", 1)[-1].lower()
+                    if extension not in mat_cat.VOICE_TYPES:
+                        extension = "mp3" if target.read_bytes()[:3] in (b"ID3", b"\xff\xfb", b"\xff\xf3") else "wav"
+                    job = mat_cat_ops.attach_voice(
+                        db, get_storage(), me, template_video_id, target.read_bytes(), extension
+                    )
+            except remote_media.RemoteMediaError as err:
+                raise ApiError(422, "source_url_unreachable", str(err)) from None
+            return {"job_run_id": job.id, "status": "queued"}
+
+        return await run_in_threadpool(invoke, operation, write=True)
+
+    @tool("Dựng bản cuối video mẫu Mặt cắt 2D", read=False)
+    async def template_video_render_final(template_video_id: int) -> dict:
+        """Dựng lại video khớp theo giọng đã gắn (cần template_video_attach_voice trước). Chạy nền 2–3 phút: theo dõi
+        bằng template_video_get (status final_ready thì xem final_url)."""
+
+        def operation(db, me):
+            job = mat_cat_ops.queue(db, me, template_video_id, "final")
+            return {"job_run_id": job.id, "status": "queued"}
+
+        return await run_in_threadpool(invoke, operation, write=True)
+
+    @tool("Gửi duyệt video mẫu Mặt cắt 2D", read=False)
+    async def template_video_publish(
+        template_video_id: int,
+        title: Annotated[str, Field(max_length=300)] = "",
+        caption: Annotated[str, Field(max_length=6000)] = "",
+        hashtags: Annotated[list[Annotated[str, Field(max_length=100)]] | None, Field(max_length=60)] = None,
+        pinned_comment_text: Annotated[str, Field(max_length=3000)] = "",
+    ) -> dict:
+        """Tạo video "MP4 tải lên" ở trạng thái Chờ duyệt từ bản cuối, kèm tiêu đề, caption, hashtag, bình luận ghim
+        (cùng luồng với upload_finished_video: không tự hẹn giờ). Gửi lại cùng video mẫu và cùng kịch bản thì trả video đã
+        tạo, không tạo trùng."""
+
+        def operation(db, me):
+            video, again = mat_cat_ops.publish(
+                db, get_storage(), me, template_video_id, title, caption, hashtags or [], pinned_comment_text
+            )
+            return {
+                "video_id": video.id,
+                "already_sent": again,
+                "status": video.review_status,
+                "warnings": upload_mp4.warnings(db, video),
+                "edit_url": resource.removesuffix("/api/mcp") + f"/videos/{video.id}",
+            }
+
+        return await run_in_threadpool(invoke, operation, write=True)
 
     @tool("Đọc bình luận Facebook", read=True)
     async def list_comments(

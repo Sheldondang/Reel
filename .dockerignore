@@ -9,5 +9,11 @@
 !remotion/package.json
 !remotion/package-lock.json
 !remotion/sansale
+!tools/video-mat-cat-2d/package.json
+!tools/video-mat-cat-2d/package-lock.json
+!tools/video-mat-cat-2d/render.mjs
+!tools/video-mat-cat-2d/engine
+!tools/video-mat-cat-2d/fonts
+!tools/video-mat-cat-2d/kich-ban-mau
 **/__pycache__
 **/*.egg-info
