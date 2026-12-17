@@ -89,7 +89,7 @@ test("a Page's owner gives it a topic group and its own posting times on Quản 
     .getByText(/^Của tôi/)
     .click();
   await expect(page.getByTestId("topic-list").getByRole("button", { name: new RegExp(GROUP) })).toBeVisible();
-  await page.getByRole("menuitem", { name: "Video" }).click();
+  await page.getByRole("menuitem", { name: "Video", exact: true }).click();
   await page.getByRole("button", { name: /^plus Tạo video$/ }).click();
   const dialog = page.getByRole("dialog", { name: "Tạo video" });
   await expect(dialog).toContainText(GROUP);
@@ -102,7 +102,7 @@ test("a rendered video added to its Page's queue is scheduled there by the worke
   const card = await openPage(page);
   await chooseOption(page, card.getByLabel("Nhóm chủ đề của Trang Dưỡng Sinh"), GROUP);
   await expect(card).toContainText("Theo giờ đăng của nhóm chủ đề (giờ Việt Nam).");
-  await page.getByRole("menuitem", { name: "Video" }).click();
+  await page.getByRole("menuitem", { name: "Video", exact: true }).click();
 
   await renderedVideo(page);
   // The queue is in "Đăng bài" › Facebook; the buttons' names include their icon's label.
