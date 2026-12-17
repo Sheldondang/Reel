@@ -1,0 +1,106 @@
+/** A "Video mẫu" › "Mặt cắt 2D" video as the api sends it (api mat_cat_ops.payload). */
+export type TemplateStatus =
+  | "draft"
+  | "script_running"
+  | "stills_running"
+  | "stills_ready"
+  | "rendering"
+  | "rendered"
+  | "timing_running"
+  | "voice_running"
+  | "final_rendering"
+  | "final_ready"
+  | "published"
+  | "failed";
+
+export type ScriptIssue = { code: string; message: string; sentence: number | null; keyword: string | null };
+export type ScriptChecks = { errors: ScriptIssue[]; warnings: ScriptIssue[]; seconds: number };
+
+export type TemplateRender = {
+  id: number;
+  kind: "stills" | "draft" | "final" | "timing" | "voice" | "script";
+  script_version: number;
+  started_at: string;
+  duration_s: number | null;
+  ok: boolean | null;
+  log: string;
+};
+
+export type TemplateVideo = {
+  id: number;
+  template_key: string;
+  template_name: string;
+  topic_id: number;
+  topic_name: string;
+  plan_item_id: number | null;
+  idea: string;
+  title: string;
+  status: TemplateStatus;
+  error: string | null;
+  script_version: number;
+  has_script: boolean;
+  has_voice: boolean;
+  video_id: number | null;
+  created_at: string;
+  updated_at: string;
+  job_run_id: number | null;
+  step: "script" | "stills" | "draft" | "voice" | "timing" | "final" | null;
+  progress: number | null;
+  stills: { t: number; url: string }[];
+  draft_url: string | null;
+  final_url: string | null;
+  voice_url: string | null;
+  /** [[start, end], ...] seconds, one pair per sentence. */
+  timing: [number, number][] | null;
+  timeline: { duration: number; sentences: { t0: number; t1: number; text: string }[] } | null;
+  sentence_count: number;
+  /** Only on the one-video read. */
+  script_json?: TemplateScript | null;
+  checks?: ScriptChecks | null;
+  renders?: TemplateRender[];
+};
+
+export type TemplateScript = {
+  meta?: Record<string, unknown>;
+  world?: Record<string, unknown>;
+  sentences: { text: string; [key: string]: unknown }[];
+  [key: string]: unknown;
+};
+
+export const STATUS_LABEL: Record<TemplateStatus, string> = {
+  draft: "Nháp",
+  script_running: "AI đang viết kịch bản",
+  stills_running: "Đang dựng ảnh tĩnh",
+  stills_ready: "Đã có ảnh tĩnh",
+  rendering: "Đang dựng bản nháp",
+  rendered: "Đã có bản nháp",
+  timing_running: "Đang khớp giọng",
+  voice_running: "Đang tạo giọng",
+  final_rendering: "Đang dựng bản cuối",
+  final_ready: "Đã có bản cuối",
+  published: "Đã gửi duyệt",
+  failed: "Lỗi",
+};
+
+export const BUSY: TemplateStatus[] = [
+  "script_running",
+  "stills_running",
+  "rendering",
+  "timing_running",
+  "final_rendering",
+];
+
+export const STATUS_TONE: Record<TemplateStatus, "idle" | "active" | "done" | "success" | "warning" | "danger"> = {
+  draft: "idle",
+  script_running: "active",
+  stills_running: "active",
+  stills_ready: "done",
+  rendering: "active",
+  rendered: "done",
+  timing_running: "active",
+  voice_running: "active",
+  final_rendering: "active",
+  final_ready: "success",
+  published: "success",
+  failed: "danger",
+};

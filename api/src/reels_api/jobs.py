@@ -48,6 +48,7 @@ from . import (
     instagram,
     knowledge,
     llm,
+    mat_cat,
     metrics,
     motion,
     outro,
@@ -202,6 +203,15 @@ def run_job(
             elif job.kind == slot_comments.JOB_KIND:
                 llm_call, count_call = _llm(db, job, call)
                 slot_comments.run_job(db, job, llm_call, count_call)
+            elif job.kind == mat_cat.JOB_KIND:
+                try:
+                    if job.params["step"] == "script":
+                        llm_call, count_call = _llm(db, job, call)
+                        mat_cat.run_script(db, job, llm_call, count_call)
+                    else:
+                        mat_cat.run(db, job, storage)
+                except mat_cat.MatCatError as err:
+                    raise JobFailure(err.message, err.detail) from None
             elif job.kind == "render":
                 run_render_job(db, job, storage)
             elif job.kind == sansale_render.JOB_KIND:

@@ -1,0 +1,244 @@
+{
+  "meta": {
+    "title": "Mô hình vườn ao chuồng",
+    "watermark": "Tèo Tự Chế",
+    "endCard": "Nhà bạn đang nuôi trồng gì?",
+    "endCta": "Bình luận nhé!",
+    "syllablesPerSec": 5.0,
+    "gap": 0.25,
+    "subY": 0.72
+  },
+  "world": {
+    "camera": { "x": 260, "y": 60, "zoom": 1.4 },
+    "objects": [
+      { "type": "cloud", "x": 100, "y": -880, "parallax": 0.15, "size": 1.3, "z": -20 },
+      { "type": "cloud", "x": 760, "y": -960, "parallax": 0.15, "size": 1.0, "z": -20 },
+      { "type": "cloud", "x": 1350, "y": -840, "parallax": 0.15, "size": 1.2, "z": -20 },
+      { "type": "hills", "x": 800, "y": 480, "h": 760, "w": 9000, "parallax": 0.4, "color": "#93c785", "z": -15 },
+      { "type": "hills", "x": 900, "y": 340, "h": 560, "w": 9000, "parallax": 0.6, "color": "#78b56b", "seed": 2, "z": -14 },
+      { "type": "house", "x": -480, "y": 0, "z": -6 },
+      { "type": "tree", "x": -60, "y": 0, "h": 440, "z": -7 },
+      { "type": "tree", "x": 1240, "y": 0, "h": 420, "color": "#4a9438", "z": -8 },
+      { "type": "tree", "x": 1950, "y": 0, "h": 460, "z": -8 },
+      { "type": "tree", "x": 2350, "y": 0, "h": 400, "color": "#4a9438", "z": -8 },
+      { "type": "ground", "x": 1500, "y": 0, "w": 9000, "z": -4 },
+      { "id": "teo", "type": "character", "x": 400, "y": 0, "face": -1, "pose": "tuck", "z": 30 }
+    ]
+  },
+  "sentences": [
+    {
+      "text": "Có mảnh đất sau nhà, trồng ^rau^ là bạn có cái ăn.",
+      "add": [
+        { "id": "rau", "type": "veg", "x": 200, "y": 0, "w": 420, "count": 6, "grow": 0, "anim": "none", "at": 0, "z": 8 }
+      ],
+      "tween": [
+        { "id": "rau", "at": "@rau", "dur": 1.3, "set": { "grow": 1 }, "ease": "out" },
+        { "id": "teo", "at": "@cái ăn", "dur": 0.01, "set": { "pose": "happy" } }
+      ]
+    },
+    {
+      "text": "Nhưng rau cần tưới, gánh nước từ giếng xa thì *gãy lưng*.",
+      "cam": { "x": 150, "y": 40, "zoom": 1.2, "dur": 0.8 },
+      "add": [
+        { "id": "lb_lung", "type": "label", "text": "Gãy lưng!", "x": 330, "y": -400, "size": 56, "color": "#ff3b30", "anim": "pop", "at": "@gãy lưng", "z": 60 }
+      ],
+      "tween": [
+        { "id": "rau", "at": "@cần tưới", "dur": 0.8, "set": { "wilt": 0.8 } },
+        { "id": "teo", "at": 0, "dur": 0.01, "set": { "x": -260, "face": 1, "pose": "yoke", "tool": "yoke", "sweat": 1 } },
+        { "id": "teo", "at": 0.05, "dur": 2.4, "set": { "x": 360 }, "ease": "linear" },
+        { "id": "teo", "at": "@gãy lưng", "dur": 0.01, "set": { "pose": "wipe", "tool": "" } }
+      ]
+    },
+    {
+      "text": "Nên bạn đào ^ao^ ngay cạnh vườn, đất đào lên đắp nền nhà cho cao.",
+      "cam": { "x": 520, "y": 20, "zoom": 1.0, "dur": 1.0 },
+      "remove": ["lb_lung"],
+      "add": [
+        { "id": "ao", "type": "pond", "x": 830, "y": 0, "w": 520, "depth": 200, "level": 0, "anim": "dig", "dur": 1.5, "at": "@ao", "z": 2, "sfx": "thud" },
+        { "id": "datbay", "type": "particles", "mode": "rise", "x": 760, "y": 0, "w": 260, "h": 200, "count": 18, "size": 7, "speed": 0.9, "color": "#6b4426", "anim": "fade", "at": "@ao", "z": 25, "sfx": false },
+        { "id": "nen", "type": "mound", "x": -480, "y": 2, "w": 820, "h": 46, "anim": "grow", "dur": 1.0, "at": "@đắp nền", "z": -5 }
+      ],
+      "tween": [
+        { "id": "rau", "at": 0, "dur": 0.8, "set": { "wilt": 0 } },
+        { "id": "teo", "at": 0, "dur": 0.01, "set": { "pose": "stand", "tool": "shovel", "sweat": 0 } },
+        { "id": "teo", "at": 0.05, "dur": 0.9, "set": { "x": 640 } },
+        { "id": "teo", "at": "@ao", "dur": 0.01, "set": { "pose": "dig" } },
+        { "id": "datbay", "at": "@đắp nền", "dur": 0.5, "set": { "alpha": 0 } }
+      ]
+    },
+    {
+      "text": "Ao sâu chừng 1 mét, thả ^cá^ vào là có thêm đồ ăn.",
+      "cam": { "x": 820, "y": 60, "zoom": 1.35, "dur": 0.8 },
+      "remove": ["datbay"],
+      "add": [
+        { "id": "ar_sau", "type": "arrow", "x": 1000, "y": 20, "dx": 0, "dy": 160, "color": "#ffc21a", "width": 9, "anim": "draw", "at": "@1 mét", "z": 60 },
+        { "id": "lb_sau", "type": "label", "text": "~1 m", "x": 1060, "y": 120, "size": 46, "color": "#ffc21a", "anim": "pop", "at": "@1 mét", "z": 60, "sfx": false },
+        { "id": "ca", "type": "fish", "x": 830, "y": 170, "w": 380, "h": 120, "count": 6, "anim": "fade", "at": "@cá", "z": 3, "sfx": "pop" }
+      ],
+      "tween": [
+        { "id": "ao", "at": 0, "dur": 1.2, "set": { "level": 0.85 } },
+        { "id": "teo", "at": 0, "dur": 0.01, "set": { "x": 520, "face": 1, "pose": "stand", "tool": "pail" } },
+        { "id": "teo", "at": "@thả", "dur": 0.01, "set": { "pose": "pour" } }
+      ]
+    },
+    {
+      "text": "Nhưng cá cần ăn, mua cám mãi thì *tốn tiền*.",
+      "remove": ["ar_sau", "lb_sau"],
+      "add": [
+        { "id": "cam", "type": "particles", "mode": "fall", "x": 720, "y": 60, "w": 160, "h": 160, "count": 26, "size": 4, "speed": 0.6, "color": "#c9a46a", "anim": "fade", "at": "@cám", "z": 4, "sfx": false },
+        { "id": "lb_tien", "type": "label", "text": "Tốn tiền!", "x": 760, "y": -360, "size": 60, "color": "#ff3b30", "anim": "pop", "at": "@tốn tiền", "z": 60 }
+      ],
+      "tween": [
+        { "id": "teo", "at": 0, "dur": 0.01, "set": { "pose": "scatter", "tool": "sack" } },
+        { "id": "teo", "at": "@tốn tiền", "dur": 0.01, "set": { "pose": "shrug", "tool": "" } }
+      ]
+    },
+    {
+      "text": "Vậy bạn dựng ^chuồng^ sát bờ ao, nuôi lợn, nuôi gà.",
+      "cam": { "x": 1380, "y": 0, "zoom": 1.2, "dur": 1.0 },
+      "remove": ["cam", "lb_tien"],
+      "add": [
+        { "id": "chuong", "type": "pen", "x": 1460, "y": 0, "w": 380, "h": 220, "anim": "grow", "dur": 0.8, "at": "@chuồng", "z": 6 },
+        { "id": "lon1", "type": "pig", "x": 1400, "y": 0, "size": 0.9, "face": 1, "anim": "pop", "at": "@lợn", "z": 8 },
+        { "id": "lon2", "type": "pig", "x": 1540, "y": 0, "size": 0.8, "face": -1, "seed": 2, "anim": "pop", "at": "@lợn+0.15", "z": 8, "sfx": false },
+        { "id": "ga1", "type": "chicken", "x": 1350, "y": -92, "size": 0.9, "face": 1, "anim": "pop", "at": "@gà", "z": 8 },
+        { "id": "ga2", "type": "chicken", "x": 1560, "y": -92, "size": 0.85, "face": -1, "seed": 3, "color": "#e8e2d2", "anim": "pop", "at": "@gà+0.15", "z": 8, "sfx": false }
+      ],
+      "tween": [
+        { "id": "teo", "at": 0, "dur": 0.01, "set": { "pose": "stand", "tool": "hammer" } },
+        { "id": "teo", "at": 0.05, "dur": 1.2, "set": { "x": 1210 } },
+        { "id": "teo", "at": "@chuồng", "dur": 0.01, "set": { "pose": "hammer", "face": 1 } }
+      ]
+    },
+    {
+      "text": "Phân và nước rửa chuồng chảy xuống ao, nước nổi ^tảo^ xanh, cá ăn tảo mà lớn.",
+      "cam": { "x": 1080, "y": 50, "zoom": 1.15, "dur": 0.9 },
+      "add": [
+        { "id": "phan", "type": "tunnel", "x": 1280, "y": 6, "points": [[0, 0], [-160, 70]], "thick": 24, "color": "#3a2614", "flow": true, "flowColor": "rgba(150,110,50,.95)", "anim": "draw", "dur": 0.6, "at": "@chảy", "z": 3 }
+      ],
+      "tween": [
+        { "id": "teo", "at": 0, "dur": 0.01, "set": { "pose": "pour", "tool": "pail", "x": 1250 } },
+        { "id": "ao", "at": "@tảo", "dur": 1.6, "set": { "color": "#4f9a72", "algae": 1 } },
+        { "id": "ca", "at": "@lớn", "dur": 1.0, "set": { "size": 1.35 } },
+        { "id": "teo", "at": "@lớn", "dur": 0.01, "set": { "pose": "happy", "tool": "" } }
+      ]
+    },
+    {
+      "text": "Nhưng đổ phân nhiều quá, nước ao *thối*, cá thiếu khí phải nổi đầu.",
+      "cam": { "x": 860, "y": 60, "zoom": 1.4, "dur": 0.8 },
+      "add": [
+        { "id": "hoi", "type": "smoke", "x": 830, "y": -10, "h": 260, "color": "#a6b04a", "anim": "fade", "at": "@thối", "z": 40, "sfx": "whoosh" },
+        { "id": "lb_noi", "type": "label", "text": "Cá nổi đầu!", "x": 830, "y": -300, "size": 56, "color": "#ff3b30", "anim": "pop", "at": "@nổi đầu", "z": 60 }
+      ],
+      "tween": [
+        { "id": "ao", "at": "@nhiều quá", "dur": 1.2, "set": { "color": "#5d5a2c", "algae": 0.4 } },
+        { "id": "ca", "at": "@thiếu khí", "dur": 1.0, "set": { "float": 1 } },
+        { "id": "teo", "at": 0, "dur": 0.01, "set": { "x": 1080, "face": -1, "pose": "stand" } },
+        { "id": "teo", "at": "@thối", "dur": 0.01, "set": { "pose": "cough" } }
+      ]
+    },
+    {
+      "text": "Nên phân dồn vào ^hầm biogas^ trước, khí sinh ra đem đun bếp, nước thải đã loãng mới cho xuống ao.",
+      "cam": { "x": 1560, "y": 40, "zoom": 0.82, "dur": 1.1 },
+      "remove": ["phan", "hoi", "lb_noi"],
+      "add": [
+        { "id": "bio", "type": "biogas", "x": 1830, "y": 310, "w": 260, "h": 200, "level": 0.55, "gas": 0, "label": "Hầm biogas", "anim": "dig", "depth": 320, "dur": 1.0, "at": "@hầm biogas", "z": 3, "sfx": "thud" },
+        { "id": "ong_vao", "type": "tunnel", "x": 1600, "y": 4, "points": [[0, 0], [110, 150]], "thick": 22, "color": "#3a2614", "flow": true, "flowColor": "rgba(150,110,50,.95)", "anim": "draw", "dur": 0.6, "at": "@hầm biogas+0.6", "z": 2 },
+        { "id": "ong_khi", "type": "pipe", "x": 1830, "y": 110, "points": [[0, 0], [0, -60], [300, -60], [300, -130]], "thick": 12, "color": "#e0b84a", "flow": true, "flowColor": "rgba(255,240,170,.95)", "anim": "draw", "dur": 0.7, "at": "@khí", "z": 2 },
+        { "id": "bep", "type": "stove", "x": 2130, "y": 0, "w": 120, "flame": 1, "anim": "pop", "at": "@đun bếp", "z": 6 },
+        { "id": "noi", "type": "pot", "x": 2130, "y": -60, "w": 130, "h": 90, "level": 0.7, "boil": 0.8, "anim": "drop", "at": "@đun bếp+0.15", "z": 7 },
+        { "id": "ong_ra", "type": "tunnel", "x": 1700, "y": 240, "points": [[0, 0], [-560, -140]], "thick": 20, "color": "#3a2614", "flow": true, "flowColor": "rgba(120,170,110,.95)", "anim": "draw", "dur": 0.8, "at": "@nước thải", "z": 2 }
+      ],
+      "tween": [
+        { "id": "bio", "at": "@khí", "dur": 0.8, "set": { "gas": 1 } },
+        { "id": "teo", "at": 0, "dur": 0.01, "set": { "pose": "stand", "x": 2300, "face": -1 } },
+        { "id": "teo", "at": "@đun bếp", "dur": 0.01, "set": { "pose": "stir", "tool": "ladle" } },
+        { "id": "ao", "at": "@loãng", "dur": 1.4, "set": { "color": "#4f9a72", "algae": 0.8 } },
+        { "id": "ca", "at": "@loãng", "dur": 1.0, "set": { "float": 0 } }
+      ]
+    },
+    {
+      "text": "Rau già, lá sâu, bèo dưới ao thì băm nhỏ cho lợn, gà ăn.",
+      "cam": { "x": 1180, "y": 30, "zoom": 1.05, "dur": 1.0 },
+      "add": [
+        { "id": "lb_beo", "type": "label", "text": "Rau thừa + bèo", "x": 1250, "y": -300, "size": 46, "color": "#5be35b", "anim": "pop", "at": "@bèo", "z": 60 },
+        { "id": "ar_an", "type": "arrow", "x": 1290, "y": -170, "dx": 130, "dy": 40, "color": "#5be35b", "width": 12, "anim": "draw", "at": "@cho lợn", "z": 60 }
+      ],
+      "tween": [
+        { "id": "teo", "at": 0, "dur": 0.01, "set": { "x": 1210, "face": 1, "pose": "chop", "tool": "knife" } },
+        { "id": "lon1", "at": "@ăn", "dur": 0.4, "set": { "x": 1380 } }
+      ]
+    },
+    {
+      "text": "Cuối năm tháo cạn ao bắt cá, vét ^bùn^ đáy ao đem bón cho vườn.",
+      "cam": { "x": 640, "y": 50, "zoom": 1.0, "dur": 1.0 },
+      "remove": ["lb_beo", "ar_an"],
+      "add": [
+        { "id": "lb_bun", "type": "label", "text": "Bùn ao = phân bón", "x": 420, "y": -330, "size": 48, "color": "#ffc21a", "anim": "pop", "at": "@bón", "z": 60 }
+      ],
+      "tween": [
+        { "id": "ao", "at": "@tháo cạn", "dur": 1.2, "set": { "level": 0 } },
+        { "id": "ca", "at": "@bắt cá", "dur": 0.6, "set": { "alpha": 0 } },
+        { "id": "ao", "at": "@bùn", "dur": 0.8, "set": { "mud": 1 } },
+        { "id": "teo", "at": 0, "dur": 0.01, "set": { "x": 830, "y": 190, "face": -1, "pose": "carry", "tool": "pail" } },
+        { "id": "teo", "at": "@vét", "dur": 0.01, "set": { "pose": "dig", "tool": "shovel" } },
+        { "id": "rau", "at": "@bón", "dur": 1.2, "set": { "size": 1.35 } }
+      ]
+    },
+    {
+      "text": "Phơi đáy ao 1 đến 3 tuần, rắc ^vôi^, rồi mới lấy nước thả lứa cá mới.",
+      "cam": { "x": 830, "y": 60, "zoom": 1.3, "dur": 0.8 },
+      "remove": ["lb_bun"],
+      "add": [
+        { "id": "tuan", "type": "timer", "text": "1 – 3 TUẦN", "x": 830, "y": -340, "size": 70, "value": 0, "anim": "pop", "at": "@1 đến 3 tuần", "z": 60 },
+        { "id": "voi", "type": "particles", "mode": "fall", "x": 800, "y": 190, "w": 300, "h": 200, "count": 40, "size": 4, "speed": 0.7, "color": "#f4f4f0", "anim": "fade", "at": "@vôi", "z": 4, "sfx": "whoosh" },
+        { "id": "ca2", "type": "fish", "x": 830, "y": 170, "w": 380, "h": 120, "count": 7, "seed": 9, "size": 0.75, "anim": "fade", "at": "@lứa cá mới", "z": 3, "sfx": "pop" }
+      ],
+      "tween": [
+        { "id": "tuan", "at": "@1 đến 3 tuần", "dur": 1.4, "set": { "value": 1 }, "ease": "linear" },
+        { "id": "teo", "at": "@vôi", "dur": 0.01, "set": { "pose": "scatter", "tool": "sack" } },
+        { "id": "teo", "at": "@lấy nước", "dur": 0.5, "set": { "y": 0, "x": 1120, "pose": "stand", "tool": "" }, "ease": "out" },
+        { "id": "ao", "at": "@lấy nước", "dur": 1.3, "set": { "level": 0.85, "mud": 0.2, "color": "#4f9fc4", "algae": 0.3 } },
+        { "id": "teo", "at": "@lứa cá mới", "dur": 0.01, "set": { "pose": "happy" } }
+      ]
+    },
+    {
+      "text": "Nước ao lại tưới cho vườn, thế là chuồng nuôi ao, ao nuôi vườn, vườn nuôi chuồng.",
+      "cam": [{ "x": 300, "y": 40, "zoom": 1.2, "dur": 0.8 }, { "x": 820, "y": -280, "zoom": 0.62, "dur": 1.2, "at": "@thế là" }],
+      "remove": ["tuan", "voi"],
+      "add": [
+        { "id": "vong", "type": "cycle", "x": 0, "y": 0, "points": [[1460, -340], [830, -120], [200, -230]], "bend": 230, "labels": ["Phân", "Nước + bùn", "Rau, bèo"], "anim": "draw", "dur": 2.6, "at": "@chuồng nuôi ao", "z": 70, "sfx": "whoosh" }
+      ],
+      "tween": [
+        { "id": "teo", "at": 0, "dur": 0.01, "set": { "x": 420, "face": -1, "pose": "pour", "tool": "pail" } },
+        { "id": "teo", "at": "@thế là", "dur": 0.01, "set": { "pose": "point", "tool": "" } }
+      ]
+    },
+    {
+      "text": "Riêng con chó không thuộc hệ thống, nó chỉ đi ăn chực cả 3 nơi.",
+      "cam": { "x": 900, "y": -60, "zoom": 0.78, "dur": 1.0 },
+      "remove": ["vong"],
+      "add": [
+        { "id": "cho", "type": "dog", "x": 80, "y": 0, "face": 1, "size": 1.1, "anim": "slideL", "at": 0.2, "z": 32 },
+        { "id": "lb_cho", "type": "label", "text": "Ăn chực!", "x": 900, "y": -380, "size": 70, "color": "#ffc21a", "anim": "pop", "at": "@ăn chực", "z": 60 }
+      ],
+      "tween": [
+        { "id": "cho", "at": "@ăn chực", "dur": 2.4, "set": { "x": 1700 }, "ease": "linear" },
+        { "id": "teo", "at": "@con chó", "dur": 0.01, "set": { "pose": "shrug" } }
+      ]
+    },
+    {
+      "text": "Chúc mừng, bạn đã có ^vườn ao chuồng^ tự cung tự cấp.",
+      "cam": { "x": 900, "y": -200, "zoom": 0.7, "dur": 1.2 },
+      "remove": ["lb_cho"],
+      "add": [
+        { "id": "ok1", "type": "check", "x": 200, "y": -300, "r": 70, "anim": "pop", "at": "@vườn", "z": 70, "sfx": "ding" },
+        { "id": "ok2", "type": "check", "x": 830, "y": -160, "r": 70, "anim": "pop", "at": "@ao", "z": 70, "sfx": "ding" },
+        { "id": "ok3", "type": "check", "x": 1460, "y": -440, "r": 70, "anim": "pop", "at": "@chuồng", "z": 70, "sfx": "ding" }
+      ],
+      "tween": [
+        { "id": "teo", "at": 0, "dur": 0.01, "set": { "pose": "cheer" } }
+      ]
+    }
+  ]
+}

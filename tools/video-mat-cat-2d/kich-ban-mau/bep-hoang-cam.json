@@ -1,0 +1,1325 @@
+{
+ "meta": {
+  "title": "Bếp Hoàng Cầm: nấu giữa rừng không lộ khói",
+  "watermark": "Tèo Tự Chế",
+  "endCard": "Bạn sẽ nấu món gì đầu tiên?",
+  "endCta": "Bình luận nhé!",
+  "syllablesPerSec": 5.0,
+  "gap": 0.25,
+  "subY": 0.72
+ },
+ "world": {
+  "camera": {
+   "x": 380,
+   "y": -60,
+   "zoom": 1.35
+  },
+  "sky1": "#5d9ad4",
+  "sky2": "#d4ead8",
+  "objects": [
+   {
+    "type": "cloud",
+    "x": 100,
+    "y": -900,
+    "parallax": 0.15,
+    "size": 1.3,
+    "z": -20
+   },
+   {
+    "type": "cloud",
+    "x": 800,
+    "y": -980,
+    "parallax": 0.15,
+    "size": 1.0,
+    "z": -20
+   },
+   {
+    "type": "cloud",
+    "x": 1400,
+    "y": -860,
+    "parallax": 0.15,
+    "size": 1.2,
+    "z": -20
+   },
+   {
+    "type": "hills",
+    "x": 800,
+    "y": 520,
+    "h": 820,
+    "w": 9000,
+    "parallax": 0.4,
+    "color": "#6fae6a",
+    "z": -15
+   },
+   {
+    "type": "hills",
+    "x": 900,
+    "y": 380,
+    "h": 600,
+    "w": 9000,
+    "parallax": 0.6,
+    "color": "#4f9450",
+    "seed": 2,
+    "z": -14
+   },
+   {
+    "type": "tree",
+    "x": -350,
+    "y": 0,
+    "h": 520,
+    "color": "#3f8a34",
+    "z": -7
+   },
+   {
+    "type": "tree",
+    "x": 60,
+    "y": 0,
+    "h": 460,
+    "color": "#468f37",
+    "z": -7
+   },
+   {
+    "type": "tree",
+    "x": 560,
+    "y": 0,
+    "h": 540,
+    "color": "#3c8030",
+    "z": -7
+   },
+   {
+    "type": "tree",
+    "x": 1080,
+    "y": 0,
+    "h": 480,
+    "color": "#468f37",
+    "z": -7
+   },
+   {
+    "type": "tree",
+    "x": 1480,
+    "y": 0,
+    "h": 560,
+    "color": "#3f8a34",
+    "z": -7
+   },
+   {
+    "type": "tree",
+    "x": 2050,
+    "y": 0,
+    "h": 500,
+    "color": "#3c8030",
+    "z": -7
+   },
+   {
+    "type": "tree",
+    "x": 2420,
+    "y": 0,
+    "h": 540,
+    "color": "#468f37",
+    "z": -7
+   },
+   {
+    "type": "tree",
+    "x": 2800,
+    "y": 0,
+    "h": 480,
+    "color": "#3f8a34",
+    "z": -7
+   },
+   {
+    "type": "bush",
+    "x": 180,
+    "y": -20,
+    "w": 170,
+    "z": -6
+   },
+   {
+    "type": "bush",
+    "x": 1300,
+    "y": -20,
+    "w": 150,
+    "z": -6
+   },
+   {
+    "type": "ground",
+    "x": 1500,
+    "y": 0,
+    "w": 9000,
+    "z": -4
+   },
+   {
+    "id": "teo",
+    "type": "character",
+    "x": 760,
+    "y": 0,
+    "face": -1,
+    "pose": "carry",
+    "tool": "firewood",
+    "z": 30
+   }
+  ]
+ },
+ "sentences": [
+  {
+   "text": "Nhóm 1 đống lửa nấu cơm giữa rừng, thế là bạn có bữa tối.",
+   "add": [
+    {
+     "id": "lua0",
+     "type": "campfire",
+     "x": 300,
+     "y": 0,
+     "anim": "pop",
+     "at": "@đống lửa",
+     "z": 10
+    },
+    {
+     "id": "noi0",
+     "type": "pot",
+     "x": 300,
+     "y": -40,
+     "w": 170,
+     "h": 120,
+     "level": 0.7,
+     "boil": 0.6,
+     "anim": "drop",
+     "at": "@nấu cơm",
+     "z": 11
+    }
+   ],
+   "tween": [
+    {
+     "id": "teo",
+     "at": 0,
+     "dur": 1.0,
+     "set": {
+      "x": 440
+     }
+    },
+    {
+     "id": "teo",
+     "at": "@đống lửa",
+     "dur": 0.01,
+     "set": {
+      "tool": "",
+      "pose": "fan",
+      "toolBack": ""
+     }
+    },
+    {
+     "id": "teo",
+     "at": "@đống lửa",
+     "dur": 0.01,
+     "set": {
+      "tool": "fan"
+     }
+    },
+    {
+     "id": "teo",
+     "at": "@nấu cơm",
+     "dur": 0.01,
+     "set": {
+      "tool": "ladle",
+      "pose": "stir"
+     }
+    }
+   ]
+  },
+  {
+   "text": "Nhưng cột *khói* bốc thẳng lên trời, đứng cách mấy cây số cũng thấy.",
+   "cam": {
+    "x": 420,
+    "y": -520,
+    "zoom": 0.85,
+    "dur": 1.1
+   },
+   "add": [
+    {
+     "id": "cotkhoi",
+     "type": "column",
+     "x": 300,
+     "y": -110,
+     "h": 1300,
+     "r": 34,
+     "anim": "fade",
+     "dur": 0.8,
+     "at": "@khói",
+     "z": 12,
+     "sfx": "whoosh"
+    },
+    {
+     "id": "lb_lo",
+     "type": "label",
+     "text": "Lộ vị trí!",
+     "x": 520,
+     "y": -1150,
+     "size": 70,
+     "color": "#ff3b30",
+     "anim": "pop",
+     "at": "@cách mấy cây số",
+     "z": 60
+    }
+   ],
+   "tween": [
+    {
+     "id": "teo",
+     "at": "@khói",
+     "dur": 0.01,
+     "set": {
+      "pose": "cough",
+      "tool": ""
+     }
+    }
+   ],
+   "fx": [
+    {
+     "type": "shake",
+     "at": "@cách mấy cây số",
+     "amp": 8,
+     "dur": 0.4
+    }
+   ]
+  },
+  {
+   "text": "Nên bạn đào hầm, hạ ^bếp^ xuống dưới mặt đất.",
+   "cam": {
+    "x": 800,
+    "y": 60,
+    "zoom": 1.45,
+    "dur": 1.0
+   },
+   "remove": [
+    "lua0",
+    "noi0",
+    "cotkhoi",
+    "lb_lo"
+   ],
+   "add": [
+    {
+     "id": "ham",
+     "type": "pit",
+     "x": 700,
+     "y": 0,
+     "w": 300,
+     "depth": 230,
+     "steps": true,
+     "anim": "dig",
+     "dur": 1.4,
+     "at": "@đào hầm",
+     "z": 2
+    },
+    {
+     "id": "datbay",
+     "type": "particles",
+     "mode": "rise",
+     "x": 700,
+     "y": 0,
+     "w": 220,
+     "h": 180,
+     "count": 18,
+     "size": 7,
+     "speed": 0.9,
+     "color": "#6b4426",
+     "anim": "fade",
+     "at": "@đào hầm",
+     "z": 25,
+     "sfx": "thud"
+    },
+    {
+     "id": "lo",
+     "type": "chamber",
+     "x": 920,
+     "y": 220,
+     "w": 160,
+     "h": 120,
+     "glow": 0.3,
+     "anim": "pop",
+     "at": "@bếp",
+     "z": 3
+    },
+    {
+     "id": "lua",
+     "type": "fire",
+     "x": 925,
+     "y": 212,
+     "w": 80,
+     "h": 60,
+     "anim": "grow",
+     "at": "@bếp+0.2",
+     "z": 4,
+     "sfx": false
+    },
+    {
+     "id": "noi",
+     "type": "pot",
+     "x": 920,
+     "y": 100,
+     "w": 180,
+     "h": 110,
+     "level": 0.7,
+     "boil": 0.4,
+     "anim": "drop",
+     "at": "@bếp+0.3",
+     "z": 5
+    }
+   ],
+   "tween": [
+    {
+     "id": "teo",
+     "at": 0,
+     "dur": 0.9,
+     "set": {
+      "x": 560,
+      "face": 1,
+      "pose": "stand",
+      "tool": "shovel"
+     }
+    },
+    {
+     "id": "teo",
+     "at": "@đào hầm",
+     "dur": 0.01,
+     "set": {
+      "pose": "dig"
+     }
+    },
+    {
+     "id": "datbay",
+     "at": "@hạ",
+     "dur": 0.4,
+     "set": {
+      "alpha": 0
+     }
+    },
+    {
+     "id": "teo",
+     "at": "@hạ",
+     "dur": 0.5,
+     "set": {
+      "x": 700,
+      "y": 222,
+      "pose": "stand",
+      "tool": ""
+     },
+     "ease": "out"
+    }
+   ]
+  },
+  {
+   "text": "Nhưng ban đêm *ánh lửa* vẫn hắt lên khỏi miệng hầm,",
+   "remove": [
+    "datbay"
+   ],
+   "add": [
+    {
+     "id": "sang",
+     "type": "beam",
+     "x": 760,
+     "y": 0,
+     "h": 900,
+     "w0": 260,
+     "w1": 620,
+     "anim": "fade",
+     "dur": 0.6,
+     "at": "@ánh lửa",
+     "z": 40,
+     "sfx": false
+    },
+    {
+     "id": "lb_sang",
+     "type": "label",
+     "text": "Máy bay thấy ngay!",
+     "x": 800,
+     "y": -620,
+     "size": 56,
+     "color": "#ffc21a",
+     "anim": "pop",
+     "at": "@hắt lên",
+     "z": 60
+    }
+   ],
+   "tween": [
+    {
+     "id": "lo",
+     "at": "@ánh lửa",
+     "dur": 0.5,
+     "set": {
+      "glow": 1
+     }
+    },
+    {
+     "id": "teo",
+     "at": "@ánh lửa",
+     "dur": 0.01,
+     "set": {
+      "pose": "think",
+      "mouth": "open"
+     }
+    }
+   ],
+   "fx": [
+    {
+     "type": "tint",
+     "at": 0,
+     "dur": 3.4,
+     "alpha": 0.6,
+     "fade": 0.5
+    }
+   ]
+  },
+  {
+   "text": "nên bạn khoét ^cửa bếp^ hình vòm chỉ chừng 20 phân, ngồi trong hầm mà đun.",
+   "cam": {
+    "x": 820,
+    "y": 110,
+    "zoom": 1.9,
+    "dur": 0.8
+   },
+   "remove": [
+    "sang",
+    "lb_sang"
+   ],
+   "add": [
+    {
+     "id": "ar_cua",
+     "type": "arrow",
+     "x": 845,
+     "y": 40,
+     "dx": 0,
+     "dy": 110,
+     "color": "#ffc21a",
+     "width": 10,
+     "anim": "draw",
+     "at": "@cửa bếp",
+     "z": 60
+    },
+    {
+     "id": "lb_cua",
+     "type": "label",
+     "text": "Cửa bếp ~20 cm",
+     "x": 845,
+     "y": 20,
+     "size": 48,
+     "color": "#ffc21a",
+     "anim": "pop",
+     "at": "@cửa bếp+0.1",
+     "z": 60,
+     "sfx": false
+    }
+   ],
+   "tween": [
+    {
+     "id": "lo",
+     "at": 0,
+     "dur": 0.4,
+     "set": {
+      "glow": 0.5
+     }
+    },
+    {
+     "id": "teo",
+     "at": 0,
+     "dur": 0.01,
+     "set": {
+      "mouth": "closed",
+      "pose": "stand",
+      "tool": "firewood",
+      "x": 720
+     }
+    },
+    {
+     "id": "teo",
+     "at": "@ngồi trong hầm",
+     "dur": 0.01,
+     "set": {
+      "pose": "tuck",
+      "tool": ""
+     }
+    },
+    {
+     "id": "lua",
+     "at": "@đun",
+     "dur": 0.8,
+     "set": {
+      "h": 85,
+      "w": 95
+     }
+    }
+   ]
+  },
+  {
+   "text": "Nhưng khói trong hầm không có lối ra, *cay xè* mắt người nấu.",
+   "remove": [
+    "ar_cua",
+    "lb_cua"
+   ],
+   "add": [
+    {
+     "id": "khoiham",
+     "type": "particles",
+     "mode": "float",
+     "x": 720,
+     "y": 225,
+     "w": 290,
+     "h": 260,
+     "count": 26,
+     "size": 22,
+     "color": "rgba(170,170,176,0.55)",
+     "anim": "fade",
+     "dur": 1.2,
+     "at": "@khói",
+     "z": 35,
+     "sfx": "whoosh"
+    },
+    {
+     "id": "lb_cay",
+     "type": "label",
+     "text": "Cay mắt!",
+     "x": 700,
+     "y": -140,
+     "size": 54,
+     "color": "#ff3b30",
+     "anim": "pop",
+     "at": "@cay xè",
+     "z": 60
+    }
+   ],
+   "tween": [
+    {
+     "id": "lo",
+     "at": "@khói",
+     "dur": 0.6,
+     "set": {
+      "smoke": 1
+     }
+    },
+    {
+     "id": "teo",
+     "at": "@cay xè",
+     "dur": 0.01,
+     "set": {
+      "pose": "cough"
+     }
+    }
+   ]
+  },
+  {
+   "text": "Vậy bạn đào ^đường dẫn khói^ chạy ngầm sang ngang, phủ cành lá rồi lấp đất lên trên.",
+   "cam": {
+    "x": 1050,
+    "y": 80,
+    "zoom": 1.3,
+    "dur": 1.0
+   },
+   "remove": [
+    "lb_cay",
+    {
+     "id": "khoiham",
+     "at": "@đường dẫn khói+0.8",
+     "dur": 0.8
+    }
+   ],
+   "add": [
+    {
+     "id": "ong1",
+     "type": "tunnel",
+     "x": 995,
+     "y": 140,
+     "points": [
+      [
+       0,
+       0
+      ],
+      [
+       160,
+       -12
+      ]
+     ],
+     "thick": 36,
+     "flow": true,
+     "anim": "draw",
+     "dur": 0.9,
+     "at": "@đường dẫn khói",
+     "z": 3
+    },
+    {
+     "id": "canh1",
+     "type": "sticks",
+     "x": 995,
+     "y": 140,
+     "points": [
+      [
+       0,
+       0
+      ],
+      [
+       160,
+       -12
+      ]
+     ],
+     "offset": -28,
+     "anim": "draw",
+     "dur": 0.7,
+     "at": "@phủ cành lá",
+     "z": 4,
+     "sfx": "pop"
+    },
+    {
+     "id": "lb_canh",
+     "type": "label",
+     "text": "Cành lá + đất",
+     "x": 1080,
+     "y": -60,
+     "size": 48,
+     "color": "#ffffff",
+     "anim": "pop",
+     "at": "@lấp đất",
+     "z": 60
+    }
+   ],
+   "tween": [
+    {
+     "id": "teo",
+     "at": 0,
+     "dur": 0.01,
+     "set": {
+      "pose": "stand",
+      "tool": "shovel"
+     }
+    },
+    {
+     "id": "teo",
+     "at": 0.05,
+     "dur": 0.9,
+     "set": {
+      "y": 0,
+      "x": 1010
+     },
+     "ease": "out"
+    },
+    {
+     "id": "teo",
+     "at": "@đào",
+     "dur": 0.01,
+     "set": {
+      "pose": "dig",
+      "face": 1
+     }
+    },
+    {
+     "id": "lo",
+     "at": "@đường dẫn khói+0.6",
+     "dur": 0.8,
+     "set": {
+      "smoke": 0.3
+     }
+    }
+   ]
+  },
+  {
+   "text": "Nhưng khói đi 1 mạch sẽ phụt thành 1 cột ở đầu kia,",
+   "cam": {
+    "x": 1250,
+    "y": -260,
+    "zoom": 1.0,
+    "dur": 0.9
+   },
+   "remove": [
+    "lb_canh"
+   ],
+   "add": [
+    {
+     "id": "ongthang",
+     "type": "tunnel",
+     "x": 1155,
+     "y": 128,
+     "points": [
+      [
+       0,
+       0
+      ],
+      [
+       345,
+       -128
+      ]
+     ],
+     "thick": 30,
+     "flow": true,
+     "anim": "draw",
+     "dur": 0.6,
+     "at": 0.2,
+     "z": 3
+    },
+    {
+     "id": "cot2",
+     "type": "column",
+     "x": 1500,
+     "y": -5,
+     "h": 900,
+     "r": 24,
+     "anim": "fade",
+     "at": "@cột",
+     "z": 12,
+     "sfx": "whoosh"
+    },
+    {
+     "id": "x_cot",
+     "type": "cross",
+     "x": 1500,
+     "y": -420,
+     "r": 60,
+     "anim": "pop",
+     "at": "@đầu kia",
+     "z": 60
+    }
+   ],
+   "tween": [
+    {
+     "id": "teo",
+     "at": "@cột",
+     "dur": 0.01,
+     "set": {
+      "pose": "think",
+      "mouth": "open",
+      "tool": ""
+     }
+    }
+   ]
+  },
+  {
+   "text": "nên dọc đường bạn đào ^hầm khói^, khói vào đây chậm lại, nguội đi và loãng ra.",
+   "cam": {
+    "x": 1260,
+    "y": 90,
+    "zoom": 1.35,
+    "dur": 0.9
+   },
+   "remove": [
+    "ongthang",
+    "cot2",
+    "x_cot"
+   ],
+   "add": [
+    {
+     "id": "hamkhoi",
+     "type": "chamber",
+     "x": 1250,
+     "y": 225,
+     "w": 200,
+     "h": 200,
+     "radius": 10,
+     "smoke": 0,
+     "label": "Hầm khói",
+     "anim": "dig",
+     "depth": 230,
+     "dur": 0.9,
+     "at": "@hầm khói",
+     "z": 3
+    },
+    {
+     "id": "lb_cham",
+     "type": "label",
+     "text": "Chậm · Nguội · Loãng",
+     "x": 1250,
+     "y": -90,
+     "size": 44,
+     "color": "#ffc21a",
+     "anim": "pop",
+     "at": "@chậm lại",
+     "z": 60
+    }
+   ],
+   "tween": [
+    {
+     "id": "teo",
+     "at": 0,
+     "dur": 0.01,
+     "set": {
+      "mouth": "closed",
+      "tool": "shovel"
+     }
+    },
+    {
+     "id": "teo",
+     "at": 0.05,
+     "dur": 0.8,
+     "set": {
+      "x": 1120
+     }
+    },
+    {
+     "id": "teo",
+     "at": "@đào",
+     "dur": 0.01,
+     "set": {
+      "pose": "dig"
+     }
+    },
+    {
+     "id": "hamkhoi",
+     "at": "@chậm lại",
+     "dur": 1.5,
+     "set": {
+      "smoke": 1
+     }
+    },
+    {
+     "id": "teo",
+     "at": "@loãng",
+     "dur": 0.01,
+     "set": {
+      "pose": "wipe",
+      "tool": ""
+     }
+    }
+   ]
+  },
+  {
+   "text": "Sau hầm khói chia ra ^3 tia tản khói^, mỗi tia dài 4 đến 7 mét, hơi dốc lên cho khói tự bò ra.",
+   "cam": {
+    "x": 1850,
+    "y": -120,
+    "zoom": 0.82,
+    "dur": 1.1
+   },
+   "remove": [
+    "lb_cham"
+   ],
+   "add": [
+    {
+     "id": "tia1",
+     "type": "tunnel",
+     "x": 1345,
+     "y": 70,
+     "points": [
+      [
+       0,
+       0
+      ],
+      [
+       540,
+       -66
+      ]
+     ],
+     "thick": 26,
+     "flow": true,
+     "speed": 160,
+     "anim": "draw",
+     "dur": 0.8,
+     "at": "@3 tia",
+     "z": 3
+    },
+    {
+     "id": "tia2",
+     "type": "tunnel",
+     "x": 1345,
+     "y": 70,
+     "points": [
+      [
+       0,
+       0
+      ],
+      [
+       880,
+       -68
+      ]
+     ],
+     "thick": 26,
+     "flow": true,
+     "speed": 160,
+     "anim": "draw",
+     "dur": 0.9,
+     "at": "@3 tia+0.35",
+     "z": 3
+    },
+    {
+     "id": "tia3",
+     "type": "tunnel",
+     "x": 1345,
+     "y": 70,
+     "points": [
+      [
+       0,
+       0
+      ],
+      [
+       1230,
+       -70
+      ]
+     ],
+     "thick": 26,
+     "flow": true,
+     "speed": 160,
+     "anim": "draw",
+     "dur": 1.0,
+     "at": "@3 tia+0.7",
+     "z": 3
+    },
+    {
+     "id": "lb_m",
+     "type": "timer",
+     "text": "4 – 7 mét",
+     "x": 1950,
+     "y": -520,
+     "size": 72,
+     "anim": "pop",
+     "at": "@4 đến 7 mét",
+     "z": 60
+    }
+   ],
+   "tween": [
+    {
+     "id": "teo",
+     "at": 0,
+     "dur": 0.01,
+     "set": {
+      "pose": "stand",
+      "tool": "shovel"
+     }
+    },
+    {
+     "id": "teo",
+     "at": 0.1,
+     "dur": 1.8,
+     "set": {
+      "x": 1800
+     }
+    },
+    {
+     "id": "teo",
+     "at": "@4 đến 7 mét",
+     "dur": 0.01,
+     "set": {
+      "pose": "dig"
+     }
+    }
+   ]
+  },
+  {
+   "text": "Đầu tia giấu vào ^bụi rậm^, khói thoát ra thành *làn mỏng* là là mặt đất như sương sớm.",
+   "cam": {
+    "x": 2150,
+    "y": -150,
+    "zoom": 1.0,
+    "dur": 0.9
+   },
+   "remove": [
+    "lb_m"
+   ],
+   "add": [
+    {
+     "id": "bui1",
+     "type": "bush",
+     "x": 1890,
+     "y": -6,
+     "w": 190,
+     "anim": "pop",
+     "at": "@bụi rậm",
+     "z": 20
+    },
+    {
+     "id": "bui2",
+     "type": "bush",
+     "x": 2230,
+     "y": -6,
+     "w": 200,
+     "anim": "pop",
+     "at": "@bụi rậm+0.15",
+     "z": 20
+    },
+    {
+     "id": "bui3",
+     "type": "bush",
+     "x": 2580,
+     "y": -6,
+     "w": 190,
+     "anim": "pop",
+     "at": "@bụi rậm+0.3",
+     "z": 20
+    },
+    {
+     "id": "suong1",
+     "type": "haze",
+     "x": 1830,
+     "y": 0,
+     "w": 520,
+     "anim": "fade",
+     "dur": 1.2,
+     "at": "@làn mỏng",
+     "z": 22,
+     "sfx": "whoosh"
+    },
+    {
+     "id": "suong2",
+     "type": "haze",
+     "x": 2170,
+     "y": 0,
+     "w": 560,
+     "seed": 4,
+     "anim": "fade",
+     "dur": 1.2,
+     "at": "@làn mỏng+0.2",
+     "z": 22,
+     "sfx": false
+    },
+    {
+     "id": "suong3",
+     "type": "haze",
+     "x": 2520,
+     "y": 0,
+     "w": 560,
+     "seed": 7,
+     "anim": "fade",
+     "dur": 1.2,
+     "at": "@làn mỏng+0.4",
+     "z": 22,
+     "sfx": false
+    }
+   ],
+   "tween": [
+    {
+     "id": "teo",
+     "at": 0,
+     "dur": 0.01,
+     "set": {
+      "pose": "carry",
+      "tool": ""
+     }
+    },
+    {
+     "id": "teo",
+     "at": 0.05,
+     "dur": 1.0,
+     "set": {
+      "x": 2080,
+      "face": 1
+     }
+    },
+    {
+     "id": "teo",
+     "at": "@làn mỏng",
+     "dur": 0.01,
+     "set": {
+      "pose": "happy",
+      "face": -1
+     }
+    }
+   ]
+  },
+  {
+   "text": "Khói nóng bốc lên kéo ^gió^ chui vào cửa bếp, lửa cháy càng đều.",
+   "cam": {
+    "x": 900,
+    "y": 70,
+    "zoom": 1.45,
+    "dur": 1.0
+   },
+   "add": [
+    {
+     "id": "ar_gio",
+     "type": "arrow",
+     "x": 740,
+     "y": 160,
+     "dx": 110,
+     "dy": 0,
+     "color": "#8fd0ff",
+     "width": 12,
+     "anim": "draw",
+     "at": "@gió",
+     "z": 60
+    },
+    {
+     "id": "ar_khoi",
+     "type": "arrow",
+     "x": 1010,
+     "y": 115,
+     "dx": 140,
+     "dy": -12,
+     "color": "#d8d8dc",
+     "width": 12,
+     "anim": "draw",
+     "at": "@khói nóng",
+     "z": 60
+    }
+   ],
+   "tween": [
+    {
+     "id": "teo",
+     "at": 0,
+     "dur": 0.01,
+     "set": {
+      "x": 740,
+      "y": 222,
+      "face": 1,
+      "pose": "fan",
+      "tool": "fan"
+     }
+    },
+    {
+     "id": "lua",
+     "at": "@cháy càng đều",
+     "dur": 0.8,
+     "set": {
+      "h": 105,
+      "w": 110
+     }
+    },
+    {
+     "id": "lo",
+     "at": "@cháy càng đều",
+     "dur": 0.8,
+     "set": {
+      "glow": 1,
+      "smoke": 0
+     }
+    },
+    {
+     "id": "noi",
+     "at": "@cháy càng đều",
+     "dur": 0.8,
+     "set": {
+      "boil": 1
+     }
+    }
+   ]
+  },
+  {
+   "text": "Bếp này do anh nuôi ^Hoàng Cầm^ nghĩ ra năm 1951, giúp bộ đội nấu ăn ngày không lộ khói, đêm không lộ lửa.",
+   "cam": {
+    "x": 1450,
+    "y": -260,
+    "zoom": 0.62,
+    "dur": 1.2
+   },
+   "remove": [
+    "ar_gio",
+    "ar_khoi"
+   ],
+   "add": [
+    {
+     "id": "lb_hc",
+     "type": "label",
+     "text": "Anh nuôi Hoàng Cầm · 1951",
+     "x": 1450,
+     "y": -1150,
+     "size": 84,
+     "box": "#ffd23f",
+     "color": "#1a1a1a",
+     "anim": "pop",
+     "at": "@Hoàng Cầm",
+     "z": 70,
+     "sfx": "ding"
+    },
+    {
+     "id": "ok_khoi",
+     "type": "check",
+     "x": 2230,
+     "y": -260,
+     "r": 70,
+     "anim": "pop",
+     "at": "@không lộ khói",
+     "z": 70,
+     "sfx": "ding"
+    },
+    {
+     "id": "ok_lua",
+     "type": "check",
+     "x": 800,
+     "y": -260,
+     "r": 70,
+     "anim": "pop",
+     "at": "@không lộ lửa",
+     "z": 70,
+     "sfx": "ding"
+    }
+   ],
+   "tween": [
+    {
+     "id": "teo",
+     "at": 0,
+     "dur": 0.01,
+     "set": {
+      "pose": "stir",
+      "tool": "ladle"
+     }
+    }
+   ]
+  },
+  {
+   "text": "Có điều mùi ^cá kho^ thì bếp này chịu, không giấu nổi.",
+   "cam": {
+    "x": 860,
+    "y": 40,
+    "zoom": 1.8,
+    "dur": 1.0
+   },
+   "remove": [
+    "lb_hc",
+    "ok_khoi",
+    "ok_lua"
+   ],
+   "add": [
+    {
+     "id": "mui",
+     "type": "smoke",
+     "x": 920,
+     "y": -20,
+     "h": 320,
+     "color": "#e3c35a",
+     "anim": "fade",
+     "at": "@cá kho",
+     "z": 40,
+     "sfx": "whoosh"
+    },
+    {
+     "id": "lb_mui",
+     "type": "label",
+     "text": "Mùi cá kho!",
+     "x": 950,
+     "y": -330,
+     "size": 46,
+     "color": "#ffc21a",
+     "anim": "pop",
+     "at": "@cá kho+0.1",
+     "z": 60,
+     "sfx": false
+    }
+   ],
+   "tween": [
+    {
+     "id": "teo",
+     "at": "@cá kho",
+     "dur": 0.01,
+     "set": {
+      "pose": "eat",
+      "tool": "chopsticks",
+      "toolBack": "bowl"
+     }
+    }
+   ]
+  },
+  {
+   "text": "Chúc mừng, bạn đã có ^bếp không khói^.",
+   "cam": {
+    "x": 1500,
+    "y": -230,
+    "zoom": 0.66,
+    "dur": 1.2
+   },
+   "remove": [
+    "lb_mui"
+   ],
+   "tween": [
+    {
+     "id": "teo",
+     "at": 0,
+     "dur": 0.01,
+     "set": {
+      "pose": "happy",
+      "tool": "",
+      "toolBack": ""
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,291 @@
+"""What a member (the page) or Claude (MCP) does with a "Mặt cắt 2D" video: one place, so both ask the same checks
+(mat_cat.py, docs/decisions/2026-12-17-template-video-mat-cat-2d.md)."""
+
+import tempfile
+from pathlib import Path
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session as DbSession
+
+from . import mat_cat
+from .errors import ApiError
+from .models import Job, KnowledgeTopic, Session, TemplateVideoJob, TemplateVideoRender, TopicPlanItem, Video
+from .storage import DirectoryStorage
+
+MAX_IDEA = 2000
+SCRIPT_STEPS_NEED = {"stills": "ảnh tĩnh", "draft": "bản nháp", "final": "bản cuối"}
+
+
+def invalid(message: str) -> ApiError:
+    return ApiError(422, "invalid_value", message)
+
+
+def get(db: DbSession, tv_id: int, lock: bool = False) -> TemplateVideoJob:
+    tv = db.get(TemplateVideoJob, tv_id, with_for_update=lock)
+    if tv is None:
+        raise ApiError(404, "template_video_not_found", "Không tìm thấy video mẫu này")
+    return tv
+
+
+def create(
+    db: DbSession,
+    me: Session,
+    topic_id: int,
+    idea: str,
+    plan_item_id: int | None = None,
+    script_json: dict | None = None,
+    template_key: str = mat_cat.TEMPLATE_KEY,
+) -> TemplateVideoJob:
+    if template_key != mat_cat.TEMPLATE_KEY:
+        raise invalid("Chưa có mẫu video này")
+    topic = db.get(KnowledgeTopic, topic_id)
+    if topic is None:
+        raise invalid("Hãy chọn nhóm chủ đề")
+    idea = (idea or "").strip()
+    if not idea and script_json is None:
+        raise invalid("Hãy nhập ý tưởng cho video")
+    if len(idea) > MAX_IDEA:
+        raise invalid(f"Ý tưởng dài quá {MAX_IDEA} ký tự")
+    if plan_item_id is not None:
+        item = db.get(TopicPlanItem, plan_item_id)
+        if item is None or item.knowledge_topic_id != topic_id:
+            raise invalid("Ý tưởng của kế hoạch phải thuộc nhóm chủ đề đã chọn")
+    tv = TemplateVideoJob(
+        template_key=template_key,
+        topic_id=topic_id,
+        plan_item_id=plan_item_id,
+        idea=idea,
+        created_by_id=me.user_id,
+    )
+    db.add(tv)
+    db.flush()
+    if script_json is not None:
+        save_script(db, tv, script_json)
+    db.commit()
+    return tv
+
+
+def save_script(db: DbSession, tv: TemplateVideoJob, script: object) -> dict:
+    """Saves a script that passes the checks (else 422 naming the sentence and word); returns the report."""
+    if tv.status in mat_cat.BUSY:
+        raise ApiError(409, "template_video_busy", "Video này đang được dựng, hãy đợi xong rồi sửa kịch bản")
+    report = mat_cat.validate(script, mat_cat.banned_of(db, tv))
+    if report["errors"]:
+        raise ApiError(422, "script_invalid", mat_cat.check_message(report))
+    tv.script_json = script
+    meta = script.get("meta") or {}
+    tv.title = str(meta.get("title") or tv.title or tv.idea)[:300]
+    mat_cat.keep_script_version(tv)
+    tv.timing_json = None  # a script of other sentences has other times
+    return report
+
+
+def _need_script(db: DbSession, tv: TemplateVideoJob, what: str) -> None:
+    if not tv.script_json:
+        raise ApiError(409, "no_script", f"Hãy viết kịch bản trước khi dựng {what}")
+    report = mat_cat.validate(tv.script_json, mat_cat.banned_of(db, tv))
+    if report["errors"]:
+        raise ApiError(422, "script_invalid", mat_cat.check_message(report))
+
+
+def queue(db: DbSession, me: Session, tv_id: int, step: str, times: list[float] | None = None) -> Job:
+    tv = get(db, tv_id, lock=True)
+    if step == "script":
+        if not tv.idea:
+            raise invalid("Video chưa có ý tưởng để AI viết kịch bản")
+    elif step in SCRIPT_STEPS_NEED:
+        _need_script(db, tv, SCRIPT_STEPS_NEED[step])
+    if step == "voice":
+        _need_script(db, tv, "giọng đọc")
+    if step == "final" and not tv.voice_key:
+        raise ApiError(409, "no_voice", "Hãy tải file giọng đọc lên trước khi dựng bản cuối")
+    extra = {}
+    if times is not None:
+        if not times or len(times) > 40 or any(not isinstance(t, int | float) or t < 0 or t > 120 for t in times):
+            raise invalid("Điểm lấy ảnh phải là các số giây từ 0 đến 120 (tối đa 40 ảnh)")
+        extra["times"] = [round(float(t), 2) for t in times]
+    job = mat_cat.enqueue(db, tv, me.user_id, step, **extra)
+    db.commit()
+    return job
+
+
+def voice_text(tv: TemplateVideoJob) -> str:
+    if not tv.script_json:
+        raise ApiError(409, "no_script", "Video chưa có kịch bản")
+    return "\n".join(mat_cat.voice_lines(tv.script_json)) + "\n"
+
+
+def attach_voice(db: DbSession, storage: DirectoryStorage, me: Session, tv_id: int, data: bytes, extension: str) -> Job:
+    """Keeps the uploaded voice and queues the step that finds where each sentence is in it (the same matching as
+    the final render, so what the page shows is what the render will use)."""
+    tv = get(db, tv_id, lock=True)
+    _need_script(db, tv, "bản cuối")
+    if extension not in mat_cat.VOICE_TYPES:
+        raise ApiError(415, "invalid_voice", "Chỉ nhận file giọng .wav hoặc .mp3")
+    if not data:
+        raise ApiError(422, "invalid_voice", "File giọng đọc rỗng")
+    if len(data) > mat_cat.MAX_VOICE_BYTES:
+        raise ApiError(413, "file_too_large", "File giọng quá 50 MB")
+    if mat_cat.active_job(db, tv.id) is not None:
+        raise ApiError(409, "template_video_busy", "Video này đang được dựng, hãy đợi xong rồi thử lại")
+    old = tv.voice_key
+    key = f"template-videos/{tv.id}/voice-{tv.script_version}-{len(data)}.{extension}"
+    storage.save_bytes(key, data)
+    if old and old != key:
+        storage.delete(old)
+    tv.voice_key, tv.timing_json, tv.final_key = key, None, None
+    job = mat_cat.enqueue(db, tv, me.user_id, "timing")
+    db.commit()
+    return job
+
+
+def save_timing(db: DbSession, tv_id: int, timing: object) -> TemplateVideoJob:
+    tv = get(db, tv_id, lock=True)
+    if tv.status in mat_cat.BUSY:
+        raise ApiError(409, "template_video_busy", "Video này đang được dựng, hãy đợi xong rồi sửa")
+    count = len((tv.script_json or {}).get("sentences") or [])
+    if not isinstance(timing, list) or len(timing) != count:
+        raise invalid(f"Cần đúng {count} cặp thời gian, mỗi câu một cặp [bắt đầu, kết thúc]")
+    previous_end = 0.0
+    clean = []
+    for n, pair in enumerate(timing, start=1):
+        if not (isinstance(pair, list) and len(pair) == 2 and all(isinstance(x, int | float) for x in pair)):
+            raise invalid(f"Câu {n}: thời gian phải là [bắt đầu, kết thúc] tính bằng giây")
+        start, end = float(pair[0]), float(pair[1])
+        if start < 0 or end <= start or end > 600:
+            raise invalid(f"Câu {n}: kết thúc phải sau bắt đầu (0 đến 600 giây)")
+        if start < previous_end - 0.001:
+            raise invalid(f"Câu {n}: bắt đầu trước khi câu trước kết thúc")
+        previous_end = end
+        clean.append([round(start, 3), round(end, 3)])
+    tv.timing_json, tv.final_key = clean, None
+    tv.status = mat_cat.settled(tv)
+    db.commit()
+    return tv
+
+
+def publish(
+    db: DbSession,
+    storage: DirectoryStorage,
+    me: Session,
+    tv_id: int,
+    title: str,
+    caption: str,
+    hashtags: list[str],
+    pinned_comment_text: str,
+) -> tuple[Video, bool]:
+    """The "MP4 tải lên" video of the final render, waiting in Chờ duyệt; `True` when it was made by an earlier call.
+    The key is the video's id and the script's version: asking again for the same one never makes a second video."""
+    tv = get(db, tv_id, lock=True)
+    if tv.video_id is not None and tv.published_version == tv.script_version:
+        video = db.get(Video, tv.video_id)
+        if video is not None:
+            return video, True
+    if not tv.final_key or not storage.exists(tv.final_key) or tv.status not in ("final_ready", "published"):
+        raise ApiError(409, "no_final", "Hãy dựng bản cuối trước khi gửi duyệt")
+    from .routes_video_upload import UploadFields, create_from_path
+
+    fields = UploadFields(
+        knowledge_topic_id=tv.topic_id,
+        plan_item_id=tv.plan_item_id,
+        title=(title or tv.title or tv.idea)[:300] or None,
+        caption=caption,
+        hashtags=hashtags,
+        pinned_comment_text=pinned_comment_text,
+        upload_note=f"Video mẫu {mat_cat.TEMPLATE_NAME} #{tv.id}",
+        idempotency_key=f"matcat-{tv.id}-v{tv.script_version}",
+    )
+    with tempfile.TemporaryDirectory(prefix="matcat_publish_") as folder:
+        copy = Path(folder) / "upload.mp4"
+        storage.copy_to(tv.final_key, copy)
+        try:
+            video = create_from_path(db, storage, me, copy, fields, via="")
+        except ApiError:
+            db.rollback()
+            raise
+    tv = get(db, tv_id, lock=True)
+    tv.video_id, tv.published_version, tv.status = video.id, tv.script_version, "published"
+    db.commit()
+    return video, False
+
+
+def delete(db: DbSession, storage: DirectoryStorage, tv_id: int) -> None:
+    tv = get(db, tv_id, lock=True)
+    if tv.status in mat_cat.BUSY:
+        raise ApiError(409, "template_video_busy", "Video này đang được dựng, hãy đợi xong rồi xoá")
+    db.delete(tv)
+    db.commit()
+    storage.delete_prefix(f"template-videos/{tv_id}")
+
+
+# ---------- what the page and MCP read ----------
+
+
+def _url(tv: TemplateVideoJob, what: str) -> str:
+    return f"/api/template-videos/{tv.id}/{what}"
+
+
+def payload(db: DbSession, tv: TemplateVideoJob, detail: bool = True) -> dict:
+    topic = db.get(KnowledgeTopic, tv.topic_id)
+    active = mat_cat.active_job(db, tv.id)
+    out = {
+        "id": tv.id,
+        "template_key": tv.template_key,
+        "template_name": mat_cat.TEMPLATE_NAME,
+        "topic_id": tv.topic_id,
+        "topic_name": topic.name if topic else "",
+        "plan_item_id": tv.plan_item_id,
+        "idea": tv.idea,
+        "title": tv.title,
+        "status": tv.status,
+        "error": tv.error,
+        "script_version": tv.script_version,
+        "has_script": bool(tv.script_json),
+        "has_voice": bool(tv.voice_key),
+        "video_id": tv.video_id,
+        "created_by_id": tv.created_by_id,
+        "created_at": tv.created_at.isoformat(),
+        "updated_at": tv.updated_at.isoformat(),
+        "job_run_id": active.id if active else None,
+        "step": active.params.get("step") if active else None,
+        "progress": (active.params or {}).get("progress") if active and active.status == "running" else None,
+        "stills": [
+            {"t": s["t"], "url": _url(tv, f"stills/{n}") + f"?v={tv.script_version}"}
+            for n, s in enumerate(tv.stills or [])
+        ],
+        "draft_url": _url(tv, "draft.mp4") + f"?v={tv.script_version}" if tv.draft_key else None,
+        "final_url": _url(tv, "final.mp4") + f"?v={tv.script_version}" if tv.final_key else None,
+        "voice_url": _url(tv, "voice") if tv.voice_key else None,
+        "timing": tv.timing_json,
+        "timeline": tv.timeline_json,
+        "sentence_count": len((tv.script_json or {}).get("sentences") or []),
+    }
+    if detail:
+        out["script_json"] = tv.script_json
+        out["checks"] = mat_cat.validate(tv.script_json, mat_cat.banned_of(db, tv)) if tv.script_json else None
+        renders = db.scalars(
+            select(TemplateVideoRender)
+            .where(TemplateVideoRender.job_id == tv.id)
+            .order_by(TemplateVideoRender.id.desc())
+            .limit(10)
+        ).all()
+        out["renders"] = [
+            {
+                "id": r.id,
+                "kind": r.kind,
+                "script_version": r.script_version,
+                "started_at": r.started_at.isoformat(),
+                "duration_s": r.duration_s,
+                "ok": r.ok,
+                "log": r.log if r.ok is False else "",
+            }
+            for r in renders
+        ]
+    return out
+
+
+def listing(db: DbSession, topic_id: int | None = None, limit: int = 50) -> list[dict]:
+    query = select(TemplateVideoJob).order_by(TemplateVideoJob.id.desc()).limit(limit)
+    if topic_id is not None:
+        query = query.where(TemplateVideoJob.topic_id == topic_id)
+    return [payload(db, tv, detail=False) for tv in db.scalars(query)]

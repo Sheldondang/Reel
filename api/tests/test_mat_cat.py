@@ -1,0 +1,324 @@
+""" "Video mẫu" › "Mặt cắt 2D": the script's checks, the job steps, the idempotent send to Chờ duyệt, and a real stills
+render through the tool's own render.mjs (docs/decisions/2026-12-17-template-video-mat-cat-2d.md)."""
+
+import copy
+import json
+import shutil
+from contextlib import contextmanager
+from pathlib import Path
+
+import pytest
+from conftest import first_topic, login, make_user
+from sqlalchemy import select
+from test_upload_mp4 import make_mp4
+
+from reels_api import jobs, mat_cat
+from reels_api.models import Job, TemplateVideoJob, TemplateVideoRender, Video
+from reels_api.storage import get_storage
+
+SAMPLES = sorted((mat_cat.tool_dir() / "kich-ban-mau").glob("*.json"))
+HAS_RENDERER = (mat_cat.tool_dir() / "node_modules").is_dir() and shutil.which("node") is not None
+
+
+def sample(name="vuon-ao-chuong") -> dict:
+    return json.loads((mat_cat.tool_dir() / "kich-ban-mau" / f"{name}.json").read_text(encoding="utf-8"))
+
+
+@pytest.fixture
+def me(db):
+    return make_user(db)
+
+
+@pytest.fixture
+def an(client, me):
+    login(client)
+    return client
+
+
+@pytest.fixture
+def topic(db):
+    return first_topic(db)
+
+
+def codes(report: dict, kind: str = "errors") -> list[str]:
+    return [item["code"] for item in report[kind]]
+
+
+# --- the checks (spec section 5) ---
+
+
+@pytest.mark.parametrize("path", SAMPLES, ids=lambda p: p.stem)
+def test_the_three_sample_scripts_pass_the_checks(path):
+    report = mat_cat.validate(json.loads(path.read_text(encoding="utf-8")), [])
+    assert report["errors"] == []
+    assert 50 <= report["seconds"] <= 70
+
+
+def test_a_keyword_missing_from_its_sentence_is_named(an):
+    script = sample()
+    script["sentences"][2]["add"] = [{"id": "zz", "type": "label", "text": "x", "x": 0, "y": 0, "at": "@không có đâu"}]
+    report = mat_cat.validate(script, [])
+    [one] = [e for e in report["errors"] if e["code"] == "missing_keyword"]
+    assert (one["sentence"], one["keyword"]) == (3, "không có đâu")
+    assert "Câu 3" in one["message"] and "không có đâu" in one["message"]
+
+
+def test_a_keyword_is_matched_without_case_or_punctuation():
+    script = sample()
+    words = script["sentences"][0]["text"].replace("*", "").replace("^", "").replace("~", "").split()
+    script["sentences"][0]["tween"] = [{"id": "teo", "at": f"@{words[1].upper().strip('.,!?')}+0.2", "set": {"x": 1}}]
+    assert "missing_keyword" not in codes(mat_cat.validate(script, []))
+
+
+def test_ids_types_poses_and_tools_are_checked():
+    script = sample()
+    script["sentences"][0]["add"] = [{"id": "teo", "type": "khong-co"}]  # id of the character in the world, bad type
+    script["sentences"][1]["tween"] = [{"id": "ma", "set": {"pose": "bay", "tool": "kiem"}}]
+    script["sentences"][1]["remove"] = ["ma-nua"]
+    script["sentences"][2]["fx"] = [{"type": "no-ro"}]
+    found = set(codes(mat_cat.validate(script, [])))
+    assert {"duplicate_id", "bad_type", "unknown_id", "bad_fx"} <= found
+    script["sentences"][1]["tween"] = [{"id": "teo", "set": {"pose": "bay", "tool": "kiem"}}]
+    assert {"bad_pose", "bad_tool"} <= set(codes(mat_cat.validate(script, [])))
+
+
+def test_a_script_over_ninety_seconds_is_refused_and_one_outside_fifty_to_seventy_only_warned():
+    script = sample()
+    script["meta"]["syllablesPerSec"] = 2.0
+    assert "too_long" in codes(mat_cat.validate(script, []))
+    script["meta"]["syllablesPerSec"] = 3.4  # about 80 seconds: warned, not refused
+    report = mat_cat.validate(script, [])
+    assert "too_long" not in codes(report) and "duration" in codes(report, "warnings")
+
+
+def test_a_sentence_where_teo_does_nothing_is_only_warned():
+    script = sample()
+    script["sentences"][4].pop("tween", None)
+    report = mat_cat.validate(script, [])
+    assert report["errors"] == [] and any(w["sentence"] == 5 for w in report["warnings"])
+
+
+def test_the_groups_banned_words_block():
+    script = sample()
+    script["sentences"][1]["text"] = "Nhưng bài này *chữa khỏi* mọi thứ,"
+    [one] = [e for e in mat_cat.validate(script, ["chữa khỏi"])["errors"] if e["code"] == "banned_word"]
+    assert one["sentence"] == 2 and one["keyword"] == "chữa khỏi"
+
+
+def test_what_the_engine_can_draw_is_read_from_the_engine():
+    lists = mat_cat.engine_lists()
+    assert {"character", "pig", "tank"} <= set(lists["type"])
+    assert {"dig", "stir", "yoke"} <= set(lists["pose"]) and {"shovel", "ladle"} <= set(lists["tool"])
+
+
+def test_the_voice_text_is_one_sentence_a_line_without_colour_marks():
+    lines = mat_cat.voice_lines(sample())
+    assert len(lines) == 15 and not any(c in line for line in lines for c in "*^~")
+
+
+# --- the API ---
+
+
+def test_a_bad_script_is_refused_on_save_with_the_sentence_and_keyword(an, topic):
+    made = an.post("/api/template-videos", json={"topic_id": topic.id, "idea": "Vườn ao chuồng"})
+    assert made.status_code == 201, made.text
+    tv_id = made.json()["id"]
+    bad = copy.deepcopy(sample())
+    bad["sentences"][5]["fx"] = [{"type": "shake", "at": "@từ không có"}]
+    refused = an.put(f"/api/template-videos/{tv_id}/script", json={"script_json": bad})
+    assert refused.status_code == 422
+    assert "Câu 6" in refused.json()["message"] and "từ không có" in refused.json()["message"]
+    saved = an.put(f"/api/template-videos/{tv_id}/script", json={"script_json": sample()})
+    assert saved.status_code == 200 and saved.json()["script_version"] == 1
+    assert an.get(f"/api/template-videos/{tv_id}").json()["checks"]["errors"] == []
+
+
+def test_a_step_waits_for_a_script_and_two_steps_never_run_at_once(an, db, topic):
+    tv_id = an.post("/api/template-videos", json={"topic_id": topic.id, "idea": "x"}).json()["id"]
+    assert an.post(f"/api/template-videos/{tv_id}/render").status_code == 409
+    an.put(f"/api/template-videos/{tv_id}/script", json={"script_json": sample()})
+    first = an.post(f"/api/template-videos/{tv_id}/stills")
+    assert first.status_code == 202 and first.json()["job_run_id"]
+    assert an.get(f"/api/template-videos/{tv_id}").json()["status"] == "stills_running"
+    assert an.post(f"/api/template-videos/{tv_id}/render").status_code == 409
+    assert an.post(f"/api/template-videos/{tv_id}/render-final").status_code == 409  # also has no voice
+    assert an.put(f"/api/template-videos/{tv_id}/script", json={"script_json": sample()}).status_code == 409
+
+
+def test_the_voice_script_is_one_line_a_sentence(an, topic):
+    tv_id = an.post("/api/template-videos", json={"topic_id": topic.id, "script_json": sample()}).json()["id"]
+    text = an.get(f"/api/template-videos/{tv_id}/voice-script.txt")
+    assert text.status_code == 200 and len(text.text.strip().split("\n")) == 15
+
+
+def test_a_voice_needs_wav_or_mp3(an, topic):
+    tv_id = an.post("/api/template-videos", json={"topic_id": topic.id, "script_json": sample()}).json()["id"]
+    refused = an.post(f"/api/template-videos/{tv_id}/voice", files={"file": ("giong.ogg", b"abc", "audio/ogg")})
+    assert refused.status_code == 415
+    sent = an.post(f"/api/template-videos/{tv_id}/voice", files={"file": ("giong.wav", b"RIFF....", "audio/wav")})
+    assert sent.status_code == 202
+    assert an.get(f"/api/template-videos/{tv_id}").json()["has_voice"]
+
+
+def test_hand_edited_timing_is_kept_in_order(an, topic):
+    tv_id = an.post("/api/template-videos", json={"topic_id": topic.id, "script_json": sample()}).json()["id"]
+    good = [[i * 4.0, i * 4.0 + 3.5] for i in range(15)]
+    assert an.put(f"/api/template-videos/{tv_id}/timing", json={"timing": good}).json()["timing"] == good
+    assert an.put(f"/api/template-videos/{tv_id}/timing", json={"timing": good[:3]}).status_code == 422
+    overlapping = [*good[:4], [10.0, 20.0], *good[5:]]
+    assert an.put(f"/api/template-videos/{tv_id}/timing", json={"timing": overlapping}).status_code == 422
+
+
+def ready_to_send(db, an, topic, storage, tmp_path) -> int:
+    tv_id = an.post("/api/template-videos", json={"topic_id": topic.id, "script_json": sample()}).json()["id"]
+    tv = db.get(TemplateVideoJob, tv_id)
+    tv.final_key = f"template-videos/{tv_id}/final-v{tv.script_version}.mp4"
+    storage.save_bytes(tv.final_key, make_mp4(tmp_path, seconds=16))
+    tv.status = "final_ready"
+    db.commit()
+    return tv_id
+
+
+def test_sending_for_review_makes_one_video_and_sending_again_makes_no_second(an, db, topic, storage, tmp_path):
+    tv_id = ready_to_send(db, an, topic, storage, tmp_path)
+    body = {
+        "title": "Vườn ao chuồng",
+        "caption": "Chúc mừng!",
+        "hashtags": ["#teotuche"],
+        "pinned_comment_text": "Bạn nghĩ sao?",
+    }
+    first = an.post(f"/api/template-videos/{tv_id}/publish", json=body)
+    assert first.status_code == 200, first.text
+    assert first.json()["already_sent"] is False
+    again = an.post(f"/api/template-videos/{tv_id}/publish", json=body)
+    assert again.json() == first.json() | {"already_sent": True, "template_video": again.json()["template_video"]}
+    assert again.json()["video_id"] == first.json()["video_id"]
+    videos = db.scalars(select(Video).where(Video.mode == "upload")).all()
+    assert (
+        len(videos) == 1
+        and videos[0].review_status == "pending_review"
+        and videos[0].upload_key == f"matcat-{tv_id}-v1"
+    )
+    assert an.get(f"/api/template-videos/{tv_id}").json()["status"] == "published"
+
+
+def test_a_changed_script_may_be_sent_again_as_a_new_video(an, db, topic, storage, tmp_path):
+    tv_id = ready_to_send(db, an, topic, storage, tmp_path)
+    an.post(f"/api/template-videos/{tv_id}/publish", json={})
+    an.put(f"/api/template-videos/{tv_id}/script", json={"script_json": sample("loc-nuoc-song")})
+    assert an.post(f"/api/template-videos/{tv_id}/publish", json={}).status_code == 409  # no final render of v2 yet
+
+
+def test_nothing_is_sent_before_a_final_render(an, topic):
+    tv_id = an.post("/api/template-videos", json={"topic_id": topic.id, "script_json": sample()}).json()["id"]
+    assert an.post(f"/api/template-videos/{tv_id}/publish", json={}).status_code == 409
+
+
+# --- the worker's steps ---
+
+
+def run_queued(db, kind_step: str) -> Job:
+    job = db.scalar(select(Job).where(Job.kind == mat_cat.JOB_KIND, Job.status == "queued").order_by(Job.id.desc()))
+    assert job is not None and job.params["step"] == kind_step
+    job.status = "running"
+    db.commit()
+
+    @contextmanager
+    def same():
+        yield db
+
+    jobs.run_job(job.id, same, get_storage())
+    db.refresh(job)
+    return job
+
+
+def test_a_failed_render_marks_only_its_video_failed_with_a_log(an, db, topic, monkeypatch):
+    first = an.post("/api/template-videos", json={"topic_id": topic.id, "script_json": sample()}).json()["id"]
+    other = an.post("/api/template-videos", json={"topic_id": topic.id, "script_json": sample("bep-hoang-cam")}).json()[
+        "id"
+    ]
+    an.post(f"/api/template-videos/{first}/stills")
+    monkeypatch.setattr(mat_cat, "run_render", lambda *a, **k: ("Lỗi giả: Chrome không mở được", 1))
+    job = run_queued(db, "stills")
+    assert job.status == "failed"
+    db.expire_all()
+    failed = an.get(f"/api/template-videos/{first}").json()
+    assert failed["status"] == "failed" and "ảnh tĩnh" in failed["error"]
+    assert "Chrome không mở được" in failed["renders"][0]["log"]
+    assert an.get(f"/api/template-videos/{other}").json()["status"] == "draft"
+    assert an.post(f"/api/template-videos/{first}/stills").status_code == 202  # may be tried again
+
+
+def test_the_voice_timing_comes_from_the_renderers_own_matching(an, db, topic, monkeypatch):
+    tv_id = an.post("/api/template-videos", json={"topic_id": topic.id, "script_json": sample()}).json()["id"]
+    an.post(f"/api/template-videos/{tv_id}/voice", files={"file": ("giong.wav", b"RIFF....", "audio/wav")})
+    lines = "\n".join(f"  {i + 1:>2}  {i * 4 + 0.5:.2f}–{i * 4 + 3.9:.2f}s" for i in range(15))
+    seen = {}
+
+    def fake(args, timeout, on_progress=None):
+        seen["args"] = args
+        return f"Tách câu theo 14 khoảng nghỉ dài.\nThời gian từng câu theo giọng:\n{lines}\n", 0
+
+    monkeypatch.setattr(mat_cat, "run_render", fake)
+    assert run_queued(db, "timing").status == "done"
+    assert "--voice" in seen["args"] and "--stills" in seen["args"]
+    timing = an.get(f"/api/template-videos/{tv_id}").json()["timing"]
+    assert len(timing) == 15 and timing[0] == [0.5, 3.9] and timing[14] == [56.5, 59.9]
+
+
+@pytest.mark.skipif(not HAS_RENDERER, reason="needs Node and `npm install` in tools/video-mat-cat-2d")
+def test_stills_are_really_drawn_by_the_tools_own_render(an, db, topic):
+    tv_id = an.post("/api/template-videos", json={"topic_id": topic.id, "script_json": sample()}).json()["id"]
+    assert an.post(f"/api/template-videos/{tv_id}/stills", json={"times": [3, 20.5]}).status_code == 202
+    job = run_queued(db, "stills")
+    assert job.status == "done", (job.error, job.error_detail)
+    db.expire_all()
+    done = an.get(f"/api/template-videos/{tv_id}").json()
+    assert done["status"] == "stills_ready" and [s["t"] for s in done["stills"]] == [3, 20.5]
+    image = an.get(done["stills"][0]["url"])
+    assert image.status_code == 200 and image.content[:2] == b"\xff\xd8"
+    assert done["timeline"]["sentences"].__len__() == 15
+    assert db.scalar(select(TemplateVideoRender).where(TemplateVideoRender.job_id == tv_id)).ok is True
+
+
+def test_the_tool_folder_is_found():
+    assert Path(mat_cat.tool_dir(), "render.mjs").is_file()
+
+
+def test_a_voice_is_read_sentence_by_sentence_by_the_studios_voice_service(an, db, topic, monkeypatch, tmp_path):
+    import subprocess
+
+    tv_id = an.post("/api/template-videos", json={"topic_id": topic.id, "script_json": sample()}).json()["id"]
+    heard: list[str] = []
+    mp3 = tmp_path / "x.mp3"
+    subprocess.run(
+        ["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "sine=frequency=300:duration=0.5", str(mp3)], check=True
+    )
+
+    def fake_speech(text, key, voice_id=None, speed=1.0, words=None):
+        heard.append(text)
+        return mp3.read_bytes()
+
+    monkeypatch.setattr(mat_cat.tts, "synthesize", fake_speech)
+    monkeypatch.setattr(
+        mat_cat,
+        "run_render",
+        lambda *a, **k: ("\n".join(f"{i + 1} {i * 1.2:.2f}–{i * 1.2 + 0.5:.2f}s" for i in range(15)), 0),
+    )
+    assert an.post(f"/api/template-videos/{tv_id}/generate-voice").status_code == 202
+    assert an.post(f"/api/template-videos/{tv_id}/generate-voice").status_code == 409
+    job = run_queued(db, "voice")
+    assert job.status == "done", (job.error, job.error_detail)
+    assert heard == mat_cat.voice_lines(sample())  # one call per sentence, in order, no colour marks
+    db.expire_all()
+    done = an.get(f"/api/template-videos/{tv_id}").json()
+    assert done["has_voice"] and len(done["timing"]) == 15 and done["status"] == "draft"
+    wav = get_storage().path(db.get(TemplateVideoJob, tv_id).voice_key)
+    seconds = float(
+        subprocess.run(
+            ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(wav)],
+            capture_output=True,
+            text=True,
+        ).stdout
+    )
+    assert 17.5 < seconds < 18.5  # 15 × (0.5 s + 0.7 s of silence)

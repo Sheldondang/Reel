@@ -1,0 +1,647 @@
+"use client";
+
+import GuideButton from "@/components/GuideButton";
+import PageHeader from "@/components/PageHeader";
+import StatusText from "@/components/StatusText";
+import VoiceWave from "@/components/templateVideo/VoiceWave";
+import {
+  BUSY,
+  STATUS_LABEL,
+  STATUS_TONE,
+  type ScriptChecks,
+  type ScriptIssue,
+  type TemplateScript,
+  type TemplateVideo,
+} from "@/components/templateVideo/types";
+import { api, errorMessage, upload } from "@/lib/api";
+import { usePolling } from "@/lib/polling";
+import { DownloadOutlined, UploadOutlined } from "@ant-design/icons";
+import {
+  Alert,
+  App,
+  Button,
+  Collapse,
+  Flex,
+  Image,
+  Input,
+  InputNumber,
+  Popconfirm,
+  Progress,
+  Steps,
+  Table,
+  Tabs,
+  Typography,
+  Upload,
+} from "antd";
+import type { ColumnsType } from "antd/es/table";
+import Link from "next/link";
+import { useParams } from "next/navigation";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
+
+const STEP_TITLES = ["Ý tưởng", "Kịch bản", "Xem trước", "Bản nháp", "Giọng đọc", "Bản cuối", "Gửi duyệt"];
+const BUSY_LABEL: Record<string, string> = {
+  script: "AI đang viết kịch bản",
+  stills: "Đang dựng ảnh tĩnh (khoảng 10 giây)",
+  draft: "Đang dựng bản nháp (khoảng 2 phút)",
+  voice: "Đang tạo giọng từng câu rồi khớp thời gian",
+  timing: "Đang khớp giọng với từng câu",
+  final: "Đang dựng bản cuối (khoảng 2 phút)",
+};
+
+/** The step a video is at when the page opens. */
+function firstStep(tv: TemplateVideo): number {
+  if (!tv.has_script) return 1;
+  if (tv.status === "published") return 6;
+  if (tv.final_url) return 6;
+  if (tv.has_voice) return 4;
+  if (tv.draft_url) return 3;
+  if (tv.stills.length) return 2;
+  return 1;
+}
+
+const compact = (value: unknown) => (value === undefined ? "" : JSON.stringify(value));
+
+function sentenceTable(
+  script: TemplateScript,
+  onText: (index: number, text: string) => void,
+  disabled: boolean,
+): SentenceTable {
+  const columns: ColumnsType<{ index: number; sentence: TemplateScript["sentences"][number] }> = [
+    { title: "Câu", dataIndex: "index", width: 56, render: (i: number) => i + 1 },
+    {
+      title: "Lời đọc (*đỏ* ^vàng^ ~xanh lá~)",
+      key: "text",
+      render: (_, row) => (
+        <Input.TextArea
+          autoSize
+          disabled={disabled}
+          value={row.sentence.text}
+          onChange={(e) => onText(row.index, e.target.value)}
+        />
+      ),
+    },
+    {
+      title: "Camera",
+      key: "cam",
+      width: 160,
+      render: (_, row) => <Typography.Text type="secondary">{compact(row.sentence.cam)}</Typography.Text>,
+    },
+    {
+      title: "Vật xuất hiện",
+      key: "add",
+      width: 200,
+      render: (_, row) => {
+        const add = (row.sentence.add as { id?: string; type?: string; at?: unknown }[] | undefined) ?? [];
+        return add.map((o) => `${o.type ?? "?"}${o.id ? ` (${o.id})` : ""}`).join(", ");
+      },
+    },
+    {
+      title: "Động tác của Tèo",
+      key: "tween",
+      width: 220,
+      render: (_, row) => {
+        const tween = (row.sentence.tween as { id?: string; set?: Record<string, unknown> }[] | undefined) ?? [];
+        return tween
+          .map((t) => {
+            const set = t.set ?? {};
+            const bits = ["pose", "tool", "toolBack", "x"]
+              .filter((k) => set[k] !== undefined)
+              .map((k) => `${k}: ${String(set[k])}`);
+            return `${t.id ?? "?"}${bits.length ? ` → ${bits.join(", ")}` : ""}`;
+          })
+          .join("; ");
+      },
+    },
+  ];
+  return { columns, rows: script.sentences.map((sentence, index) => ({ index, sentence })) };
+}
+type SentenceTable = {
+  columns: ColumnsType<{ index: number; sentence: TemplateScript["sentences"][number] }>;
+  rows: { index: number; sentence: TemplateScript["sentences"][number] }[];
+};
+
+function Issues({ checks, onSentence }: { checks: ScriptChecks | null | undefined; onSentence?: (n: number) => void }) {
+  if (!checks) return null;
+  const line = (issue: ScriptIssue, type: "error" | "warning", key: string) => (
+    <Alert
+      key={key}
+      type={type}
+      showIcon
+      style={{ marginBottom: 6 }}
+      message={issue.message}
+      action={
+        issue.sentence && onSentence ? (
+          <Button size="small" type="link" onClick={() => onSentence(issue.sentence as number)}>
+            Câu {issue.sentence}
+          </Button>
+        ) : undefined
+      }
+    />
+  );
+  return (
+    <div style={{ marginBottom: 12 }}>
+      {checks.errors.map((issue, i) => line(issue, "error", `e${i}`))}
+      {checks.warnings.map((issue, i) => line(issue, "warning", `w${i}`))}
+      {checks.errors.length === 0 && (
+        <Typography.Text type="success">
+          Kịch bản qua kiểm tra, ước tính {checks.seconds} giây
+          {checks.warnings.length ? `, ${checks.warnings.length} cảnh báo` : ""}.
+        </Typography.Text>
+      )}
+    </div>
+  );
+}
+
+export default function TemplateVideoPage() {
+  const { message } = App.useApp();
+  const id = Number(useParams<{ id: string }>().id);
+  const [tv, setTv] = useState<TemplateVideo | null>(null);
+  const [step, setStep] = useState<number | null>(null);
+  const [jsonEdit, setJsonEdit] = useState<string | null>(null);
+  const [checks, setChecks] = useState<ScriptChecks | null>(null);
+  const [timingEdit, setTimingEdit] = useState<[number, number][] | null>(null);
+  const [send, setSend] = useState({ title: "", caption: "", hashtags: "", pinned: "" });
+  const [working, setWorking] = useState(false);
+
+  const load = useCallback(async () => {
+    try {
+      const next = await api<TemplateVideo>(`/template-videos/${id}`);
+      setTv(next);
+      setStep((current) => current ?? firstStep(next));
+    } catch (error) {
+      message.error(errorMessage(error));
+    }
+  }, [id, message]);
+  useEffect(() => {
+    const timer = setTimeout(() => void load(), 0);
+    return () => clearTimeout(timer);
+  }, [load]);
+  const busy = tv ? BUSY.includes(tv.status) : false;
+  usePolling(load, busy ? 2500 : 20000);
+
+  async function act<T>(run: () => Promise<T>, done?: string): Promise<T | null> {
+    setWorking(true);
+    try {
+      const result = await run();
+      if (done) message.success(done);
+      await load();
+      return result;
+    } catch (error) {
+      message.error(errorMessage(error));
+      return null;
+    } finally {
+      setWorking(false);
+    }
+  }
+
+  if (!tv || step === null) return <Typography.Text type="secondary">Đang tải…</Typography.Text>;
+
+  const scriptText =
+    jsonEdit ?? JSON.stringify(tv.script_json ?? { meta: {}, world: { objects: [] }, sentences: [] }, null, 2);
+  let parsed: TemplateScript | null = null;
+  let parseError: string | null = null;
+  try {
+    parsed = JSON.parse(scriptText) as TemplateScript;
+  } catch (error) {
+    parseError = error instanceof Error ? error.message : "JSON lỗi";
+  }
+  const editable = !busy;
+  const table = parsed && Array.isArray(parsed.sentences) ? sentenceTable(parsed, setSentenceText, !editable) : null;
+
+  function setSentenceText(index: number, text: string) {
+    if (!parsed) return;
+    const next = { ...parsed, sentences: parsed.sentences.map((s, i) => (i === index ? { ...s, text } : s)) };
+    setJsonEdit(JSON.stringify(next, null, 2));
+    setChecks(null);
+  }
+
+  async function checkScript() {
+    if (!parsed) return;
+    const result = await act(() => api<ScriptChecks>(`/template-videos/${id}/check`, "POST", { script_json: parsed }));
+    if (result) setChecks(result);
+  }
+  async function saveScript() {
+    if (!parsed) return;
+    const saved = await act(
+      () => api<TemplateVideo>(`/template-videos/${id}/script`, "PUT", { script_json: parsed }),
+      "Đã lưu kịch bản",
+    );
+    if (saved) {
+      setJsonEdit(null);
+      setChecks(null);
+    }
+  }
+  const shownTiming: [number, number][] | null = timingEdit ?? tv.timing;
+  const timingColumns: ColumnsType<{ i: number; pair: [number, number] }> = [
+    { title: "Câu", dataIndex: "i", width: 56, render: (i: number) => i + 1 },
+    {
+      title: "Lời đọc",
+      key: "text",
+      render: (_, row) => tv.script_json?.sentences[row.i]?.text.replace(/[*^~]/g, "") ?? "",
+    },
+    ...(["Bắt đầu (giây)", "Kết thúc (giây)"] as const).map((title, k) => ({
+      title,
+      key: String(k),
+      width: 150,
+      render: (_: unknown, row: { i: number; pair: [number, number] }) => (
+        <InputNumber
+          min={0}
+          step={0.05}
+          value={row.pair[k]}
+          disabled={!editable}
+          onChange={(value) => {
+            if (value === null || !shownTiming) return;
+            setTimingEdit(
+              shownTiming.map((p, i) => (i === row.i ? (k === 0 ? [value, p[1]] : [p[0], value]) : p)) as [
+                number,
+                number,
+              ][],
+            );
+          }}
+        />
+      ),
+    })),
+  ];
+
+  const runningNote =
+    busy && tv.step ? (
+      <Alert
+        type="info"
+        showIcon
+        style={{ marginBottom: 12 }}
+        message={BUSY_LABEL[tv.step] ?? "Đang dựng"}
+        description={
+          tv.progress !== null ? <Progress percent={Math.round(tv.progress * 100)} size="small" /> : undefined
+        }
+      />
+    ) : null;
+
+  const failures = (tv.renders ?? []).filter((r) => r.ok === false);
+
+  const panels: ReactNode[] = [
+    // 1. Idea
+    <Flex vertical gap={8} key="idea">
+      <Typography.Text type="secondary">Ý tưởng</Typography.Text>
+      <Typography.Paragraph>{tv.idea || "(chưa có)"}</Typography.Paragraph>
+      <Typography.Text type="secondary">Nhóm chủ đề: {tv.topic_name}</Typography.Text>
+      <Typography.Text type="secondary">Mẫu: {tv.template_name}</Typography.Text>
+      <div>
+        <Button type="primary" onClick={() => setStep(1)}>
+          Sang bước kịch bản
+        </Button>
+      </div>
+    </Flex>,
+    // 2. Script
+    <div key="script">
+      <Flex wrap gap={8} style={{ marginBottom: 12 }}>
+        <Popconfirm
+          title="AI viết kịch bản?"
+          description="Dùng API của nhóm (có tính phí), thay kịch bản hiện tại. Chỉ gọi một lần."
+          okText="Viết"
+          cancelText="Hủy"
+          disabled={!tv.idea || !editable}
+          onConfirm={() =>
+            void act(() => api(`/template-videos/${id}/generate-script`, "POST"), "Đã xếp việc viết kịch bản")
+          }
+        >
+          <Button disabled={!tv.idea || !editable} loading={working}>
+            AI viết kịch bản
+          </Button>
+        </Popconfirm>
+        <Button disabled={!parsed || !editable} onClick={() => void checkScript()}>
+          Kiểm tra
+        </Button>
+        <Button
+          type="primary"
+          disabled={!parsed || !editable || jsonEdit === null}
+          onClick={() => void saveScript()}
+          loading={working}
+        >
+          Lưu kịch bản
+        </Button>
+        {jsonEdit !== null && (
+          <Button
+            onClick={() => {
+              setJsonEdit(null);
+              setChecks(null);
+            }}
+          >
+            Bỏ thay đổi
+          </Button>
+        )}
+      </Flex>
+      {parseError && (
+        <Alert type="error" showIcon style={{ marginBottom: 12 }} message={`JSON chưa đúng: ${parseError}`} />
+      )}
+      <Issues
+        checks={jsonEdit === null ? tv.checks : checks}
+        onSentence={(n) => document.getElementById(`sentence-${n}`)?.scrollIntoView({ behavior: "smooth" })}
+      />
+      <Tabs
+        items={[
+          {
+            key: "table",
+            label: "Bảng câu",
+            children: table ? (
+              <Table
+                size="small"
+                pagination={false}
+                rowKey="index"
+                columns={table.columns}
+                dataSource={table.rows}
+                onRow={(row) => ({ id: `sentence-${row.index + 1}` })}
+                locale={{ emptyText: "Chưa có kịch bản: bấm AI viết kịch bản, hoặc dán JSON ở tab bên cạnh" }}
+              />
+            ) : (
+              <Typography.Text type="secondary">Sửa JSON cho đúng rồi bảng sẽ hiện.</Typography.Text>
+            ),
+          },
+          {
+            key: "json",
+            label: "JSON thô",
+            children: (
+              <Input.TextArea
+                rows={26}
+                value={scriptText}
+                disabled={!editable}
+                spellCheck={false}
+                style={{ fontFamily: "monospace", fontSize: 12 }}
+                onChange={(e) => {
+                  setJsonEdit(e.target.value);
+                  setChecks(null);
+                }}
+              />
+            ),
+          },
+        ]}
+      />
+    </div>,
+    // 3. Stills
+    <div key="stills">
+      {runningNote}
+      <Flex gap={8} style={{ marginBottom: 12 }}>
+        <Button
+          type="primary"
+          disabled={!tv.has_script || busy || jsonEdit !== null}
+          loading={working}
+          onClick={() => void act(() => api(`/template-videos/${id}/stills`, "POST", {}), "Đã xếp việc dựng ảnh tĩnh")}
+        >
+          {tv.stills.length ? "Dựng lại ảnh tĩnh" : "Dựng ảnh tĩnh"}
+        </Button>
+        {jsonEdit !== null && <Typography.Text type="warning">Hãy lưu kịch bản trước.</Typography.Text>}
+      </Flex>
+      <Image.PreviewGroup>
+        <Flex wrap gap={12}>
+          {tv.stills.map((still, i) => (
+            <div key={still.url} style={{ width: 180 }}>
+              <Image src={still.url} width={180} alt={`Câu ${i + 1}`} />
+              <Flex justify="space-between" align="center">
+                <Typography.Text type="secondary">
+                  Câu {i + 1} · {still.t}s
+                </Typography.Text>
+                <Button
+                  size="small"
+                  type="link"
+                  onClick={() => {
+                    setStep(1);
+                    setTimeout(
+                      () => document.getElementById(`sentence-${i + 1}`)?.scrollIntoView({ behavior: "smooth" }),
+                      100,
+                    );
+                  }}
+                >
+                  Sửa câu
+                </Button>
+              </Flex>
+            </div>
+          ))}
+        </Flex>
+      </Image.PreviewGroup>
+    </div>,
+    // 4. Draft
+    <div key="draft">
+      {runningNote}
+      <Typography.Paragraph type="secondary">
+        Bản nháp chạy theo nhịp ước tính (5 âm tiết/giây), có phụ đề và hiệu ứng âm thanh, chưa có giọng.
+      </Typography.Paragraph>
+      <Button
+        type="primary"
+        style={{ marginBottom: 12 }}
+        disabled={!tv.has_script || busy || jsonEdit !== null}
+        loading={working}
+        onClick={() => void act(() => api(`/template-videos/${id}/render`, "POST"), "Đã xếp việc dựng bản nháp")}
+      >
+        {tv.draft_url ? "Dựng lại bản nháp" : "Dựng bản nháp"}
+      </Button>
+      {tv.draft_url && (
+        <video src={tv.draft_url} controls style={{ display: "block", maxHeight: 560, maxWidth: "100%" }} />
+      )}
+    </div>,
+    // 5. Voice
+    <div key="voice">
+      {runningNote}
+      <Flex wrap gap={8} style={{ marginBottom: 12 }}>
+        <Button
+          icon={<DownloadOutlined />}
+          href={`/api/template-videos/${id}/voice-script.txt`}
+          disabled={!tv.has_script}
+        >
+          Tải lời đọc .txt
+        </Button>
+        <Popconfirm
+          title="Tạo giọng bằng dịch vụ giọng của Studio?"
+          description="Giọng của nhóm, mỗi câu một lần gọi TTS (có thể tính phí). Chỉ bấm một lần."
+          okText="Tạo giọng"
+          cancelText="Hủy"
+          disabled={!tv.has_script || busy}
+          onConfirm={() =>
+            void act(() => api(`/template-videos/${id}/generate-voice`, "POST"), "Đã xếp việc tạo giọng")
+          }
+        >
+          <Button type="primary" disabled={!tv.has_script || busy || jsonEdit !== null} loading={working}>
+            Tạo giọng bằng giọng của nhóm
+          </Button>
+        </Popconfirm>
+        <Upload
+          accept=".wav,.mp3"
+          showUploadList={false}
+          disabled={!tv.has_script || busy}
+          beforeUpload={(file) => {
+            void act(() => upload(`/template-videos/${id}/voice`, file), "Đã tải giọng lên, đang khớp từng câu");
+            setTimingEdit(null);
+            return false;
+          }}
+        >
+          <Button icon={<UploadOutlined />} disabled={!tv.has_script || busy}>
+            Tải giọng .wav / .mp3 lên
+          </Button>
+        </Upload>
+      </Flex>
+      <Typography.Paragraph type="secondary">
+        Đọc đúng từng câu theo thứ tự, mỗi câu ngắt nghỉ khoảng 0,3 giây. Bấm Tạo giọng để Studio đọc từng câu bằng
+        giọng của nhóm (nối cách nhau 0,7 giây), hoặc tự tạo giọng (VieNeu, thu tay) rồi tải lên đây. File tối đa 50 MB.
+      </Typography.Paragraph>
+      {tv.voice_url && <audio src={tv.voice_url} controls style={{ width: "100%", marginBottom: 12 }} />}
+      {shownTiming && shownTiming.length > 0 && (
+        <>
+          {tv.voice_url && (
+            <VoiceWave src={tv.voice_url} timing={shownTiming} disabled={!editable} onChange={setTimingEdit} />
+          )}
+          {shownTiming.length !== tv.sentence_count && (
+            <Alert
+              type="warning"
+              showIcon
+              style={{ marginBottom: 8 }}
+              message={`Tách được ${shownTiming.length} câu, kịch bản có ${tv.sentence_count}. Đọc ngắt nghỉ rõ hơn giữa các câu hoặc sửa tay.`}
+            />
+          )}
+          <Table
+            size="small"
+            pagination={false}
+            rowKey="i"
+            columns={timingColumns}
+            dataSource={shownTiming.map((pair, i) => ({ i, pair }))}
+          />
+          <Button
+            style={{ marginTop: 12 }}
+            type="primary"
+            disabled={timingEdit === null || busy}
+            loading={working}
+            onClick={() =>
+              void act(async () => {
+                await api(`/template-videos/${id}/timing`, "PUT", { timing: timingEdit });
+                setTimingEdit(null);
+              }, "Đã lưu thời gian từng câu")
+            }
+          >
+            Lưu thời gian
+          </Button>
+        </>
+      )}
+    </div>,
+    // 6. Final
+    <div key="final">
+      {runningNote}
+      <Button
+        type="primary"
+        style={{ marginBottom: 12 }}
+        disabled={!tv.has_voice || busy || jsonEdit !== null}
+        loading={working}
+        onClick={() => void act(() => api(`/template-videos/${id}/render-final`, "POST"), "Đã xếp việc dựng bản cuối")}
+      >
+        {tv.final_url ? "Dựng lại bản cuối" : "Dựng bản cuối theo giọng"}
+      </Button>
+      {!tv.has_voice && <Typography.Text type="secondary"> Cần tải giọng đọc lên trước (bước 5).</Typography.Text>}
+      {tv.final_url && (
+        <video src={tv.final_url} controls style={{ display: "block", maxHeight: 560, maxWidth: "100%" }} />
+      )}
+    </div>,
+    // 7. Send
+    <div key="send" style={{ maxWidth: 640 }}>
+      {tv.status === "published" && tv.video_id ? (
+        <Alert
+          type="success"
+          showIcon
+          style={{ marginBottom: 12 }}
+          message="Video đã được gửi sang Chờ duyệt"
+          description={<Link href={`/videos/${tv.video_id}`}>Mở video #{tv.video_id}</Link>}
+        />
+      ) : null}
+      <Flex vertical gap={10}>
+        <Input
+          placeholder={`Tiêu đề (để trống: ${tv.title || tv.idea})`}
+          maxLength={300}
+          value={send.title}
+          onChange={(e) => setSend({ ...send, title: e.target.value })}
+        />
+        <Input.TextArea
+          rows={3}
+          placeholder="Caption"
+          maxLength={6000}
+          value={send.caption}
+          onChange={(e) => setSend({ ...send, caption: e.target.value })}
+        />
+        <Input
+          placeholder="Hashtag, cách nhau bằng dấu cách"
+          value={send.hashtags}
+          onChange={(e) => setSend({ ...send, hashtags: e.target.value })}
+        />
+        <Input.TextArea
+          rows={2}
+          placeholder="Bình luận ghim"
+          maxLength={3000}
+          value={send.pinned}
+          onChange={(e) => setSend({ ...send, pinned: e.target.value })}
+        />
+        <div>
+          <Button
+            type="primary"
+            disabled={!tv.final_url || busy}
+            loading={working}
+            onClick={() =>
+              void act(
+                () =>
+                  api<{ video_id: number; already_sent: boolean }>(`/template-videos/${id}/publish`, "POST", {
+                    title: send.title,
+                    caption: send.caption,
+                    hashtags: send.hashtags.split(/[\s,]+/).filter(Boolean),
+                    pinned_comment_text: send.pinned,
+                  }),
+                "Đã gửi sang Chờ duyệt",
+              )
+            }
+          >
+            Gửi sang Chờ duyệt
+          </Button>
+          {!tv.final_url && <Typography.Text type="secondary"> Cần dựng bản cuối trước (bước 6).</Typography.Text>}
+        </div>
+        <Typography.Text type="secondary">
+          Video ra ở trạng thái Chờ duyệt như video MP4 tải lên; hẹn giờ và đăng làm ở màn Video. Bấm lại không tạo
+          video trùng.
+        </Typography.Text>
+      </Flex>
+    </div>,
+  ];
+
+  return (
+    <div>
+      <PageHeader
+        title={
+          <>
+            <Link href="/template-videos" style={{ fontSize: 14, fontWeight: 400, marginRight: 12 }}>
+              ← Video mẫu
+            </Link>
+            {tv.title || tv.idea || `Video #${tv.id}`}
+          </>
+        }
+        description={
+          <StatusText tone={STATUS_TONE[tv.status]}>
+            {STATUS_LABEL[tv.status]} · {tv.template_name} · kịch bản bản {tv.script_version}
+          </StatusText>
+        }
+        actions={<GuideButton screen="template-videos" />}
+      />
+      <Steps
+        current={step}
+        size="small"
+        onChange={setStep}
+        items={STEP_TITLES.map((title) => ({ title }))}
+        style={{ marginBottom: 20 }}
+      />
+      {tv.status === "failed" && tv.error && (
+        <Alert type="error" showIcon style={{ marginBottom: 12 }} message={tv.error} />
+      )}
+      {failures.length > 0 && tv.status === "failed" && (
+        <Collapse
+          style={{ marginBottom: 12 }}
+          items={failures.slice(0, 3).map((r) => ({
+            key: r.id,
+            label: `Log lỗi (${r.kind}, kịch bản bản ${r.script_version})`,
+            children: <pre style={{ whiteSpace: "pre-wrap", margin: 0, fontSize: 12 }}>{r.log}</pre>,
+          }))}
+        />
+      )}
+      {panels[step]}
+    </div>
+  );
+}

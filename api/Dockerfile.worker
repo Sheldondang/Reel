@@ -65,6 +65,20 @@ USER root
 COPY --chown=app:app remotion/sansale remotion/sansale
 ENV REMOTION_DIR=/app/remotion
 
+# "Video mẫu" › Mặt cắt 2D (api/src/reels_api/mat_cat.py): the owner's render core as it is (render.mjs, engine, font), its
+# pinned playwright-core, and the Chrome HyperFrames already installed above. The folder belongs to the app user: render.mjs
+# writes its out/ and tmp/ beside itself. The build draws one still through render.mjs, so an image whose Chrome or font
+# cannot render this fails here.
+COPY --chown=app:app tools/video-mat-cat-2d/package.json tools/video-mat-cat-2d/package-lock.json tools/video-mat-cat-2d/
+USER app
+RUN cd tools/video-mat-cat-2d && npm_config_cache=/tmp/npm npm ci --no-fund --no-audit && rm -rf /tmp/npm
+USER root
+COPY --chown=app:app tools/video-mat-cat-2d/render.mjs tools/video-mat-cat-2d/render.mjs
+COPY --chown=app:app tools/video-mat-cat-2d/engine tools/video-mat-cat-2d/engine
+COPY --chown=app:app tools/video-mat-cat-2d/fonts tools/video-mat-cat-2d/fonts
+COPY --chown=app:app tools/video-mat-cat-2d/kich-ban-mau tools/video-mat-cat-2d/kich-ban-mau
+ENV MATCAT_DIR=/app/tools/video-mat-cat-2d CHROME_PATH=/opt/hyperframes/chrome-offline
+
 COPY worker/pyproject.toml worker/
 COPY worker/src worker/src
 COPY api/pyproject.toml api/
@@ -79,6 +93,9 @@ RUN mkdir -p /tmp/motion-check && HOME=/tmp python -m reels_api.motion /tmp/moti
 # A box erased by LaMa and words found by the text detector, through the same code the image_edit and image_marks jobs
 # run, so a build whose models or onnxruntime cannot load fails here.
 RUN python -m reels_api.image_edit
+# One still of a "Mặt cắt 2D" script through the tool's own render.mjs (its Node, playwright-core, Chrome and font).
+RUN cd tools/video-mat-cat-2d && HOME=/tmp node render.mjs kich-ban-mau/vuon-ao-chuong.json --stills 5 \
+    && test -s out/vuon-ao-chuong_5s.jpg && rm -rf out tmp
 
 # Only one worker takes jobs (Postgres advisory lock): during a deploy the new container waits until
 # the old one has stopped. SIGTERM kills the running job; the next worker marks it failed.
