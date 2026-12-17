@@ -69,6 +69,8 @@ test("the tab shows the score after each round, follows a reorder, and swaps A a
 test("a split scene takes the right half's photo by upload", async ({ page }) => {
   const id = await compareVideo(page);
   await page.goto(`/videos/${id}`);
+  // A compare video opens on the series board; the scene cards are in the slide view.
+  await page.getByRole("button", { name: "Xem dạng slide cũ" }).click();
   const slot = page.getByTestId("scene-image-b").first();
   await expect(slot.getByText("Chưa có ảnh nửa phải")).toBeVisible();
   await slot.getByTestId("scene-image-b-input").setInputFiles({
