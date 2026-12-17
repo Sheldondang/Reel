@@ -125,7 +125,9 @@ def create_simple_compare_video(
         raise compare_ops.invalid("Hãy chọn nhóm chủ đề")
     title, scenes = compare_ops.scaffold(body.compare, body.keywords_a, body.keywords_b)
     video, _, _ = compare_ops.make(db, me, group, body.compare, title, scenes)
-    video.series_code = "so_sanh"  # the video page's "Dựng video series" and the series' own colour and counting follow it
+    video.series_code = (
+        "so_sanh"  # the video page's "Dựng video series" and the series' own colour and counting follow it
+    )
     db.commit()
     return _saved(db, video)
 
