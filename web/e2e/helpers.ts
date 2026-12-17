@@ -42,7 +42,7 @@ export async function connectFacebook(page: Page) {
   await dialog.getByRole("button", { name: "Lưu" }).click();
   const card = page.getByTestId("fanpage-card").filter({ hasText: "Trang Dưỡng Sinh" });
   await expect(card.getByText("ID 1234567, token …oken")).toBeVisible();
-  await page.getByRole("menuitem", { name: "Video" }).click();
+  await page.getByRole("menuitem", { name: /Video$/ }).click();
 }
 
 export async function login(page: Page, email = SEED.email, password = SEED.password) {

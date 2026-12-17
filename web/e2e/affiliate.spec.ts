@@ -632,11 +632,13 @@ test("Tất cả hướng dẫn lists every screen's guides and reads one", asyn
     "Thông báo Telegram",
     "Muse",
     "Cấu hình Build PC",
+    "Series",
+    "Video mẫu",
   ];
   for (const screen of [...screens, "Phân tích đối thủ"]) {
-    await expect(menu.locator(".ant-menu-item-group-title", { hasText: screen })).toBeVisible();
+    await expect(menu.locator(".ant-menu-item-group-title", { hasText: new RegExp(`^${screen}$`) })).toBeVisible();
   }
-  await expect(menu.getByRole("menuitem")).toHaveCount(11);
+  await expect(menu.getByRole("menuitem")).toHaveCount(13);
   await menu.getByText("gắn link affiliate hàng loạt").click();
   await expect(page.getByRole("heading", { name: /Custom Link của Shopee/ })).toBeVisible();
   await expect(page).toHaveURL(/[?&]guide=custom-link/);

@@ -436,6 +436,8 @@ test("the menu is four headed groups in the order of the work, with no Bình lu�
     "Video",
     "Bài viết",
     "Cấu hình Build PC",
+    "Series",
+    "Video mẫu",
     "Bài đăng",
     "Thống kê",
     "Quản lý kênh",
@@ -934,7 +936,7 @@ test("phone width: collapsed menu and no horizontal page scroll", async ({ page 
   await expect(page.getByRole("table")).toBeVisible();
   await expect(page.locator(".ant-layout-sider")).toHaveCount(0);
   await page.getByRole("button", { name: "Mở menu" }).click();
-  await page.getByRole("menuitem", { name: "Video" }).click();
+  await page.getByRole("menuitem", { name: /Video$/ }).click();
   await expect(page).toHaveURL(/\/videos$/);
   await page.goto("/users");
   await expect(page.getByRole("table")).toBeVisible();
