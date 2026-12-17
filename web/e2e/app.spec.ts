@@ -934,7 +934,7 @@ test("phone width: collapsed menu and no horizontal page scroll", async ({ page 
   await expect(page.getByRole("table")).toBeVisible();
   await expect(page.locator(".ant-layout-sider")).toHaveCount(0);
   await page.getByRole("button", { name: "Mở menu" }).click();
-  await page.getByRole("menuitem", { name: "Video", exact: true }).click();
+  await page.getByRole("menuitem", { name: /Video$/ }).click();
   await expect(page).toHaveURL(/\/videos$/);
   await page.goto("/users");
   await expect(page.getByRole("table")).toBeVisible();

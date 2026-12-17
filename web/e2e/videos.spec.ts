@@ -2243,7 +2243,7 @@ test("Đăng bài: a Facebook video's MP4 goes to TikTok and YouTube Shorts from
   await expect(page.getByTestId("youtube-blocked")).toHaveCount(0);
   await expect(claim.getByRole("button", { name: "Ghi claim YouTube" })).toBeVisible();
 
-  await page.getByRole("menuitem", { name: "Video", exact: true }).click();
+  await page.getByRole("menuitem", { name: /Video$/ }).click();
   const platforms = page.getByTestId("video-card").first().getByTestId("posted-platforms");
   await expect(platforms.locator('[data-platform="youtube"]')).toHaveAttribute("data-posted", "true");
   // The icon opens that post: the link the member recorded.
@@ -3886,7 +3886,7 @@ test("AI model settings: set up an OpenAI-compatible provider, check it, and wri
     "Tùy chỉnh (chuẩn OpenAI), fake-gpt-mini",
   );
 
-  await page.getByRole("menuitem", { name: "Video", exact: true }).click();
+  await page.getByRole("menuitem", { name: /Video$/ }).click();
   await page.getByRole("button", { name: "Tạo video" }).click();
   const dialog = page.getByRole("dialog", { name: "Tạo video" });
   await expect(dialog.getByTestId("llm-line")).toContainText("Viết bằng: Tùy chỉnh (chuẩn OpenAI), fake-gpt-mini");
@@ -3944,7 +3944,7 @@ test("video settings: a member's defaults reach their new video, which then chan
   await expect(page.getByText("Đã lưu mặc định của bạn")).toBeVisible();
   await expect(page.getByRole("button", { name: "Về mặc định gốc" })).toBeVisible();
 
-  await page.getByRole("menuitem", { name: "Video", exact: true }).click();
+  await page.getByRole("menuitem", { name: /Video$/ }).click();
   await newVideoWithScript(page, "xương khớp sau 50 tuổi");
   await openSetup(page);
   // A closed panel's controls are left out of role queries: open "Hình ảnh" to read its choice.

@@ -3,7 +3,6 @@ render through the tool's own render.mjs (docs/decisions/2026-12-17-template-vid
 
 import copy
 import json
-import shutil
 from contextlib import contextmanager
 from pathlib import Path
 
@@ -17,7 +16,6 @@ from reels_api.models import Job, TemplateVideoJob, TemplateVideoRender, Video
 from reels_api.storage import get_storage
 
 SAMPLES = sorted((mat_cat.tool_dir() / "kich-ban-mau").glob("*.json"))
-HAS_RENDERER = (mat_cat.tool_dir() / "node_modules").is_dir() and shutil.which("node") is not None
 
 
 def sample(name="vuon-ao-chuong") -> dict:
@@ -266,19 +264,53 @@ def test_the_voice_timing_comes_from_the_renderers_own_matching(an, db, topic, m
     assert len(timing) == 15 and timing[0] == [0.5, 3.9] and timing[14] == [56.5, 59.9]
 
 
-@pytest.mark.skipif(not HAS_RENDERER, reason="needs Node and `npm install` in tools/video-mat-cat-2d")
-def test_stills_are_really_drawn_by_the_tools_own_render(an, db, topic):
+def test_stills_are_asked_of_render_mjs_per_sentence_and_kept(an, db, topic, monkeypatch, tmp_path):
+    """The step's own work with render.mjs faked (CI has no Chrome or `npm install` of the tool; the image build draws a
+    real still): the seconds it asks for, the files it reports being stored, the sentences' times being kept."""
     tv_id = an.post("/api/template-videos", json={"topic_id": topic.id, "script_json": sample()}).json()["id"]
     assert an.post(f"/api/template-videos/{tv_id}/stills", json={"times": [3, 20.5]}).status_code == 202
+    seen = {}
+
+    def fake(args, timeout, on_progress=None):
+        seen["args"] = args
+        lines = []
+        for t in args[args.index("--stills") + 1].split(","):
+            file = tmp_path / f"still_{t}s.jpg"
+            file.write_bytes(b"\xff\xd8fake")
+            lines.append(f"→ {file}")
+        return "\n".join(lines) + "\n", 0
+
+    monkeypatch.setattr(mat_cat, "run_render", fake)
     job = run_queued(db, "stills")
     assert job.status == "done", (job.error, job.error_detail)
+    assert seen["args"][seen["args"].index("--stills") + 1] == "3,20.5"
     db.expire_all()
     done = an.get(f"/api/template-videos/{tv_id}").json()
     assert done["status"] == "stills_ready" and [s["t"] for s in done["stills"]] == [3, 20.5]
     image = an.get(done["stills"][0]["url"])
     assert image.status_code == 200 and image.content[:2] == b"\xff\xd8"
-    assert done["timeline"]["sentences"].__len__() == 15
     assert db.scalar(select(TemplateVideoRender).where(TemplateVideoRender.job_id == tv_id)).ok is True
+
+
+def test_without_times_there_is_a_still_per_sentence_at_three_quarters(an, db, topic, monkeypatch, tmp_path):
+    tv_id = an.post("/api/template-videos", json={"topic_id": topic.id, "script_json": sample()}).json()["id"]
+    an.post(f"/api/template-videos/{tv_id}/stills")
+    seen = {}
+
+    def fake(args, timeout, on_progress=None):
+        seen["times"] = args[args.index("--stills") + 1].split(",")
+        files = []
+        for n in range(len(seen["times"])):
+            file = tmp_path / f"s{n}.jpg"
+            file.write_bytes(b"\xff\xd8x")
+            files.append(f"→ {file}")
+        return "\n".join(files), 0
+
+    monkeypatch.setattr(mat_cat, "run_render", fake)
+    assert run_queued(db, "stills").status == "done"
+    times = mat_cat.sentence_times(sample())
+    assert len(seen["times"]) == 15
+    assert [float(t) for t in seen["times"]] == [round(a + (b - a) * 0.75, 2) for a, b in times]
 
 
 def test_the_tool_folder_is_found():
