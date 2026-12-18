@@ -494,3 +494,40 @@ def test_the_page_waits_on_every_state_the_api_calls_busy():
     block = re.search(r"export const BUSY: TemplateStatus\[\] = \[(.*?)\];", types.read_text(encoding="utf-8"), re.S)
     assert block, "BUSY not found in types.ts"
     assert set(re.findall(r'"(\w+)"', block.group(1))) == set(mat_cat.BUSY)
+
+
+# --- the spoken line of a sentence (spec section 8.2) ---
+
+
+def test_a_sentence_is_read_from_its_read_line_and_shown_from_its_text():
+    script = sample()
+    script["sentences"][0]["text"] = "Đào ao *2,5 m*, rộng ^30 m²^."
+    script["sentences"][0]["read"] = "Đào ao hai mét rưỡi, rộng ba mươi mét vuông."
+    lines = mat_cat.voice_lines(script)
+    assert lines[0] == "Đào ao hai mét rưỡi, rộng ba mươi mét vuông."
+    assert lines[1] == " ".join(mat_cat._words(script["sentences"][1]["text"]))  # no read line: the text, unmarked
+    script["sentences"][0]["read"] = "  "
+    assert mat_cat.voice_lines(script)[0] == " ".join(mat_cat._words(script["sentences"][0]["text"]))  # empty: the text
+
+
+def test_a_number_left_as_digits_is_warned_and_a_read_line_silences_it():
+    script = sample()
+    script["sentences"][2]["text"] = "Nhưng ao sâu *3 m* thì nguy hiểm,"
+    script["sentences"][2]["add"] = []
+    warned = [w for w in mat_cat.validate(script, [])["warnings"] if w["code"] == "spoken_digits"]
+    [three] = [w for w in warned if w["sentence"] == 3]
+    assert "read" in three["message"]
+    script["sentences"][2]["read"] = "Nhưng ao sâu ba mét thì nguy hiểm,"
+    still = [w["sentence"] for w in mat_cat.validate(script, [])["warnings"] if w["code"] == "spoken_digits"]
+    assert 3 not in still and len(still) == len(warned) - 1
+
+
+def test_a_bad_read_line_or_a_banned_word_in_it_is_refused():
+    script = sample()
+    script["sentences"][1]["read"] = ["không", "phải", "chữ"]
+    assert "bad_read" in codes(mat_cat.validate(script, []))
+    script["sentences"][1]["read"] = "x" * 301
+    assert "bad_read" in codes(mat_cat.validate(script, []))
+    script["sentences"][1]["read"] = "Nhưng bài này chữa khỏi mọi thứ,"
+    [one] = [e for e in mat_cat.validate(script, ["chữa khỏi"])["errors"] if e["code"] == "banned_word"]
+    assert one["sentence"] == 2

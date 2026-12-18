@@ -65,20 +65,31 @@ const compact = (value: unknown) => (value === undefined ? "" : JSON.stringify(v
 function sentenceTable(
   script: TemplateScript,
   onText: (index: number, text: string) => void,
+  onRead: (index: number, read: string) => void,
   disabled: boolean,
 ): SentenceTable {
   const columns: ColumnsType<{ index: number; sentence: TemplateScript["sentences"][number] }> = [
     { title: "Câu", dataIndex: "index", width: 56, render: (i: number) => i + 1 },
     {
-      title: "Lời đọc (*đỏ* ^vàng^ ~xanh lá~)",
+      title: "Phụ đề và lời (*đỏ* ^vàng^ ~xanh lá~) · Cách đọc",
       key: "text",
       render: (_, row) => (
-        <Input.TextArea
-          autoSize
-          disabled={disabled}
-          value={row.sentence.text}
-          onChange={(e) => onText(row.index, e.target.value)}
-        />
+        <Flex vertical gap={4}>
+          <Input.TextArea
+            autoSize
+            disabled={disabled}
+            value={row.sentence.text}
+            onChange={(e) => onText(row.index, e.target.value)}
+          />
+          <Input
+            size="small"
+            aria-label={`Cách đọc câu ${row.index + 1}`}
+            disabled={disabled}
+            placeholder="Cách đọc khi có số, tên tiếng Anh (vd hai mét rưỡi); để trống đọc như trên"
+            value={typeof row.sentence.read === "string" ? row.sentence.read : ""}
+            onChange={(e) => onRead(row.index, e.target.value)}
+          />
+        </Flex>
       ),
     },
     {
@@ -211,12 +222,27 @@ export default function TemplateVideoPage() {
     parseError = error instanceof Error ? error.message : "JSON lỗi";
   }
   const editable = !busy;
-  const table = parsed && Array.isArray(parsed.sentences) ? sentenceTable(parsed, setSentenceText, !editable) : null;
+  const table =
+    parsed && Array.isArray(parsed.sentences)
+      ? sentenceTable(parsed, setSentenceText, setSentenceRead, !editable)
+      : null;
 
   function setSentenceText(index: number, text: string) {
     if (!parsed) return;
     const next = { ...parsed, sentences: parsed.sentences.map((s, i) => (i === index ? { ...s, text } : s)) };
     setJsonEdit(JSON.stringify(next, null, 2));
+    setChecks(null);
+  }
+
+  function setSentenceRead(index: number, read: string) {
+    if (!parsed) return;
+    const sentences = parsed.sentences.map((s, i) => {
+      if (i !== index) return s;
+      const next: TemplateScript["sentences"][number] = { ...s, read };
+      if (!read.trim()) delete next.read;
+      return next;
+    });
+    setJsonEdit(JSON.stringify({ ...parsed, sentences }, null, 2));
     setChecks(null);
   }
 
@@ -242,7 +268,10 @@ export default function TemplateVideoPage() {
     {
       title: "Lời đọc",
       key: "text",
-      render: (_, row) => tv.script_json?.sentences[row.i]?.text.replace(/[*^~]/g, "") ?? "",
+      render: (_, row) => {
+        const sentence = tv.script_json?.sentences[row.i];
+        return sentence?.read?.trim() || sentence?.text.replace(/[*^~]/g, "") || "";
+      },
     },
     ...(["Bắt đầu (giây)", "Kết thúc (giây)"] as const).map((title, k) => ({
       title,
