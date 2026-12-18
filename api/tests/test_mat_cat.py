@@ -109,6 +109,17 @@ def test_what_the_engine_can_draw_is_read_from_the_engine():
     assert {"dig", "stir", "yoke"} <= set(lists["pose"]) and {"shovel", "ladle"} <= set(lists["tool"])
 
 
+def test_the_detailed_fire_shapes_are_offered_to_scripts():
+    lists = mat_cat.engine_lists()
+    assert {"log", "bowdrill", "tinder", "teepee", "magnifier", "light"} <= set(lists["type"])
+    assert {"saw", "kneel"} <= set(lists["pose"]) and "magnifier" in lists["tool"]
+
+
+def test_the_fire_sample_script_passes_the_checks():
+    script = json.loads((mat_cat.tool_dir() / "kich-ban-mau" / "tao-lua.json").read_text(encoding="utf-8"))
+    assert mat_cat.validate(script, [])["errors"] == []
+
+
 def test_the_voice_text_is_one_sentence_a_line_without_colour_marks():
     lines = mat_cat.voice_lines(sample())
     assert len(lines) == 15 and not any(c in line for line in lines for c in "*^~")
