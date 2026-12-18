@@ -483,3 +483,14 @@ def test_a_bad_voice_or_speed_is_refused_and_nothing_queued(an, db, topic):
     assert db.scalar(select(Job).where(Job.kind == mat_cat.JOB_KIND)) is None
     db.expire_all()
     assert db.get(TemplateVideoJob, tv_id).voice_speed is None
+
+
+def test_the_page_waits_on_every_state_the_api_calls_busy():
+    """The page's BUSY list (web/src/components/templateVideo/types.ts) once missed "voice_running", so while the Studio
+    read the voice the page neither polled fast nor locked its buttons."""
+    import re
+
+    types = Path(__file__).resolve().parents[2] / "web" / "src" / "components" / "templateVideo" / "types.ts"
+    block = re.search(r"export const BUSY: TemplateStatus\[\] = \[(.*?)\];", types.read_text(encoding="utf-8"), re.S)
+    assert block, "BUSY not found in types.ts"
+    assert set(re.findall(r'"(\w+)"', block.group(1))) == set(mat_cat.BUSY)

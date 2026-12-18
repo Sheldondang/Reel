@@ -92,6 +92,7 @@ export const BUSY: TemplateStatus[] = [
   "stills_running",
   "rendering",
   "timing_running",
+  "voice_running",
   "final_rendering",
 ];
 
