@@ -7,10 +7,11 @@ from pathlib import Path
 from sqlalchemy import select
 from sqlalchemy.orm import Session as DbSession
 
-from . import mat_cat
+from . import config, mat_cat
 from .errors import ApiError
 from .models import Job, KnowledgeTopic, Session, TemplateVideoJob, TemplateVideoRender, TopicPlanItem, Video
 from .storage import DirectoryStorage
+from .video_options import OptionError, clean_speed, clean_voice_id
 
 MAX_IDEA = 2000
 SCRIPT_STEPS_NEED = {"stills": "ảnh tĩnh", "draft": "bản nháp", "final": "bản cuối"}
@@ -88,7 +89,10 @@ def _need_script(db: DbSession, tv: TemplateVideoJob, what: str) -> None:
         raise ApiError(422, "script_invalid", mat_cat.check_message(report))
 
 
-def queue(db: DbSession, me: Session, tv_id: int, step: str, times: list[float] | None = None) -> Job:
+def queue(
+    db: DbSession, me: Session, tv_id: int, step: str, times: list[float] | None = None, voice: dict | None = None
+) -> Job:
+    """Starts one step; `voice` (voice_id, voice_speed) is what the "voice" step reads with, kept on the video."""
     tv = get(db, tv_id, lock=True)
     if step == "script":
         if not tv.idea:
@@ -97,6 +101,8 @@ def queue(db: DbSession, me: Session, tv_id: int, step: str, times: list[float] 
         _need_script(db, tv, SCRIPT_STEPS_NEED[step])
     if step == "voice":
         _need_script(db, tv, "giọng đọc")
+        if mat_cat.active_job(db, tv.id) is None:
+            set_voice(tv, voice or {})
     if step == "final" and not tv.voice_key:
         raise ApiError(409, "no_voice", "Hãy tải file giọng đọc lên trước khi dựng bản cuối")
     extra = {}
@@ -107,6 +113,23 @@ def queue(db: DbSession, me: Session, tv_id: int, step: str, times: list[float] 
     job = mat_cat.enqueue(db, tv, me.user_id, step, **extra)
     db.commit()
     return job
+
+
+def set_voice(tv: TemplateVideoJob, fields: dict) -> None:
+    """The voice and speed chosen for the video (spec section 2, step 5): only the fields given change; an empty voice
+    goes back to the group's voice and a speed of 1 to normal. Refused while a step runs."""
+    if not fields:
+        return
+    if tv.status in mat_cat.BUSY:
+        raise ApiError(409, "template_video_busy", "Video này đang được dựng, hãy đợi xong rồi đổi giọng")
+    try:
+        if "voice_id" in fields:
+            tv.voice_id = clean_voice_id(fields["voice_id"] or "") or None
+        if "voice_speed" in fields:
+            speed = clean_speed(1.0 if fields["voice_speed"] is None else fields["voice_speed"])
+            tv.voice_speed = None if speed == 1.0 else speed
+    except OptionError as err:
+        raise invalid(str(err)) from None
 
 
 def voice_text(tv: TemplateVideoJob) -> str:
@@ -256,6 +279,9 @@ def payload(db: DbSession, tv: TemplateVideoJob, detail: bool = True) -> dict:
         "draft_url": _url(tv, "draft.mp4") + f"?v={tv.script_version}" if tv.draft_key else None,
         "final_url": _url(tv, "final.mp4") + f"?v={tv.script_version}" if tv.final_key else None,
         "voice_url": _url(tv, "voice") if tv.voice_key else None,
+        "voice_id": tv.voice_id,
+        "voice_speed": tv.voice_speed or 1.0,
+        "voice_used": mat_cat.job_voice(db, tv)[0] or config.voice_id(),
         "timing": tv.timing_json,
         "timeline": tv.timeline_json,
         "sentence_count": len((tv.script_json or {}).get("sentences") or []),

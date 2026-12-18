@@ -4,6 +4,7 @@ import GuideButton from "@/components/GuideButton";
 import PageHeader from "@/components/PageHeader";
 import StatusText from "@/components/StatusText";
 import VoiceWave from "@/components/templateVideo/VoiceWave";
+import { VoicePicker } from "@/components/video/VideoSettings";
 import {
   BUSY,
   STATUS_LABEL,
@@ -160,6 +161,8 @@ export default function TemplateVideoPage() {
   const [jsonEdit, setJsonEdit] = useState<string | null>(null);
   const [checks, setChecks] = useState<ScriptChecks | null>(null);
   const [timingEdit, setTimingEdit] = useState<[number, number][] | null>(null);
+  // The voice and speed picked on step 5 before "Tạo giọng" sends them; null: what the video has.
+  const [voicePick, setVoicePick] = useState<{ voice_id: string; voice_speed: number } | null>(null);
   const [send, setSend] = useState({ title: "", caption: "", hashtags: "", pinned: "" });
   const [working, setWorking] = useState(false);
 
@@ -195,6 +198,8 @@ export default function TemplateVideoPage() {
   }
 
   if (!tv || step === null) return <Typography.Text type="secondary">Đang tải…</Typography.Text>;
+
+  const voiceChoice = voicePick ?? { voice_id: tv.voice_id ?? "", voice_speed: tv.voice_speed };
 
   const scriptText =
     jsonEdit ?? JSON.stringify(tv.script_json ?? { meta: {}, world: { objects: [] }, sentences: [] }, null, 2);
@@ -440,6 +445,28 @@ export default function TemplateVideoPage() {
     // 5. Voice
     <div key="voice">
       {runningNote}
+      <Flex wrap gap={12} align="center" style={{ marginBottom: 12 }}>
+        <div style={{ flex: "1 1 320px", maxWidth: 520 }}>
+          <VoicePicker
+            values={{ voice_id: voiceChoice.voice_id }}
+            unset={`Giọng của nhóm (${tv.voice_used})`}
+            disabled={busy}
+            onChange={(patch) => setVoicePick({ ...voiceChoice, voice_id: patch.voice_id ?? "" })}
+          />
+        </div>
+        <Flex align="center" gap={8}>
+          <Typography.Text>Tốc độ đọc</Typography.Text>
+          <InputNumber
+            aria-label="Tốc độ đọc"
+            min={0.7}
+            max={1.5}
+            step={0.05}
+            value={voiceChoice.voice_speed}
+            disabled={busy}
+            onChange={(speed) => setVoicePick({ ...voiceChoice, voice_speed: speed ?? 1 })}
+          />
+        </Flex>
+      </Flex>
       <Flex wrap gap={8} style={{ marginBottom: 12 }}>
         <Button
           icon={<DownloadOutlined />}
@@ -450,16 +477,19 @@ export default function TemplateVideoPage() {
         </Button>
         <Popconfirm
           title="Tạo giọng bằng dịch vụ giọng của Studio?"
-          description="Giọng của nhóm, mỗi câu một lần gọi TTS (có thể tính phí). Chỉ bấm một lần."
+          description="Mỗi câu chưa đọc bằng giọng và tốc độ này là một lần gọi TTS (có thể tính phí); câu đã đọc thì dùng lại. Chỉ bấm một lần."
           okText="Tạo giọng"
           cancelText="Hủy"
           disabled={!tv.has_script || busy}
           onConfirm={() =>
-            void act(() => api(`/template-videos/${id}/generate-voice`, "POST"), "Đã xếp việc tạo giọng")
+            void act(
+              () => api(`/template-videos/${id}/generate-voice`, "POST", voiceChoice),
+              "Đã xếp việc tạo giọng",
+            ).then(() => setVoicePick(null))
           }
         >
           <Button type="primary" disabled={!tv.has_script || busy || jsonEdit !== null} loading={working}>
-            Tạo giọng bằng giọng của nhóm
+            Tạo giọng
           </Button>
         </Popconfirm>
         <Upload
@@ -479,7 +509,8 @@ export default function TemplateVideoPage() {
       </Flex>
       <Typography.Paragraph type="secondary">
         Đọc đúng từng câu theo thứ tự, mỗi câu ngắt nghỉ khoảng 0,3 giây. Bấm Tạo giọng để Studio đọc từng câu bằng
-        giọng của nhóm (nối cách nhau 0,7 giây), hoặc tự tạo giọng (VieNeu, thu tay) rồi tải lên đây. File tối đa 50 MB.
+        giọng đã chọn ở trên (nối cách nhau 0,7 giây), hoặc tự tạo giọng (VieNeu, thu tay) rồi tải lên đây. File tối đa
+        50 MB.
       </Typography.Paragraph>
       {tv.voice_url && <audio src={tv.voice_url} controls style={{ width: "100%", marginBottom: 12 }} />}
       {shownTiming && shownTiming.length > 0 && (

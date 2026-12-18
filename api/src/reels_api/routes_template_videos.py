@@ -145,10 +145,22 @@ def upload_voice(
     return accepted(mat_cat_ops.attach_voice(db, storage, me, tv_id, data, extension))
 
 
+class VoiceBody(BaseModel):
+    voice_id: str | None = Field(default=None, max_length=200)
+    voice_speed: float | None = None
+
+
 @router.post("/{tv_id}/generate-voice", status_code=202)
-def generate_voice(tv_id: int, me: Session = Depends(current_member), db: DbSession = Depends(get_db)) -> dict:
-    """Reads every sentence with the group's voice (real TTS calls, one per sentence) and matches the times."""
-    return accepted(mat_cat_ops.queue(db, me, tv_id, "voice"))
+def generate_voice(
+    tv_id: int,
+    body: VoiceBody | None = None,
+    me: Session = Depends(current_member),
+    db: DbSession = Depends(get_db),
+) -> dict:
+    """Reads the sentences with the chosen voice and speed (kept on the video; empty: the group's voice), only those
+    not read before by that voice, and matches the times. Real TTS calls, one per new sentence."""
+    voice = body.model_dump(exclude_unset=True) if body else {}
+    return accepted(mat_cat_ops.queue(db, me, tv_id, "voice", voice=voice))
 
 
 @router.put("/{tv_id}/timing")

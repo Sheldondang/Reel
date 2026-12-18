@@ -508,12 +508,12 @@ def parse_timing(output: str) -> list[list[float]]:
     return [[round(a, 3), round(b, 3)] for _, a, b in rows]
 
 
-def _speak(db: DbSession, text: str, voice: str | None, failed: set[str]) -> bytes:
+def _speak(db: DbSession, text: str, voice: str | None, failed: set[str], speed: float = 1.0) -> bytes:
     """One sentence in `voice`, trying the service's keys in order like every narration (jobs.narrate)."""
     service = tts.key_name(voice or config.voice_id())
     keys = source_keys.chain(db, service)
     if not keys:
-        return tts.synthesize(text, "", voice)  # fails with "Chưa có key …"
+        return tts.synthesize(text, "", voice, speed=speed)  # fails with "Chưa có key …"
     last: tts.TtsError | None = None
     for ref in keys:
         if ref.key in failed:
@@ -522,7 +522,7 @@ def _speak(db: DbSession, text: str, voice: str | None, failed: set[str]) -> byt
             service_usage.record(db, "gemini", "voice")
             db.commit()
         try:
-            data = tts.synthesize(text, ref.key, voice)
+            data = tts.synthesize(text, ref.key, voice, speed=speed)
         except tts.TtsError as err:
             if not err.key_fault:
                 raise
@@ -539,37 +539,54 @@ def _speak(db: DbSession, text: str, voice: str | None, failed: set[str]) -> byt
     raise tts.TtsError(tts.all_keys_failed(service, len(keys)), last.detail if last else "", True)
 
 
-def line_key(tv_id: int, voice: str, text: str) -> str:
-    """Where one sentence read by one voice is kept (spec section 8.2): the same voice and words are never paid twice."""
-    digest = hashlib.sha256(f"{voice}|{text}".encode()).hexdigest()[:32]
+def job_voice(db: DbSession, tv: TemplateVideoJob) -> tuple[str | None, str | None, float]:
+    """The voice, backup voice and speed a template video is read with (spec section 8.1): the voice chosen for it, else
+    the group's "Giọng đọc theo vai" role `all` read by a service, else the group's voice; None is the server's."""
+    topic = db.get(KnowledgeTopic, tv.topic_id)
+    role = next(
+        (
+            one
+            for one in ((topic.voice_format or {}).get("roles") or [] if topic else [])
+            if one.get("role") == "all" and one.get("source") == "provider" and one.get("voice")
+        ),
+        None,
+    )
+    voice = tv.voice_id or (role["voice"] if role else "") or (topic.voice_id if topic else "") or None
+    backup = (topic.voice_backup_id if topic else "") or None
+    return voice, backup, tv.voice_speed or 1.0
+
+
+def line_key(tv_id: int, voice: str, text: str, speed: float = 1.0) -> str:
+    """Where one sentence read by one voice is kept (spec section 8.2): the same voice, speed and words are never paid
+    twice."""
+    label = f"{voice}|{text}" if speed == 1.0 else f"{voice}|{speed:g}|{text}"
+    digest = hashlib.sha256(label.encode()).hexdigest()[:32]
     return f"template-videos/{tv_id}/voice-lines/{digest}.mp3"
 
 
 def make_voice(db: DbSession, storage: DirectoryStorage, tv: TemplateVideoJob, script: dict, folder: Path) -> Path:
-    """The whole voice as one WAV: each sentence read by the group's voice (its backup voice when every key of the first
-    service is spent), 0.7 s of silence after each. Real API calls: once per sentence, never retried in a loop; a
+    """The whole voice as one WAV: each sentence read by the video's voice (job_voice; its backup voice when every key of
+    the first service is spent), 0.7 s of silence after each. Real API calls: once per sentence, never retried in a loop; a
     sentence already read by the same voice with the same words is taken from storage, and lines no longer used are
     dropped."""
-    topic = db.get(KnowledgeTopic, tv.topic_id)
-    voice = (topic.voice_id if topic else "") or None
-    backup = (topic.voice_backup_id if topic else "") or None
+    voice, backup, speed = job_voice(db, tv)
     ffmpeg = find_tools().ffmpeg
     failed: set[str] = set()
     parts = []
     used: set[str] = set()
     for n, line in enumerate(voice_lines(script), start=1):
-        key = line_key(tv.id, voice or config.voice_id(), line)
+        key = line_key(tv.id, voice or config.voice_id(), line, speed)
         if storage.exists(key):
             data = storage.path(key).read_bytes()
         else:
             try:
                 try:
-                    data = _speak(db, line, voice, failed)
+                    data = _speak(db, line, voice, failed, speed)
                 except tts.TtsError as err:
                     if not err.key_fault or not backup or backup == (voice or config.voice_id()):
                         raise
-                    data = _speak(db, line, backup, failed)
-                    key = line_key(tv.id, backup, line)  # kept as what it is: the backup voice's reading
+                    data = _speak(db, line, backup, failed, speed)
+                    key = line_key(tv.id, backup, line, speed)  # kept as what it is: the backup voice's reading
             except tts.TtsError as err:
                 raise MatCatError(f"Câu {n}: {err.message}", err.detail) from None
             storage.save_bytes(key, data)
