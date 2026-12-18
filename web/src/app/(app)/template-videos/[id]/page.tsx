@@ -11,6 +11,7 @@ import {
   STATUS_TONE,
   type ScriptChecks,
   type ScriptIssue,
+  type TemplateCost,
   type TemplateScript,
   type TemplateVideo,
 } from "@/components/templateVideo/types";
@@ -164,6 +165,25 @@ function Issues({ checks, onSentence }: { checks: ScriptChecks | null | undefine
   );
 }
 
+/** The "AI viết kịch bản" confirm text: which AI is called, and whether the team's key pays for it. */
+function scriptCostText(cost: TemplateCost | null): string {
+  if (!cost) return "Đang tính chi phí…";
+  const paid = cost.script.free ? "máy chủ riêng, không tính phí" : "tính phí theo API key của nhóm";
+  return `Gọi ${cost.script.ai} một lần (${paid}), thay kịch bản hiện tại.`;
+}
+
+/** The "Tạo giọng" confirm text: how many sentences the voice still has to read, and whether its service bills them. */
+function voiceCostText(cost: TemplateCost | null): string {
+  const voice = cost?.voice;
+  if (!voice) return "Đang tính chi phí…";
+  if (!voice.to_read) return "Mọi câu đã được đọc bằng giọng và tốc độ này: không gọi dịch vụ giọng, không tốn phí.";
+  const paid = voice.free ? `${voice.service} không tính phí` : `${voice.service} tính phí theo ký tự`;
+  return (
+    `Sẽ đọc ${voice.to_read}/${voice.sentences} câu (${voice.characters.toLocaleString("vi-VN")} ký tự) bằng ` +
+    `${voice.service}: ${paid}. Câu đã đọc thì dùng lại. Chỉ bấm một lần.`
+  );
+}
+
 export default function TemplateVideoPage() {
   const { message } = App.useApp();
   const id = Number(useParams<{ id: string }>().id);
@@ -174,6 +194,8 @@ export default function TemplateVideoPage() {
   const [timingEdit, setTimingEdit] = useState<[number, number][] | null>(null);
   // The voice and speed picked on step 5 before "Tạo giọng" sends them; null: what the video has.
   const [voicePick, setVoicePick] = useState<{ voice_id: string; voice_speed: number } | null>(null);
+  // What the two paid buttons would cost, asked when their confirm box opens; null while it is asked.
+  const [cost, setCost] = useState<TemplateCost | null>(null);
   const [send, setSend] = useState({ title: "", caption: "", hashtags: "", pinned: "" });
   const [working, setWorking] = useState(false);
 
@@ -211,6 +233,17 @@ export default function TemplateVideoPage() {
   if (!tv || step === null) return <Typography.Text type="secondary">Đang tải…</Typography.Text>;
 
   const voiceChoice = voicePick ?? { voice_id: tv.voice_id ?? "", voice_speed: tv.voice_speed };
+
+  async function askCost(open: boolean) {
+    if (!open) return;
+    setCost(null);
+    const query = new URLSearchParams({ voice_id: voiceChoice.voice_id, voice_speed: String(voiceChoice.voice_speed) });
+    try {
+      setCost(await api<TemplateCost>(`/template-videos/${id}/cost?${query}`));
+    } catch (error) {
+      message.error(errorMessage(error));
+    }
+  }
 
   const scriptText =
     jsonEdit ?? JSON.stringify(tv.script_json ?? { meta: {}, world: { objects: [] }, sentences: [] }, null, 2);
@@ -330,7 +363,8 @@ export default function TemplateVideoPage() {
       <Flex wrap gap={8} style={{ marginBottom: 12 }}>
         <Popconfirm
           title="AI viết kịch bản?"
-          description="Dùng API của nhóm (có tính phí), thay kịch bản hiện tại. Chỉ gọi một lần."
+          description={scriptCostText(cost)}
+          onOpenChange={(open) => void askCost(open)}
           okText="Viết"
           cancelText="Hủy"
           disabled={!tv.idea || !editable}
@@ -506,7 +540,8 @@ export default function TemplateVideoPage() {
         </Button>
         <Popconfirm
           title="Tạo giọng bằng dịch vụ giọng của Studio?"
-          description="Mỗi câu chưa đọc bằng giọng và tốc độ này là một lần gọi TTS (có thể tính phí); câu đã đọc thì dùng lại. Chỉ bấm một lần."
+          description={voiceCostText(cost)}
+          onOpenChange={(open) => void askCost(open)}
           okText="Tạo giọng"
           cancelText="Hủy"
           disabled={!tv.has_script || busy}

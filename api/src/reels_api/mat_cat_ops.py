@@ -7,7 +7,7 @@ from pathlib import Path
 from sqlalchemy import select
 from sqlalchemy.orm import Session as DbSession
 
-from . import config, mat_cat
+from . import config, llm, mat_cat
 from .errors import ApiError
 from .models import Job, KnowledgeTopic, Session, TemplateVideoJob, TemplateVideoRender, TopicPlanItem, Video
 from .storage import DirectoryStorage
@@ -130,6 +130,22 @@ def set_voice(tv: TemplateVideoJob, fields: dict) -> None:
             tv.voice_speed = None if speed == 1.0 else speed
     except OptionError as err:
         raise invalid(str(err)) from None
+
+
+def cost(db: DbSession, storage: DirectoryStorage, tv_id: int, fields: dict) -> dict:
+    """What "AI viết kịch bản" and "Tạo giọng" would cost, asked before either is pressed (spec section 9). `fields`
+    (voice_id, voice_speed) is the voice picked on the page, checked like set_voice but not kept."""
+    tv = get(db, tv_id)
+    try:
+        voice_id = None if fields.get("voice_id") is None else clean_voice_id(fields["voice_id"])
+        speed = None if fields.get("voice_speed") is None else clean_speed(fields["voice_speed"])
+    except OptionError as err:
+        raise invalid(str(err)) from None
+    target = llm.active_target(db)
+    return {
+        "script": {"ai": llm.label(target.provider, target.model), "free": not llm.BY_ID[target.provider].needs_key},
+        "voice": mat_cat.voice_cost(db, storage, tv, voice_id, speed) if tv.script_json else None,
+    }
 
 
 def voice_text(tv: TemplateVideoJob) -> str:

@@ -566,9 +566,12 @@ def _speak(db: DbSession, text: str, voice: str | None, failed: set[str], speed:
     raise tts.TtsError(tts.all_keys_failed(service, len(keys)), last.detail if last else "", True)
 
 
-def job_voice(db: DbSession, tv: TemplateVideoJob) -> tuple[str | None, str | None, float]:
+def job_voice(
+    db: DbSession, tv: TemplateVideoJob, voice_id: str | None = None, speed: float | None = None
+) -> tuple[str | None, str | None, float]:
     """The voice, backup voice and speed a template video is read with (spec section 8.1): the voice chosen for it, else
-    the group's "Giọng đọc theo vai" role `all` read by a service, else the group's voice; None is the server's."""
+    the group's "Giọng đọc theo vai" role `all` read by a service, else the group's voice; None is the server's.
+    `voice_id` and `speed` ask about another choice than the one kept ("": the group's voice)."""
     topic = db.get(KnowledgeTopic, tv.topic_id)
     role = next(
         (
@@ -578,9 +581,37 @@ def job_voice(db: DbSession, tv: TemplateVideoJob) -> tuple[str | None, str | No
         ),
         None,
     )
-    voice = tv.voice_id or (role["voice"] if role else "") or (topic.voice_id if topic else "") or None
+    chosen = tv.voice_id if voice_id is None else voice_id
+    voice = chosen or (role["voice"] if role else "") or (topic.voice_id if topic else "") or None
     backup = (topic.voice_backup_id if topic else "") or None
-    return voice, backup, tv.voice_speed or 1.0
+    return voice, backup, (tv.voice_speed or 1.0) if speed is None else speed
+
+
+FREE_VOICES = {"vieneu"}  # the services that cost nothing a character; ElevenLabs and Google bill each one
+
+
+def voice_cost(
+    db: DbSession,
+    storage: DirectoryStorage,
+    tv: TemplateVideoJob,
+    voice_id: str | None = None,
+    speed: float | None = None,
+) -> dict:
+    """What "Tạo giọng" would pay (spec section 9): the sentences the voice has not read yet (make_voice keeps the rest)
+    and their characters, and whether the service bills them."""
+    voice, _, speed = job_voice(db, tv, voice_id, speed)
+    voice = voice or config.voice_id()
+    lines = voice_lines(tv.script_json or {})
+    missing = [line for line in lines if not storage.exists(line_key(tv.id, voice, line, speed))]
+    service = tts.key_name(voice)
+    return {
+        "voice": voice,
+        "service": tts.SERVICE_NAMES.get(service, service),
+        "free": service in FREE_VOICES,
+        "sentences": len(lines),
+        "to_read": len(missing),
+        "characters": sum(len(line) for line in missing),
+    }
 
 
 def line_key(tv_id: int, voice: str, text: str, speed: float = 1.0) -> str:

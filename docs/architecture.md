@@ -1652,6 +1652,11 @@ by a service, else the group's voice (`mat_cat.job_voice`); another speed reads 
 A sentence may carry `read`, how it is said when that differs from its subtitle `text` (numbers, English names: "hai mét
 rưỡi", "đê đê rê bốn", spec section 8.2); the voice, `voice-script.txt` and the kept lines use it (`mat_cat.spoken_line`),
 the subtitle never does. A sentence with digits and no `read` is warned (`spoken_digits`); the AI prompt asks for it.
+Before either paid button the page asks `GET /api/template-videos/<id>/cost` (with the voice and speed picked but not yet
+kept; it calls nothing and changes nothing): the AI that "AI viết kịch bản" would call once (the provider of
+/settings/ai, free only for one that needs no key, such as Ollama), and for "Tạo giọng" the sentences the voice has not
+read yet and their characters (`mat_cat.voice_cost`, the same keys as `make_voice`) and whether its service bills them
+(VieNeu does not; ElevenLabs and Google bill by character). Its confirm boxes show that (spec section 9).
 
 ### ChatGPT and Claude MCP connection
 

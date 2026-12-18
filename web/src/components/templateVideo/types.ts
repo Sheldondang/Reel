@@ -65,6 +65,19 @@ export type TemplateVideo = {
   renders?: TemplateRender[];
 };
 
+/** What "AI viết kịch bản" and "Tạo giọng" would cost (GET /template-videos/:id/cost); voice is null without a script. */
+export type TemplateCost = {
+  script: { ai: string; free: boolean };
+  voice: {
+    voice: string;
+    service: string;
+    free: boolean;
+    sentences: number;
+    to_read: number;
+    characters: number;
+  } | null;
+};
+
 export type TemplateScript = {
   meta?: Record<string, unknown>;
   world?: Record<string, unknown>;

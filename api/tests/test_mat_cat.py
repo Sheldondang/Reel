@@ -485,6 +485,39 @@ def test_a_bad_voice_or_speed_is_refused_and_nothing_queued(an, db, topic):
     assert db.get(TemplateVideoJob, tv_id).voice_speed is None
 
 
+def test_the_cost_is_told_before_the_ai_writes_or_the_studio_reads(an, db, topic):
+    """Spec section 9: "AI viết kịch bản" and "Tạo giọng" say what they cost first: which AI is called once, and how many
+    sentences (and characters) the chosen voice still has to read; VieNeu is free, ElevenLabs is paid by character."""
+    group = db.get(type(topic), topic.id)
+    group.voice_id, group.voice_format = "pNInz6obpgDQGcFmaJgB", {}
+    db.commit()
+    tv_id = an.post("/api/template-videos", json={"topic_id": topic.id, "script_json": sample()}).json()["id"]
+    lines = mat_cat.voice_lines(sample())
+
+    cost = an.get(f"/api/template-videos/{tv_id}/cost").json()
+    assert cost["script"]["ai"].startswith("Claude") and cost["script"]["free"] is False
+    assert cost["voice"] == {
+        "voice": "pNInz6obpgDQGcFmaJgB",
+        "service": "ElevenLabs",
+        "free": False,
+        "sentences": 15,
+        "to_read": 15,
+        "characters": sum(len(line) for line in lines),
+    }
+
+    get_storage().save_bytes(mat_cat.line_key(tv_id, "pNInz6obpgDQGcFmaJgB", lines[0]), b"mp3")
+    kept = an.get(f"/api/template-videos/{tv_id}/cost").json()["voice"]
+    assert (kept["to_read"], kept["characters"]) == (14, sum(len(line) for line in lines[1:]))
+    faster = an.get(f"/api/template-videos/{tv_id}/cost", params={"voice_speed": 1.2}).json()["voice"]
+    assert faster["to_read"] == 15  # another speed is read again
+
+    vieneu = an.get(f"/api/template-videos/{tv_id}/cost", params={"voice_id": "vieneu:Hải Đăng"}).json()["voice"]
+    assert (vieneu["voice"], vieneu["service"], vieneu["free"]) == ("vieneu:Hải Đăng", "VieNeu", True)
+    assert an.get(f"/api/template-videos/{tv_id}/cost", params={"voice_speed": 3}).status_code == 422
+    db.expire_all()
+    assert db.get(TemplateVideoJob, tv_id).voice_speed is None  # asking the cost changes nothing
+
+
 def test_the_page_waits_on_every_state_the_api_calls_busy():
     """The page's BUSY list (web/src/components/templateVideo/types.ts) once missed "voice_running", so while the Studio
     read the voice the page neither polled fast nor locked its buttons."""
