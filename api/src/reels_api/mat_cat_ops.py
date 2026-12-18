@@ -4,7 +4,7 @@
 import tempfile
 from pathlib import Path
 
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.orm import Session as DbSession
 
 from . import config, llm, mat_cat
@@ -36,7 +36,11 @@ def create(
     plan_item_id: int | None = None,
     script_json: dict | None = None,
     template_key: str = mat_cat.TEMPLATE_KEY,
+    voice: dict | None = None,
+    auto: bool = False,
 ) -> TemplateVideoJob:
+    """Step 1 (spec section 2): the idea, group, plan idea and voice. `auto` ("Tự động") starts the whole run at once,
+    from the AI script (or the stills, when a script is given) to Chờ duyệt; see advance."""
     if template_key != mat_cat.TEMPLATE_KEY:
         raise invalid("Chưa có mẫu video này")
     topic = db.get(KnowledgeTopic, topic_id)
@@ -47,6 +51,8 @@ def create(
         raise invalid("Hãy nhập ý tưởng cho video")
     if len(idea) > MAX_IDEA:
         raise invalid(f"Ý tưởng dài quá {MAX_IDEA} ký tự")
+    if auto and not idea:
+        raise invalid("Chế độ Tự động cần ý tưởng để AI viết kịch bản")
     if plan_item_id is not None:
         item = db.get(TopicPlanItem, plan_item_id)
         if item is None or item.knowledge_topic_id != topic_id:
@@ -62,8 +68,47 @@ def create(
     db.flush()
     if script_json is not None:
         save_script(db, tv, script_json)
+    set_voice(tv, voice or {})
+    if auto:
+        mat_cat.enqueue(db, tv, me.user_id, "script" if script_json is None else "stills", auto=True)
     db.commit()
     return tv
+
+
+# "Tự động" (spec section 2): each step done queues the next; the draft is skipped and the final render is sent to Chờ
+# duyệt. A failed step stops the run where it is (never retried), as does an AI script that fails the checks.
+AUTO_NEXT = {"script": "stills", "stills": "voice", "voice": "final"}
+AUTO_STEP_NAMES = {"script": "kịch bản", "stills": "ảnh tĩnh", "voice": "giọng đọc", "final": "gửi duyệt"}
+
+
+def advance(db: DbSession, storage: DirectoryStorage, job: Job) -> None:
+    """After a step of an automatic run is done: the next step, or the send to Chờ duyệt after the final render."""
+    if not (job.params or {}).get("auto"):
+        return
+    step = job.params["step"]
+    tv = db.get(TemplateVideoJob, job.params["tv"], with_for_update=True)
+    if tv is None:
+        return
+    try:
+        if step == "script":
+            report = mat_cat.validate(tv.script_json, mat_cat.banned_of(db, tv))
+            if report["errors"]:
+                raise invalid("kịch bản AI viết chưa qua kiểm tra: " + mat_cat.check_message(report))
+        if step in AUTO_NEXT:
+            mat_cat.enqueue(db, tv, job.created_by_id, AUTO_NEXT[step], auto=True)
+            db.commit()
+        elif step == "final":
+            meta = (tv.script_json or {}).get("meta") or {}
+            caption = " ".join(str(meta.get(key) or "").strip() for key in ("endCard", "endCta")).strip()
+            publish(db, storage, Session(user_id=job.created_by_id), tv.id, "", caption, [], "")
+    except ApiError as err:
+        db.rollback()
+        db.execute(
+            update(TemplateVideoJob)
+            .where(TemplateVideoJob.id == job.params["tv"])
+            .values(status="failed", error=f"Chế độ Tự động dừng ở bước {AUTO_STEP_NAMES[step]}: {err.message}")
+        )
+        db.commit()
 
 
 def save_script(db: DbSession, tv: TemplateVideoJob, script: object) -> dict:
@@ -286,6 +331,7 @@ def payload(db: DbSession, tv: TemplateVideoJob, detail: bool = True) -> dict:
         "created_at": tv.created_at.isoformat(),
         "updated_at": tv.updated_at.isoformat(),
         "job_run_id": active.id if active else None,
+        "auto": bool(active and (active.params or {}).get("auto")),
         "step": active.params.get("step") if active else None,
         "progress": (active.params or {}).get("progress") if active and active.status == "running" else None,
         "stills": [

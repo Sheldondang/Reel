@@ -215,7 +215,7 @@ def test_nothing_is_sent_before_a_final_render(an, topic):
 # --- the worker's steps ---
 
 
-def run_queued(db, kind_step: str) -> Job:
+def run_queued(db, kind_step: str, call=None) -> Job:
     job = db.scalar(select(Job).where(Job.kind == mat_cat.JOB_KIND, Job.status == "queued").order_by(Job.id.desc()))
     assert job is not None and job.params["step"] == kind_step
     job.status = "running"
@@ -225,7 +225,7 @@ def run_queued(db, kind_step: str) -> Job:
     def same():
         yield db
 
-    jobs.run_job(job.id, same, get_storage())
+    jobs.run_job(job.id, same, get_storage(), call)
     db.refresh(job)
     return job
 
@@ -516,6 +516,99 @@ def test_the_cost_is_told_before_the_ai_writes_or_the_studio_reads(an, db, topic
     assert an.get(f"/api/template-videos/{tv_id}/cost", params={"voice_speed": 3}).status_code == 422
     db.expire_all()
     assert db.get(TemplateVideoJob, tv_id).voice_speed is None  # asking the cost changes nothing
+
+
+def fake_pipeline(monkeypatch, tmp_path) -> list[str]:
+    """render.mjs and the voice service faked for a whole run: the stills, the voice timing and an MP4 for --out. Returns
+    the list each render's kind is appended to."""
+    import subprocess
+
+    mp3 = tmp_path / "x.mp3"
+    subprocess.run(
+        ["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "sine=frequency=300:duration=0.5", str(mp3)], check=True
+    )
+    monkeypatch.setattr(mat_cat.tts, "synthesize", lambda *a, **k: mp3.read_bytes())
+    mp4 = make_mp4(tmp_path, seconds=16)
+    rendered: list[str] = []
+
+    def fake(args, timeout, on_progress=None):
+        if "--out" in args:
+            rendered.append("video")
+            Path(args[args.index("--out") + 1]).write_bytes(mp4)
+            return "ok", 0
+        if "--voice" in args:
+            rendered.append("timing")
+            return "\n".join(f"{i + 1} {i * 4 + 0.5:.2f}–{i * 4 + 3.9:.2f}s" for i in range(15)), 0
+        rendered.append("stills")
+        files = []
+        for n, _ in enumerate(args[args.index("--stills") + 1].split(",")):
+            file = tmp_path / f"auto{n}.jpg"
+            file.write_bytes(b"\xff\xd8x")
+            files.append(f"→ {file}")
+        return "\n".join(files), 0
+
+    monkeypatch.setattr(mat_cat, "run_render", fake)
+    return rendered
+
+
+def test_auto_mode_runs_each_step_once_from_the_idea_to_cho_duyet(an, db, topic, monkeypatch, tmp_path):
+    """Spec section 2, "Tự động": the idea, then script → checks → stills → voice → final → Chờ duyệt one after another,
+    without the draft; the voice and speed chosen on the form are the ones read."""
+    rendered = fake_pipeline(monkeypatch, tmp_path)
+    made = an.post(
+        "/api/template-videos",
+        json={"topic_id": topic.id, "idea": "Vườn ao chuồng", "auto": True, "voice_id": "vieneu:Hải Đăng"},
+    )
+    assert made.status_code == 201, made.text
+    assert (made.json()["auto"], made.json()["voice_id"], made.json()["status"]) == (
+        True,
+        "vieneu:Hải Đăng",
+        "script_running",
+    )
+    tv_id = made.json()["id"]
+    writes = []
+
+    def ai(prompt, label):
+        writes.append(label)
+        return json.dumps(sample())
+
+    for step in ("script", "stills", "voice", "final"):
+        job = run_queued(db, step, ai)
+        assert job.status == "done", (step, job.error, job.error_detail)
+    assert len(writes) == 1 and rendered == ["stills", "timing", "video"]
+    assert db.scalar(select(Job).where(Job.kind == mat_cat.JOB_KIND, Job.status == "queued")) is None
+    db.expire_all()
+    done = an.get(f"/api/template-videos/{tv_id}").json()
+    assert (done["status"], done["auto"], done["draft_url"]) == ("published", False, None)
+    video = db.get(Video, done["video_id"])
+    assert video.review_status == "pending_review" and video.name == "Mô hình vườn ao chuồng"
+    assert [j.params["step"] for j in db.scalars(select(Job).where(Job.kind == mat_cat.JOB_KIND).order_by(Job.id))] == [
+        "script",
+        "stills",
+        "voice",
+        "final",
+    ]
+
+
+def test_auto_mode_stops_where_the_ais_script_fails_the_checks_and_says_why(an, db, topic):
+    """A script that fails the checks is kept for a member to fix, and nothing further is paid for."""
+    bad = sample()
+    bad["sentences"][0]["add"] = ["@khong-co"]
+    tv_id = an.post("/api/template-videos", json={"topic_id": topic.id, "idea": "Thử", "auto": True}).json()["id"]
+    assert run_queued(db, "script", lambda prompt, label: json.dumps(bad)).status == "done"
+    assert db.scalar(select(Job).where(Job.kind == mat_cat.JOB_KIND, Job.status == "queued")) is None
+    db.expire_all()
+    stopped = an.get(f"/api/template-videos/{tv_id}").json()
+    assert stopped["status"] == "failed" and stopped["auto"] is False
+    assert stopped["error"].startswith("Chế độ Tự động dừng ở bước kịch bản")
+
+
+def test_auto_mode_needs_an_idea_and_step_mode_queues_nothing(an, db, topic):
+    refused = an.post("/api/template-videos", json={"topic_id": topic.id, "idea": "", "auto": True})
+    assert refused.status_code == 422
+    stepwise = an.post("/api/template-videos", json={"topic_id": topic.id, "idea": "Thử", "voice_speed": 1.2}).json()
+    assert (stepwise["auto"], stepwise["status"], stepwise["voice_speed"]) == (False, "draft", 1.2)
+    assert db.scalar(select(Job).where(Job.kind == mat_cat.JOB_KIND)) is None
 
 
 def test_the_page_waits_on_every_state_the_api_calls_busy():
