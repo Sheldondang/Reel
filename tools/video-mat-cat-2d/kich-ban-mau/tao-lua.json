@@ -1,0 +1,1234 @@
+{
+ "meta": {
+  "title": "Tạo ra lửa như thế nào",
+  "watermark": "Tèo Tự Chế",
+  "endCard": "Bạn từng nhóm lửa không cần diêm chưa?",
+  "endCta": "Bình luận nhé!",
+  "syllablesPerSec": 5.0,
+  "gap": 0.25,
+  "subY": 0.72
+ },
+ "world": {
+  "camera": {
+   "x": 70,
+   "y": -100,
+   "zoom": 2.0
+  },
+  "sky1": "#5d9ad4",
+  "sky2": "#d4ead8",
+  "objects": [
+   {
+    "type": "cloud",
+    "x": -300,
+    "y": -900,
+    "parallax": 0.15,
+    "size": 1.2,
+    "z": -20
+   },
+   {
+    "type": "cloud",
+    "x": 500,
+    "y": -980,
+    "parallax": 0.15,
+    "size": 1.0,
+    "z": -20
+   },
+   {
+    "type": "hills",
+    "x": 0,
+    "y": 520,
+    "h": 820,
+    "w": 9000,
+    "parallax": 0.4,
+    "color": "#6fae6a",
+    "z": -15
+   },
+   {
+    "type": "hills",
+    "x": 100,
+    "y": 380,
+    "h": 600,
+    "w": 9000,
+    "parallax": 0.6,
+    "color": "#4f9450",
+    "seed": 2,
+    "z": -14
+   },
+   {
+    "type": "tree",
+    "x": -820,
+    "y": 0,
+    "h": 520,
+    "color": "#3f8a34",
+    "z": -7
+   },
+   {
+    "type": "tree",
+    "x": 520,
+    "y": 0,
+    "h": 500,
+    "color": "#468f37",
+    "z": -7
+   },
+   {
+    "type": "bush",
+    "x": -250,
+    "y": -20,
+    "w": 160,
+    "z": -6
+   },
+   {
+    "type": "ground",
+    "x": 0,
+    "y": 0,
+    "w": 9000,
+    "z": -4
+   },
+   {
+    "id": "teo",
+    "type": "character",
+    "x": 420,
+    "y": 0,
+    "face": -1,
+    "pose": "carry",
+    "tool": "firewood",
+    "z": 30
+   }
+  ]
+ },
+ "sentences": [
+  {
+   "text": "Muốn có lửa, Tèo chất một đống *củi to* rồi ngồi chờ nó tự cháy.",
+   "add": [
+    {
+     "id": "c1",
+     "type": "log",
+     "x": -45,
+     "y": 0,
+     "w": 170,
+     "h": 32,
+     "anim": "drop",
+     "z": 8,
+     "at": "@củi to",
+     "kind": "split"
+    },
+    {
+     "id": "c2",
+     "type": "log",
+     "x": 45,
+     "y": 0,
+     "w": 170,
+     "h": 32,
+     "anim": "drop",
+     "z": 8,
+     "at": "@củi to+0.15",
+     "sfx": false,
+     "kind": "split"
+    },
+    {
+     "id": "c3",
+     "type": "log",
+     "x": 0,
+     "y": -28,
+     "w": 170,
+     "h": 28,
+     "anim": "drop",
+     "z": 8,
+     "at": "@củi to+0.3",
+     "sfx": false
+    },
+    {
+     "id": "zz",
+     "type": "label",
+     "text": "Zzz...",
+     "x": 170,
+     "y": -330,
+     "size": 44,
+     "color": "#cfe3ff",
+     "anim": "pop",
+     "at": "@ngồi chờ",
+     "z": 60
+    }
+   ],
+   "tween": [
+    {
+     "id": "teo",
+     "at": 0,
+     "dur": 1.2,
+     "set": {
+      "x": 180
+     }
+    },
+    {
+     "id": "teo",
+     "at": "@củi to",
+     "dur": 0.01,
+     "set": {
+      "tool": "",
+      "pose": "think"
+     }
+    }
+   ]
+  },
+  {
+   "text": "Nhưng lửa chỉ cháy khi có đủ ba thứ: *nhiệt*, ^nhiên liệu^ và ~ô xi~.",
+   "cam": {
+    "x": 70,
+    "y": -130,
+    "zoom": 1.8,
+    "dur": 0.8
+   },
+   "remove": [
+    "zz"
+   ],
+   "add": [
+    {
+     "id": "l_nhiet",
+     "type": "label",
+     "text": "NHIỆT",
+     "x": -110,
+     "y": -330,
+     "size": 40,
+     "color": "#ff5a3c",
+     "anim": "pop",
+     "at": "@nhiệt",
+     "z": 60
+    },
+    {
+     "id": "l_nl",
+     "type": "label",
+     "text": "NHIÊN LIỆU",
+     "x": -60,
+     "y": -90,
+     "size": 40,
+     "color": "#ffd21f",
+     "anim": "pop",
+     "at": "@nhiên liệu",
+     "z": 60
+    },
+    {
+     "id": "l_ox",
+     "type": "label",
+     "text": "Ô XI",
+     "x": 60,
+     "y": -330,
+     "size": 40,
+     "color": "#7be07a",
+     "anim": "pop",
+     "at": "@ô xi",
+     "z": 60
+    }
+   ],
+   "tween": [
+    {
+     "id": "teo",
+     "at": 0,
+     "dur": 0.01,
+     "set": {
+      "pose": "point"
+     }
+    }
+   ]
+  },
+  {
+   "text": "Thiếu mỗi *nhiệt*, nên Tèo cọ hai ^que gỗ^ vào nhau thật nhanh.",
+   "remove": [
+    "l_nl",
+    "l_ox"
+   ],
+   "add": [
+    {
+     "id": "x_nhiet",
+     "type": "cross",
+     "x": -110,
+     "y": -250,
+     "anim": "pop",
+     "at": "@nhiệt",
+     "z": 61
+    },
+    {
+     "id": "q1",
+     "type": "log",
+     "x": 105,
+     "y": -150,
+     "w": 110,
+     "h": 11,
+     "anim": "pop",
+     "z": 32,
+     "at": "@que gỗ",
+     "rot": 2.0708,
+     "endCap": false
+    },
+    {
+     "id": "q2",
+     "type": "log",
+     "x": 118,
+     "y": -150,
+     "w": 110,
+     "h": 11,
+     "anim": "pop",
+     "z": 32,
+     "at": "@que gỗ",
+     "sfx": false,
+     "rot": 1.1707999999999998,
+     "endCap": false
+    }
+   ],
+   "tween": [
+    {
+     "id": "teo",
+     "at": "@que gỗ",
+     "dur": 0.01,
+     "set": {
+      "pose": "stir"
+     }
+    }
+   ]
+  },
+  {
+   "text": "Nhưng cọ đến *mỏi tay* mà que chỉ hơi ấm.",
+   "remove": [
+    "l_nhiet",
+    "x_nhiet"
+   ],
+   "add": [
+    {
+     "id": "am",
+     "type": "label",
+     "text": "Ấm ấm...",
+     "x": 120,
+     "y": -360,
+     "size": 40,
+     "color": "#ffb36b",
+     "anim": "pop",
+     "at": "@hơi ấm",
+     "z": 60
+    }
+   ],
+   "tween": [
+    {
+     "id": "teo",
+     "at": "@mỏi tay",
+     "dur": 0.01,
+     "set": {
+      "pose": "wipe",
+      "sweat": 1
+     }
+    }
+   ],
+   "fx": []
+  },
+  {
+   "text": "Nên Tèo làm ^cung khoan^: dây cung quấn quanh một que đứng, kéo qua kéo lại cho que xoay tít trên tấm gỗ.",
+   "cam": {
+    "x": 20,
+    "y": -150,
+    "zoom": 2.2,
+    "dur": 0.9
+   },
+   "remove": [
+    "am",
+    "q1",
+    "q2",
+    "c1",
+    "c2",
+    "c3"
+   ],
+   "add": [
+    {
+     "id": "goc",
+     "type": "log",
+     "x": -10,
+     "y": 0,
+     "w": 120,
+     "h": 80,
+     "anim": "drop",
+     "at": "@cung khoan",
+     "z": 8
+    },
+    {
+     "id": "cd",
+     "type": "bowdrill",
+     "x": -40,
+     "y": -80,
+     "anim": "slideL",
+     "at": "@cung khoan+0.3",
+     "z": 10
+    },
+    {
+     "id": "l_cung",
+     "type": "label",
+     "text": "CUNG KHOAN",
+     "x": -40,
+     "y": -380,
+     "size": 36,
+     "color": "#ffd21f",
+     "anim": "pop",
+     "at": "@cung khoan+0.2",
+     "z": 60
+    }
+   ],
+   "tween": [
+    {
+     "id": "teo",
+     "at": 0,
+     "dur": 0.8,
+     "set": {
+      "x": 200,
+      "sweat": 0
+     }
+    },
+    {
+     "id": "teo",
+     "at": "@cung khoan",
+     "dur": 0.01,
+     "set": {
+      "pose": "saw",
+      "face": -1
+     }
+    }
+   ]
+  },
+  {
+   "text": "Ma sát làm mùn gỗ nóng *hơn ba trăm độ*, rồi kết thành một ^cục than^ đỏ.",
+   "remove": [
+    "l_cung"
+   ],
+   "add": [
+    {
+     "id": "khoi1",
+     "type": "smoke",
+     "x": -40,
+     "y": -100,
+     "h": 200,
+     "anim": "fade",
+     "at": "@ma sát",
+     "z": 12
+    },
+    {
+     "id": "bui",
+     "type": "particles",
+     "mode": "float",
+     "x": -40,
+     "y": -84,
+     "w": 60,
+     "h": 20,
+     "count": 14,
+     "size": 4,
+     "color": "#3a2414",
+     "anim": "fade",
+     "at": "@mùn gỗ",
+     "z": 12
+    },
+    {
+     "id": "l_do",
+     "type": "label",
+     "text": "Trên 300°C",
+     "x": -40,
+     "y": -400,
+     "size": 40,
+     "color": "#ff5a3c",
+     "anim": "pop",
+     "at": "@hơn ba trăm độ",
+     "z": 60
+    },
+    {
+     "id": "sang",
+     "type": "glow",
+     "x": -40,
+     "y": -104,
+     "r": 60,
+     "anim": "fade",
+     "at": "@cục than",
+     "z": 13
+    },
+    {
+     "id": "than",
+     "type": "circle",
+     "x": -40,
+     "y": -90,
+     "r": 11,
+     "fill": "#ff6a1a",
+     "lw": 2,
+     "anim": "pop",
+     "at": "@cục than",
+     "z": 14
+    }
+   ],
+   "tween": [
+    {
+     "id": "teo",
+     "at": "@cục than",
+     "dur": 0.01,
+     "set": {
+      "pose": "happy"
+     }
+    }
+   ]
+  },
+  {
+   "text": "Nhưng thả cục than lên củi to là *tắt ngấm*.",
+   "cam": {
+    "x": 70,
+    "y": -100,
+    "zoom": 2.0,
+    "dur": 0.8
+   },
+   "remove": [
+    "l_do",
+    "khoi1",
+    "bui",
+    "cd",
+    "goc"
+   ],
+   "add": [
+    {
+     "id": "d1",
+     "type": "log",
+     "x": -45,
+     "y": 0,
+     "w": 170,
+     "h": 32,
+     "anim": "drop",
+     "z": 8,
+     "at": 0.2,
+     "sfx": false,
+     "kind": "split"
+    },
+    {
+     "id": "d2",
+     "type": "log",
+     "x": 45,
+     "y": 0,
+     "w": 170,
+     "h": 32,
+     "anim": "drop",
+     "z": 8,
+     "at": 0.3,
+     "sfx": false,
+     "kind": "split"
+    },
+    {
+     "id": "d3",
+     "type": "log",
+     "x": 0,
+     "y": -28,
+     "w": 170,
+     "h": 28,
+     "anim": "drop",
+     "z": 8,
+     "at": 0.4
+    },
+    {
+     "id": "x_tat",
+     "type": "cross",
+     "x": 0,
+     "y": -150,
+     "anim": "pop",
+     "at": "@tắt ngấm",
+     "z": 61
+    },
+    {
+     "id": "khoi2",
+     "type": "smoke",
+     "x": 0,
+     "y": -60,
+     "h": 160,
+     "color": "#bbbbbb",
+     "anim": "fade",
+     "at": "@tắt ngấm",
+     "z": 15
+    }
+   ],
+   "tween": [
+    {
+     "id": "than",
+     "at": "@củi to",
+     "dur": 0.5,
+     "set": {
+      "x": 0,
+      "y": -56
+     }
+    },
+    {
+     "id": "sang",
+     "at": "@củi to",
+     "dur": 0.5,
+     "set": {
+      "x": 0,
+      "y": -70
+     }
+    },
+    {
+     "id": "sang",
+     "at": "@tắt ngấm",
+     "dur": 0.4,
+     "set": {
+      "alpha": 0
+     }
+    },
+    {
+     "id": "than",
+     "at": "@tắt ngấm",
+     "dur": 0.4,
+     "set": {
+      "fill": "#3a3a3a"
+     }
+    },
+    {
+     "id": "teo",
+     "at": "@tắt ngấm",
+     "dur": 0.01,
+     "set": {
+      "pose": "shrug"
+     }
+    }
+   ]
+  },
+  {
+   "text": "Vì củi to hút hết nhiệt, nên phải có ~bùi nhùi~ là cỏ khô và vỏ cây xé tơi.",
+   "remove": [
+    "x_tat",
+    "khoi2",
+    "than",
+    "sang"
+   ],
+   "add": [
+    {
+     "id": "bn",
+     "x": 0,
+     "y": 0,
+     "w": 110,
+     "h": 52,
+     "anim": "pop",
+     "at": "@bùi nhùi",
+     "z": 9,
+     "type": "tinder"
+    },
+    {
+     "id": "bn2",
+     "type": "particles",
+     "mode": "float",
+     "x": 0,
+     "y": -10,
+     "w": 120,
+     "h": 40,
+     "count": 16,
+     "size": 4,
+     "color": "#b48a3a",
+     "anim": "fade",
+     "at": "@cỏ khô",
+     "z": 10
+    },
+    {
+     "id": "l_bn",
+     "type": "label",
+     "text": "BÙI NHÙI",
+     "x": 0,
+     "y": -130,
+     "size": 38,
+     "color": "#7be07a",
+     "anim": "pop",
+     "at": "@bùi nhùi+0.2",
+     "z": 60
+    }
+   ],
+   "tween": [
+    {
+     "id": "d1",
+     "at": 0.3,
+     "dur": 0.8,
+     "set": {
+      "x": -300
+     }
+    },
+    {
+     "id": "d2",
+     "at": 0.3,
+     "dur": 0.8,
+     "set": {
+      "x": -300,
+      "y": -28
+     }
+    },
+    {
+     "id": "d3",
+     "at": 0.3,
+     "dur": 0.8,
+     "set": {
+      "x": -300,
+      "y": -56
+     }
+    },
+    {
+     "id": "teo",
+     "at": "@bùi nhùi",
+     "dur": 0.01,
+     "set": {
+      "pose": "tuck"
+     }
+    }
+   ]
+  },
+  {
+   "text": "Gói cục than vào bùi nhùi, thổi nhẹ cho thêm ô xi, và *phụt*, có ^ngọn lửa^!",
+   "cam": {
+    "x": 60,
+    "y": -90,
+    "zoom": 2.3,
+    "dur": 0.8
+   },
+   "remove": [
+    "l_bn",
+    "bn2"
+   ],
+   "add": [
+    {
+     "id": "sang2",
+     "type": "glow",
+     "x": 0,
+     "y": -24,
+     "r": 50,
+     "anim": "fade",
+     "at": "@cục than",
+     "z": 11
+    },
+    {
+     "id": "khoi3",
+     "type": "smoke",
+     "x": 0,
+     "y": -40,
+     "h": 170,
+     "anim": "fade",
+     "at": "@thổi nhẹ",
+     "z": 12
+    },
+    {
+     "id": "lua",
+     "type": "fire",
+     "x": 0,
+     "y": -24,
+     "w": 80,
+     "h": 100,
+     "anim": "grow",
+     "at": "@phụt",
+     "z": 13,
+     "logs": false
+    }
+   ],
+   "tween": [
+    {
+     "id": "teo",
+     "at": 0,
+     "dur": 0.6,
+     "set": {
+      "x": 130
+     }
+    },
+    {
+     "id": "teo",
+     "at": "@thổi nhẹ",
+     "dur": 0.01,
+     "set": {
+      "pose": "fan",
+      "tool": "fan"
+     }
+    },
+    {
+     "id": "teo",
+     "at": "@ngọn lửa",
+     "dur": 0.01,
+     "set": {
+      "pose": "cheer",
+      "tool": ""
+     }
+    },
+    {
+     "id": "bn",
+     "at": "@cục than",
+     "dur": 0.5,
+     "set": {
+      "glow": 1
+     }
+    }
+   ],
+   "fx": [
+    {
+     "type": "flash",
+     "at": "@phụt"
+    }
+   ]
+  },
+  {
+   "text": "Nhưng ném luôn củi to vào thì lửa lại *chết*.",
+   "add": [
+    {
+     "id": "c4",
+     "type": "log",
+     "x": 0,
+     "y": -40,
+     "w": 180,
+     "h": 32,
+     "anim": "drop",
+     "z": 14,
+     "at": "@củi to"
+    },
+    {
+     "id": "x_chet",
+     "type": "cross",
+     "x": 0,
+     "y": -170,
+     "anim": "pop",
+     "at": "@chết",
+     "z": 61
+    }
+   ],
+   "tween": [
+    {
+     "id": "lua",
+     "at": "@chết",
+     "dur": 0.6,
+     "set": {
+      "h": 25,
+      "w": 50
+     }
+    },
+    {
+     "id": "khoi3",
+     "at": "@chết",
+     "dur": 0.3,
+     "set": {
+      "color": "#888888"
+     }
+    },
+    {
+     "id": "teo",
+     "at": "@chết",
+     "dur": 0.01,
+     "set": {
+      "pose": "cough"
+     }
+    }
+   ]
+  },
+  {
+   "text": "Nên thêm từ nhỏ đến to: ^que tăm^, rồi *que cỡ ngón tay*, cuối cùng mới tới ~củi to~.",
+   "cam": {
+    "x": -90,
+    "y": -110,
+    "zoom": 2.0,
+    "dur": 0.8
+   },
+   "remove": [
+    "x_chet",
+    "c4"
+   ],
+   "add": [
+    {
+     "id": "k1",
+     "type": "log",
+     "x": -120,
+     "y": -300,
+     "w": 120,
+     "h": 6,
+     "anim": "pop",
+     "z": 20,
+     "at": "@que tăm"
+    },
+    {
+     "id": "lk1",
+     "type": "label",
+     "text": "1. Que tăm",
+     "x": -120,
+     "y": -325,
+     "size": 30,
+     "color": "#ffd21f",
+     "anim": "pop",
+     "at": "@que tăm",
+     "z": 60
+    },
+    {
+     "id": "k2",
+     "type": "log",
+     "x": -120,
+     "y": -215,
+     "w": 140,
+     "h": 14,
+     "anim": "pop",
+     "z": 20,
+     "at": "@que cỡ ngón tay"
+    },
+    {
+     "id": "lk2",
+     "type": "label",
+     "text": "2. Cỡ ngón tay",
+     "x": -120,
+     "y": -245,
+     "size": 30,
+     "color": "#ff8a3c",
+     "anim": "pop",
+     "at": "@que cỡ ngón tay",
+     "z": 60
+    },
+    {
+     "id": "lk3",
+     "type": "label",
+     "text": "3. Củi to",
+     "x": -300,
+     "y": -110,
+     "size": 30,
+     "color": "#7be07a",
+     "anim": "pop",
+     "at": "@củi to",
+     "z": 60
+    }
+   ],
+   "tween": [
+    {
+     "id": "lua",
+     "at": 0.2,
+     "dur": 0.6,
+     "set": {
+      "h": 100,
+      "w": 80
+     }
+    },
+    {
+     "id": "teo",
+     "at": 0,
+     "dur": 0.01,
+     "set": {
+      "pose": "point"
+     }
+    }
+   ]
+  },
+  {
+   "text": "Dựng củi thành hình *chóp nón* để chừa khe cho gió lùa vào.",
+   "cam": {
+    "x": 70,
+    "y": -120,
+    "zoom": 2.0,
+    "dur": 0.8
+   },
+   "remove": [
+    "k1",
+    "k2",
+    "lk1",
+    "lk2",
+    "lk3",
+    "d1",
+    "d2",
+    "d3"
+   ],
+   "add": [
+    {
+     "id": "tp_b",
+     "type": "teepee",
+     "x": 0,
+     "y": 0,
+     "h": 220,
+     "w": 180,
+     "part": "back",
+     "anim": "grow",
+     "at": "@chóp nón",
+     "z": 12
+    },
+    {
+     "id": "tp_f",
+     "type": "teepee",
+     "x": 0,
+     "y": 0,
+     "h": 220,
+     "w": 180,
+     "part": "front",
+     "anim": "grow",
+     "at": "@chóp nón+0.3",
+     "z": 15,
+     "sfx": false
+    },
+    {
+     "id": "g1",
+     "type": "arrow",
+     "x": -230,
+     "y": -40,
+     "dx": 150,
+     "dy": 0,
+     "color": "#8fd3ff",
+     "anim": "draw",
+     "at": "@gió lùa",
+     "z": 61
+    },
+    {
+     "id": "g2",
+     "type": "arrow",
+     "x": 230,
+     "y": -40,
+     "dx": -150,
+     "dy": 0,
+     "color": "#8fd3ff",
+     "anim": "draw",
+     "at": "@gió lùa",
+     "z": 61
+    }
+   ],
+   "tween": [
+    {
+     "id": "lua",
+     "at": "@gió lùa",
+     "dur": 1.0,
+     "set": {
+      "h": 250,
+      "w": 140
+     }
+    },
+    {
+     "id": "teo",
+     "at": 0,
+     "dur": 0.6,
+     "set": {
+      "x": 200
+     }
+    },
+    {
+     "id": "teo",
+     "at": "@chóp nón",
+     "dur": 0.01,
+     "set": {
+      "pose": "hold"
+     }
+    }
+   ]
+  },
+  {
+   "text": "Trời nắng to thì khỏi khoan: dùng ^kính lúp^ gom nắng vào một điểm trên bùi nhùi là bốc khói.",
+   "cam": {
+    "x": -480,
+    "y": -200,
+    "zoom": 1.6,
+    "dur": 1.0
+   },
+   "remove": [
+    "g1",
+    "g2"
+   ],
+   "add": [
+    {
+     "id": "mt",
+     "type": "sun",
+     "x": -587,
+     "y": -830,
+     "r": 70,
+     "anim": "pop",
+     "at": "@nắng to",
+     "z": -3
+    },
+    {
+     "id": "tia",
+     "type": "rays",
+     "x": -587,
+     "y": -245,
+     "len": 330,
+     "count": 3,
+     "spacing": 40,
+     "slant": 0.001,
+     "width": 7,
+     "color": "rgba(255,220,80,.9)",
+     "anim": "fade",
+     "at": "@gom nắng",
+     "z": 40
+    },
+    {
+     "id": "tia2",
+     "type": "rays",
+     "x": -587,
+     "y": -20,
+     "len": 155,
+     "count": 1,
+     "slant": 0.001,
+     "width": 6,
+     "color": "rgba(255,230,90,.95)",
+     "anim": "fade",
+     "at": "@một điểm",
+     "z": 40
+    },
+    {
+     "id": "bn3",
+     "x": -587,
+     "y": 0,
+     "w": 100,
+     "h": 44,
+     "anim": "pop",
+     "at": "@bùi nhùi",
+     "z": 9,
+     "type": "tinder"
+    },
+    {
+     "id": "diem",
+     "type": "glow",
+     "x": -587,
+     "y": -24,
+     "r": 36,
+     "anim": "fade",
+     "at": "@một điểm",
+     "z": 41
+    },
+    {
+     "id": "khoi4",
+     "type": "smoke",
+     "x": -587,
+     "y": -30,
+     "h": 200,
+     "anim": "fade",
+     "at": "@bốc khói",
+     "z": 43
+    }
+   ],
+   "tween": [
+    {
+     "id": "teo",
+     "at": 0,
+     "dur": 1.2,
+     "set": {
+      "x": -420
+     }
+    },
+    {
+     "id": "teo",
+     "at": "@kính lúp",
+     "dur": 0.01,
+     "set": {
+      "pose": "hold",
+      "tool": "magnifier"
+     }
+    }
+   ]
+  },
+  {
+   "text": "Nhớ dọn sạch lá khô quanh bếp *ba mét*, xếp đá bao quanh và để sẵn ~xô nước~.",
+   "cam": {
+    "x": 20,
+    "y": -120,
+    "zoom": 1.7,
+    "dur": 1.0
+   },
+   "remove": [
+    "mt",
+    "tia",
+    "tia2",
+    "bn3",
+    "diem",
+    "khoi4"
+   ],
+   "add": [
+    {
+     "id": "r3",
+     "type": "arrow",
+     "x": -10,
+     "y": -6,
+     "dx": -150,
+     "dy": 0,
+     "color": "#ffffff",
+     "anim": "draw",
+     "at": "@ba mét",
+     "z": 61
+    },
+    {
+     "id": "l3m",
+     "type": "label",
+     "text": "3 m",
+     "x": -85,
+     "y": -30,
+     "size": 40,
+     "color": "#ffd21f",
+     "anim": "pop",
+     "at": "@ba mét",
+     "z": 60
+    },
+    {
+     "id": "da",
+     "type": "campfire",
+     "x": 0,
+     "y": 4,
+     "anim": "pop",
+     "at": "@xếp đá",
+     "z": 7
+    },
+    {
+     "id": "xo",
+     "type": "bucket",
+     "x": -230,
+     "y": 0,
+     "w": 110,
+     "h": 120,
+     "anim": "drop",
+     "at": "@để sẵn",
+     "z": 20
+    }
+   ],
+   "tween": [
+    {
+     "id": "teo",
+     "at": 0,
+     "dur": 0.01,
+     "set": {
+      "tool": ""
+     }
+    },
+    {
+     "id": "teo",
+     "at": 0,
+     "dur": 1.2,
+     "set": {
+      "x": 210
+     }
+    },
+    {
+     "id": "teo",
+     "at": "@xô nước",
+     "dur": 0.01,
+     "set": {
+      "pose": "point"
+     }
+    }
+   ]
+  },
+  {
+   "text": "Chúc mừng, bạn đã có ~đống lửa~ tự tạo mà không cần diêm!",
+   "cam": {
+    "x": 70,
+    "y": -130,
+    "zoom": 1.9,
+    "dur": 0.8
+   },
+   "remove": [
+    "r3",
+    "l3m"
+   ],
+   "add": [
+    {
+     "id": "ok",
+     "type": "label",
+     "text": "Lửa tự tạo!",
+     "x": 40,
+     "y": -430,
+     "size": 50,
+     "color": "#7be07a",
+     "anim": "pop",
+     "at": "@đống lửa",
+     "z": 60
+    }
+   ],
+   "tween": [
+    {
+     "id": "teo",
+     "at": "@đống lửa",
+     "dur": 0.01,
+     "set": {
+      "pose": "happy"
+     }
+    }
+   ]
+  }
+ ]
+}

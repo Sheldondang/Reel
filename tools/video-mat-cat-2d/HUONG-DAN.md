@@ -69,6 +69,10 @@ Nếu tách sai, tạo file `kich-ban/ten-y-tuong.timing.json` ghi tay `[[bắt 
 
 **`tween`** đổi bất kỳ thuộc tính nào theo thời gian: vị trí, mực nước `level`, màu `color`, độ đục `murk`, `alpha`... Khi `x` thay đổi, nhân vật tự bước đi. `pose`, `face`, `mouth`, `lid`, `lemon` đổi tức thì.
 
+**Ánh sáng:** tự có nắng chéo và viền tối nhẹ; lửa (`fire`, `campfire`) tự hắt sáng cam ra xung quanh. `meta.mood`: day (mặc định) · sunset · night; `meta.vignette`: 0–0.5. Thêm đèn riêng: `{ "type": "light", "r": 400, "color": "255,150,50" }`.
+
+**Tư thế mới:** `saw` (kéo cung khoan, đứng cách `bowdrill` 240 về phía mặt, cung kê trên gốc gỗ cao 80), `kneel`. **Dụng cụ mới:** `tool: "magnifier"` (cầm kính lúp).
+
 **`fx`:** `flash` (chớp trắng, kèm tiếng nổ), `shake` (rung máy quay).
 
 ## Thư viện hình có sẵn
@@ -80,6 +84,7 @@ Nếu tách sai, tạo file `kich-ban/ten-y-tuong.timing.json` ghi tay `[[bắt 
 | Mặt cắt | `tank` (thùng/bể cắt đôi: w, h, wall, color, label), `layer` (lớp vật liệu: kind = sand · gravel · bigGravel · charcoal · mud · concrete, label), `water` (w, h, level, color, murk, opacity), `pipe` (points, thick, flow), `tap` (vòi, flow, flowLen, flip) |
 | Đồ vật | `bucket`, `bottle`, `jar` (chum), `cup` (lemon), `pot` (nồi, boil 0–1), `fire`, `smoke`, `alum`, `lemon` |
 | Hạt, chuyển động | `particles` (mode: fall · rise · float · sink), `drips`, `bubbles`, `bacteria`, `mosquito`, `rays` (tia nắng/UV), `lens` (kính lúp phóng to) |
+| Lửa, củi, sinh tồn | `log` (w, h, kind: round · split = củi bổ, rot), `fire` (w, h, logs: false bỏ củi dưới lửa, sparks), `campfire` (bếp đá + lửa), `tinder` (tổ bùi nhùi, glow 0–1), `bowdrill` (bộ cung khoan tự kéo, run: false để dừng), `teepee` (củi chóp nón, part: back · front kẹp lửa ở giữa), `magnifier` (kính lúp, r, angle) |
 | Chú thích | `label` (text, size, color, box), `arrow` (dx, dy, color), `check` ✓, `cross` ✗, `timer` (text, value 0–1 thành thanh tiến độ, sub) |
 | Nhân vật | `character`: pose = stand · cheer · point · hold · think · shrug; face = 1 (phải) / -1 (trái); mouth = open; size |
 
