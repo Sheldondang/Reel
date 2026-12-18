@@ -5,13 +5,20 @@ computer's FFmpeg (and HyperFrames for a motion scene), measures QC, uploads the
 touches the database or the storage itself, only /api/node/... over HTTPS. A lost connection is retried; a render
 that fails is reported with FFmpeg's or HyperFrames' reason, so the job fails on the video page as any other.
 
+With --claude it also writes for "Claude trên máy (Claude Code)" (claude_local.py): a second loop asks for prompts,
+answers each with this computer's own `claude -p` (signed in to the member's Claude plan, every tool off, no MCP, no
+session kept) and sends the text back. --no-render keeps only that loop, for a computer without FFmpeg.
+
 Set REELS_SERVER (the web address, e.g. https://reels.example.com) and REELS_NODE_TOKEN (shown once when the machine
-is added on Cài đặt › Máy render), or pass --server and --token.
+is added on Cài đặt › Máy render), or pass --server and --token. REELS_CLAUDE_BIN names the `claude` program when it is
+not on PATH.
 """
 
 import json
 import logging
 import os
+import shutil
+import subprocess
 import tempfile
 import threading
 import time
@@ -27,6 +34,15 @@ POLL_SECONDS = 5
 RETRY_SECONDS = 15
 HEARTBEAT_SECONDS = 30
 TIMEOUT = 120
+MAX_WRITE_DETAIL = 4000
+WRITE_POLL_SECONDS = 3
+WRITE_TIMEOUT = 9 * 60  # the job waits ten minutes (claude_local.WAIT_SECONDS)
+# Claude Code answers as a writer here, not as a coding agent: the prompt alone says what to write and in which form.
+WRITER_PROMPT = (
+    "You write content for a short-video studio. Answer exactly what the user's message asks, in the form it asks "
+    "for, with nothing before or after it. You have no tools and need none."
+)
+SECRET_WORDS = ("KEY", "TOKEN", "SECRET", "PASSWORD")
 
 
 class Client:
@@ -119,9 +135,141 @@ def work(client: Client, job_id: int, kind: str) -> None:
         stop.set()
 
 
-def run(server: str, token: str, once: bool = False) -> int:
+class WriteError(Exception):
+    def __init__(self, error: str, detail: str = ""):
+        super().__init__(error)
+        self.error, self.detail = error, detail
+
+
+def claude_program() -> str | None:
+    return os.environ.get("REELS_CLAUDE_BIN") or shutil.which("claude")
+
+
+def claude_env() -> dict:
+    """This computer's environment without its keys and tokens (an ANTHROPIC_API_KEY would make Claude Code bill the
+    API instead of the member's plan), keeping Claude Code's own sign-in."""
+    return {
+        name: value
+        for name, value in os.environ.items()
+        if name == "CLAUDE_CODE_OAUTH_TOKEN" or not any(word in name.upper() for word in SECRET_WORDS)
+    }
+
+
+def write(prompt: str, model: str) -> str:
+    """The text `claude -p` writes for the prompt, with every tool off; WriteError says why it could not."""
+    program = claude_program()
+    if not program:
+        raise WriteError("Máy này không tìm thấy lệnh claude: cài Claude Code hoặc đặt REELS_CLAUDE_BIN")
+    command = [
+        program,
+        "-p",
+        "--output-format",
+        "json",
+        "--tools",
+        "",
+        "--strict-mcp-config",
+        "--setting-sources",
+        "project",
+        "--no-session-persistence",
+        "--max-turns",
+        "1",
+        "--system-prompt",
+        WRITER_PROMPT,
+        *(["--model", model] if model else []),
+    ]
+    with tempfile.TemporaryDirectory(prefix="reels_claude_") as folder:
+        try:
+            done = subprocess.run(
+                command,
+                input=prompt.encode("utf-8"),
+                capture_output=True,
+                cwd=folder,
+                env=claude_env(),
+                timeout=WRITE_TIMEOUT,
+            )
+        except subprocess.TimeoutExpired:
+            raise WriteError(f"Claude trên máy viết quá {WRITE_TIMEOUT // 60} phút nên đã dừng") from None
+        except OSError as err:
+            raise WriteError("Máy này không chạy được lệnh claude", str(err)) from None
+    out = done.stdout.decode("utf-8", "replace")
+    err = done.stderr.decode("utf-8", "replace")
+    try:
+        result = json.loads(out)
+    except ValueError:
+        result = None
+    if not isinstance(result, dict):
+        raise WriteError(
+            f"Claude trên máy không trả lời đúng dạng (mã thoát {done.returncode}): kiểm tra đã đăng nhập Claude Code",
+            (err or out)[-MAX_WRITE_DETAIL:],
+        )
+    if done.returncode != 0 or result.get("is_error") or not isinstance(result.get("result"), str):
+        text = str(result.get("result") or err or out)
+        raise WriteError(f"Claude trên máy báo lỗi: {text.strip()[:200]}", text[-MAX_WRITE_DETAIL:])
+    return result["result"]
+
+
+def write_one(client: Client, task: dict) -> None:
+    request_id = task["id"]
+    stop = threading.Event()
+
+    def beat():
+        while not stop.wait(HEARTBEAT_SECONDS):
+            try:
+                client.json("POST", f"/write/{request_id}/heartbeat")
+            except (urllib.error.URLError, OSError) as err:
+                log.warning("Heartbeat for prompt %s failed: %s", request_id, err)
+
+    threading.Thread(target=beat, daemon=True).start()
+    log.info("Prompt %s (%s): Claude is writing", request_id, task.get("label", ""))
+    try:
+        try:
+            answer = write(task["prompt"], task.get("model") or "")
+        except WriteError as err:
+            log.error("Prompt %s failed: %s\n%s", request_id, err.error, err.detail)
+            client.json("POST", f"/write/{request_id}/fail", {"error": err.error, "detail": err.detail})
+            return
+        client.json("POST", f"/write/{request_id}/done", {"answer": answer})
+        log.info("Prompt %s done: %s characters", request_id, len(answer))
+    except urllib.error.HTTPError as err:
+        if err.code != 409:
+            raise
+        log.warning("Prompt %s: the job no longer waits for it", request_id)
+    finally:
+        stop.set()
+
+
+def write_loop(client: Client, once: bool = False) -> int:
+    """Ask for prompts and answer them, one at a time, until stopped."""
+    log.info("Claude trên máy đang chờ việc viết (%s)", claude_program() or "chưa tìm thấy lệnh claude")
+    while True:
+        try:
+            task = client.json("POST", "/write/claim")
+            if task.get("id"):
+                write_one(client, task)
+                continue
+        except urllib.error.HTTPError as err:
+            if err.code == 401:
+                log.error("Token sai hoặc máy đã bị xoá trên Cài đặt › Máy render")
+                return 1
+            log.warning("Máy chủ trả lỗi %s, thử lại sau %ss", err.code, RETRY_SECONDS)
+            time.sleep(RETRY_SECONDS)
+            continue
+        except (urllib.error.URLError, OSError) as err:
+            log.warning("Không kết nối được máy chủ (%s), thử lại sau %ss", err, RETRY_SECONDS)
+            time.sleep(RETRY_SECONDS)
+            continue
+        if once:
+            return 0
+        time.sleep(WRITE_POLL_SECONDS)
+
+
+def run(server: str, token: str, once: bool = False, claude: bool = False, render: bool = True) -> int:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     client = Client(server, token)
+    if claude and not render:
+        return write_loop(client, once)
+    if claude:
+        threading.Thread(target=write_loop, args=(client, once), daemon=True).start()
     log.info("Máy render đang chờ job từ %s (Ctrl+C để dừng)", server)
     while True:
         try:
@@ -145,10 +293,13 @@ def run(server: str, token: str, once: bool = False) -> int:
         time.sleep(POLL_SECONDS)
 
 
-def main(server: str | None, token: str | None, once: bool) -> int:
+def main(server: str | None, token: str | None, once: bool, claude: bool = False, render: bool = True) -> int:
     server = server or os.environ.get("REELS_SERVER", "")
     token = token or os.environ.get("REELS_NODE_TOKEN", "")
     if not server or not token:
         print("Lỗi: cần REELS_SERVER và REELS_NODE_TOKEN (hoặc --server và --token)")
         return 2
-    return run(server, token, once)
+    if not render and not claude:
+        print("Lỗi: --no-render chỉ dùng cùng --claude")
+        return 2
+    return run(server, token, once, claude, render)

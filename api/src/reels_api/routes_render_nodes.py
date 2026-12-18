@@ -12,11 +12,11 @@ from pathlib import Path
 
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import FileResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session as DbSession
 
-from . import auto_approve, buildpc_jobs, edit_log, motion, render_nodes, review
+from . import auto_approve, buildpc_jobs, claude_local, edit_log, motion, render_nodes, review
 from .db import get_db
 from .errors import ApiError
 from .models import AppSetting, Job, RenderNode, Session, Video
@@ -29,6 +29,7 @@ router = APIRouter()
 
 MAX_OUTPUT_BYTES = 95 * 1024 * 1024  # under Cloudflare's 100 MB request limit in front of the api
 MAX_DETAIL = 4000
+MAX_ANSWER = 200_000
 
 
 class NodeBody(BaseModel):
@@ -50,6 +51,10 @@ class FailBody(BaseModel):
     detail: str = ""
 
 
+class WrittenBody(BaseModel):
+    answer: str = Field(max_length=MAX_ANSWER)
+
+
 def node_payload(node: RenderNode) -> dict:
     seen = node.last_seen_at
     return {
@@ -60,6 +65,8 @@ def node_payload(node: RenderNode) -> dict:
         "created_at": node.created_at.isoformat(),
         "last_seen_at": seen.isoformat() if seen else None,
         "online": bool(seen and now() - seen < render_nodes.ONLINE),
+        # Listening for "Claude trên máy" (`node --claude`).
+        "claude": bool(node.claude_seen_at and now() - node.claude_seen_at < claude_local.ONLINE),
     }
 
 
@@ -127,15 +134,26 @@ def set_enabled(body: SettingBody, me: Session = Depends(current_member), db: Db
 # --- What a render machine calls, with its token ---
 
 
-def current_node(request: Request, db: DbSession = Depends(get_db)) -> RenderNode:
+def _node_by_token(request: Request, db: DbSession) -> RenderNode:
     scheme, _, token = request.headers.get("authorization", "").partition(" ")
     node = None
     if scheme.lower() == "bearer" and token:
         node = db.scalar(select(RenderNode).where(RenderNode.token_hash == hash_session_token(token.strip())))
     if node is None:
         raise ApiError(401, "node_unauthorized", "Token máy render không đúng hoặc máy đã bị xoá")
+    return node
+
+
+def current_node(request: Request, db: DbSession = Depends(get_db)) -> RenderNode:
+    node = _node_by_token(request, db)
     node.last_seen_at = now()
     return node
+
+
+def writing_node(request: Request, db: DbSession = Depends(get_db)) -> RenderNode:
+    """A machine asking for writing work: it counts as listening for Claude (claude_seen_at), not as rendering, so a
+    machine run with --no-render never holds back the render queue's "no machine" warning."""
+    return _node_by_token(request, db)
 
 
 def _taken(db: DbSession, node: RenderNode, job_id: int) -> Job:
@@ -258,4 +276,50 @@ def fail(
     if job.kind == "motion":
         motion.fail_pending(db, job)
     render_nodes.clean(storage, job_id)
+    return {"ok": True}
+
+
+# --- "Claude trên máy" (claude_local.py): a machine started with --claude writes the team's prompts ---
+
+GONE = "Yêu cầu này không còn chờ máy này (đã quá giờ hoặc giao lại)"
+
+
+@router.post("/api/node/write/claim")
+def write_claim(node: RenderNode = Depends(writing_node), db: DbSession = Depends(get_db)) -> dict:
+    request = claude_local.claim(db, node)
+    if request is None:
+        return {"id": None}
+    return {"id": request.id, "label": request.label, "model": request.model, "prompt": request.prompt}
+
+
+def _write_taken(db: DbSession, node: RenderNode, request_id: int):
+    request = claude_local.taken(db, node, request_id)
+    if request is None:
+        db.commit()
+        raise ApiError(409, "request_gone", GONE)
+    return request
+
+
+@router.post("/api/node/write/{request_id}/heartbeat")
+def write_heartbeat(request_id: int, node: RenderNode = Depends(writing_node), db: DbSession = Depends(get_db)) -> dict:
+    _write_taken(db, node, request_id)
+    db.commit()
+    return {"ok": True}
+
+
+@router.post("/api/node/write/{request_id}/done")
+def write_done(
+    request_id: int, body: WrittenBody, node: RenderNode = Depends(writing_node), db: DbSession = Depends(get_db)
+) -> dict:
+    request = _write_taken(db, node, request_id)
+    claude_local.finish(db, request, body.answer, None)
+    return {"ok": True}
+
+
+@router.post("/api/node/write/{request_id}/fail")
+def write_fail(
+    request_id: int, body: FailBody, node: RenderNode = Depends(writing_node), db: DbSession = Depends(get_db)
+) -> dict:
+    request = _write_taken(db, node, request_id)
+    claude_local.finish(db, request, None, body.error or "Claude trên máy không viết được", body.detail[-MAX_DETAIL:])
     return {"ok": True}

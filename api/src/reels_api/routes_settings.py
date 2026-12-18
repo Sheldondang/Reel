@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session as DbSession
 from . import (
     auto_footage,
     auto_photos,
+    claude_local,
     config,
     crypto,
     google_tts_quota,
@@ -96,6 +97,8 @@ def _provider(db: DbSession, preset: llm.Preset, row: LlmProvider | None, active
         "effective_base_url": target.base_url,
         "effective_model": target.model,
         "problem": llm.problem(target),
+        # "Claude trên máy": the machines listening now, by name.
+        "machines": [node.name for node in claude_local.listening(db)] if preset.kind == llm.LOCAL else [],
         "active": preset.id == active,
         "updated_at": row.updated_at.isoformat() if row else None,
         "updated_by": updated_by.name if updated_by else None,
@@ -182,6 +185,11 @@ def set_active(body: ActiveBody, me: Session = Depends(current_member), db: DbSe
 def list_models(provider_id: str, me: Session = Depends(current_member), db: DbSession = Depends(get_db)) -> dict:
     """ "Kiểm tra kết nối": lists the provider's models with the saved settings. It costs no tokens."""
     preset = _preset(provider_id)
+    if preset.kind == llm.LOCAL:
+        # Nothing to call: the check is whether a machine is listening.
+        if not claude_local.listening(db):
+            raise ApiError(422, "provider_refused", claude_local.NO_MACHINE)
+        return {"models": list(preset.models)}
     try:
         models = llm.list_models(llm.target(db, preset.id))
     except ClaudeError as err:
