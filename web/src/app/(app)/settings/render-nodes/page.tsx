@@ -19,6 +19,8 @@ type RenderNode = {
   created_at: string;
   last_seen_at: string | null;
   online: boolean;
+  /** Listening for "Claude trên máy" (started with --claude). */
+  claude: boolean;
 };
 type Overview = { enabled: boolean; waiting: number; nodes: RenderNode[] };
 
@@ -121,9 +123,12 @@ export default function RenderNodesPage() {
                   <DesktopOutlined />
                   <div>
                     <Typography.Text strong>{node.name}</Typography.Text>{" "}
-                    <StatusText tone={node.online ? "success" : "idle"}>
-                      {node.online ? "Đang chạy" : "Đang tắt"}
-                    </StatusText>
+                    {(node.online || !node.claude) && (
+                      <StatusText tone={node.online ? "success" : "idle"}>
+                        {node.online ? "Đang render" : "Đang tắt"}
+                      </StatusText>
+                    )}{" "}
+                    {node.claude && <StatusText tone="success">Đang chạy Claude</StatusText>}
                     <Typography.Text type="secondary" style={{ display: "block", fontSize: 12 }}>
                       {node.last_seen_at ? `Lần cuối ${formatDateTime(node.last_seen_at)}` : "Chưa kết nối lần nào"},
                       thêm bởi {node.created_by}
@@ -181,6 +186,11 @@ export default function RenderNodesPage() {
           <Typography.Text type="secondary">
             Trên máy render cần Python 3.12 đã cài Reels Studio (thư mục api và worker), FFmpeg, và cho cảnh động thêm
             Node 22 với HyperFrames. Chạy lệnh trong PowerShell ở thư mục api; hướng dẫn đầy đủ ở docs/deployment.md.
+          </Typography.Text>
+          <Typography.Text type="secondary">
+            Máy có Claude Code (đã đăng nhập gói Claude) viết được cho nhóm khi chọn “Claude trên máy” trong Cài đặt ›
+            AI và nguồn tư liệu: thêm <Typography.Text code>--claude</Typography.Text> vào cuối lệnh, hoặc{" "}
+            <Typography.Text code>--claude --no-render</Typography.Text> nếu máy chỉ viết, không render.
           </Typography.Text>
         </Flex>
       </Card>

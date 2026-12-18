@@ -52,6 +52,10 @@ def main(argv: list[str] | None = None, ask: Ask = input, ask_secret: Ask = getp
     node.add_argument("--server", help="địa chỉ web, ví dụ https://reels.example.com (hoặc REELS_SERVER)")
     node.add_argument("--token", help="token của máy trên Cài đặt › Máy render (hoặc REELS_NODE_TOKEN)")
     node.add_argument("--once", action="store_true", help="nhận một lượt rồi thoát (để thử)")
+    node.add_argument(
+        "--claude", action="store_true", help="viết bằng Claude Code của máy này khi nhóm chọn “Claude trên máy”"
+    )
+    node.add_argument("--no-render", action="store_true", help="không nhận job render, chỉ viết (cùng --claude)")
     seed = commands.add_parser(
         "seed-media-tags",
         help="gắn thẻ một lần cho ảnh Già Mà Khỏe trong Kho tư liệu, theo tên file (chạy lại không nhân đôi)",
@@ -73,7 +77,7 @@ def main(argv: list[str] | None = None, ask: Ask = input, ask_secret: Ask = getp
     if args.command == "node":
         from .node import main as node_main
 
-        return node_main(args.server, args.token, args.once)
+        return node_main(args.server, args.token, args.once, args.claude, not args.no_render)
     if args.command == "worker":
         from .worker import main as worker_main
 

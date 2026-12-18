@@ -87,7 +87,9 @@ function ProviderForm({ provider, onSaved }: { provider: LlmProvider; onSaved: (
     run("check", async () => {
       const found = (await api<{ models: string[] }>(`/settings/llm/${provider.id}/models`, "POST")).models;
       setModels(found);
-      if (found.length && !found.includes(provider.effective_model)) {
+      if (provider.kind === "local") {
+        message.success(`Có máy đang chạy Claude, sẵn sàng viết`);
+      } else if (found.length && !found.includes(provider.effective_model)) {
         message.warning(
           `Kết nối được (${found.length} model), nhưng không thấy model “${provider.effective_model || "(trống)"}” trong danh sách`,
         );
@@ -163,21 +165,43 @@ function ProviderForm({ provider, onSaved }: { provider: LlmProvider; onSaved: (
         </div>
       )}
 
-      <div>
-        <Typography.Text strong>Base URL</Typography.Text>
-        <Input
-          aria-label={`Base URL ${provider.name}`}
-          style={{ marginTop: 4 }}
-          value={baseUrl}
-          placeholder={provider.default_base_url || "https://…/v1"}
-          onChange={(event) => setBaseUrl(event.target.value)}
+      {provider.kind === "local" && (
+        <Alert
+          type={provider.machines.length ? "success" : "info"}
+          showIcon
+          title={
+            provider.machines.length
+              ? `Đang có máy chạy Claude: ${provider.machines.join(", ")}`
+              : "Chưa có máy nào đang chạy Claude"
+          }
+          description={
+            <>
+              Không cần API key: kịch bản do Claude Code trên máy một thành viên viết, bằng gói Claude của máy đó. Trên
+              máy có Claude Code đã đăng nhập, chạy lệnh máy render (Cài đặt › Máy render) với thêm{" "}
+              <Typography.Text code>--claude</Typography.Text>. Máy phải bật khi bấm AI viết; không có máy nào thì nút
+              báo lỗi ngay. Chưa xem được ảnh (chọn clip bằng AI cần nhà cung cấp khác).
+            </>
+          }
         />
-        <Typography.Text type="secondary" style={{ display: "block", fontSize: 12, marginTop: 4 }}>
-          {provider.default_base_url
-            ? "Để trống để dùng địa chỉ mặc định ở trên."
-            : "Địa chỉ API chuẩn OpenAI, thường kết thúc bằng /v1."}
-        </Typography.Text>
-      </div>
+      )}
+
+      {provider.kind !== "local" && (
+        <div>
+          <Typography.Text strong>Base URL</Typography.Text>
+          <Input
+            aria-label={`Base URL ${provider.name}`}
+            style={{ marginTop: 4 }}
+            value={baseUrl}
+            placeholder={provider.default_base_url || "https://…/v1"}
+            onChange={(event) => setBaseUrl(event.target.value)}
+          />
+          <Typography.Text type="secondary" style={{ display: "block", fontSize: 12, marginTop: 4 }}>
+            {provider.default_base_url
+              ? "Để trống để dùng địa chỉ mặc định ở trên."
+              : "Địa chỉ API chuẩn OpenAI, thường kết thúc bằng /v1."}
+          </Typography.Text>
+        </div>
+      )}
 
       <div>
         <Typography.Text strong>Model</Typography.Text>
@@ -186,7 +210,11 @@ function ProviderForm({ provider, onSaved }: { provider: LlmProvider; onSaved: (
           style={{ width: "100%", marginTop: 4 }}
           value={model}
           options={modelOptions}
-          placeholder={provider.effective_model || "Gõ tên model, hoặc bấm “Kiểm tra kết nối” để xem danh sách…"}
+          placeholder={
+            provider.kind === "local"
+              ? "Để trống: sonnet (hoặc opus, haiku, tên model của Claude Code)"
+              : provider.effective_model || "Gõ tên model, hoặc bấm “Kiểm tra kết nối” để xem danh sách…"
+          }
           onChange={setModel}
           filterOption={(input, option) => (option?.value ?? "").toLowerCase().includes(input.toLowerCase())}
         />
@@ -281,7 +309,7 @@ export default function ScriptAiSettings({
                 disabled: !!provider.problem,
                 label: provider.problem
                   ? `${provider.name} (chưa cấu hình)`
-                  : `${provider.name}, ${provider.effective_model}`,
+                  : `${provider.name}${provider.effective_model ? `, ${provider.effective_model}` : ""}`,
               }))}
             />
           </Flex>

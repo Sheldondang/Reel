@@ -6,6 +6,9 @@ connectors cover every provider: Anthropic's Messages API (Claude) and the OpenA
 
 With nothing set on /settings/ai the team uses Claude from the environment (ANTHROPIC_API_KEY, CLAUDE_MODEL), as
 before this page existed; ANTHROPIC_BASE_URL is also how tests reach a local fake Claude.
+
+"Claude trên máy (Claude Code)" has no API at all: a member's machine answers with its own Claude Code
+(claude_local.py).
 """
 
 import base64
@@ -26,6 +29,7 @@ log = logging.getLogger(__name__)
 
 ANTHROPIC = "anthropic"
 OPENAI = "openai"
+LOCAL = "local"  # Claude Code on a member's machine (claude_local.py): no key, no base URL
 ACTIVE_KEY = "llm_provider"
 KEY_TAIL = 4
 MAX_TOKENS = 16000
@@ -39,7 +43,7 @@ FALLBACK_MODELS = {"claude-sonnet-5-5", "claude-opus-5-5", "claude-opus-5", "cla
 class Preset:
     id: str
     name: str
-    kind: str  # ANTHROPIC | OPENAI
+    kind: str  # ANTHROPIC | OPENAI | LOCAL
     base_url: str  # empty: the member must give one
     models: tuple[str, ...] = ()  # suggestions only; any model name is accepted
     needs_key: bool = True
@@ -62,6 +66,8 @@ PRESETS = (
     Preset("qwen", "Qwen (Alibaba Cloud)", OPENAI, "https://dashscope-intl.aliyuncs.com/compatible-mode/v1"),
     Preset("ollama", "Ollama (máy chủ riêng)", OPENAI, "http://localhost:11434/v1", needs_key=False),
     Preset("custom", "Tùy chỉnh (chuẩn OpenAI)", OPENAI, ""),
+    # The model is Claude Code's own name for it; empty: Claude Code's default.
+    Preset("claude_local", "Claude trên máy (Claude Code)", LOCAL, "", ("sonnet", "opus", "haiku"), needs_key=False),
 )
 BY_ID = {preset.id: preset for preset in PRESETS}
 
@@ -120,6 +126,8 @@ def active_target(db: DbSession) -> Target:
 def problem(target: Target) -> str | None:
     """Why this provider cannot be called yet, in the words members see; None when it can."""
     preset = BY_ID[target.provider]
+    if preset.kind == LOCAL:
+        return None  # whether a machine is listening is known only when a call is made
     if preset.needs_key and not target.key:
         return f"Chưa có API key cho {target.name}: nhập trong Cài đặt › AI và nguồn tư liệu"
     if not target.base_url:
@@ -152,6 +160,10 @@ def complete(target: Target, prompt: str, label: str, images: Sequence[bytes] = 
     reason = problem(target)
     if reason:
         raise ClaudeError(reason)
+    if target.kind == LOCAL:
+        from . import claude_local
+
+        return claude_local.ask(prompt, label, target.model, images)
     try:
         if target.kind == ANTHROPIC:
             return _anthropic(target, prompt, label, images)

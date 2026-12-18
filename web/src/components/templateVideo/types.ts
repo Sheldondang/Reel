@@ -69,7 +69,7 @@ export type TemplateVideo = {
 
 /** What "AI viết kịch bản" and "Tạo giọng" would cost (GET /template-videos/:id/cost); voice is null without a script. */
 export type TemplateCost = {
-  script: { ai: string; free: boolean };
+  script: { ai: string; free: boolean; local: boolean };
   voice: {
     voice: string;
     service: string;

@@ -1739,7 +1739,7 @@ export const voiceService = (voiceId: string) =>
 export type LlmProvider = {
   id: string;
   name: string;
-  kind: "anthropic" | "openai";
+  kind: "anthropic" | "openai" | "local";
   needs_key: boolean;
   key_source: "saved" | "env" | null;
   key_tail: string | null;
@@ -1751,6 +1751,8 @@ export type LlmProvider = {
   effective_base_url: string;
   effective_model: string;
   problem: string | null;
+  /** "Claude trên máy": the machines listening now. */
+  machines: string[];
   active: boolean;
   updated_at: string | null;
   updated_by: string | null;

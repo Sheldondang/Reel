@@ -495,7 +495,7 @@ def test_the_cost_is_told_before_the_ai_writes_or_the_studio_reads(an, db, topic
     lines = mat_cat.voice_lines(sample())
 
     cost = an.get(f"/api/template-videos/{tv_id}/cost").json()
-    assert cost["script"]["ai"].startswith("Claude") and cost["script"]["free"] is False
+    assert cost["script"]["ai"].startswith("Claude") and cost["script"]["free"] is cost["script"]["local"] is False
     assert cost["voice"] == {
         "voice": "pNInz6obpgDQGcFmaJgB",
         "service": "ElevenLabs",

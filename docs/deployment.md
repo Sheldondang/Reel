@@ -140,6 +140,7 @@ when set to an empty string. Containers use real environment variables only.
 | `COMMENT_REPLIES_PER_HOUR`, `COMMENT_REPLY_GAP_SECONDS`, `COMMENT_REPLY_LINK_REPEATS` | api, optional: the limits of replies to visitors' comments on one Page (MCP `reply_comment`): replies an hour (30), seconds between two (10) and replies an hour with the same link (5). Facebook publishes no figure ([decision](decisions/2026-12-01-comment-reply-mcp.md)) |
 | `TELEGRAM_API_URL` | api + worker, tests only: the Bot API's address; tests point it at the fake services |
 | `CHANGELOG_URL` | api, optional: where the MCP tool `get_whats_new` reads the web's `changelog.json`; empty: the origin of `MCP_PUBLIC_URL` + `/changelog.json`. Tests point it at the fake services |
+| `REELS_CLAUDE_BIN` | render machine only, optional: the `claude` program for `node --claude` when it is not on PATH. See [Claude on a machine](#claude-on-a-machine-claude-trên-máy) |
 | `REELS_SERVER`, `REELS_NODE_TOKEN` | render machine only (`python -m reels_api node` on a member's computer), never the api or the worker: the web address and the machine's token from Cài đặt › Máy render. `api/scripts/render-node.ps1` sets both for its run. See [Render machine](#render-machine) |
 | `COOKIE_SECURE` | api: `true` adds the Secure flag to the session cookie; set on the Coolify application, empty on localhost |
 | `ELEVENLABS_API_KEY` | api + worker: scene narration and the voice list; a key pasted on Cài đặt › AI và nguồn tư liệu wins over it; with neither, a render with voice text fails with a clear reason |
@@ -236,6 +237,24 @@ downloads the job's bundle, renders with its own FFmpeg (and HyperFrames), measu
 95 MB, Cloudflare's limit). The motion markup is checked before it is stored (`motion.check_markup`); on a Windows
 machine the render's Chrome gets the proxy environment variables but not the Docker image's `--proxy-server`
 wrapper, so that check is the main guard there.
+
+### Claude on a machine ("Claude trên máy")
+
+The same machine program can write for the team with the member's own Claude Code, so "AI viết kịch bản" (and every
+other AI writing call) needs no API key ([decision](decisions/2026-12-18-claude-on-machine.md)):
+
+1. Install Claude Code on the computer and sign in once with the member's Claude plan (`claude`, then `/login`).
+2. Start the machine program with `--claude` added (`python -m reels_api node --claude`), or `--claude --no-render` on
+   a computer that should only write (no FFmpeg needed). `REELS_CLAUDE_BIN` names the `claude` program when it is not
+   on PATH.
+3. On **Cài đặt › AI và nguồn tư liệu** choose **Claude trên máy (Claude Code)**; its card lists the machines listening
+   now, and Cài đặt › Máy render marks them "Đang chạy Claude".
+
+Each prompt is run as `claude -p` in an empty temporary folder with every tool off (`--tools ""`), no MCP server, no
+user settings or saved session, a writer's system prompt, and an environment without any variable named like a key,
+token, secret or password (only `CLAUDE_CODE_OAUTH_TOKEN` is kept), so an `ANTHROPIC_API_KEY` on the computer is never
+billed instead of the plan. The job waits up to 10 minutes; with no machine listening it fails at once with how to
+start one. It uses that member's plan and its limits for the whole team's writing.
 
 ## Operations
 

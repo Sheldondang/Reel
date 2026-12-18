@@ -188,7 +188,11 @@ def cost(db: DbSession, storage: DirectoryStorage, tv_id: int, fields: dict) -> 
         raise invalid(str(err)) from None
     target = llm.active_target(db)
     return {
-        "script": {"ai": llm.label(target.provider, target.model), "free": not llm.BY_ID[target.provider].needs_key},
+        "script": {
+            "ai": llm.label(target.provider, target.model),
+            "free": not llm.BY_ID[target.provider].needs_key,
+            "local": target.kind == llm.LOCAL,
+        },
         "voice": mat_cat.voice_cost(db, storage, tv, voice_id, speed) if tv.script_json else None,
     }
 

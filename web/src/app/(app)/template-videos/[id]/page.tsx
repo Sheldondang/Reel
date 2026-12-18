@@ -168,7 +168,11 @@ function Issues({ checks, onSentence }: { checks: ScriptChecks | null | undefine
 /** The "AI viết kịch bản" confirm text: which AI is called, and whether the team's key pays for it. */
 function scriptCostText(cost: TemplateCost | null): string {
   if (!cost) return "Đang tính chi phí…";
-  const paid = cost.script.free ? "máy chủ riêng, không tính phí" : "tính phí theo API key của nhóm";
+  const paid = cost.script.local
+    ? "Claude Code trên máy thành viên, dùng gói Claude của máy đó"
+    : cost.script.free
+      ? "máy chủ riêng, không tính phí"
+      : "tính phí theo API key của nhóm";
   return `Gọi ${cost.script.ai} một lần (${paid}), thay kịch bản hiện tại.`;
 }
 

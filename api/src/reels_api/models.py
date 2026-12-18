@@ -153,8 +153,29 @@ class RenderNode(Base):
     created_by_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     last_seen_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # When it last asked for writing work with `node --claude` (claude_local.py): it has Claude Code and is listening.
+    claude_seen_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
     created_by: Mapped["User"] = relationship()
+
+
+class LlmRequest(Base):
+    """One prompt waiting for "Claude trên máy" (claude_local.py): the job that asked waits for a member's machine to
+    answer it with its own Claude Code, then deletes the row."""
+
+    __tablename__ = "llm_requests"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    label: Mapped[str] = mapped_column(String(120))
+    model: Mapped[str] = mapped_column(String(100), default="", server_default="")
+    prompt: Mapped[str] = mapped_column(Text)
+    status: Mapped[str] = mapped_column(String(8), default="ready", server_default="ready")  # | taken | done | failed
+    node_id: Mapped[int | None] = mapped_column(ForeignKey("render_nodes.id", ondelete="SET NULL"))
+    seen_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))  # the machine's last word on it
+    answer: Mapped[str | None] = mapped_column(Text)
+    error: Mapped[str | None] = mapped_column(String(300))
+    detail: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
 class McpClient(Base):
