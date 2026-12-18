@@ -1643,6 +1643,9 @@ A video drawn only by code from a JSON script (`mat_cat.py`, `mat_cat_ops.py`, `
 the normal queue that runs `tools/video-mat-cat-2d/render.mjs` (Node + `playwright-core` + Chrome + FFmpeg) as it is; the
 api only writes the script file, reads what it prints (`khung i/N` progress, the per-sentence times) and stores the files
 under `template-videos/<id>/`. The send to Chờ duyệt is `upload_mp4.create` with the key `matcat-<id>-v<script_version>`.
+A voice made by the Studio (`generate-voice`, `mat_cat.make_voice`) keeps each sentence it read under
+`template-videos/<id>/voice-lines/<hash of voice and words>.mp3`: making the voice again reads only the sentences whose
+words or voice changed (spec section 8.2), and the lines the new script no longer uses are deleted.
 
 ### ChatGPT and Claude MCP connection
 

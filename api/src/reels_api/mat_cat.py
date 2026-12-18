@@ -6,6 +6,7 @@ checks (spec section 5), the estimated times, the job steps the worker runs (`st
 and the prompt that has an AI write the script.
 """
 
+import hashlib
 import json
 import logging
 import os
@@ -538,25 +539,41 @@ def _speak(db: DbSession, text: str, voice: str | None, failed: set[str]) -> byt
     raise tts.TtsError(tts.all_keys_failed(service, len(keys)), last.detail if last else "", True)
 
 
-def make_voice(db: DbSession, tv: TemplateVideoJob, script: dict, folder: Path) -> Path:
+def line_key(tv_id: int, voice: str, text: str) -> str:
+    """Where one sentence read by one voice is kept (spec section 8.2): the same voice and words are never paid twice."""
+    digest = hashlib.sha256(f"{voice}|{text}".encode()).hexdigest()[:32]
+    return f"template-videos/{tv_id}/voice-lines/{digest}.mp3"
+
+
+def make_voice(db: DbSession, storage: DirectoryStorage, tv: TemplateVideoJob, script: dict, folder: Path) -> Path:
     """The whole voice as one WAV: each sentence read by the group's voice (its backup voice when every key of the first
-    service is spent), 0.7 s of silence after each. Real API calls: once per sentence, never retried in a loop."""
+    service is spent), 0.7 s of silence after each. Real API calls: once per sentence, never retried in a loop; a
+    sentence already read by the same voice with the same words is taken from storage, and lines no longer used are
+    dropped."""
     topic = db.get(KnowledgeTopic, tv.topic_id)
     voice = (topic.voice_id if topic else "") or None
     backup = (topic.voice_backup_id if topic else "") or None
     ffmpeg = find_tools().ffmpeg
     failed: set[str] = set()
     parts = []
+    used: set[str] = set()
     for n, line in enumerate(voice_lines(script), start=1):
-        try:
+        key = line_key(tv.id, voice or config.voice_id(), line)
+        if storage.exists(key):
+            data = storage.path(key).read_bytes()
+        else:
             try:
-                data = _speak(db, line, voice, failed)
+                try:
+                    data = _speak(db, line, voice, failed)
+                except tts.TtsError as err:
+                    if not err.key_fault or not backup or backup == (voice or config.voice_id()):
+                        raise
+                    data = _speak(db, line, backup, failed)
+                    key = line_key(tv.id, backup, line)  # kept as what it is: the backup voice's reading
             except tts.TtsError as err:
-                if not err.key_fault or not backup or backup == (voice or config.voice_id()):
-                    raise
-                data = _speak(db, line, backup, failed)
-        except tts.TtsError as err:
-            raise MatCatError(f"Câu {n}: {err.message}", err.detail) from None
+                raise MatCatError(f"Câu {n}: {err.message}", err.detail) from None
+            storage.save_bytes(key, data)
+        used.add(key)
         raw = folder / f"s{n:02d}.mp3"
         raw.write_bytes(data)
         wav = folder / f"s{n:02d}.wav"
@@ -593,6 +610,10 @@ def make_voice(db: DbSession, tv: TemplateVideoJob, script: dict, folder: Path) 
     )
     if done.returncode != 0 or not out.is_file():
         raise MatCatError("Không ghép được các câu thành một file giọng", done.stderr[-2000:])
+    lines = storage.path(f"template-videos/{tv.id}/voice-lines")
+    for old in lines.glob("*.mp3") if lines.is_dir() else []:
+        if f"template-videos/{tv.id}/voice-lines/{old.name}" not in used:
+            old.unlink(missing_ok=True)
     return out
 
 
@@ -672,7 +693,7 @@ def _run_step(db: DbSession, job: Job, tv: TemplateVideoJob, step: str, storage,
 
     voice = None
     if step == "voice":
-        voice = make_voice(db, tv, script, folder)
+        voice = make_voice(db, storage, tv, script, folder)
         old = tv.voice_key
         tv.voice_key = f"{base}/voice-{tv.script_version}-{voice.stat().st_size}.wav"
         storage.save_file(tv.voice_key, voice)
