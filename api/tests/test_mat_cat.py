@@ -356,6 +356,51 @@ def test_a_voice_is_read_sentence_by_sentence_by_the_studios_voice_service(an, d
     assert 17.5 < seconds < 18.5  # 15 × (0.5 s + 0.7 s of silence)
 
 
+def test_a_voice_made_again_reads_only_the_sentences_that_changed(an, db, topic, monkeypatch, tmp_path):
+    """Spec section 8.2: each sentence is kept by (voice, text), so changing one sentence pays for that one only, and
+    another voice reads them all again."""
+    import subprocess
+
+    tv_id = an.post("/api/template-videos", json={"topic_id": topic.id, "script_json": sample()}).json()["id"]
+    heard: list[tuple[str, str | None]] = []
+    mp3 = tmp_path / "x.mp3"
+    subprocess.run(
+        ["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "sine=frequency=300:duration=0.5", str(mp3)], check=True
+    )
+
+    def fake_speech(text, key, voice_id=None, speed=1.0, words=None):
+        heard.append((text, voice_id))
+        return mp3.read_bytes()
+
+    monkeypatch.setattr(mat_cat.tts, "synthesize", fake_speech)
+    monkeypatch.setattr(
+        mat_cat,
+        "run_render",
+        lambda *a, **k: ("\n".join(f"{i + 1} {i * 1.2:.2f}–{i * 1.2 + 0.5:.2f}s" for i in range(15)), 0),
+    )
+
+    def made_voice() -> list[str]:
+        heard.clear()
+        assert an.post(f"/api/template-videos/{tv_id}/generate-voice").status_code == 202
+        job = run_queued(db, "voice")
+        assert job.status == "done", (job.error, job.error_detail)
+        return [text for text, _ in heard]
+
+    assert made_voice() == mat_cat.voice_lines(sample())
+    assert made_voice() == []  # nothing changed: nothing is read again
+    changed = sample()
+    changed["sentences"][3]["text"] += " thật"
+    assert an.put(f"/api/template-videos/{tv_id}/script", json={"script_json": changed}).status_code == 200
+    assert made_voice() == [mat_cat.voice_lines(changed)[3]]
+    db.expire_all()
+    assert an.get(f"/api/template-videos/{tv_id}").json()["has_voice"]
+    group = db.get(type(topic), topic.id)
+    group.voice_id = "vieneu:Hải Đăng"
+    db.commit()
+    assert made_voice() == mat_cat.voice_lines(changed)  # another voice: every sentence again
+    assert {voice for _, voice in heard} == {"vieneu:Hải Đăng"}
+
+
 @pytest.mark.parametrize("path", SAMPLES, ids=lambda p: p.stem)
 def test_every_sample_script_saves_through_the_api(an, topic, path):
     tv_id = an.post("/api/template-videos", json={"topic_id": topic.id, "idea": path.stem}).json()["id"]
