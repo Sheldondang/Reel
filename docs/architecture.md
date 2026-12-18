@@ -1649,6 +1649,9 @@ words or voice changed (spec section 8.2), and the lines the new script no longe
 It reads with the video's own voice and speed (`template_video_jobs.voice_id`, `voice_speed`, migration 0172, chosen on
 step 5 or by MCP `template_video_generate_voice` and kept), else the group's "Giọng đọc theo vai" role `all` voice read
 by a service, else the group's voice (`mat_cat.job_voice`); another speed reads every sentence again.
+A sentence may carry `read`, how it is said when that differs from its subtitle `text` (numbers, English names: "hai mét
+rưỡi", "đê đê rê bốn", spec section 8.2); the voice, `voice-script.txt` and the kept lines use it (`mat_cat.spoken_line`),
+the subtitle never does. A sentence with digits and no `read` is warned (`spoken_digits`); the AI prompt asks for it.
 
 ### ChatGPT and Claude MCP connection
 

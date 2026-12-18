@@ -162,9 +162,22 @@ def estimated_seconds(script: dict, timing: list | None = None) -> float:
     return (times[-1][1] if times else 0) + tail
 
 
+MAX_READ = 300  # characters of a sentence's spoken line
+
+
+def spoken_line(sentence: dict) -> str:
+    """What a sentence is read as (spec section 8.2): its "read" line when it has one, numbers and English names written
+    as they are said ("hai mét rưỡi", "đê đê rê bốn"), else its "text" without the colour marks. The subtitle is always
+    "text"."""
+    read = sentence.get("read")
+    if isinstance(read, str) and read.strip():
+        return " ".join(read.split())
+    return " ".join(_words(str(sentence.get("text", ""))))
+
+
 def voice_lines(script: dict) -> list[str]:
     """The text to read, one sentence a line, without the colour marks."""
-    return [" ".join(_words(str(s.get("text", "")))) for s in script.get("sentences") or []]
+    return [spoken_line(s) for s in script.get("sentences") or []]
 
 
 def issue(code: str, message: str, sentence: int | None = None, keyword: str | None = None) -> dict:
@@ -283,6 +296,17 @@ def validate(script: object, banned_words: list[str] | None = None) -> dict:
             if not isinstance(fx, dict) or fx.get("type") not in lists["fx"]:
                 kind = fx.get("type") if isinstance(fx, dict) else fx
                 errors.append(issue("bad_fx", f"{where}: hiệu ứng “{kind}” không hợp lệ", n))
+        read = sentence.get("read")
+        if read is not None and (not isinstance(read, str) or len(read) > MAX_READ):
+            errors.append(issue("bad_read", f"{where}: “read” (cách đọc) phải là chữ, tối đa {MAX_READ} ký tự", n))
+        elif re.search(r"\d", sentence["text"]) and not (isinstance(read, str) and read.strip()):
+            warnings.append(
+                issue(
+                    "spoken_digits",
+                    f"{where}: có chữ số, nên thêm “read” viết số theo cách đọc (vd “ba mét”) để giọng đọc đúng",
+                    n,
+                )
+            )
         if not tweens:
             warnings.append(issue("no_action", f"{where}: Tèo chưa làm việc gì (chưa có “tween”)", n))
         if not (sentence.get("add") or tweens):
@@ -290,7 +314,8 @@ def validate(script: object, banned_words: list[str] | None = None) -> dict:
 
     banned = DEFAULT_BANNED_WORDS if banned_words is None else banned_words
     for n, sentence in enumerate(sentences, start=1):
-        for word in banned_hits(sentence["text"], banned):
+        read = sentence.get("read") if isinstance(sentence.get("read"), str) else ""
+        for word in dict.fromkeys([*banned_hits(sentence["text"], banned), *banned_hits(read, banned)]):
             errors.append(issue("banned_word", f"Câu {n}: có từ cấm “{word}”", n, word))
 
     count = len(sentences)
@@ -400,6 +425,8 @@ LỜI ĐỌC (trường "text" của mỗi câu):
 - Có con số thật và 1–2 chi tiết hài. Kiến thức phải đúng và kiểm chứng được; có giới hạn an toàn thì nói trong lời đọc.
 - Kết bằng "Chúc mừng, bạn đã có…"; meta.endCard là một câu hỏi mời bình luận.
 - Đánh dấu từ khóa đổi màu: *đỏ*, ^vàng^, ~xanh lá~.
+- "text" là phụ đề, viết chuẩn ("2,5 m", "DDR4"). Câu nào có chữ số hoặc tên tiếng Anh thì thêm "read": cùng câu đó
+  viết theo cách đọc, không đánh dấu màu ("hai mét rưỡi", "đê đê rê bốn"). Câu không có thì bỏ "read".
 - Tuyệt đối không dùng các từ cấm: {banned}.
 - Chỉ dùng nhân vật Tèo, không vẽ lại hay nhắc nhân vật, tên, câu thoại đặc trưng của kênh khác.
 

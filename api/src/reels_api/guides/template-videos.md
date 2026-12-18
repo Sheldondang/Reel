@@ -10,9 +10,9 @@ Bấm **Tạo mới**, nhập ý tưởng (ví dụ "Bếp Hoàng Cầm"), chọ
 Thanh bước ở đầu trang cho bấm sang bất kỳ bước nào.
 
 1. **Ý tưởng:** xem lại ý tưởng và nhóm.
-2. **Kịch bản:** bấm **AI viết kịch bản** (dùng API của nhóm nên có tính phí, chỉ gọi một lần) hoặc dán JSON ở tab **JSON thô**. Tab **Bảng câu** cho sửa lời đọc từng câu (`*đỏ*`, `^vàng^`, `~xanh lá~` đổi màu từ khóa). **Kiểm tra** báo lỗi và cảnh báo; **Lưu kịch bản** chỉ lưu được khi hết lỗi.
-   - Lỗi chặn lưu: id trùng; "tween" hoặc "remove" trỏ tới id chưa có; "@từ khóa" không có trong lời của câu (báo đúng câu và từ khóa); kiểu hình, dáng, dụng cụ không hợp lệ; quá 90 giây; lời đọc có từ cấm của nhóm.
-   - Cảnh báo (không chặn): không nằm trong 12–16 câu hoặc 50–70 giây; câu mà Tèo chưa làm gì.
+2. **Kịch bản:** bấm **AI viết kịch bản** (dùng API của nhóm nên có tính phí, chỉ gọi một lần) hoặc dán JSON ở tab **JSON thô**. Tab **Bảng câu** cho sửa phụ đề và lời từng câu (`*đỏ*`, `^vàng^`, `~xanh lá~` đổi màu từ khóa), và ô **Cách đọc** ngay dưới: câu có số hay tên tiếng Anh thì viết theo cách đọc ("2,5 m" đọc là "hai mét rưỡi", "DDR4" là "đê đê rê bốn"); để trống thì đọc đúng như phụ đề. Phụ đề trên video luôn lấy từ ô trên. **Kiểm tra** báo lỗi và cảnh báo; **Lưu kịch bản** chỉ lưu được khi hết lỗi.
+   - Lỗi chặn lưu: cách đọc không phải chữ hoặc dài quá 300 ký tự; id trùng; "tween" hoặc "remove" trỏ tới id chưa có; "@từ khóa" không có trong lời của câu (báo đúng câu và từ khóa); kiểu hình, dáng, dụng cụ không hợp lệ; quá 90 giây; lời đọc có từ cấm của nhóm.
+   - Cảnh báo (không chặn): không nằm trong 12–16 câu hoặc 50–70 giây; câu mà Tèo chưa làm gì; câu có chữ số mà chưa có cách đọc.
    - Lưu kịch bản mới thì ảnh tĩnh, bản nháp, bản cuối của kịch bản cũ bị bỏ.
 3. **Xem trước:** **Dựng ảnh tĩnh** (khoảng 10 giây) cho mỗi câu một ảnh ở 75% thời lượng câu. Bấm ảnh để xem lớn, **Sửa câu** đưa về đúng câu.
 4. **Bản nháp:** video theo nhịp ước tính 5 âm tiết/giây, có phụ đề và hiệu ứng, chưa có giọng. Dựng khoảng 2 phút.

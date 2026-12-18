@@ -68,7 +68,8 @@ export type TemplateVideo = {
 export type TemplateScript = {
   meta?: Record<string, unknown>;
   world?: Record<string, unknown>;
-  sentences: { text: string; [key: string]: unknown }[];
+  /** `read`: how the sentence is said when it differs from its subtitle `text` (numbers, English names). */
+  sentences: { text: string; read?: string; [key: string]: unknown }[];
   [key: string]: unknown;
 };
 
