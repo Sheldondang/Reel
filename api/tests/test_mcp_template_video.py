@@ -6,7 +6,7 @@ import copy
 import io
 
 import pytest
-from conftest import first_topic
+from conftest import first_topic, make_user
 from PIL import Image
 from sqlalchemy import select
 from test_mat_cat import sample
@@ -292,3 +292,28 @@ def test_generate_voice_keeps_the_voice_and_speed_it_is_asked_for(mcp_client, db
     got = payload(call(mcp_client, token, "template_video_get", template_video_id=tv_id))
     assert (got["voice_id"], got["voice_speed"], got["voice_used"]) == ("vieneu:Ngọc Huyền", 1.1, "vieneu:Ngọc Huyền")
     assert call(mcp_client, token, "template_video_generate_voice", template_video_id=tv_id, voice_speed=3)["isError"]
+
+
+def test_only_the_maker_changes_or_sends_a_template_video_but_anyone_reads_it(mcp_client, db, token):  # noqa: F811
+    tv_id = made(mcp_client, db, token, script_json=sample())["id"]
+    other = make_user(db, email="binh@doi.vn", name="Trần Văn Bình")
+    tv = db.get(TemplateVideoJob, tv_id)
+    tv.created_by_id = other.id
+    db.commit()
+    assert not call(mcp_client, token, "template_video_get", template_video_id=tv_id).get("isError")
+    calls = {
+        "template_video_update_script": {"script_json": sample()},
+        "template_video_stills": {"make": True},
+        "template_video_render": {},
+        "template_video_generate_voice": {},
+        "template_video_attach_voice": {"voice_url": "https://example.com/voice.mp3"},
+        "template_video_render_final": {},
+        "template_video_publish": {},
+    }
+    for name, arguments in calls.items():
+        assert "Chỉ người tạo video mẫu này" in refused(
+            call(mcp_client, token, name, template_video_id=tv_id, **arguments)
+        )
+    assert queued(db, tv_id) == []
+    db.expire_all()
+    assert db.get(TemplateVideoJob, tv_id).script_version == 1

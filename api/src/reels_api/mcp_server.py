@@ -4454,6 +4454,11 @@ def create_mcp(app: FastAPI) -> FastMCP | None:
 
         return await run_in_threadpool(invoke, operation)
 
+    def own_template_video(db, me, template_video_id: int) -> None:
+        """Only the member who made a template video changes or sends it; reading stays shared."""
+        tv = mat_cat_ops.get(db, template_video_id)
+        ensure_owner(tv.created_by_id, me.user_id, "video mẫu này", "sửa hoặc dựng được")
+
     @tool("Đọc video mẫu Mặt cắt 2D", read=True)
     async def template_video_get(
         template_video_id: int,
@@ -4520,6 +4525,7 @@ def create_mcp(app: FastAPI) -> FastMCP | None:
         giây, Tèo chưa làm gì ở câu nào) có trong checks.warnings."""
 
         def operation(db, me):
+            own_template_video(db, me, template_video_id)
             tv = mat_cat_ops.get(db, template_video_id, lock=True)
             mat_cat_ops.save_script(db, tv, script_json)
             db.commit()
@@ -4547,6 +4553,7 @@ def create_mcp(app: FastAPI) -> FastMCP | None:
 
         def operation(db, me):
             if make:
+                own_template_video(db, me, template_video_id)
                 job = mat_cat_ops.queue(db, me, template_video_id, "stills", times)
                 return [f"Đã xếp job dựng ảnh tĩnh #{job.id}; gọi lại với make false sau vài chục giây."]
             tv = mat_cat_ops.get(db, template_video_id)
@@ -4570,6 +4577,7 @@ def create_mcp(app: FastAPI) -> FastMCP | None:
         2–3 phút: theo dõi bằng template_video_get (status rendered thì xem draft_url)."""
 
         def operation(db, me):
+            own_template_video(db, me, template_video_id)
             job = mat_cat_ops.queue(db, me, template_video_id, "draft")
             return {"job_run_id": job.id, "status": "queued"}
 
@@ -4603,6 +4611,7 @@ def create_mcp(app: FastAPI) -> FastMCP | None:
                 for name, value in (("voice_id", voice_id), ("voice_speed", voice_speed))
                 if value is not None
             }
+            own_template_video(db, me, template_video_id)
             job = mat_cat_ops.queue(db, me, template_video_id, "voice", voice=voice)
             return {"job_run_id": job.id, "status": "queued"}
 
@@ -4620,6 +4629,7 @@ def create_mcp(app: FastAPI) -> FastMCP | None:
         câu rồi mới template_video_render_final. Lời cần đọc: sentences trong script_json hoặc GET voice-script.txt."""
 
         def operation(db, me):
+            own_template_video(db, me, template_video_id)
             try:
                 with tempfile.TemporaryDirectory(prefix="matcat_voice_") as folder:
                     remote_media.check_url(voice_url)
@@ -4643,6 +4653,7 @@ def create_mcp(app: FastAPI) -> FastMCP | None:
         bằng template_video_get (status final_ready thì xem final_url)."""
 
         def operation(db, me):
+            own_template_video(db, me, template_video_id)
             job = mat_cat_ops.queue(db, me, template_video_id, "final")
             return {"job_run_id": job.id, "status": "queued"}
 
@@ -4661,6 +4672,7 @@ def create_mcp(app: FastAPI) -> FastMCP | None:
         tạo, không tạo trùng."""
 
         def operation(db, me):
+            own_template_video(db, me, template_video_id)
             video, again = mat_cat_ops.publish(
                 db, get_storage(), me, template_video_id, title, caption, hashtags or [], pinned_comment_text
             )
