@@ -296,6 +296,8 @@ def run_job(
             return
         _finish(db, job_id, "done")
         log.info("Job %s done", job_id)
+        if job.kind == mat_cat.JOB_KIND:
+            _advance_template_video(db, storage, job)
         if job.kind in ("render", sansale_render.JOB_KIND):
             review.after_render(db, job.video_id)
             auto_approve.settle(db, job.video_id)
@@ -458,6 +460,17 @@ def script_prompt(
     if backdrop:
         prompt = f"{prompt}\n\n{BACKDROP_FORMAT}"
     return prompt
+
+
+def _advance_template_video(db: DbSession, storage: DirectoryStorage, job: Job) -> None:
+    """ "Tự động" queues the next step of a template video; a mistake here never undoes the step just done."""
+    from . import mat_cat_ops
+
+    try:
+        mat_cat_ops.advance(db, storage, job)
+    except Exception:
+        db.rollback()
+        log.exception("Template video job %s: the next automatic step was not queued", job.id)
 
 
 def _llm(

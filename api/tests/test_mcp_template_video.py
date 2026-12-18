@@ -96,6 +96,15 @@ def test_generate_script_queues_one_script_job_and_writes_nothing_itself(mcp_cli
     assert queued(db, other["id"]) == [] and other["job_run_id"] is None
 
 
+def test_auto_starts_the_whole_run_with_the_voice_chosen(mcp_client, db, token):  # noqa: F811
+    tv = made(mcp_client, db, token, idea="Bếp Hoàng Cầm", auto=True, voice_id="vieneu:Hải Đăng", voice_speed=1.1)
+    assert tv["auto"] is True and (tv["voice_id"], tv["voice_speed"]) == ("vieneu:Hải Đăng", 1.1)
+    assert [(job.params["step"], job.params.get("auto")) for job in queued(db, tv["id"])] == [("script", True)]
+    # With a script already written the run starts from the stills.
+    written = made(mcp_client, db, token, idea="Vườn ao chuồng", script_json=sample(), auto=True)
+    assert [job.params["step"] for job in queued(db, written["id"])] == ["stills"]
+
+
 def test_a_saved_script_replaces_the_old_and_a_bad_one_changes_nothing(mcp_client, db, token):  # noqa: F811
     tv_id = made(mcp_client, db, token, script_json=sample())["id"]
     bad = copy.deepcopy(sample())

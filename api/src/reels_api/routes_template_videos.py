@@ -27,6 +27,9 @@ class NewBody(BaseModel):
     idea: str = Field(default="", max_length=mat_cat_ops.MAX_IDEA)
     plan_item_id: int | None = None
     script_json: dict | None = None
+    voice_id: str | None = Field(default=None, max_length=200)
+    voice_speed: float | None = None
+    auto: bool = False  # "Tự động": from the idea to Chờ duyệt in one go
 
 
 class ScriptBody(BaseModel):
@@ -69,7 +72,10 @@ def engine_lists(me: Session = Depends(current_member)) -> dict:
 def create_template_video(
     body: NewBody, me: Session = Depends(current_member), db: DbSession = Depends(get_db)
 ) -> dict:
-    tv = mat_cat_ops.create(db, me, body.topic_id, body.idea, body.plan_item_id, body.script_json, body.template_key)
+    voice = body.model_dump(include={"voice_id", "voice_speed"}, exclude_unset=True)
+    tv = mat_cat_ops.create(
+        db, me, body.topic_id, body.idea, body.plan_item_id, body.script_json, body.template_key, voice, body.auto
+    )
     return mat_cat_ops.payload(db, tv)
 
 

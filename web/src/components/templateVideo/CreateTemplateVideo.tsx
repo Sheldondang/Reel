@@ -1,14 +1,23 @@
 "use client";
 
-import { App, Alert, Form, Input, Modal, Select } from "antd";
+import { App, Alert, Form, Input, InputNumber, Modal, Radio, Select } from "antd";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { VoicePicker } from "@/components/video/VideoSettings";
 import { api, errorMessage, type Plan, type PlanItem } from "@/lib/api";
 import type { TemplateVideo } from "./types";
 
-type Values = { topic_id?: number; idea?: string; plan_item_id?: number };
+type Values = {
+  topic_id?: number;
+  idea?: string;
+  plan_item_id?: number;
+  voice_id?: string;
+  voice_speed?: number;
+  mode?: "steps" | "auto";
+};
 
-/** Step 1 of "Mặt cắt 2D": the idea, the group and, if any, the idea of the 30-day plan it is made for. */
+/** Step 1 of "Mặt cắt 2D": the idea, the group, if any the idea of the 30-day plan it is made for, the voice, and
+ * whether the steps run one by one or all at once ("Tự động", spec section 2). */
 export default function CreateTemplateVideo({
   open,
   topics,
@@ -24,6 +33,8 @@ export default function CreateTemplateVideo({
   const [ideas, setIdeas] = useState<{ group: number; items: PlanItem[] } | null>(null);
   const [saving, setSaving] = useState(false);
   const group = Form.useWatch("topic_id", form);
+  const voice = Form.useWatch("voice_id", form) ?? "";
+  const auto = Form.useWatch("mode", form) === "auto";
 
   useEffect(() => {
     if (!open || !group) return;
@@ -40,6 +51,9 @@ export default function CreateTemplateVideo({
         topic_id: values.topic_id,
         idea: values.idea?.trim() ?? "",
         plan_item_id: values.plan_item_id ?? null,
+        voice_id: values.voice_id ?? "",
+        voice_speed: values.voice_speed ?? 1,
+        auto: values.mode === "auto",
       });
       router.push(`/template-videos/${made.id}`);
     } catch (err) {
@@ -52,7 +66,7 @@ export default function CreateTemplateVideo({
     <Modal
       open={open}
       title="Tạo video Mặt cắt 2D – Tèo Tự Chế"
-      okText="Tạo và viết kịch bản"
+      okText={auto ? "Tạo và chạy tự động" : "Tạo video"}
       cancelText="Hủy"
       confirmLoading={saving}
       onCancel={onClose}
@@ -66,7 +80,12 @@ export default function CreateTemplateVideo({
         message="Nguyên tắc nội dung"
         description="Chỉ dùng nhân vật Tèo của kênh, không vẽ lại hay vẽ gần giống nhân vật, tên, câu thoại đặc trưng của kênh khác. Kiến thức phải đúng, có giới hạn an toàn thì nói trong lời đọc. Video 50–70 giây, không quá 90 giây."
       />
-      <Form form={form} layout="vertical" onFinish={(values) => void submit(values)}>
+      <Form
+        form={form}
+        layout="vertical"
+        initialValues={{ mode: "steps", voice_speed: 1 }}
+        onFinish={(values) => void submit(values)}
+      >
         <Form.Item name="idea" label="Ý tưởng" rules={[{ required: true, message: "Hãy nhập ý tưởng" }]}>
           <Input.TextArea
             rows={3}
@@ -101,6 +120,32 @@ export default function CreateTemplateVideo({
             }}
           />
         </Form.Item>
+        <Form.Item name="voice_id" label="Giọng đọc" style={{ marginBottom: 8 }}>
+          <VoicePicker
+            values={{ voice_id: voice }}
+            unset="Giọng của nhóm (theo Giọng đọc theo vai)"
+            onChange={(patch) => form.setFieldValue("voice_id", patch.voice_id ?? "")}
+          />
+        </Form.Item>
+        <Form.Item name="voice_speed" label="Tốc độ đọc">
+          <InputNumber aria-label="Tốc độ đọc" min={0.7} max={1.5} step={0.05} />
+        </Form.Item>
+        <Form.Item name="mode" label="Chế độ">
+          <Radio.Group
+            options={[
+              { value: "steps", label: "Từng bước (dừng sau mỗi bước để xem, sửa)" },
+              { value: "auto", label: "Tự động (từ ý tưởng đến Chờ duyệt)" },
+            ]}
+          />
+        </Form.Item>
+        {auto && (
+          <Alert
+            type="warning"
+            showIcon
+            message="Chạy liền không hỏi lại, có tốn phí"
+            description="AI viết kịch bản (một lần), dựng ảnh tĩnh, đọc giọng từng câu, dựng bản cuối rồi gửi sang Chờ duyệt; bỏ bản nháp. Gọi AI và giọng tính phí (vd ElevenLabs) sẽ trừ tiền; VieNeu không tính phí. Bước nào lỗi, hoặc kịch bản AI viết chưa qua kiểm tra, thì dừng ở đó để bạn sửa."
+          />
+        )}
       </Form>
     </Modal>
   );

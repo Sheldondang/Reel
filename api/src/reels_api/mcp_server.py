@@ -4485,6 +4485,17 @@ def create_mcp(app: FastAPI) -> FastMCP | None:
         generate_script: Annotated[
             bool, Field(description="Cho AI của Studio viết kịch bản từ idea (tốn tiền API)")
         ] = False,
+        auto: Annotated[
+            bool,
+            Field(
+                description="Chế độ Tự động: AI viết kịch bản (hoặc dùng script_json), rồi ảnh tĩnh, tạo giọng, bản cuối và "
+                "gửi sang Chờ duyệt liền một mạch, bỏ bản nháp; dừng ở bước nào lỗi. Tốn tiền API và giọng đọc"
+            ),
+        ] = False,
+        voice_id: Annotated[
+            str | None, Field(max_length=200, description="Giọng đọc; bỏ trống là giọng của nhóm")
+        ] = None,
+        voice_speed: Annotated[float | None, Field(ge=0.7, le=1.5, description="Tốc độ đọc, 1 là bình thường")] = None,
     ) -> dict:
         """Tạo job Video mẫu "Mặt cắt 2D – Tèo Tự Chế": video 1080×1920 dài 50–70 giây vẽ hoàn toàn bằng code, lời đọc
         theo vòng "Nhưng… / nên…", nhân vật Tèo. Có script_json thì kịch bản được kiểm tra ngay (sai thì báo đúng câu và
@@ -4493,8 +4504,9 @@ def create_mcp(app: FastAPI) -> FastMCP | None:
         template_video_publish (ra video MP4 tải lên ở Chờ duyệt)."""
 
         def operation(db, me):
-            tv = mat_cat_ops.create(db, me, topic_id, idea, plan_item_id, script_json)
-            if generate_script and script_json is None:
+            voice = {k: v for k, v in (("voice_id", voice_id), ("voice_speed", voice_speed)) if v is not None}
+            tv = mat_cat_ops.create(db, me, topic_id, idea, plan_item_id, script_json, voice=voice, auto=auto)
+            if generate_script and script_json is None and not auto:
                 mat_cat_ops.queue(db, me, tv.id, "script")
             return mat_cat_ops.payload(db, mat_cat_ops.get(db, tv.id))
 

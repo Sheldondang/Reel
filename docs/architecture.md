@@ -1657,6 +1657,12 @@ kept; it calls nothing and changes nothing): the AI that "AI viết kịch bản
 /settings/ai, free only for one that needs no key, such as Ollama), and for "Tạo giọng" the sentences the voice has not
 read yet and their characters (`mat_cat.voice_cost`, the same keys as `make_voice`) and whether its service bills them
 (VieNeu does not; ElevenLabs and Google bill by character). Its confirm boxes show that (spec section 9).
+"Tự động" (spec section 2; [decision](decisions/2026-12-18-template-video-auto-mode.md)): `POST /api/template-videos` with
+`auto: true` (and the voice and speed, kept as on step 5) queues the script step with `params.auto`; when a step with it is
+done, the worker (`jobs._advance_template_video` → `mat_cat_ops.advance`) queues the next with it too: script → stills
+→ voice → final, then sends the final render to Chờ duyệt as the button does (title from the script, caption its end
+question). The draft is skipped. A failed step, or an AI script that fails the checks, stops the run there (status
+`failed`, the reason in `error`); nothing is retried. The payload's `auto` is true while such a job is queued or running.
 
 ### ChatGPT and Claude MCP connection
 

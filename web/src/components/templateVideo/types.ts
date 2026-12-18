@@ -50,6 +50,8 @@ export type TemplateVideo = {
   draft_url: string | null;
   final_url: string | null;
   voice_url: string | null;
+  /** True while a "Tự động" run is going: each step done queues the next, up to Chờ duyệt. */
+  auto: boolean;
   /** The voice chosen for the video ("" or null: the group's) and its reading speed (1 is normal). */
   voice_id: string | null;
   voice_speed: number;

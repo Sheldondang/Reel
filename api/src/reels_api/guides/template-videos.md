@@ -4,7 +4,12 @@
 **Video mẫu** dựng video hoàn toàn bằng code theo một mẫu có sẵn, không cần ảnh hay clip nguồn. Mẫu **Mặt cắt 2D – Tèo Tự Chế** làm video 1080×1920 dài 50–70 giây: minh họa 2D nhìn ngang mặt cắt (thấy bên trong đất, bể, hầm), lời đọc theo vòng "Nhưng… / nên…", mỗi câu có vật mọc ra đúng lúc đọc tới từ khóa, nhân vật Tèo làm từng việc. Âm thanh gồm lời đọc và hiệu ứng tự sinh theo hành động trên hình, không có nhạc nền.
 
 ## Tạo mới
-Bấm **Tạo mới**, nhập ý tưởng (ví dụ "Bếp Hoàng Cầm"), chọn nhóm chủ đề và (không bắt buộc) ý tưởng của kế hoạch 30 ngày. Chỉ dùng nhân vật Tèo của kênh; không vẽ lại hay vẽ gần giống nhân vật, tên, câu thoại đặc trưng của kênh khác.
+Bấm **Tạo mới**, nhập ý tưởng (ví dụ "Bếp Hoàng Cầm"), chọn nhóm chủ đề và (không bắt buộc) ý tưởng của kế hoạch 30 ngày. Chọn luôn **Giọng đọc** và **Tốc độ đọc** nếu muốn (để trống là giọng của nhóm theo Giọng đọc theo vai; đổi lại được ở bước 5), rồi chọn **Chế độ**:
+
+- **Từng bước:** tạo video rồi dừng, bạn tự bấm từng bước bên dưới.
+- **Tự động:** chỉ cần ý tưởng. Studio chạy liền AI viết kịch bản (một lần), dựng ảnh tĩnh, tạo giọng, dựng bản cuối rồi gửi sang **Chờ duyệt**, bỏ bản nháp, không hỏi lại từng bước. Có tốn phí AI và giọng đọc tính phí (VieNeu thì không). Trang hiện dòng "Chế độ Tự động" khi đang chạy. Bước nào lỗi, hoặc kịch bản AI viết chưa qua kiểm tra, thì dừng ở đó và báo lý do; sửa xong làm tiếp từng bước như thường. Video gửi đi lấy tiêu đề của kịch bản, caption là câu hỏi cuối video; sửa ở màn **Video** trước khi duyệt.
+
+Chỉ dùng nhân vật Tèo của kênh; không vẽ lại hay vẽ gần giống nhân vật, tên, câu thoại đặc trưng của kênh khác.
 
 ## Bảy bước
 Thanh bước ở đầu trang cho bấm sang bất kỳ bước nào.
@@ -24,4 +29,4 @@ Thanh bước ở đầu trang cho bấm sang bất kỳ bước nào.
 Trạng thái **Lỗi** kèm lý do, và log của lần dựng mở được ngay dưới thanh bước. Một video lỗi không ảnh hưởng video khác. Sửa kịch bản hoặc bấm dựng lại. Mỗi video chỉ chạy một bước tại một thời điểm.
 
 ## Trợ lý (Claude, Muse)
-Qua kết nối MCP có các công cụ `template_video_create`, `template_video_update_script`, `template_video_stills`, `template_video_render`, `template_video_generate_voice` (chọn được giọng và tốc độ), `template_video_attach_voice`, `template_video_render_final`, `template_video_publish` và `template_video_get` để theo dõi.
+Qua kết nối MCP có các công cụ `template_video_create` (có `auto` cho chế độ Tự động, chọn được giọng và tốc độ), `template_video_update_script`, `template_video_stills`, `template_video_render`, `template_video_generate_voice` (chọn được giọng và tốc độ), `template_video_attach_voice`, `template_video_render_final`, `template_video_publish` và `template_video_get` để theo dõi.

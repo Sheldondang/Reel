@@ -716,6 +716,15 @@ export default function TemplateVideoPage() {
         }
         actions={<GuideButton screen="template-videos" />}
       />
+      {tv.auto && (
+        <Alert
+          type="info"
+          showIcon
+          style={{ marginBottom: 12 }}
+          message={`Chế độ Tự động: ${(tv.step && BUSY_LABEL[tv.step]) || "đang chạy"}`}
+          description="Xong bước này Studio tự sang bước sau (bỏ bản nháp) và gửi video sang Chờ duyệt. Bước nào lỗi thì dừng ở đó để bạn sửa rồi làm tiếp từng bước."
+        />
+      )}
       <Steps
         current={step}
         size="small"
