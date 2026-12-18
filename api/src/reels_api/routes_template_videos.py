@@ -5,7 +5,7 @@ and the page polls GET /api/template-videos/{id}."""
 
 from pathlib import Path
 
-from fastapi import APIRouter, Depends, File, UploadFile
+from fastapi import APIRouter, Depends, File, Query, UploadFile
 from fastapi.responses import FileResponse, PlainTextResponse
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session as DbSession
@@ -148,6 +148,20 @@ def upload_voice(
 class VoiceBody(BaseModel):
     voice_id: str | None = Field(default=None, max_length=200)
     voice_speed: float | None = None
+
+
+@router.get("/{tv_id}/cost")
+def cost(
+    tv_id: int,
+    voice_id: str | None = Query(default=None, max_length=200),
+    voice_speed: float | None = None,
+    me: Session = Depends(current_member),
+    db: DbSession = Depends(get_db),
+    storage: DirectoryStorage = Depends(get_storage),
+) -> dict:
+    """What the AI script and the voice would cost, for the confirm boxes; `voice_id`/`voice_speed` are the ones picked
+    on the page and not yet kept. Calls nothing."""
+    return mat_cat_ops.cost(db, storage, tv_id, {"voice_id": voice_id, "voice_speed": voice_speed})
 
 
 @router.post("/{tv_id}/generate-voice", status_code=202)
