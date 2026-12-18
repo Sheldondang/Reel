@@ -1718,6 +1718,9 @@ class TemplateVideoJob(Base):
     script_json: Mapped[dict | None] = mapped_column(JSONB)
     script_version: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
     voice_key: Mapped[str | None] = mapped_column(String(200))
+    # The voice and speed the Studio reads it with (migration 0172); null: the group's voice (mat_cat.job_voice), 1.0.
+    voice_id: Mapped[str | None] = mapped_column(String(200))
+    voice_speed: Mapped[float | None] = mapped_column(Float)
     timing_json: Mapped[list | None] = mapped_column(JSONB)  # [[t0, t1], ...] seconds, one pair per sentence
     timeline_json: Mapped[dict | None] = mapped_column(JSONB)  # what the engine reported: duration, sentence times
     stills: Mapped[list | None] = mapped_column(JSONB)  # [{t, key}]

@@ -417,3 +417,80 @@ def test_a_server_without_the_engine_folder_says_so_instead_of_a_500(an, topic, 
     saved = an.put(f"/api/template-videos/{tv_id}/script", json={"script_json": script})
     assert saved.status_code == 503
     assert saved.json()["code"] == "engine_missing" and "MATCAT_DIR" in saved.json()["message"]
+
+
+def test_the_voice_is_the_one_chosen_else_the_groups_role_voice_else_the_groups(an, db, topic, monkeypatch, tmp_path):
+    """Spec sections 2 (step 5) and 8.1: a voice and speed may be chosen for the video and are kept on it; without one
+    the group's "Giọng đọc theo vai" role `all` reads it, then the group's voice. Another speed reads every line again."""
+    import subprocess
+
+    group = db.get(type(topic), topic.id)
+    group.voice_id = "vieneu:Trí Phương"
+    group.voice_format = {
+        "mode": "single",
+        "roles": [{"role": "all", "source": "provider", "voice": "vieneu:Hải Đăng"}],
+    }
+    db.commit()
+    tv_id = an.post("/api/template-videos", json={"topic_id": topic.id, "script_json": sample()}).json()["id"]
+    assert an.get(f"/api/template-videos/{tv_id}").json()["voice_used"] == "vieneu:Hải Đăng"
+    heard: list[tuple[str | None, float]] = []
+    mp3 = tmp_path / "x.mp3"
+    subprocess.run(
+        ["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "sine=frequency=300:duration=0.5", str(mp3)], check=True
+    )
+
+    def fake_speech(text, key, voice_id=None, speed=1.0, words=None):
+        heard.append((voice_id, speed))
+        return mp3.read_bytes()
+
+    monkeypatch.setattr(mat_cat.tts, "synthesize", fake_speech)
+    monkeypatch.setattr(
+        mat_cat,
+        "run_render",
+        lambda *a, **k: ("\n".join(f"{i + 1} {i * 1.2:.2f}–{i * 1.2 + 0.5:.2f}s" for i in range(15)), 0),
+    )
+
+    def made_voice(**body) -> set[tuple[str | None, float]]:
+        heard.clear()
+        assert an.post(f"/api/template-videos/{tv_id}/generate-voice", json=body).status_code == 202
+        job = run_queued(db, "voice")
+        assert job.status == "done", (job.error, job.error_detail)
+        return set(heard)
+
+    assert made_voice() == {("vieneu:Hải Đăng", 1.0)} and len(heard) == 15
+    assert made_voice(voice_id="vieneu:Ngọc Huyền", voice_speed=1.2) == {("vieneu:Ngọc Huyền", 1.2)}
+    assert len(heard) == 15
+    db.expire_all()
+    kept = an.get(f"/api/template-videos/{tv_id}").json()
+    assert (kept["voice_id"], kept["voice_speed"], kept["voice_used"]) == (
+        "vieneu:Ngọc Huyền",
+        1.2,
+        "vieneu:Ngọc Huyền",
+    )
+    assert made_voice() == set()  # the same voice and speed again: every line kept
+    assert made_voice(voice_speed=1.0) == {("vieneu:Ngọc Huyền", 1.0)}  # another speed: read again, voice kept
+    assert made_voice(voice_id="") == {("vieneu:Hải Đăng", 1.0)}  # empty: back to the group's role voice
+    group.voice_format = {}
+    db.commit()
+    assert made_voice() == {("vieneu:Trí Phương", 1.0)}  # no role: the group's voice
+
+
+def test_a_bad_voice_or_speed_is_refused_and_nothing_queued(an, db, topic):
+    tv_id = an.post("/api/template-videos", json={"topic_id": topic.id, "script_json": sample()}).json()["id"]
+    refused = an.post(f"/api/template-videos/{tv_id}/generate-voice", json={"voice_speed": 3})
+    assert refused.status_code == 422 and "Tốc độ đọc" in refused.json()["message"]
+    assert an.post(f"/api/template-videos/{tv_id}/generate-voice", json={"voice_id": "a b c"}).status_code == 422
+    assert db.scalar(select(Job).where(Job.kind == mat_cat.JOB_KIND)) is None
+    db.expire_all()
+    assert db.get(TemplateVideoJob, tv_id).voice_speed is None
+
+
+def test_the_page_waits_on_every_state_the_api_calls_busy():
+    """The page's BUSY list (web/src/components/templateVideo/types.ts) once missed "voice_running", so while the Studio
+    read the voice the page neither polled fast nor locked its buttons."""
+    import re
+
+    types = Path(__file__).resolve().parents[2] / "web" / "src" / "components" / "templateVideo" / "types.ts"
+    block = re.search(r"export const BUSY: TemplateStatus\[\] = \[(.*?)\];", types.read_text(encoding="utf-8"), re.S)
+    assert block, "BUSY not found in types.ts"
+    assert set(re.findall(r'"(\w+)"', block.group(1))) == set(mat_cat.BUSY)

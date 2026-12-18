@@ -4564,13 +4564,34 @@ def create_mcp(app: FastAPI) -> FastMCP | None:
         return await run_in_threadpool(invoke, operation, write=True)
 
     @tool("Tạo giọng đọc cho video mẫu Mặt cắt 2D", read=False, external=True)
-    async def template_video_generate_voice(template_video_id: int) -> dict:
-        """Tạo giọng đọc bằng dịch vụ giọng của Studio (giọng của nhóm, giọng phụ khi hết key): mỗi câu một lần gọi TTS
-        (tốn tiền, không gọi lặp), nối các câu cách nhau 0,7 giây rồi tự khớp thời gian từng câu. Chạy nền: theo dõi bằng
-        template_video_get (có timing đủ số câu thì dựng bản cuối). Có file giọng sẵn thì dùng template_video_attach_voice."""
+    async def template_video_generate_voice(
+        template_video_id: int,
+        voice_id: Annotated[
+            str | None,
+            Field(
+                max_length=200,
+                description='Giọng đọc: mã ElevenLabs, "vieneu:<tên>", "gemini:<tên>", "google:<tên>"; "" về giọng của '
+                "nhóm; bỏ trống giữ giọng đã chọn",
+            ),
+        ] = None,
+        voice_speed: Annotated[
+            float | None,
+            Field(ge=0.7, le=1.5, description="Tốc độ đọc 0,7–1,5 (1 là bình thường); bỏ trống giữ tốc độ đã chọn"),
+        ] = None,
+    ) -> dict:
+        """Tạo giọng đọc bằng dịch vụ giọng của Studio (giọng đã chọn cho video, mặc định giọng vai "all" trong Giọng
+        đọc theo vai rồi giọng của nhóm; giọng phụ khi hết key): mỗi câu chưa đọc bằng giọng và tốc độ này là một lần gọi
+        TTS (tốn tiền, không gọi lặp), câu đã đọc trước thì dùng lại; nối các câu cách nhau 0,7 giây rồi tự khớp thời gian
+        từng câu. Chạy nền: theo dõi bằng template_video_get (có timing đủ số câu thì dựng bản cuối). Có file giọng sẵn
+        thì dùng template_video_attach_voice."""
 
         def operation(db, me):
-            job = mat_cat_ops.queue(db, me, template_video_id, "voice")
+            voice = {
+                name: value
+                for name, value in (("voice_id", voice_id), ("voice_speed", voice_speed))
+                if value is not None
+            }
+            job = mat_cat_ops.queue(db, me, template_video_id, "voice", voice=voice)
             return {"job_run_id": job.id, "status": "queued"}
 
         return await run_in_threadpool(invoke, operation, write=True)

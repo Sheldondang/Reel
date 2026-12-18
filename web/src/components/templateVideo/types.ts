@@ -50,6 +50,11 @@ export type TemplateVideo = {
   draft_url: string | null;
   final_url: string | null;
   voice_url: string | null;
+  /** The voice chosen for the video ("" or null: the group's) and its reading speed (1 is normal). */
+  voice_id: string | null;
+  voice_speed: number;
+  /** The voice the Studio reads it with now: the chosen one, else the group's role "all" voice, else the group's. */
+  voice_used: string;
   /** [[start, end], ...] seconds, one pair per sentence. */
   timing: [number, number][] | null;
   timeline: { duration: number; sentences: { t0: number; t1: number; text: string }[] } | null;
@@ -87,6 +92,7 @@ export const BUSY: TemplateStatus[] = [
   "stills_running",
   "rendering",
   "timing_running",
+  "voice_running",
   "final_rendering",
 ];
 

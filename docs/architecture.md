@@ -1646,6 +1646,9 @@ under `template-videos/<id>/`. The send to Chờ duyệt is `upload_mp4.create` 
 A voice made by the Studio (`generate-voice`, `mat_cat.make_voice`) keeps each sentence it read under
 `template-videos/<id>/voice-lines/<hash of voice and words>.mp3`: making the voice again reads only the sentences whose
 words or voice changed (spec section 8.2), and the lines the new script no longer uses are deleted.
+It reads with the video's own voice and speed (`template_video_jobs.voice_id`, `voice_speed`, migration 0172, chosen on
+step 5 or by MCP `template_video_generate_voice` and kept), else the group's "Giọng đọc theo vai" role `all` voice read
+by a service, else the group's voice (`mat_cat.job_voice`); another speed reads every sentence again.
 
 ### ChatGPT and Claude MCP connection
 

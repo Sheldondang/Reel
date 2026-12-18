@@ -267,3 +267,19 @@ def test_a_read_only_connection_reads_but_starts_nothing(mcp_client, db, token):
         call(mcp_client, token, "template_video_create", topic_id=first_topic(db).id, idea="x")
     )
     assert queued(db, tv_id) == []
+
+
+def test_generate_voice_keeps_the_voice_and_speed_it_is_asked_for(mcp_client, db, token):  # noqa: F811
+    tv_id = made(mcp_client, db, token, script_json=sample())["id"]
+    answer = call(
+        mcp_client,
+        token,
+        "template_video_generate_voice",
+        template_video_id=tv_id,
+        voice_id="vieneu:Ngọc Huyền",
+        voice_speed=1.1,
+    )
+    assert not answer.get("isError"), answer
+    got = payload(call(mcp_client, token, "template_video_get", template_video_id=tv_id))
+    assert (got["voice_id"], got["voice_speed"], got["voice_used"]) == ("vieneu:Ngọc Huyền", 1.1, "vieneu:Ngọc Huyền")
+    assert call(mcp_client, token, "template_video_generate_voice", template_video_id=tv_id, voice_speed=3)["isError"]
