@@ -46,12 +46,33 @@ function Preview({ kind }: { kind: TemplateKind }) {
   );
 }
 
+/** Colours for a series card that has no look of its own: dark grounds, so the light name reads on them. A series
+ * always gets the same one (picked from its code), and neighbours mostly differ. */
+const SERIES_LOOKS: { bg: string; fg: string }[] = [
+  { bg: "#5C1F0E", fg: "#FFE3D2" },
+  { bg: "#2E2357", fg: "#ECE6FF" },
+  { bg: "#123A5C", fg: "#E2F0FF" },
+  { bg: "#1D4A38", fg: "#DFF7EC" },
+  { bg: "#4A3A0E", fg: "#FFF3D1" },
+  { bg: "#4A1838", fg: "#FFE2F1" },
+  { bg: "#0E4448", fg: "#DDF8F8" },
+  { bg: "#33363B", fg: "#F0F2F5" },
+];
+
+function lookOf(code: string) {
+  let hash = 0;
+  for (const char of code) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
+  return SERIES_LOOKS[hash % SERIES_LOOKS.length];
+}
+
 /** A series has no sample video: a 9:16 box in the series' colours with its name. "Săn sale" is gold on black, "So sánh"
- * is two halves. */
+ * is two halves with "A VS B", the others take one of SERIES_LOOKS. The box is decoration: the card's name is below it,
+ * so screen readers skip it. */
 function SeriesPreview({ card }: { card: Extract<HubCard, { kind: "series" }> }) {
   const box = {
     aspectRatio: "9 / 16",
     width: "100%",
+    boxSizing: "border-box",
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
@@ -67,7 +88,7 @@ function SeriesPreview({ card }: { card: Extract<HubCard, { kind: "series" }> })
     const big = { fontSize: 56, lineHeight: 1 } as const;
     return (
       <div
-        aria-label={card.series.name}
+        aria-hidden="true"
         style={{
           ...box,
           justifyContent: "space-between",
@@ -80,26 +101,50 @@ function SeriesPreview({ card }: { card: Extract<HubCard, { kind: "series" }> })
       </div>
     );
   }
-  const look = SANSALE_THEMES.vangDen;
+  if (card.flow === "buildpc" || card.flow === "review") {
+    const look = SANSALE_THEMES.vangDen;
+    return (
+      <div aria-hidden="true" style={{ ...box, background: look?.bg ?? "#070605", color: look?.primary ?? "#d4a64a" }}>
+        {card.series.name}
+      </div>
+    );
+  }
+  const look = lookOf(card.series.code);
   return (
-    <div style={{ ...box, background: look?.bg ?? "#070605", color: look?.primary ?? "#d4a64a" }}>
+    <div aria-hidden="true" style={{ ...box, background: look.bg, color: look.fg }}>
       {card.series.name}
     </div>
   );
 }
 
-function describe(card: HubCard): { name: string; line: string; small: string } {
+/** Whether a series card can make a video now: an own series must be on and unlocked; the older kinds always can. */
+export function seriesReady(card: Extract<HubCard, { kind: "series" }>): boolean {
+  return card.series.external ? true : card.series.active && card.series.makeable;
+}
+
+function describe(card: HubCard): { name: string; line: string; small: string; off: boolean } {
   if (card.kind === "template") {
-    return { name: card.template.name, line: card.template.description, small: card.template.tags.join(" · ") };
+    return {
+      name: card.template.name,
+      line: card.template.description,
+      small: card.template.tags.join(" · "),
+      off: false,
+    };
   }
   const { series } = card;
   const goal = series.goal ? (GOALS[series.goal] ?? series.goal) : "";
   const days = series.weekdays.map((day) => DAYS[day]).join(", ");
-  return { name: series.name, line: goal, small: days ? `Đăng: ${days}` : "Không có ngày đăng cố định" };
+  const off = !seriesReady(card);
+  return {
+    name: series.name,
+    line: goal,
+    small: off ? "Đang tắt" : days ? `Đăng: ${days}` : "Không có ngày đăng cố định",
+    off,
+  };
 }
 
 /** The cards of "Video mẫu" in a grid: a preview, the name and what it makes. A click picks the card; the action is in
- * the panel on the right. */
+ * the panel on the right. A series that is off is dimmed but can still be picked, to turn it on in the panel. */
 export default function HubPicker({
   cards,
   selected,
@@ -114,7 +159,7 @@ export default function HubPicker({
     <div
       style={{
         display: "grid",
-        gridTemplateColumns: "repeat(auto-fill, minmax(150px, 190px))",
+        gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))",
         gap: 16,
         marginBottom: 24,
       }}
@@ -136,7 +181,11 @@ export default function HubPicker({
               border: `2px solid ${on ? token.colorPrimary : token.colorBorderSecondary}`,
               borderRadius: 8,
               overflow: "hidden",
-              display: "block",
+              // A button centres its content vertically; a column keeps every preview at the top of its card.
+              display: "flex",
+              flexDirection: "column",
+              justifyContent: "flex-start",
+              opacity: info.off ? 0.6 : 1,
             }}
           >
             {card.kind === "template" ? <Preview kind={card.template} /> : <SeriesPreview card={card} />}
@@ -144,9 +193,10 @@ export default function HubPicker({
               <Typography.Text strong style={{ display: "block" }}>
                 {info.name}
               </Typography.Text>
-              <Typography.Text type="secondary" style={{ display: "block", fontSize: 13 }}>
+              {/* Three lines at most: a long template description would make its row of cards tall. */}
+              <Typography.Paragraph type="secondary" ellipsis={{ rows: 3 }} style={{ margin: 0, fontSize: 13 }}>
                 {info.line}
-              </Typography.Text>
+              </Typography.Paragraph>
               <Flex wrap gap={4} style={{ marginTop: 4 }}>
                 <Tag bordered={false} style={{ marginInlineEnd: 0, whiteSpace: "normal" }}>
                   {info.small}
