@@ -1686,7 +1686,7 @@ styles it used in its `TIMELINE` line (`style`). Optional product photos ([decis
 `hero_image` (the opening, small again in the poll) and `spec_image` (`src`, `anchors` in percent of the photo; the specs
 scene shows it instead of the 3D card). A photo is a cut-out PNG kept for the video (`POST /api/template-videos/{id}/images`
 copies a Kho tư liệu photo to `template-videos/<id>/image-<media>.png` and answers `storage:<key>`, which the page puts in
-the data; `GET .../image?ref=` shows it) or a sample of the tool (`media/<name>.png`). `run_step` copies kept photos into
+the data; `GET .../image?ref=` shows it) or a sample of the tool (`data/<name>.png`, beside the sample episode, which both images copy). `run_step` copies kept photos into
 the step's folder and gives render.mjs their paths; render.mjs refuses a missing file or a PNG without alpha
 (`LỖI ẢNH: ...`, exit 2) and the page refuses one with no clear pixel. `huyen_thoai_3d.py` is the template's module
 (`template_key = "huyen-thoai-3d"`); the render core is `tools/video-huyen-thoai-3d` (`huyen_thoai.html`, `schema.json`,

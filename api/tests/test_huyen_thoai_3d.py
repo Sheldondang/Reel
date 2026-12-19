@@ -506,7 +506,7 @@ def test_a_png_without_an_alpha_channel_or_a_photo_that_is_not_a_png_is_not_a_cu
 
 def test_the_sample_shows_its_own_photos_and_the_ai_is_never_given_them(topic):  # noqa: F811
     data = sample()
-    assert data["hero_image"] == "media/gtx1060_hop.png" and data["spec_image"]["src"].startswith("media/")
+    assert data["hero_image"] == "data/gtx1060_hop.png" and data["spec_image"]["src"].startswith("data/")
     for ref in (data["hero_image"], data["spec_image"]["src"]):
         assert huyen_thoai_3d.png_problem((huyen_thoai_3d.tool_dir() / ref).read_bytes()) is None
     written = huyen_thoai_3d.prompt(topic, "GTX 970")
@@ -517,7 +517,7 @@ def test_the_sample_shows_its_own_photos_and_the_ai_is_never_given_them(topic): 
     ("change", "field", "code"),
     [
         (lambda d: d.update(hero_image="C:/anh/card.png"), "hero_image", "image"),
-        (lambda d: d["spec_image"].update(src="media/../../secret.png"), "spec_image.src", "image"),
+        (lambda d: d["spec_image"].update(src="data/../../secret.png"), "spec_image.src", "image"),
         (lambda d: d["spec_image"]["anchors"].update(fan_l=[120, 40]), "spec_image.anchors.fan_l[0]", "range"),
         (lambda d: d["spec_image"]["anchors"].update(pcie=[40]), "spec_image.anchors.pcie", "too_few"),
         (lambda d: d["spec_image"].pop("src"), "spec_image.src", "missing"),
@@ -539,12 +539,12 @@ def test_a_cutout_from_the_library_is_copied_for_the_video_and_shown_back(an, db
     shown = an.get(f"/api/template-videos/{tv_id}/image", params={"ref": ref})
     assert shown.status_code == 200 and shown.headers["content-type"] == "image/png"
     assert shown.content == cutout_png()
-    sample_shown = an.get(f"/api/template-videos/{tv_id}/image", params={"ref": "media/gtx1060_hop.png"})
+    sample_shown = an.get(f"/api/template-videos/{tv_id}/image", params={"ref": "data/gtx1060_hop.png"})
     assert sample_shown.status_code == 200
     data = sample()
     data["hero_image"] = ref
     assert an.put(f"/api/template-videos/{tv_id}/script", json={"script_json": data}).status_code == 200
-    for other in ("storage:media/card.png", "media/sample.mp4", "../huyen_thoai.html"):
+    for other in ("storage:media/card.png", "data/gtx1060.json", "media/poster.jpg", "../huyen_thoai.html"):
         assert an.get(f"/api/template-videos/{tv_id}/image", params={"ref": other}).status_code == 404
 
 
@@ -574,7 +574,7 @@ def test_the_render_gets_the_videos_own_photo_as_a_file_and_stops_when_it_is_gon
     assert run_queued(db, "stills").status == "done"
     given = Path(seen[0]["spec_image"]["src"])
     assert given.is_absolute() and seen[0]["_files"][str(given)] == cutout_png()
-    assert seen[0]["hero_image"] == "media/gtx1060_hop.png"  # the tool's own sample photo is found by the tool
+    assert seen[0]["hero_image"] == "data/gtx1060_hop.png"  # the tool's own sample photo is found by the tool
 
     storage.delete(ref.removeprefix("storage:"))
     assert an.post(f"/api/template-videos/{tv_id}/stills").status_code == 202

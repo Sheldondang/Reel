@@ -12,8 +12,7 @@ Quyết định: `docs/decisions/2026-12-19-template-video-huyen-thoai-3d.md`.
 | `schema.json` | Ô dữ liệu: trường bắt buộc, giới hạn ký tự, số mục |
 | `cues.json` | Tiếng động theo cảnh (giây tính từ đầu cảnh, dB), nhạc, chuyển cảnh |
 | `render.mjs` | Kiểm bố cục, ảnh tĩnh, render đủ, trộn tiếng (−14 LUFS), ghép MP4 |
-| `data/gtx1060.json` | Tập mẫu |
-| `media/` | Video và ảnh bìa mẫu cho trang chọn mẫu; 2 ảnh thật của tập mẫu (PNG nền trong) |
+| `data/gtx1060.json` | Tập mẫu, cùng 2 ảnh thật của nó (`data/*.png`, PNG nền trong) |
 | `sfx/` | 7 tiếng của bộ Săn Sale + 29 tiếng tổng hợp bằng `synth_sfx.py` (seed cố định) |
 | `fonts/` | Oswald, Be Vietnam Pro và font tiêu đề của các bộ màu: Chakra Petch, Bai Jamjuree, Lexend, Bungee, Montserrat (OFL) |
 
@@ -46,9 +45,9 @@ hook 4,5 · launch 5 · specs 7 · compare 5 · big_stat 4,5 · today 4,5 · pol
   nhường card 3D lúc 3,3–4,5 giây; cảnh điểm danh: ảnh nhỏ thay card 3D. Quầng sáng sau ảnh lấy màu chính của bộ màu.
 - `spec_image`: `{"src": PNG mặt trước, "anchors": {"fan_l": [x%, y%], ...}}`. Cảnh thông số: ảnh thay card 3D, đường chỉ
   trỏ vào điểm neo (% rộng × cao của ảnh); điểm neo thiếu thì lấy chỗ đó trên card 2 quạt.
-- Đường dẫn: tuyệt đối, hoặc tính từ thư mục file dữ liệu, rồi từ thư mục này (ảnh mẫu ở `media/`). `render.mjs` dừng với
+- Đường dẫn: tuyệt đối, hoặc tính từ thư mục file dữ liệu, rồi từ thư mục này (ảnh mẫu ở `data/`). `render.mjs` dừng với
   `LỖI ẢNH: ...` (mã 2) khi không thấy file, file không phải PNG, PNG không có kênh alpha, hoặc ảnh không có điểm nào trong.
-- Tập mẫu dùng `media/gtx1060_hop.png` và `media/gtx1060_mat_truoc.png`. Trên Studio, ảnh được chọn từ Kho tư liệu.
+- Tập mẫu dùng `data/gtx1060_hop.png` và `data/gtx1060_mat_truoc.png`. Trên Studio, ảnh được chọn từ Kho tư liệu.
 
 ## Luật tiếng (`cues.json`)
 Mốc tiếng = mốc chuyển động thật; tối đa 3 tiếng đập trầm; tiếng lặp nhỏ hơn tiếng chốt. Dòng ✓/✗ cảnh 6 dùng tên

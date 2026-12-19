@@ -46,7 +46,7 @@ if (VOICE_DIR) {
 }
 
 // ---------- 1b. ảnh thật (hero_image, spec_image.src): file có thật, PNG có kênh alpha ----------
-// Đường dẫn: tuyệt đối, hoặc tính từ thư mục file dữ liệu, rồi từ thư mục bộ dựng (ảnh mẫu ở media/). Trang nhận ảnh ở /__img/.
+// Đường dẫn: tuyệt đối, hoặc tính từ thư mục file dữ liệu, rồi từ thư mục bộ dựng (ảnh mẫu ở data/). Trang nhận ảnh ở /__img/.
 const IMAGES = {}, imageErrors = [];
 function pngProblem(file) {
   const b = fs.readFileSync(file);

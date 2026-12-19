@@ -13,7 +13,7 @@ cut-out photos of an MSI GTX 1060 (the box with the card, and the card's front).
 - **Only cut-outs.** A photo must be a PNG with an alpha channel and clear pixels; the api (picking from Kho tư liệu),
   render.mjs (the file) and the page (the pixels) each refuse one that is not, in Vietnamese.
 - **A photo is copied for the video** (`storage:template-videos/<id>/image-<media>.png`), like every other use of Kho tư
-  liệu, so deleting the library's item never changes a video. Sample photos of the tool are named `media/<name>.png`.
+  liệu, so deleting the library's item never changes a video. Sample photos of the tool sit beside the sample episode (`data/<name>.png`), which the api and worker images already copy.
 - **The AI never fills them.** The sample's photos are taken out of the example the AI is given, so another product never
   gets the GTX 1060's box.
 - The power spec's label of the sample says "bản gốc 1 dây 6 pin" (the reference card; the pictured MSI card has another

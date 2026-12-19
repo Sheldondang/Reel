@@ -50,9 +50,9 @@
       "anchor": "rgb"
     }
   ],
-  "hero_image": "media/gtx1060_hop.png",
+  "hero_image": "data/gtx1060_hop.png",
   "spec_image": {
-    "src": "media/gtx1060_mat_truoc.png",
+    "src": "data/gtx1060_mat_truoc.png",
     "anchors": {
       "fan_l": [32.8, 39.2],
       "fan_r": [73.2, 39.2],

@@ -65,11 +65,12 @@ def sample_file(name: str) -> Path | None:
 
 # ---------- the episode's own product photos (hero_image, spec_image.src) ----------
 # A photo is one kept for the video ("storage:<key>", copied from Kho tư liệu by keep_image, so deleting the library's item
-# never changes the video) or a sample photo of the tool (media/<name>.png). render.mjs checks the same file again.
+# never changes the video) or a sample photo of the tool (data/<name>.png,
+# beside the sample episode). render.mjs checks the same file again.
 
 STORED = "storage:"
 IMAGE_FIELDS = (("hero_image", "Ảnh mở đầu"), ("spec_image.src", "Ảnh mặt trước"))
-_SAMPLE_PHOTO = re.compile(r"^media/[\w.-]+\.png$")
+_SAMPLE_PHOTO = re.compile(r"^data/[\w.-]+\.png$")
 
 
 class ImageError(Exception):
