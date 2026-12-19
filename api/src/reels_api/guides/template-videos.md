@@ -1,16 +1,19 @@
 <!-- screen: template-videos -->
 # Hướng dẫn: Video mẫu
 
-**Video mẫu** dựng video hoàn toàn bằng code theo một mẫu có sẵn, không cần ảnh hay clip nguồn. Màn hình đầu là lưới các mẫu, mỗi mẫu một thẻ có video xem trước (đưa chuột vào để chạy) và nút **Tạo mới**. Hiện có hai mẫu, cùng bảy bước, cùng danh sách video bên dưới (cột **Mẫu** cho biết video làm bằng mẫu nào):
+**Video mẫu** là nơi bắt đầu các video dựng sẵn khung. Bên trái là lưới thẻ, có bộ lọc **Tất cả / Dựng bằng code / Build PC**; bấm một thẻ thì khung bên phải đổi theo thẻ đó (mẫu đang chọn nằm trong địa chỉ trang, nên gửi link hay tải lại trang vẫn giữ). Bên dưới là bảng **Video đã làm**, chỉ hiện video của mẫu đang chọn (nút **Xem tất cả** bỏ lọc).
 
-- **Mặt cắt 2D – Tèo Tự Chế**, ở phần đầu hướng dẫn này.
-- **Huyền thoại phần cứng 3D**, ở phần cuối hướng dẫn này.
+- **Mặt cắt 2D** và **Huyền thoại phần cứng 3D**: video dựng hoàn toàn bằng code, không cần ảnh hay clip nguồn. Điền form ở khung bên phải. Cùng bảy bước, cùng danh sách video (cột **Mẫu** cho biết video làm bằng mẫu nào); mỗi mẫu có phần hướng dẫn riêng bên dưới.
+- **Săn sale build PC**: thẻ này không tạo ở đây, khung bên phải có nút **Mở Cấu hình Build PC** để chọn linh kiện và tạo video ở màn đó.
+- **So sánh 2 sản phẩm**: bấm **Tạo video so sánh** ở khung bên phải để mở hộp tạo video so sánh (giống nút ở màn **Series**).
+
+Video của hai series Build PC là video thường, nằm ở màn **Video**, không nằm trong bảng của màn này.
 
 ## Mặt cắt 2D – Tèo Tự Chế
 Mẫu này làm video 1080×1920 dài 50–70 giây: minh họa 2D nhìn ngang mặt cắt (thấy bên trong đất, bể, hầm), lời đọc theo vòng "Nhưng… / nên…", mỗi câu có vật mọc ra đúng lúc đọc tới từ khóa, nhân vật Tèo làm từng việc. Âm thanh gồm lời đọc và hiệu ứng tự sinh theo hành động trên hình, không có nhạc nền.
 
 ## Tạo mới
-Bấm **Tạo mới** trên thẻ mẫu, nhập ý tưởng (ví dụ "Bếp Hoàng Cầm"), chọn nhóm chủ đề và (không bắt buộc) ý tưởng của kế hoạch 30 ngày. Chọn luôn **Giọng đọc** và **Tốc độ đọc** nếu muốn (để trống là giọng của nhóm theo Giọng đọc theo vai; đổi lại được ở bước 5), rồi chọn **Chế độ**:
+Bấm thẻ mẫu, rồi ở khung bên phải nhập ý tưởng (ví dụ "Bếp Hoàng Cầm"), chọn nhóm chủ đề và (không bắt buộc) ý tưởng của kế hoạch 30 ngày. Chọn luôn **Giọng đọc** và **Tốc độ đọc** nếu muốn (để trống là giọng của nhóm theo Giọng đọc theo vai; đổi lại được ở bước 5), rồi chọn **Chế độ** và bấm **Tạo video** (hoặc **Tạo và chạy tự động**):
 
 - **Từng bước:** tạo video rồi dừng, bạn tự bấm từng bước bên dưới.
 - **Tự động:** chỉ cần ý tưởng. Studio chạy liền AI viết kịch bản (một lần), dựng ảnh tĩnh, tạo giọng, dựng bản cuối rồi gửi sang **Chờ duyệt**, bỏ bản nháp, không hỏi lại từng bước. Có tốn phí AI và giọng đọc tính phí (VieNeu thì không). Trang hiện dòng "Chế độ Tự động" khi đang chạy. Bước nào lỗi, hoặc kịch bản AI viết chưa qua kiểm tra, thì dừng ở đó và báo lý do; sửa xong làm tiếp từng bước như thường. Video gửi đi lấy tiêu đề của kịch bản, caption là câu hỏi cuối video; sửa ở màn **Video** trước khi duyệt.

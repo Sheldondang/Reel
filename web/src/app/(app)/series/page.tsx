@@ -22,35 +22,9 @@ import { useCallback, useEffect, useState } from "react";
 import { api, errorMessage } from "@/lib/api";
 import CreateCompareVideo from "@/components/series/CreateCompareVideo";
 import CreateSeriesVideo from "@/components/series/CreateSeriesVideo";
+import { DAYS, GOALS, type SeriesOverview as Overview, type SeriesRow } from "@/components/series/types";
 
-type SeriesRow = {
-  code: string;
-  name: string;
-  active: boolean;
-  makeable: boolean;
-  external?: boolean;
-  phase?: number;
-  goal?: string;
-  weekdays: number[];
-  next_episode?: number;
-  episode_start?: number;
-  survey_default?: string;
-  caption_template?: string;
-  hashtags?: string[];
-  title_example?: string;
-  comment_harvest?: boolean;
-};
 type Question = { id: number; text: string; asker_count: number; comment_ids: number[]; video_id: number | null };
-type Overview = { series: SeriesRow[]; week: Record<string, string[]>; topics: { id: number; name: string }[] };
-
-const DAYS = ["", "Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7", "Chủ nhật"];
-const GOALS: Record<string, string> = {
-  affiliate: "Bán hàng",
-  engagement: "Tương tác",
-  search: "Tìm kiếm",
-  follow: "Theo dõi",
-};
-
 export default function SeriesPage() {
   const { message } = App.useApp();
   const [data, setData] = useState<Overview | null>(null);

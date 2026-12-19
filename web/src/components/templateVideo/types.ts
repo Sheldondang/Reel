@@ -1,3 +1,5 @@
+import type { SeriesRow } from "@/components/series/types";
+
 /** A "Video mẫu" video of any template as the api sends it (api mat_cat_ops.payload). */
 export type TemplateStatus =
   | "draft"
@@ -143,3 +145,8 @@ export const STATUS_TONE: Record<TemplateStatus, "idle" | "active" | "done" | "s
   published: "success",
   failed: "danger",
 };
+
+/** A card of the "Video mẫu" hub: a template drawn by code, or a Build PC series that opens the flow it already has. */
+export type HubCard =
+  | { kind: "template"; key: string; template: TemplateKind }
+  | { kind: "series"; key: string; series: SeriesRow; flow: "compare" | "buildpc" };
