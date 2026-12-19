@@ -1,13 +1,14 @@
 "use client";
 
 import CreateTemplateVideo from "@/components/templateVideo/CreateTemplateVideo";
-import { STATUS_LABEL, STATUS_TONE, type TemplateVideo } from "@/components/templateVideo/types";
+import TemplatePicker from "@/components/templateVideo/TemplatePicker";
+import { STATUS_LABEL, STATUS_TONE, type TemplateKind, type TemplateVideo } from "@/components/templateVideo/types";
 import GuideButton from "@/components/GuideButton";
 import PageHeader from "@/components/PageHeader";
 import StatusText from "@/components/StatusText";
 import { api, errorMessage, formatDateTime, type Knowledge } from "@/lib/api";
 import { usePolling } from "@/lib/polling";
-import { Alert, App, Button, Card, Flex, Table, Typography } from "antd";
+import { Alert, App, Table, Typography } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
@@ -16,7 +17,8 @@ export default function TemplateVideosPage() {
   const { message } = App.useApp();
   const [items, setItems] = useState<TemplateVideo[] | null>(null);
   const [topics, setTopics] = useState<{ id: number; name: string }[]>([]);
-  const [creating, setCreating] = useState(false);
+  const [kinds, setKinds] = useState<TemplateKind[] | null>(null);
+  const [creating, setCreating] = useState<TemplateKind | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -27,6 +29,9 @@ export default function TemplateVideosPage() {
   }, [message]);
   useEffect(() => {
     const timer = setTimeout(() => void load(), 0);
+    api<{ items: TemplateKind[] }>("/template-videos/templates")
+      .then((found) => setKinds(found.items))
+      .catch((error) => message.error(errorMessage(error)));
     api<Knowledge>("/knowledge")
       .then((knowledge) => setTopics(knowledge.topics))
       .catch((error) => message.error(errorMessage(error)));
@@ -44,6 +49,7 @@ export default function TemplateVideosPage() {
         </Link>
       ),
     },
+    { title: "Mẫu", dataIndex: "template_name", width: 220 },
     { title: "Nhóm", dataIndex: "topic_name", width: 200 },
     {
       title: "Trạng thái",
@@ -63,29 +69,14 @@ export default function TemplateVideosPage() {
     <div>
       <PageHeader
         title="Video mẫu"
-        description="Video dựng hoàn toàn bằng code theo một mẫu có sẵn, không cần ảnh hay clip nguồn. Làm xong thì gửi sang Chờ duyệt như video MP4 tải lên."
+        description="Video dựng hoàn toàn bằng code theo một mẫu có sẵn, không cần ảnh hay clip nguồn. Chọn một mẫu bên dưới; làm xong thì gửi sang Chờ duyệt như video MP4 tải lên."
         actions={
           <>
             <GuideButton screen="template-videos" />
           </>
         }
       />
-      <Card style={{ marginBottom: 20 }}>
-        <Flex wrap gap={16} justify="space-between" align="center">
-          <div style={{ maxWidth: 640 }}>
-            <Typography.Title level={5} style={{ margin: 0 }}>
-              Mặt cắt 2D – Tèo Tự Chế
-            </Typography.Title>
-            <Typography.Paragraph type="secondary" style={{ margin: "4px 0 0" }}>
-              Minh họa 2D nhìn ngang mặt cắt (thấy bên trong đất, bể, hầm), lời đọc theo vòng “Nhưng… / nên…”, mỗi câu
-              có vật mọc ra đúng lúc đọc tới từ khóa, nhân vật Tèo làm từng việc. Dài 50–70 giây, 1080×1920.
-            </Typography.Paragraph>
-          </div>
-          <Button type="primary" onClick={() => setCreating(true)} disabled={topics.length === 0}>
-            Tạo mới
-          </Button>
-        </Flex>
-      </Card>
+      <TemplatePicker kinds={kinds} disabled={topics.length === 0} onPick={setCreating} />
       {items && items.length === 0 ? (
         <Alert type="info" message="Chưa có video mẫu nào. Bấm Tạo mới để bắt đầu từ một ý tưởng." showIcon />
       ) : (
@@ -98,7 +89,7 @@ export default function TemplateVideosPage() {
           pagination={false}
         />
       )}
-      <CreateTemplateVideo open={creating} topics={topics} onClose={() => setCreating(false)} />
+      <CreateTemplateVideo template={creating} topics={topics} onClose={() => setCreating(null)} />
     </div>
   );
 }

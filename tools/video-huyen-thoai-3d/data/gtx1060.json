@@ -1,0 +1,63 @@
+{
+  "series": "huyen_thoai",
+  "episode": 1,
+  "theme": "den_vang",
+  "model": { "kind": "gpu", "fans": 2 },
+  "product": "GTX 1060",
+  "tagline": "CARD CỦA GAMER",
+  "launch": { "year": 2016, "price": "249 USD", "source": "NVIDIA, 07/2016 (giá đề xuất bản 6 GB)" },
+  "specs": [
+    { "label": "NHÂN CUDA", "value": 1280, "anchor": "fan_l" },
+    { "label": "BỘ NHỚ", "value": 6, "unit": "GB", "anchor": "pcie" },
+    { "label": "ĐIỆN TIÊU THỤ", "value": 120, "unit": "W", "anchor": "power" }
+  ],
+  "spec_footer": "BẢN 6 GB, NVIDIA",
+  "compare": {
+    "title": "GIÁ RA MẮT",
+    "a": { "name": "GTX 1060", "value": 249 },
+    "b": { "name": "GTX 1070", "value": 379 },
+    "unit": "USD",
+    "verdict": "RẺ HƠN 130 USD",
+    "note": "Giá đề xuất của NVIDIA năm 2016"
+  },
+  "big_stat": {
+    "chip": "ĐIỆN TIÊU THỤ",
+    "value": 120,
+    "label": "W TỐI ĐA",
+    "from": "2016",
+    "to": "2026",
+    "note": "TDP theo NVIDIA"
+  },
+  "today": {
+    "chip": "GIỜ CÒN AI DÙNG",
+    "stat_value": 1.5,
+    "stat_decimals": 1,
+    "stat_unit": "%",
+    "stat_note": "VÍ DỤ CẤU TRÚC, THAY BẰNG SỐ THẬT",
+    "rows": [
+      { "label": "ESPORTS 1080P", "ok": true },
+      { "label": "GAME 2026", "ok": false }
+    ],
+    "verdict": "VẪN CHƠI ĐƯỢC"
+  },
+  "poll": {
+    "title": "ANH EM\nCÒN DÙNG?",
+    "question": "BẠN TỪNG DÙNG?",
+    "a": "TỪNG DÙNG",
+    "b": "CHƯA",
+    "note": "Bình luận bên dưới"
+  },
+  "voice": [
+    { "scene": "hook", "text": "Ghê tê ích mười không sáu mươi, tấm card của cả một thế hệ game thủ." },
+    { "scene": "launch", "text": "Ra mắt năm hai nghìn không trăm mười sáu, giá đề xuất hai trăm bốn mươi chín đô cho bản sáu ghi ga." },
+    { "scene": "specs", "text": "Một nghìn hai trăm tám mươi nhân cuđa, sáu ghi ga bộ nhớ, ăn điện chỉ một trăm hai mươi oát." },
+    { "scene": "compare", "text": "So với ghê tê ích mười không bảy mươi, rẻ hơn tới một trăm ba mươi đô lúc ra mắt." },
+    { "scene": "big_stat", "text": "Một trăm hai mươi oát, mức điện tối đa mà card này cần." },
+    { "scene": "today", "text": "Hôm nay chơi game esports vẫn ổn, nhưng game mới thì đuối dần." },
+    { "scene": "poll", "text": "Anh em từng dùng card này chưa, bình luận cho mình biết nhé." }
+  ],
+  "sources": [
+    "NVIDIA, trang sản phẩm GeForce GTX 1060, 07/2016",
+    "Số liệu mục giờ còn ai dùng là ví dụ cấu trúc, cần thay bằng số có nguồn"
+  ]
+}

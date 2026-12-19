@@ -15,5 +15,16 @@
 !tools/video-mat-cat-2d/engine
 !tools/video-mat-cat-2d/fonts
 !tools/video-mat-cat-2d/kich-ban-mau
+!tools/video-mat-cat-2d/media
+!tools/video-huyen-thoai-3d/package.json
+!tools/video-huyen-thoai-3d/package-lock.json
+!tools/video-huyen-thoai-3d/render.mjs
+!tools/video-huyen-thoai-3d/huyen_thoai.html
+!tools/video-huyen-thoai-3d/schema.json
+!tools/video-huyen-thoai-3d/cues.json
+!tools/video-huyen-thoai-3d/fonts
+!tools/video-huyen-thoai-3d/sfx
+!tools/video-huyen-thoai-3d/data
+!tools/video-huyen-thoai-3d/media
 **/__pycache__
 **/*.egg-info

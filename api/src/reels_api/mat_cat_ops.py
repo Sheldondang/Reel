@@ -7,7 +7,7 @@ from pathlib import Path
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session as DbSession
 
-from . import config, llm, mat_cat
+from . import config, llm, mat_cat, template_kinds
 from .errors import ApiError
 from .models import Job, KnowledgeTopic, Session, TemplateVideoJob, TemplateVideoRender, TopicPlanItem, Video
 from .storage import DirectoryStorage
@@ -41,8 +41,7 @@ def create(
 ) -> TemplateVideoJob:
     """Step 1 (spec section 2): the idea, group, plan idea and voice. `auto` ("Tự động") starts the whole run at once,
     from the AI script (or the stills, when a script is given) to Chờ duyệt; see advance."""
-    if template_key != mat_cat.TEMPLATE_KEY:
-        raise invalid("Chưa có mẫu video này")
+    template_kinds.get(template_key)  # 422 for a template that does not exist
     topic = db.get(KnowledgeTopic, topic_id)
     if topic is None:
         raise invalid("Hãy chọn nhóm chủ đề")
@@ -90,17 +89,25 @@ def advance(db: DbSession, storage: DirectoryStorage, job: Job) -> None:
     if tv is None:
         return
     try:
+        kind = template_kinds.get(tv.template_key)
         if step == "script":
-            report = mat_cat.validate(tv.script_json, mat_cat.banned_of(db, tv))
+            report = kind.validate(tv.script_json, mat_cat.banned_of(db, tv))
             if report["errors"]:
                 raise invalid("kịch bản AI viết chưa qua kiểm tra: " + mat_cat.check_message(report))
         if step in AUTO_NEXT:
             mat_cat.enqueue(db, tv, job.created_by_id, AUTO_NEXT[step], auto=True)
             db.commit()
         elif step == "final":
-            meta = (tv.script_json or {}).get("meta") or {}
-            caption = " ".join(str(meta.get(key) or "").strip() for key in ("endCard", "endCta")).strip()
-            publish(db, storage, Session(user_id=job.created_by_id), tv.id, "", caption, [], "")
+            publish(
+                db,
+                storage,
+                Session(user_id=job.created_by_id),
+                tv.id,
+                "",
+                kind.caption_of(tv.script_json or {}),
+                [],
+                "",
+            )
     except ApiError as err:
         db.rollback()
         db.execute(
@@ -115,12 +122,12 @@ def save_script(db: DbSession, tv: TemplateVideoJob, script: object) -> dict:
     """Saves a script that passes the checks (else 422 naming the sentence and word); returns the report."""
     if tv.status in mat_cat.BUSY:
         raise ApiError(409, "template_video_busy", "Video này đang được dựng, hãy đợi xong rồi sửa kịch bản")
-    report = mat_cat.validate(script, mat_cat.banned_of(db, tv))
+    kind = template_kinds.get(tv.template_key)
+    report = kind.validate(script, mat_cat.banned_of(db, tv))
     if report["errors"]:
         raise ApiError(422, "script_invalid", mat_cat.check_message(report))
     tv.script_json = script
-    meta = script.get("meta") or {}
-    tv.title = str(meta.get("title") or tv.title or tv.idea)[:300]
+    tv.title = (kind.title_of(script) or tv.title or tv.idea)[:300]
     mat_cat.keep_script_version(tv)
     tv.timing_json = None  # a script of other sentences has other times
     return report
@@ -129,9 +136,14 @@ def save_script(db: DbSession, tv: TemplateVideoJob, script: object) -> dict:
 def _need_script(db: DbSession, tv: TemplateVideoJob, what: str) -> None:
     if not tv.script_json:
         raise ApiError(409, "no_script", f"Hãy viết kịch bản trước khi dựng {what}")
-    report = mat_cat.validate(tv.script_json, mat_cat.banned_of(db, tv))
+    report = template_kinds.get(tv.template_key).validate(tv.script_json, mat_cat.banned_of(db, tv))
     if report["errors"]:
         raise ApiError(422, "script_invalid", mat_cat.check_message(report))
+
+
+def check(db: DbSession, tv: TemplateVideoJob, script: object) -> dict:
+    """The page's "Kiểm tra": the checks of a script that is not saved yet, by the video's own template."""
+    return template_kinds.get(tv.template_key).validate(script, mat_cat.banned_of(db, tv))
 
 
 def queue(
@@ -149,7 +161,8 @@ def queue(
         if mat_cat.active_job(db, tv.id) is None:
             set_voice(tv, voice or {})
     if step == "final" and not tv.voice_key:
-        raise ApiError(409, "no_voice", "Hãy tải file giọng đọc lên trước khi dựng bản cuối")
+        how = "tải file giọng đọc lên" if template_kinds.get(tv.template_key).UPLOAD_VOICE else "tạo giọng đọc"
+        raise ApiError(409, "no_voice", f"Hãy {how} trước khi dựng bản cuối")
     extra = {}
     if times is not None:
         if not times or len(times) > 40 or any(not isinstance(t, int | float) or t < 0 or t > 120 for t in times):
@@ -200,13 +213,14 @@ def cost(db: DbSession, storage: DirectoryStorage, tv_id: int, fields: dict) -> 
 def voice_text(tv: TemplateVideoJob) -> str:
     if not tv.script_json:
         raise ApiError(409, "no_script", "Video chưa có kịch bản")
-    return "\n".join(mat_cat.voice_lines(tv.script_json)) + "\n"
+    return "\n".join(template_kinds.get(tv.template_key).voice_lines(tv.script_json)) + "\n"
 
 
 def attach_voice(db: DbSession, storage: DirectoryStorage, me: Session, tv_id: int, data: bytes, extension: str) -> Job:
     """Keeps the uploaded voice and queues the step that finds where each sentence is in it (the same matching as
     the final render, so what the page shows is what the render will use)."""
     tv = get(db, tv_id, lock=True)
+    _no_upload_for(tv)
     _need_script(db, tv, "bản cuối")
     if extension not in mat_cat.VOICE_TYPES:
         raise ApiError(415, "invalid_voice", "Chỉ nhận file giọng .wav hoặc .mp3")
@@ -227,11 +241,22 @@ def attach_voice(db: DbSession, storage: DirectoryStorage, me: Session, tv_id: i
     return job
 
 
+def _no_upload_for(tv: TemplateVideoJob) -> None:
+    """A template that reads one line per scene cannot take one voice file for the whole video."""
+    if not template_kinds.get(tv.template_key).UPLOAD_VOICE:
+        raise ApiError(
+            409,
+            "voice_not_uploadable",
+            "Mẫu này đọc giọng từng cảnh bằng giọng của Studio, không nhận file giọng tải lên: hãy bấm Tạo giọng",
+        )
+
+
 def save_timing(db: DbSession, tv_id: int, timing: object) -> TemplateVideoJob:
     tv = get(db, tv_id, lock=True)
+    _no_upload_for(tv)
     if tv.status in mat_cat.BUSY:
         raise ApiError(409, "template_video_busy", "Video này đang được dựng, hãy đợi xong rồi sửa")
-    count = len((tv.script_json or {}).get("sentences") or [])
+    count = mat_cat.item_count(tv.script_json or {})
     if not isinstance(timing, list) or len(timing) != count:
         raise invalid(f"Cần đúng {count} cặp thời gian, mỗi câu một cặp [bắt đầu, kết thúc]")
     previous_end = 0.0
@@ -280,7 +305,7 @@ def publish(
         caption=caption,
         hashtags=hashtags,
         pinned_comment_text=pinned_comment_text,
-        upload_note=f"Video mẫu {mat_cat.TEMPLATE_NAME} #{tv.id}",
+        upload_note=f"Video mẫu {template_kinds.get(tv.template_key).TEMPLATE_NAME} #{tv.id}",
         idempotency_key=f"matcat-{tv.id}-v{tv.script_version}",
     )
     with tempfile.TemporaryDirectory(prefix="matcat_publish_") as folder:
@@ -316,10 +341,12 @@ def _url(tv: TemplateVideoJob, what: str) -> str:
 def payload(db: DbSession, tv: TemplateVideoJob, detail: bool = True) -> dict:
     topic = db.get(KnowledgeTopic, tv.topic_id)
     active = mat_cat.active_job(db, tv.id)
+    kind = template_kinds.get(tv.template_key)
     out = {
         "id": tv.id,
         "template_key": tv.template_key,
-        "template_name": mat_cat.TEMPLATE_NAME,
+        "template_name": kind.TEMPLATE_NAME,
+        "upload_voice": kind.UPLOAD_VOICE,
         "topic_id": tv.topic_id,
         "topic_name": topic.name if topic else "",
         "plan_item_id": tv.plan_item_id,
@@ -348,13 +375,18 @@ def payload(db: DbSession, tv: TemplateVideoJob, detail: bool = True) -> dict:
         "voice_id": tv.voice_id,
         "voice_speed": tv.voice_speed or 1.0,
         "voice_used": mat_cat.job_voice(db, tv)[0] or config.voice_id(),
-        "timing": tv.timing_json,
+        # One voice file matched to the sentences: [[start, end], ...]; a template that reads a line per scene keeps what
+        # each line read instead: [{scene, seconds}, ...].
+        "timing": tv.timing_json if kind.UPLOAD_VOICE else None,
+        "scene_voice": None
+        if kind.UPLOAD_VOICE
+        else [{"scene": line["scene"], "seconds": line["seconds"]} for line in tv.timing_json or []],
         "timeline": tv.timeline_json,
-        "sentence_count": len((tv.script_json or {}).get("sentences") or []),
+        "sentence_count": kind.item_count(tv.script_json or {}),
     }
     if detail:
         out["script_json"] = tv.script_json
-        out["checks"] = mat_cat.validate(tv.script_json, mat_cat.banned_of(db, tv)) if tv.script_json else None
+        out["checks"] = kind.validate(tv.script_json, mat_cat.banned_of(db, tv)) if tv.script_json else None
         renders = db.scalars(
             select(TemplateVideoRender)
             .where(TemplateVideoRender.job_id == tv.id)

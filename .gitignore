@@ -65,6 +65,7 @@ temp/
 
 # Local data
 data/
+!tools/video-huyen-thoai-3d/data/
 
 # Web build and test outputs (.open-next/.wrangler: Cloudflare build)
 .next-e2e/
