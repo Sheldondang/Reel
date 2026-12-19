@@ -1735,6 +1735,7 @@ class TemplateVideoJob(Base):
     topic_id: Mapped[int] = mapped_column(ForeignKey("knowledge_topics.id", ondelete="CASCADE"), index=True)
     plan_item_id: Mapped[int | None] = mapped_column(ForeignKey("topic_plan_items.id", ondelete="SET NULL"))
     idea: Mapped[str] = mapped_column(Text, default="", server_default="")
+    build_mode: Mapped[str] = mapped_column(String(8), default="ai", server_default="ai")  # "ai" | "code" (0174)
     title: Mapped[str] = mapped_column(String(300), default="", server_default="")
     script_json: Mapped[dict | None] = mapped_column(JSONB)
     script_version: Mapped[int] = mapped_column(Integer, default=0, server_default="0")

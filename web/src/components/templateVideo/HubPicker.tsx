@@ -198,9 +198,24 @@ export default function HubPicker({
                 {info.line}
               </Typography.Paragraph>
               <Flex wrap gap={4} style={{ marginTop: 4 }}>
-                <Tag bordered={false} style={{ marginInlineEnd: 0, whiteSpace: "normal" }}>
-                  {info.small}
-                </Tag>
+                {card.kind === "template" ? (
+                  <>
+                    {card.template.build_modes.includes("ai") && (
+                      <Tag color="purple" bordered={false} style={{ marginInlineEnd: 0 }}>
+                        AI
+                      </Tag>
+                    )}
+                    {card.template.build_modes.includes("code") && (
+                      <Tag color="orange" bordered={false} style={{ marginInlineEnd: 0 }}>
+                        Code
+                      </Tag>
+                    )}
+                  </>
+                ) : (
+                  <Tag bordered={false} style={{ marginInlineEnd: 0, whiteSpace: "normal" }}>
+                    {info.small}
+                  </Tag>
+                )}
               </Flex>
             </div>
           </button>

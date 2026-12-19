@@ -33,6 +33,13 @@ def get(key: str) -> ModuleType:
     return kind
 
 
+def build_modes(kind: ModuleType) -> list[str]:
+    """How a video of the template can be built, chosen on the form: "ai" (the default) or "code". Both run the template's
+    own flow (the AI writes the script, the engine draws the frame); the choice is kept on the video. A template
+    narrows it with BUILD_MODES."""
+    return list(getattr(kind, "BUILD_MODES", ["ai", "code"]))
+
+
 def catalog() -> list[dict]:
     """What the template picker shows: a card for each template, with its sample video and poster when it has them."""
     out = []
@@ -44,6 +51,8 @@ def catalog() -> list[dict]:
                 "name": kind.TEMPLATE_NAME,
                 "description": kind.DESCRIPTION,
                 "tags": list(kind.TAGS),
+                "build_modes": build_modes(kind),
+                "default_topic_name": getattr(kind, "DEFAULT_TOPIC", None),
                 "upload_voice": kind.UPLOAD_VOICE,
                 "sample_url": f"{base}/{SAMPLE_VIDEO}" if kind.sample_file(SAMPLE_VIDEO) else None,
                 "poster_url": f"{base}/{SAMPLE_POSTER}" if kind.sample_file(SAMPLE_POSTER) else None,

@@ -5,6 +5,7 @@ import HubPicker, { seriesReady } from "@/components/templateVideo/HubPicker";
 import {
   STATUS_LABEL,
   STATUS_TONE,
+  type BuildMode,
   type HubCard,
   type SeriesFlow,
   type TemplateKind,
@@ -25,7 +26,7 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-type Filter = "all" | "template" | "series";
+type Filter = "template" | "series";
 
 /** The older video kinds listed among the series ("Có sẵn"), and the flow each opens; every other series opens its own
  * create dialog. */
@@ -155,7 +156,7 @@ function Hub() {
   const [kinds, setKinds] = useState<TemplateKind[] | null>(null);
   const [overview, setOverview] = useState<SeriesOverview | null | undefined>(undefined);
   // "?loc=series" (where the old Series screen sends) opens with the series filter on.
-  const [filter, setFilter] = useState<Filter>(() => (params.get("loc") === "series" ? "series" : "all"));
+  const [filter, setFilter] = useState<Filter>(() => (params.get("loc") === "series" ? "series" : "template"));
   const [making, setMaking] = useState<Extract<HubCard, { kind: "series" }> | null>(null);
   const [editing, setEditing] = useState<SeriesRow | null>(null);
   const [asking, setAsking] = useState<SeriesRow | null>(null);
@@ -207,7 +208,7 @@ function Hub() {
     return [...list, ...seriesCards(overview)];
   }, [kinds, overview]);
 
-  const shown = (cards ?? []).filter((card) => filter === "all" || card.kind === filter);
+  const shown = (cards ?? []).filter((card) => card.kind === filter);
   const wanted = params.get("mau");
   const selected = (cards ?? []).find((card) => card.key === wanted) ?? shown[0] ?? null;
 
@@ -220,10 +221,13 @@ function Hub() {
       setTimeout(() => panel.current?.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "start" }), 50);
     }
   }
+  function setBuildMode(mode: BuildMode) {
+    if (selected) router.replace(`${pathname}?mau=${encodeURIComponent(selected.key)}&dung=${mode}`, { scroll: false });
+  }
   function chooseFilter(next: Filter) {
     setFilter(next);
-    const first = (cards ?? []).find((card) => next === "all" || card.kind === next);
-    if (first && !(selected && (next === "all" || selected.kind === next))) pick(first.key, false);
+    const first = (cards ?? []).find((card) => card.kind === next);
+    if (first && !(selected && selected.kind === next)) pick(first.key, false);
   }
 
   const templateKey = selected?.kind === "template" ? selected.key : null;
@@ -260,7 +264,7 @@ function Hub() {
     <div>
       <PageHeader
         title="Video mẫu"
-        description="Nơi bắt đầu video dựng sẵn khung: mẫu dựng bằng code (không cần ảnh hay clip nguồn) và các series của kênh. Chọn một thẻ ở lưới, điền hoặc bấm ở khung bên phải; bật, tắt và sửa series cũng ở khung đó."
+        description="Chọn một mẫu, chọn cách dựng (AI hoặc code) rồi nhập ý tưởng ở khung bên phải; các series của kênh nằm ở tab Series, bật, tắt và sửa series cũng ở khung đó. Làm xong thì gửi sang Chờ duyệt như video MP4 tải lên."
         actions={<GuideButton screen="template-videos" />}
       />
       <Flex wrap gap={24} align="flex-start" style={{ marginBottom: 24 }}>
@@ -270,8 +274,7 @@ function Hub() {
             value={filter}
             onChange={chooseFilter}
             options={[
-              { value: "all", label: "Tất cả" },
-              { value: "template", label: "Dựng bằng code" },
+              { value: "template", label: "Mẫu" },
               { value: "series", label: "Series" },
             ]}
           />
@@ -299,7 +302,13 @@ function Hub() {
               {topics.length === 0 && (
                 <Alert style={{ marginBottom: 16 }} type="warning" showIcon message="Chưa có nhóm chủ đề nào." />
               )}
-              <CreateTemplateVideoForm key={selected.template.key} template={selected.template} topics={topics} />
+              <CreateTemplateVideoForm
+                key={selected.template.key}
+                template={selected.template}
+                topics={topics}
+                urlMode={params.get("dung")}
+                onMode={setBuildMode}
+              />
             </>
           ) : selected ? (
             <SeriesPanel

@@ -43,6 +43,7 @@ DESCRIPTION = (
     "mọc ra đúng lúc đọc tới từ khóa, nhân vật Tèo làm từng việc. Dài 50–70 giây."
 )
 TAGS = ["2D", "Tèo Tự Chế"]
+DEFAULT_TOPIC = "Tèo Tự Chế"  # the group the hub picks for this template ("theo mẫu"); the member can change it
 UPLOAD_VOICE = True  # one voice file for the whole video, matched to the sentences (the "timing" step)
 
 # What a member may start from the page, and what each step is called in the job log.

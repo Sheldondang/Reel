@@ -1,7 +1,7 @@
 <!-- screen: template-videos -->
 # Hướng dẫn: Video mẫu
 
-**Video mẫu** là nơi bắt đầu các video dựng sẵn khung: mẫu dựng bằng code và mọi series của kênh. Bên trái là lưới thẻ, có bộ lọc **Tất cả / Dựng bằng code / Series**; bấm một thẻ thì khung bên phải đổi theo thẻ đó (mẫu đang chọn nằm trong địa chỉ trang, nên gửi link hay tải lại trang vẫn giữ). Bên dưới là bảng **Video đã làm**, chỉ hiện video của mẫu đang chọn (nút **Xem tất cả** bỏ lọc), và cuối màn là **Lịch tuần của series**.
+**Video mẫu** là nơi bắt đầu các video dựng sẵn khung: mẫu dựng bằng code và mọi series của kênh. Bên trái là lưới thẻ, có hai tab **Mẫu / Series**; mỗi thẻ mẫu có nhãn cách dựng (**AI**, **Code**); bấm một thẻ thì khung bên phải đổi theo thẻ đó (mẫu đang chọn nằm trong địa chỉ trang, nên gửi link hay tải lại trang vẫn giữ). Bên dưới là bảng **Video đã làm**, chỉ hiện video của mẫu đang chọn (nút **Xem tất cả** bỏ lọc), và cuối màn là **Lịch tuần của series**.
 
 - **Mặt cắt 2D** và **Huyền thoại phần cứng 3D**: video dựng hoàn toàn bằng code, không cần ảnh hay clip nguồn. Điền form ở khung bên phải. Cùng bảy bước, cùng danh sách video (cột **Mẫu** cho biết video làm bằng mẫu nào); mỗi mẫu có phần hướng dẫn riêng bên dưới.
 - **Series** (Giải đáp, Deal tuần, Tier list…, cùng So sánh 2 sản phẩm, Săn sale build PC, Review đơn): khung bên phải có nút tạo video, công tắc bật/tắt, **Sửa cấu hình** và **Câu hỏi chờ**. Xem hướng dẫn "Series ở Video mẫu".
@@ -12,10 +12,10 @@ Video của series là video thường, nằm ở màn **Video**, không nằm t
 Mẫu này làm video 1080×1920 dài 50–70 giây: minh họa 2D nhìn ngang mặt cắt (thấy bên trong đất, bể, hầm), lời đọc theo vòng "Nhưng… / nên…", mỗi câu có vật mọc ra đúng lúc đọc tới từ khóa, nhân vật Tèo làm từng việc. Âm thanh gồm lời đọc và hiệu ứng tự sinh theo hành động trên hình, không có nhạc nền.
 
 ## Tạo mới
-Bấm thẻ mẫu, rồi ở khung bên phải nhập ý tưởng (ví dụ "Bếp Hoàng Cầm"), chọn nhóm chủ đề và (không bắt buộc) ý tưởng của kế hoạch 30 ngày. Chọn luôn **Giọng đọc** và **Tốc độ đọc** nếu muốn (để trống là giọng của nhóm theo Giọng đọc theo vai; đổi lại được ở bước 5), rồi chọn **Chế độ** và bấm **Tạo video** (hoặc **Tạo và chạy tự động**):
+Bấm thẻ mẫu, rồi ở khung bên phải chọn **Cách dựng** (**Dựng bằng AI** là mặc định, hoặc **Dựng bằng code**; đổi qua lại không mất chữ đã nhập, Studio nhớ lựa chọn cuối của từng mẫu, và cách dựng nằm trong địa chỉ trang), rồi nhập ý tưởng (ví dụ "Bếp Hoàng Cầm"). Khối **Tùy chọn thêm** đang đóng, dòng tiêu đề của nó tóm tắt nhóm, giọng, tốc độ đang dùng: nhóm chủ đề tự điền theo mẫu (nhãn **theo mẫu**, đổi được), ý tưởng của kế hoạch 30 ngày là không bắt buộc, **Giọng đọc** và **Tốc độ đọc** để trống là giọng của nhóm theo Giọng đọc theo vai (đổi lại được ở bước 5). Thiếu ý tưởng hoặc nhóm thì báo ngay dưới ô, chưa gửi. Rồi bấm **Viết kịch bản** hoặc, khi tick **Chạy tự động đến Chờ duyệt**, **Tạo video**:
 
-- **Từng bước:** tạo video rồi dừng, bạn tự bấm từng bước bên dưới.
-- **Tự động:** chỉ cần ý tưởng. Studio chạy liền AI viết kịch bản (một lần), dựng ảnh tĩnh, tạo giọng, dựng bản cuối rồi gửi sang **Chờ duyệt**, bỏ bản nháp, không hỏi lại từng bước. Có tốn phí AI và giọng đọc tính phí (VieNeu thì không). Trang hiện dòng "Chế độ Tự động" khi đang chạy. Bước nào lỗi, hoặc kịch bản AI viết chưa qua kiểm tra, thì dừng ở đó và báo lý do; sửa xong làm tiếp từng bước như thường. Video gửi đi lấy tiêu đề của kịch bản, caption là câu hỏi cuối video; sửa ở màn **Video** trước khi duyệt.
+- **Không tick (từng bước):** tạo video rồi dừng, bạn tự bấm từng bước bên dưới.
+- **Có tick (tự động):** chỉ cần ý tưởng. Studio chạy liền AI viết kịch bản (một lần), dựng ảnh tĩnh, tạo giọng, dựng bản cuối rồi gửi sang **Chờ duyệt**, bỏ bản nháp, không hỏi lại từng bước. Có tốn phí AI và giọng đọc tính phí (VieNeu thì không). Trang hiện dòng "Chế độ Tự động" khi đang chạy. Bước nào lỗi, hoặc kịch bản AI viết chưa qua kiểm tra, thì dừng ở đó và báo lý do; sửa xong làm tiếp từng bước như thường. Video gửi đi lấy tiêu đề của kịch bản, caption là câu hỏi cuối video; sửa ở màn **Video** trước khi duyệt.
 
 Chỉ dùng nhân vật Tèo của kênh; không vẽ lại hay vẽ gần giống nhân vật, tên, câu thoại đặc trưng của kênh khác.
 

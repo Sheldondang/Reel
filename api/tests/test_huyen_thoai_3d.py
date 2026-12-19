@@ -410,3 +410,19 @@ def test_the_tool_folder_is_found_with_its_page_and_sample(monkeypatch):
     assert (folder / "render.mjs").is_file() and (folder / "huyen_thoai.html").is_file()
     monkeypatch.setenv("HT3D_DIR", str(folder / "elsewhere"))
     assert huyen_thoai_3d.tool_dir() == folder / "elsewhere"
+
+
+def test_the_picker_names_the_default_group_and_build_modes_of_a_template(an):  # noqa: F811
+    items = {item["key"]: item for item in an.get("/api/template-videos/templates").json()["items"]}
+    assert items[mat_cat.TEMPLATE_KEY]["default_topic_name"] == mat_cat.DEFAULT_TOPIC
+    assert items[KEY]["default_topic_name"] is None
+    assert items[KEY]["build_modes"] == ["ai", "code"]
+
+
+def test_a_video_keeps_how_it_was_built(an, topic):  # noqa: F811
+    for mode in (None, "ai", "code"):
+        body = {"template_key": KEY, "topic_id": topic.id, "idea": "GTX 1060"} | ({"build_mode": mode} if mode else {})
+        made = an.post("/api/template-videos", json=body)
+        assert made.status_code == 201 and made.json()["build_mode"] == (mode or "ai")
+    wrong = {"template_key": KEY, "topic_id": topic.id, "idea": "x", "build_mode": "zz"}
+    assert an.post("/api/template-videos", json=wrong).status_code == 422
