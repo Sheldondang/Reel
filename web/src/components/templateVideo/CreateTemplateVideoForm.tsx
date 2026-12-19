@@ -1,6 +1,6 @@
 "use client";
 
-import { App, Alert, Form, Input, InputNumber, Modal, Radio, Select } from "antd";
+import { App, Alert, Button, Form, Input, InputNumber, Radio, Select } from "antd";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { VoicePicker } from "@/components/video/VideoSettings";
@@ -16,20 +16,18 @@ type Values = {
   mode?: "steps" | "auto";
 };
 
-/** Step 1 of a "Video mẫu" template: the idea, the group, if any the idea of the 30-day plan it is made for, the voice, and
- * whether the steps run one by one or all at once ("Tự động", spec section 2). */
-export default function CreateTemplateVideo({
+/** Step 1 of a "Video mẫu" template, in the hub's right panel: the idea, the group, if any the idea of the 30-day plan it
+ * is made for, the voice, and whether the steps run one by one or all at once ("Tự động"). Give it `key={template.key}`
+ * so a new card starts a clean form. */
+export default function CreateTemplateVideoForm({
   template,
   topics,
-  onClose,
 }: {
-  template: TemplateKind | null;
+  template: TemplateKind;
   topics: { id: number; name: string }[];
-  onClose: () => void;
 }) {
   const { message } = App.useApp();
   const router = useRouter();
-  const open = template !== null;
   const [form] = Form.useForm<Values>();
   const [ideas, setIdeas] = useState<{ group: number; items: PlanItem[] } | null>(null);
   const [saving, setSaving] = useState(false);
@@ -38,18 +36,18 @@ export default function CreateTemplateVideo({
   const auto = Form.useWatch("mode", form) === "auto";
 
   useEffect(() => {
-    if (!open || !group) return;
+    if (!group) return;
     api<Plan>(`/plans/${group}`)
       .then((plan) => setIdeas({ group, items: plan.items.filter((item) => item.video_id === null) }))
       .catch(() => setIdeas(null));
-  }, [open, group]);
+  }, [group]);
   const free = ideas && ideas.group === group ? ideas.items : [];
 
   async function submit(values: Values) {
     setSaving(true);
     try {
       const made = await api<TemplateVideo>("/template-videos", "POST", {
-        template_key: template?.key,
+        template_key: template.key,
         topic_id: values.topic_id,
         idea: values.idea?.trim() ?? "",
         plan_item_id: values.plan_item_id ?? null,
@@ -65,17 +63,8 @@ export default function CreateTemplateVideo({
   }
 
   return (
-    <Modal
-      open={open}
-      title={`Tạo video ${template?.name ?? ""}`}
-      okText={auto ? "Tạo và chạy tự động" : "Tạo video"}
-      cancelText="Hủy"
-      confirmLoading={saving}
-      onCancel={onClose}
-      onOk={() => form.submit()}
-      destroyOnHidden
-    >
-      {template?.key === MAT_CAT_KEY ? (
+    <>
+      {template.key === MAT_CAT_KEY ? (
         <Alert
           type="info"
           showIcon
@@ -104,7 +93,7 @@ export default function CreateTemplateVideo({
             maxLength={2000}
             showCount
             placeholder={
-              template?.key === MAT_CAT_KEY
+              template.key === MAT_CAT_KEY
                 ? 'Ví dụ: "Bếp Hoàng Cầm" cho nhà không có gas'
                 : 'Ví dụ: "GTX 1060, card của cả một thế hệ game thủ"'
             }
@@ -156,13 +145,17 @@ export default function CreateTemplateVideo({
         </Form.Item>
         {auto && (
           <Alert
+            style={{ marginBottom: 16 }}
             type="warning"
             showIcon
             message="Chạy liền không hỏi lại, có tốn phí"
             description="AI viết kịch bản (một lần), dựng ảnh tĩnh, đọc giọng, dựng bản cuối rồi gửi sang Chờ duyệt; bỏ bản nháp. Gọi AI và giọng tính phí (vd ElevenLabs) sẽ trừ tiền; VieNeu không tính phí. Bước nào lỗi, hoặc kịch bản AI viết chưa qua kiểm tra, thì dừng ở đó để bạn sửa."
           />
         )}
+        <Button type="primary" htmlType="submit" loading={saving} disabled={topics.length === 0} block>
+          {auto ? "Tạo và chạy tự động" : "Tạo video"}
+        </Button>
       </Form>
-    </Modal>
+    </>
   );
 }

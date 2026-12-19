@@ -313,6 +313,15 @@ Built:
   typed to confirm (the button waits for it), with an optional "Chuyển quyền sở hữu cho" (an active member who takes
   their Pages, topic groups, plan ideas and templates). "Thao tác gần nhất" says what was last done, by whom and
   when, in Vietnam time.
+- **Video mẫu** (`/template-videos`): the start of every ready-made frame. A flex-wrap layout: on the left a filter
+  ("Tất cả", "Dựng bằng code", "Build PC") over a grid of 9:16 cards (a sample video or poster for a code template, a
+  coloured box with the name for a series; a card is a button with `aria-pressed` and a primary-colour border when
+  picked); on the right, at most 420 px and sticky on wide screens (under the grid on a phone), the picked card's panel.
+  A code template's panel is its create form ("Ý tưởng", group, plan idea, voice, "Chế độ", then "Tạo video" / "Tạo và
+  chạy tự động"); "Săn sale build PC" says to pick the parts on the Build PC screen and has a link button "Mở Cấu hình
+  Build PC"; "So sánh 2 sản phẩm" has "Tạo video so sánh", which opens the compare dialog. The picked card is `?mau=<key>`.
+  Below, "Video đã làm" lists the picked template's videos ("Xem tất cả" lifts the filter); for a series it says
+  the videos are on the Video screen. The look is the app's one theme; only the card's preview box is dark.
 - **Tạo video** (on the video list): a grey strip on top holds what applies to the whole video, one row each, bold
   labels in a column (one above the other under 576 px): "Kiểu video" (not for "Từ video mẫu"), "Cách viết" ("AI
   viết kịch bản", "Từ video mẫu" or "Tự viết") and the topic group across the row (the member's own groups, those of
