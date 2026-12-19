@@ -96,7 +96,7 @@ const CAMS = await page.evaluate(() => window.ENGINE.camKeys());
 // ---------- 3a. chỉ xuất ảnh tĩnh ----------
 if (STILLS) {
   for (const s of STILLS.split(',').map(Number)) {
-    const url = await page.evaluate(t => window.ENGINE.frame(t, 0.9), s);
+    const url = await page.evaluate(t => window.ENGINE.frame(t, 0.97), s);
     const f = path.join(ROOT, 'out', `${name}_${s}s.jpg`); fs.writeFileSync(f, Buffer.from(url.split(',')[1], 'base64')); console.log('→', f);
   }
   await browser.close(); server.close(); process.exit(0);
@@ -105,11 +105,11 @@ if (STILLS) {
 // ---------- 3b. render khung hình → ffmpeg ----------
 const N = Math.ceil(DUR * FPS);
 const silent = path.join(TMP, 'video.mp4'), silentTmp = path.join(TMP, 'video.part.mp4');
-const ff = spawn('ffmpeg', ['-y', '-v', 'error', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', String(FPS), '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '19', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', silentTmp], { stdio: ['pipe', 'inherit', 'inherit'] });
+const ff = spawn('ffmpeg', ['-y', '-v', 'error', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', String(FPS), '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '16', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', silentTmp], { stdio: ['pipe', 'inherit', 'inherit'] });
 const t0 = Date.now(); const B = 8;
 for (let i = 0; i < N; i += B) {
   const ts = []; for (let k = i; k < Math.min(N, i + B); k++) ts.push(k / FPS);
-  const urls = await page.evaluate(ts => ts.map(t => window.ENGINE.frame(t, 0.92)), ts);
+  const urls = await page.evaluate(ts => ts.map(t => window.ENGINE.frame(t, 0.97)), ts);
   for (const u of urls) { const buf = Buffer.from(u.slice(u.indexOf(',') + 1), 'base64'); if (!ff.stdin.write(buf)) await new Promise(r => ff.stdin.once('drain', r)); }
   if ((i / B) % 25 === 0) { const el = (Date.now() - t0) / 1000; process.stdout.write(`\r  khung ${i}/${N}  (${el.toFixed(0)}s, còn ~${(el / Math.max(1, i) * (N - i)).toFixed(0)}s)   `); }
 }

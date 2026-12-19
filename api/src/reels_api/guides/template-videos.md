@@ -1,13 +1,12 @@
 <!-- screen: template-videos -->
 # Hướng dẫn: Video mẫu
 
-**Video mẫu** là nơi bắt đầu các video dựng sẵn khung. Bên trái là lưới thẻ, có hai tab **Mẫu / Series**; mỗi thẻ mẫu có nhãn cách dựng (**AI**, **Code**);  bấm một thẻ thì khung bên phải đổi theo thẻ đó (mẫu đang chọn nằm trong địa chỉ trang, nên gửi link hay tải lại trang vẫn giữ). Bên dưới là bảng **Video đã làm**, chỉ hiện video của mẫu đang chọn (nút **Xem tất cả** bỏ lọc).
+**Video mẫu** là nơi bắt đầu các video dựng sẵn khung: mẫu dựng bằng code và mọi series của kênh. Bên trái là lưới thẻ, có hai tab **Mẫu / Series**; mỗi thẻ mẫu có nhãn cách dựng (**AI**, **Code**); bấm một thẻ thì khung bên phải đổi theo thẻ đó (mẫu đang chọn nằm trong địa chỉ trang, nên gửi link hay tải lại trang vẫn giữ). Bên dưới là bảng **Video đã làm**, chỉ hiện video của mẫu đang chọn (nút **Xem tất cả** bỏ lọc), và cuối màn là **Lịch tuần của series**.
 
 - **Mặt cắt 2D** và **Huyền thoại phần cứng 3D**: video dựng hoàn toàn bằng code, không cần ảnh hay clip nguồn. Điền form ở khung bên phải. Cùng bảy bước, cùng danh sách video (cột **Mẫu** cho biết video làm bằng mẫu nào); mỗi mẫu có phần hướng dẫn riêng bên dưới.
-- **Săn sale build PC**: thẻ này không tạo ở đây, khung bên phải có nút **Mở Cấu hình Build PC** để chọn linh kiện và tạo video ở màn đó.
-- **So sánh 2 sản phẩm**: bấm **Tạo video so sánh** ở khung bên phải để mở hộp tạo video so sánh (giống nút ở màn **Series**).
+- **Series** (Giải đáp, Deal tuần, Tier list…, cùng So sánh 2 sản phẩm, Săn sale build PC, Review đơn): khung bên phải có nút tạo video, công tắc bật/tắt, **Sửa cấu hình** và **Câu hỏi chờ**. Xem hướng dẫn "Series ở Video mẫu".
 
-Video của hai series Build PC là video thường, nằm ở màn **Video**, không nằm trong bảng của màn này.
+Video của series là video thường, nằm ở màn **Video**, không nằm trong bảng của màn này.
 
 ## Mặt cắt 2D – Tèo Tự Chế
 Mẫu này làm video 1080×1920 dài 50–70 giây: minh họa 2D nhìn ngang mặt cắt (thấy bên trong đất, bể, hầm), lời đọc theo vòng "Nhưng… / nên…", mỗi câu có vật mọc ra đúng lúc đọc tới từ khóa, nhân vật Tèo làm từng việc. Âm thanh gồm lời đọc và hiệu ứng tự sinh theo hành động trên hình, không có nhạc nền.

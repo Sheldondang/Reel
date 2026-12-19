@@ -153,7 +153,11 @@ export const STATUS_TONE: Record<TemplateStatus, "idle" | "active" | "done" | "s
   failed: "danger",
 };
 
-/** A card of the "Video mẫu" hub: a template drawn by code, or a Build PC series that opens the flow it already has. */
+/** How a series card makes a video: its own create dialog ("series"), the compare dialog, the Build PC screen, or the
+ * "Tạo Review đơn" button of the Video screen. */
+export type SeriesFlow = "series" | "compare" | "buildpc" | "review";
+
+/** A card of the "Video mẫu" hub: a template drawn by code, or a series that opens the flow it already has. */
 export type HubCard =
   | { kind: "template"; key: string; template: TemplateKind }
-  | { kind: "series"; key: string; series: SeriesRow; flow: "compare" | "buildpc" };
+  | { kind: "series"; key: string; series: SeriesRow; flow: SeriesFlow };

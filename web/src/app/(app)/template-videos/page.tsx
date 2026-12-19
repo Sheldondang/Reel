@@ -1,73 +1,148 @@
 "use client";
 
 import CreateTemplateVideoForm from "@/components/templateVideo/CreateTemplateVideoForm";
-import HubPicker from "@/components/templateVideo/HubPicker";
+import HubPicker, { seriesReady } from "@/components/templateVideo/HubPicker";
 import {
   STATUS_LABEL,
   STATUS_TONE,
   type BuildMode,
   type HubCard,
+  type SeriesFlow,
   type TemplateKind,
   type TemplateVideo,
 } from "@/components/templateVideo/types";
 import CreateCompareVideo from "@/components/series/CreateCompareVideo";
+import CreateSeriesVideo from "@/components/series/CreateSeriesVideo";
+import { SeriesEditModal, SeriesQuestionsModal } from "@/components/series/SeriesModals";
 import { DAYS, GOALS, type SeriesOverview, type SeriesRow } from "@/components/series/types";
 import GuideButton from "@/components/GuideButton";
 import PageHeader from "@/components/PageHeader";
 import StatusText from "@/components/StatusText";
 import { api, errorMessage, formatDateTime, type Knowledge } from "@/lib/api";
 import { usePolling } from "@/lib/polling";
-import { Alert, App, Button, Flex, Segmented, Table, Tag, Typography } from "antd";
+import { Alert, App, Button, Card, Flex, Segmented, Space, Switch, Table, Tag, Typography } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 type Filter = "template" | "series";
 
-/** The two Build PC series the hub shows, and the flow each opens. */
-const SERIES_FLOWS: { code: string; flow: "compare" | "buildpc" }[] = [
-  { code: "buildpc_sansale", flow: "buildpc" },
-  { code: "so_sanh", flow: "compare" },
-];
+/** The older video kinds listed among the series ("Có sẵn"), and the flow each opens; every other series opens its own
+ * create dialog. */
+const EXTERNAL_FLOWS: Record<string, SeriesFlow> = {
+  buildpc_sansale: "buildpc",
+  so_sanh: "compare",
+  review: "review",
+};
+/** Series without a card: Huyền thoại 3D covers the Remotion "Huyền thoại" (docs/decisions/2026-12-19-video-mau-hub.md). */
+const HIDDEN_SERIES = new Set(["huyen_thoai"]);
+
+function seriesCards(overview: SeriesOverview | null): HubCard[] {
+  const rows = (overview?.series ?? []).filter((row) => !HIDDEN_SERIES.has(row.code));
+  const cards: HubCard[] = rows.map((series) => ({
+    kind: "series",
+    key: series.code,
+    series,
+    flow: series.external ? (EXTERNAL_FLOWS[series.code] ?? "review") : "series",
+  }));
+  // The older kinds first (they always work), then the own series that are on, then those that are off.
+  const rank = (card: HubCard) => (card.kind !== "series" ? 0 : card.series.external ? 0 : seriesReady(card) ? 1 : 2);
+  return cards.sort((a, b) => rank(a) - rank(b));
+}
+
+type PanelActions = {
+  onMake: () => void;
+  onEdit: () => void;
+  onAsk: () => void;
+  onToggle: (active: boolean) => void;
+};
 
 function SeriesPanel({
   card,
   topics,
-  onCompare,
+  actions,
 }: {
   card: Extract<HubCard, { kind: "series" }>;
   topics: { id: number; name: string }[];
-  onCompare: () => void;
+  actions: PanelActions;
 }) {
   const { series } = card;
   const goal = series.goal ? (GOALS[series.goal] ?? series.goal) : "";
   const days = series.weekdays.map((day) => DAYS[day]).join(", ") || "Không cố định";
+  const locked = !series.external && !series.makeable && series.active;
   return (
     <Flex vertical gap={12}>
       <div>
         <Typography.Title level={4} style={{ margin: 0 }}>
           {series.name}
         </Typography.Title>
-        <Tag style={{ marginTop: 8 }}>Series Build PC</Tag>
+        <Space size={4} wrap style={{ marginTop: 8 }}>
+          <Tag>{series.external ? "Có sẵn" : "Series"}</Tag>
+          {series.phase ? <Tag>Giai đoạn {series.phase}</Tag> : null}
+        </Space>
       </div>
       <Typography.Text type="secondary">
         {goal ? `Mục tiêu: ${goal}. ` : ""}Ngày đăng: {days}.
         {series.next_episode ? ` Tập tiếp theo: ${String(series.next_episode).padStart(2, "0")}.` : ""}
       </Typography.Text>
-      {card.flow === "compare" ? (
-        <Button type="primary" disabled={topics.length === 0} onClick={onCompare}>
+      {card.flow === "series" ? (
+        <>
+          <Flex align="center" gap={8}>
+            <Switch id="series-active" checked={series.active} onChange={actions.onToggle} />
+            <label htmlFor="series-active">
+              {series.active ? "Đang bật" : "Đang tắt: trợ lý không tạo được video và lịch tuần bỏ qua"}
+            </label>
+          </Flex>
+          {locked ? <Alert type="info" showIcon message="Series này chưa mở khóa ở giai đoạn hiện tại." /> : null}
+          <Button type="primary" disabled={!seriesReady(card)} onClick={actions.onMake}>
+            Tạo video
+          </Button>
+          <Space wrap>
+            <Button onClick={actions.onEdit}>Sửa cấu hình</Button>
+            {series.comment_harvest ? <Button onClick={actions.onAsk}>Câu hỏi chờ</Button> : null}
+          </Space>
+        </>
+      ) : card.flow === "compare" ? (
+        <Button type="primary" disabled={topics.length === 0} onClick={actions.onMake}>
           Tạo video so sánh
         </Button>
-      ) : (
+      ) : card.flow === "buildpc" ? (
         <>
           <Typography.Text>Chọn linh kiện và tạo video ở màn Cấu hình Build PC.</Typography.Text>
           <Button type="primary" block href="/buildpc">
             Mở Cấu hình Build PC
           </Button>
         </>
+      ) : (
+        <>
+          <Typography.Text>Tạo ở màn Video, bằng nút “Tạo Review đơn”.</Typography.Text>
+          <Button type="primary" block href="/videos">
+            Mở màn Video
+          </Button>
+        </>
       )}
     </Flex>
+  );
+}
+
+function WeekCard({ overview }: { overview: SeriesOverview }) {
+  return (
+    <Card title="Lịch tuần của series" size="small" style={{ marginTop: 24 }}>
+      <Table
+        rowKey="day"
+        size="small"
+        pagination={false}
+        columns={[
+          { title: "Ngày", dataIndex: "day", width: 120 },
+          { title: "Series (xen kẽ theo tuần)", dataIndex: "codes" },
+        ]}
+        dataSource={Object.entries(overview.week).map(([day, codes]) => ({
+          day: DAYS[Number(day)],
+          codes: codes.map((code) => overview.series.find((row) => row.code === code)?.name ?? code).join(" / "),
+        }))}
+      />
+    </Card>
   );
 }
 
@@ -80,8 +155,11 @@ function Hub() {
   const [topics, setTopics] = useState<{ id: number; name: string }[]>([]);
   const [kinds, setKinds] = useState<TemplateKind[] | null>(null);
   const [overview, setOverview] = useState<SeriesOverview | null | undefined>(undefined);
-  const [filter, setFilter] = useState<Filter>("template");
-  const [comparing, setComparing] = useState(false);
+  // "?loc=series" (where the old Series screen sends) opens with the series filter on.
+  const [filter, setFilter] = useState<Filter>(() => (params.get("loc") === "series" ? "series" : "template"));
+  const [making, setMaking] = useState<Extract<HubCard, { kind: "series" }> | null>(null);
+  const [editing, setEditing] = useState<SeriesRow | null>(null);
+  const [asking, setAsking] = useState<SeriesRow | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -98,30 +176,50 @@ function Hub() {
     api<Knowledge>("/knowledge")
       .then((knowledge) => setTopics(knowledge.topics))
       .catch((error) => message.error(errorMessage(error)));
-    // The series are an extra: when they cannot be read the hub still shows the templates.
-    api<SeriesOverview>("/series")
-      .then(setOverview)
-      .catch(() => setOverview(null));
     return () => clearTimeout(timer);
   }, [load, message]);
   usePolling(load, 5000);
 
+  // The series are an extra: when they cannot be read the hub still shows the templates.
+  const loadSeries = useCallback(async () => {
+    try {
+      setOverview(await api<SeriesOverview>("/series"));
+    } catch {
+      setOverview((had) => had ?? null);
+    }
+  }, []);
+  useEffect(() => {
+    const timer = setTimeout(() => void loadSeries(), 0);
+    return () => clearTimeout(timer);
+  }, [loadSeries]);
+
+  async function toggle(row: SeriesRow, active: boolean) {
+    try {
+      await api(`/series/${row.code}`, "PATCH", { active });
+      await loadSeries();
+    } catch (error) {
+      message.error(errorMessage(error));
+    }
+  }
+
   const cards = useMemo<HubCard[] | null>(() => {
     if (kinds === null || overview === undefined) return null;
     const list: HubCard[] = kinds.map((template) => ({ kind: "template", key: template.key, template }));
-    for (const { code, flow } of SERIES_FLOWS) {
-      const series: SeriesRow | undefined = overview?.series.find((row) => row.code === code && row.active);
-      if (series) list.push({ kind: "series", key: code, series, flow });
-    }
-    return list;
+    return [...list, ...seriesCards(overview)];
   }, [kinds, overview]);
 
   const shown = (cards ?? []).filter((card) => card.kind === filter);
   const wanted = params.get("mau");
   const selected = (cards ?? []).find((card) => card.key === wanted) ?? shown[0] ?? null;
 
-  function pick(key: string) {
+  const panel = useRef<HTMLElement>(null);
+  function pick(key: string, reveal = true) {
     router.replace(`${pathname}?mau=${encodeURIComponent(key)}`, { scroll: false });
+    // On a narrow screen the panel sits under every card: bring it into view after a click.
+    if (reveal && window.matchMedia("(max-width: 999px)").matches) {
+      const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      setTimeout(() => panel.current?.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "start" }), 50);
+    }
   }
   function setBuildMode(mode: BuildMode) {
     if (selected) router.replace(`${pathname}?mau=${encodeURIComponent(selected.key)}&dung=${mode}`, { scroll: false });
@@ -129,7 +227,7 @@ function Hub() {
   function chooseFilter(next: Filter) {
     setFilter(next);
     const first = (cards ?? []).find((card) => card.kind === next);
-    if (first && !(selected && selected.kind === next)) pick(first.key);
+    if (first && !(selected && selected.kind === next)) pick(first.key, false);
   }
 
   const templateKey = selected?.kind === "template" ? selected.key : null;
@@ -166,7 +264,7 @@ function Hub() {
     <div>
       <PageHeader
         title="Video mẫu"
-        description="Chọn một mẫu, chọn cách dựng (AI hoặc code) rồi nhập ý tưởng ở khung bên phải; hai series Build PC nằm ở tab Series. làm xong thì gửi sang Chờ duyệt như video MP4 tải lên."
+        description="Chọn một mẫu, chọn cách dựng (AI hoặc code) rồi nhập ý tưởng ở khung bên phải; các series của kênh nằm ở tab Series, bật, tắt và sửa series cũng ở khung đó. Làm xong thì gửi sang Chờ duyệt như video MP4 tải lên."
         actions={<GuideButton screen="template-videos" />}
       />
       <Flex wrap gap={24} align="flex-start" style={{ marginBottom: 24 }}>
@@ -180,12 +278,18 @@ function Hub() {
               { value: "series", label: "Series" },
             ]}
           />
-          <HubPicker cards={cards === null ? null : shown} selected={selected?.key ?? null} onPick={pick} />
+          <HubPicker
+            cards={cards === null ? null : shown}
+            selected={selected?.key ?? null}
+            onPick={(key) => pick(key)}
+          />
         </div>
         <aside
+          ref={panel}
           aria-label="Mẫu đang chọn"
           className="hub-panel"
-          style={{ flex: "1 1 340px", maxWidth: 420, minWidth: 0 }}
+          // The app's top bar is over the page on a phone: stop below it when the panel is scrolled to.
+          style={{ flex: "1 1 340px", maxWidth: 420, minWidth: 0, scrollMarginTop: 80 }}
         >
           {selected?.kind === "template" ? (
             <>
@@ -207,7 +311,17 @@ function Hub() {
               />
             </>
           ) : selected ? (
-            <SeriesPanel card={selected} topics={overview?.topics ?? []} onCompare={() => setComparing(true)} />
+            <SeriesPanel
+              key={selected.key}
+              card={selected}
+              topics={overview?.topics ?? []}
+              actions={{
+                onMake: () => setMaking(selected),
+                onEdit: () => setEditing(selected.series),
+                onAsk: () => setAsking(selected.series),
+                onToggle: (active) => void toggle(selected.series, active),
+              }}
+            />
           ) : null}
         </aside>
       </Flex>
@@ -247,7 +361,22 @@ function Hub() {
           pagination={false}
         />
       )}
-      {comparing && <CreateCompareVideo topics={overview?.topics ?? []} onClose={() => setComparing(false)} />}
+      {overview ? <WeekCard overview={overview} /> : null}
+      {making?.flow === "compare" && (
+        <CreateCompareVideo topics={overview?.topics ?? []} onClose={() => setMaking(null)} />
+      )}
+      {making?.flow === "series" && <CreateSeriesVideo code={making.key} onClose={() => setMaking(null)} />}
+      {editing && (
+        <SeriesEditModal
+          row={editing}
+          onClose={() => setEditing(null)}
+          onSaved={() => {
+            setEditing(null);
+            void loadSeries();
+          }}
+        />
+      )}
+      {asking && <SeriesQuestionsModal row={asking} topics={overview?.topics ?? []} onClose={() => setAsking(null)} />}
       <style>{`@media (min-width: 1000px) { .hub-panel { position: sticky; top: 16px; } }`}</style>
     </div>
   );
