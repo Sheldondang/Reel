@@ -2,62 +2,135 @@
   "series": "huyen_thoai",
   "episode": 1,
   "theme": "den_vang",
-  "model": { "kind": "gpu", "fans": 2 },
+  "model": {
+    "kind": "gpu",
+    "fans": 2
+  },
   "product": "GTX 1060",
-  "tagline": "CARD CỦA GAMER",
-  "launch": { "year": 2016, "price": "249 USD", "source": "NVIDIA, 07/2016 (giá đề xuất bản 6 GB)" },
+  "tagline": "CẢ THẾ HỆ DÙNG",
+  "launch": {
+    "year": 2016,
+    "price": "249 USD",
+    "source": "Giá đề xuất của NVIDIA · tháng 7/2016"
+  },
   "specs": [
-    { "label": "NHÂN CUDA", "value": 1280, "anchor": "fan_l" },
-    { "label": "BỘ NHỚ", "value": 6, "unit": "GB", "anchor": "pcie" },
-    { "label": "ĐIỆN TIÊU THỤ", "value": 120, "unit": "W", "anchor": "power" }
+    {
+      "label": "Nhân CUDA",
+      "value": 1280,
+      "unit": "",
+      "anchor": "fan_l"
+    },
+    {
+      "label": "Bộ nhớ GDDR5",
+      "value": 6,
+      "unit": "GB",
+      "anchor": "fan_r"
+    },
+    {
+      "label": "Bus bộ nhớ",
+      "value": 192,
+      "unit": "-BIT",
+      "anchor": "pcie"
+    },
+    {
+      "label": "Điện năng · 1 dây 6 pin",
+      "value": 120,
+      "unit": "W",
+      "anchor": "power"
+    },
+    {
+      "label": "Xung Boost",
+      "value": 1708,
+      "unit": "MHZ",
+      "anchor": "rgb"
+    }
   ],
-  "spec_footer": "BẢN 6 GB, NVIDIA",
+  "spec_footer": "KIẾN TRÚC PASCAL · 16NM",
   "compare": {
-    "title": "GIÁ RA MẮT",
-    "a": { "name": "GTX 1060", "value": 249 },
-    "b": { "name": "GTX 1070", "value": 379 },
+    "title": "VÌ SAO HUYỀN THOẠI",
+    "a": {
+      "name": "GTX 1060",
+      "value": 249
+    },
+    "b": {
+      "name": "GTX 980",
+      "value": 549
+    },
     "unit": "USD",
-    "verdict": "RẺ HƠN 130 USD",
-    "note": "Giá đề xuất của NVIDIA năm 2016"
+    "verdict": "HIỆU NĂNG NGANG NHAU",
+    "note": "Theo NVIDIA lúc ra mắt · giá đề xuất khi mở bán"
   },
   "big_stat": {
-    "chip": "ĐIỆN TIÊU THỤ",
-    "value": 120,
-    "label": "W TỐI ĐA",
-    "from": "2016",
-    "to": "2026",
-    "note": "TDP theo NVIDIA"
+    "chip": "TOP 1 KHẢO SÁT STEAM",
+    "value": 59,
+    "label": "THÁNG LIÊN TIẾP",
+    "from": "12/2017",
+    "to": "10/2022",
+    "note": "Card phổ biến nhất trên Steam suốt gần 5 năm"
   },
   "today": {
-    "chip": "GIỜ CÒN AI DÙNG",
-    "stat_value": 1.5,
-    "stat_decimals": 1,
+    "chip": "GIỜ CÒN AI DÙNG?",
+    "stat_value": 1.43,
+    "stat_decimals": 2,
     "stat_unit": "%",
-    "stat_note": "VÍ DỤ CẤU TRÚC, THAY BẰNG SỐ THẬT",
+    "stat_note": "máy trên Steam vẫn dùng GTX 1060 (khảo sát 11/2026)",
     "rows": [
-      { "label": "ESPORTS 1080P", "ok": true },
-      { "label": "GAME 2026", "ok": false }
+      {
+        "label": "GAME ESPORT",
+        "ok": true
+      },
+      {
+        "label": "GAME AAA MỚI",
+        "ok": false
+      },
+      {
+        "label": "DLSS",
+        "ok": false
+      }
     ],
-    "verdict": "VẪN CHƠI ĐƯỢC"
+    "verdict": "CÒN XÀI NHẸ ĐƯỢC"
   },
   "poll": {
-    "title": "ANH EM\nCÒN DÙNG?",
-    "question": "BẠN TỪNG DÙNG?",
-    "a": "TỪNG DÙNG",
+    "title": "ANH EM\nĐIỂM DANH",
+    "question": "TỪNG DÙNG CHƯA?",
+    "a": "ĐÃ DÙNG",
     "b": "CHƯA",
-    "note": "Bình luận bên dưới"
+    "note": "Bình luận ngay bên dưới nhé"
   },
-  "voice": [
-    { "scene": "hook", "text": "Ghê tê ích mười không sáu mươi, tấm card của cả một thế hệ game thủ." },
-    { "scene": "launch", "text": "Ra mắt năm hai nghìn không trăm mười sáu, giá đề xuất hai trăm bốn mươi chín đô cho bản sáu ghi ga." },
-    { "scene": "specs", "text": "Một nghìn hai trăm tám mươi nhân cuđa, sáu ghi ga bộ nhớ, ăn điện chỉ một trăm hai mươi oát." },
-    { "scene": "compare", "text": "So với ghê tê ích mười không bảy mươi, rẻ hơn tới một trăm ba mươi đô lúc ra mắt." },
-    { "scene": "big_stat", "text": "Một trăm hai mươi oát, mức điện tối đa mà card này cần." },
-    { "scene": "today", "text": "Hôm nay chơi game esports vẫn ổn, nhưng game mới thì đuối dần." },
-    { "scene": "poll", "text": "Anh em từng dùng card này chưa, bình luận cho mình biết nhé." }
-  ],
   "sources": [
-    "NVIDIA, trang sản phẩm GeForce GTX 1060, 07/2016",
-    "Số liệu mục giờ còn ai dùng là ví dụ cấu trúc, cần thay bằng số có nguồn"
+    "NVIDIA newsroom 07/07/2016 (MSRP 249 USD, 1280 CUDA)",
+    "AnandTech 07/2016 (ngày lên kệ 19/07/2016, 16nm)",
+    "Hardware Busters 07/2026 (Steam 12/2017–10/2022, 120W, 1×6 pin)",
+    "PBX Science 02/12/2026 (Steam 11/2026: 1,43%)"
+  ],
+  "voice": [
+    {
+      "scene": "hook",
+      "text": "Có một chiếc card mà gần như anh em chơi game nào cũng từng dùng qua."
+    },
+    {
+      "scene": "launch",
+      "text": "Ra mắt tháng bảy năm hai không mười sáu, giá chỉ từ hai trăm bốn mươi chín đô thôi anh em."
+    },
+    {
+      "scene": "specs",
+      "text": "Một nghìn hai trăm tám mươi nhân cu đa, sáu ghi bộ nhớ, mà chỉ ăn một trăm hai mươi oát, cắm đúng một dây sáu pin."
+    },
+    {
+      "scene": "compare",
+      "text": "Nhà en vi đi a nói hiệu năng ngang ghê tê ích chín tám mươi, con card từng bán năm trăm bốn mươi chín đô."
+    },
+    {
+      "scene": "big_stat",
+      "text": "Kết quả là em nó đứng đầu khảo sát phần cứng Steam năm mươi chín tháng liền."
+    },
+    {
+      "scene": "today",
+      "text": "Giờ vẫn còn khoảng một phẩy bốn phần trăm máy trên Steam dùng em nó. Game e sport vẫn ổn, game ba A mới thì đuối rồi."
+    },
+    {
+      "scene": "poll",
+      "text": "Anh em nào từng dùng con này, điểm danh ở bình luận nhé."
+    }
   ]
 }

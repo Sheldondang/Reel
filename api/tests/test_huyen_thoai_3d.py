@@ -41,10 +41,12 @@ def made(an, topic, **body) -> dict:  # noqa: F811
 # --- the data's checks ---
 
 
-def test_the_sample_episode_passes_the_checks_and_is_about_the_length_of_the_approved_one():
+def test_the_sample_episode_passes_the_checks_and_runs_longer_than_its_motion_for_its_voice():
     report = huyen_thoai_3d.validate(sample(), [])
     assert report["errors"] == []
-    assert 34 <= report["seconds"] <= 42  # 34.5 s of motion, a scene longer when its voice line needs it
+    assert (
+        sum(huyen_thoai_3d.BASE_SECONDS) <= report["seconds"] <= 60
+    )  # 34.5 s of motion; a long line lengthens its scene
 
 
 @pytest.mark.parametrize(
@@ -53,7 +55,7 @@ def test_the_sample_episode_passes_the_checks_and_is_about_the_length_of_the_app
         (lambda d: d.update(product="GEFORCE GTX 1060"), "product", "too_long"),
         (lambda d: d["launch"].update(year=1980), "launch.year", "range"),
         (lambda d: d.pop("tagline"), "tagline", "missing"),
-        (lambda d: d["specs"].pop(), "specs", "too_few"),
+        (lambda d: d["specs"].__delitem__(slice(2, None)), "specs", "too_few"),
         (lambda d: d["specs"][0].update(anchor="nowhere"), "specs[0].anchor", "enum"),
         (lambda d: d["compare"]["a"].update(value=0), "compare.a.value", "range"),
         (lambda d: d["today"].update(rows=[{"label": "A", "ok": "yes"}] * 2), "today.rows[0].ok", "type"),
@@ -123,6 +125,7 @@ def test_the_title_and_caption_come_from_the_episode():
 
 
 def test_the_picker_lists_every_template_with_its_samples_only_when_they_exist(an, monkeypatch, tmp_path):  # noqa: F811
+    monkeypatch.setattr(huyen_thoai_3d, "sample_file", lambda name: None)  # the repository's own samples aside
     items = an.get("/api/template-videos/templates").json()["items"]
     assert [i["key"] for i in items] == [mat_cat.TEMPLATE_KEY, KEY]
     by_key = {i["key"]: i for i in items}
