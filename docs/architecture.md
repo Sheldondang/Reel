@@ -170,6 +170,16 @@ page; nothing renders it on the VPS while the switch is on. Machine endpoints (`
 bearer token only and are exempt from the Origin check (main.py); member endpoints (`/api/render-nodes`) use the
 login cookie.
 
+A Huyền thoại 3D draft or final (`matcat` job) goes the same way ([decision](decisions/2026-12-20-template-video-on-render-machine.md)):
+`huyen_thoai_3d._hand_off` packs `data.json` (its photos as `images/<name>`), `voice/<scene>.mp3` and the tool folder
+under `tool/` (no node_modules), with a manifest of kind `template` (`step`, `version`, `tool_hash`, `check`, `args`);
+`mat_cat.run` lets `HandedOff` through and leaves the step's `template_video_renders` row open. A machine names the kinds
+it renders on claim (`kinds`; none means `render` and `motion`, for a machine on older code); `render_nodes.render_template`
+installs the tool once per `tool_hash` (`npm ci` in `%LOCALAPPDATA%\reels-templates`), runs the layout check for a final,
+then render.mjs with `--gpu`. `done` saves the MP4 through the template's `attach` (refused when `script_version` moved),
+closes the row with the machine's log and lets "Tự động" go on; `fail` marks the video failed. The voice and the stills
+stay on the VPS. `node_stage` is in the template video's payload, so the page says it waits for or is on a machine.
+
 ### Google Ảnh Through the Chrome Extension
 
 The team's Chrome extension ([extension/](../extension/README.md), Manifest V3, installed unpacked) takes photos

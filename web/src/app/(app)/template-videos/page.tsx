@@ -3,6 +3,7 @@
 import CreateTemplateVideoForm, { startMode } from "@/components/templateVideo/CreateTemplateVideoForm";
 import HubPicker, { seriesReady } from "@/components/templateVideo/HubPicker";
 import {
+  NODE_STAGE_LABEL,
   STATUS_LABEL,
   STATUS_TONE,
   type BuildMode,
@@ -260,6 +261,7 @@ function Hub() {
       render: (status: TemplateVideo["status"], row) => (
         <StatusText tone={STATUS_TONE[status]} title={row.error ?? undefined}>
           {STATUS_LABEL[status]}
+          {row.node_stage ? ` · ${NODE_STAGE_LABEL[row.node_stage]}` : ""}
           {row.progress !== null ? ` ${Math.round(row.progress * 100)}%` : ""}
         </StatusText>
       ),

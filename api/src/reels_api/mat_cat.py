@@ -26,7 +26,7 @@ from sqlalchemy.orm import Session as DbSession
 
 from reels_render.ffmpeg import find_tools
 
-from . import config, service_usage, source_keys, tts
+from . import config, render_nodes, service_usage, source_keys, tts
 from .claude import ClaudeError, ScriptOutputError, json_object
 from .errors import ApiError
 from .models import Job, KnowledgeTopic, TemplateVideoJob, TemplateVideoRender
@@ -764,6 +764,9 @@ def run(db: DbSession, job: Job, storage: DirectoryStorage, call: Callable[[str,
             raise MatCatError("Kịch bản đã đổi trong lúc chờ dựng, hãy dựng lại")
         log_text = kind.run_step(db, job, tv, step, storage, folder, name)
         tv = db.get(TemplateVideoJob, tv.id, populate_existing=True)
+    except render_nodes.HandedOff:
+        # Packed for a render machine: its row stays open until the machine is done (node_done / node_failed).
+        raise
     except MatCatError as err:
         failure = err
         log_text = (err.message + "\n" + err.detail).strip()
@@ -916,3 +919,48 @@ def run_script(db: DbSession, job: Job, call: Callable[[str, str], str], count_c
     keep_script_version(tv)
     tv.error = None
     db.commit()
+
+
+# --- A step rendered by a render machine (render_nodes.py, routes_render_nodes.done / fail) ---
+
+
+def _open_row(db: DbSession, tv_id: int, step: str) -> TemplateVideoRender | None:
+    return db.scalar(
+        select(TemplateVideoRender)
+        .where(
+            TemplateVideoRender.job_id == tv_id,
+            TemplateVideoRender.kind == step,
+            TemplateVideoRender.finished_at.is_(None),
+        )
+        .order_by(TemplateVideoRender.id.desc())
+        .limit(1)
+    )
+
+
+def _close_row(db: DbSession, tv_id: int, step: str, ok: bool, text: str, elapsed: float | None) -> None:
+    row = _open_row(db, tv_id, step)
+    if row is not None:
+        row.finished_at, row.ok, row.log = datetime.now(UTC), ok, text[-8000:]
+        row.duration_s = (
+            elapsed if elapsed is not None else round((row.finished_at - row.started_at).total_seconds(), 1)
+        )
+
+
+def node_done(db: DbSession, storage: DirectoryStorage, job: Job, made: Path, result: dict, machine: str) -> None:
+    """The machine's MP4 saved for the video (the template's attach), its render logged; MatCatError if it no longer
+    fits (the video was deleted or its data changed meanwhile)."""
+    from . import template_kinds
+
+    manifest = render_nodes.manifest_of(storage, job.id)
+    tv = db.get(TemplateVideoJob, job.params["tv"], with_for_update=True)
+    if tv is None:
+        raise MatCatError("Video mẫu đã bị xoá")
+    text = template_kinds.get(tv.template_key).attach(db, storage, tv, manifest, made, result)
+    _close_row(db, tv.id, manifest["step"], True, f"Máy render: {machine}\n{text}", result.get("elapsed"))
+
+
+def node_failed(db: DbSession, job: Job, error: str, detail: str, machine: str) -> None:
+    """The step failed on the machine (or its MP4 no longer fits): the video is marked failed with the reason."""
+    tv_id, step = job.params["tv"], job.params["step"]
+    _close_row(db, tv_id, step, False, f"Máy render: {machine}\n{error}\n{detail}".strip(), None)
+    db.execute(update(TemplateVideoJob).where(TemplateVideoJob.id == tv_id).values(status="failed", error=error))

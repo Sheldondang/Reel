@@ -8,6 +8,7 @@ import VoiceWave from "@/components/templateVideo/VoiceWave";
 import { VoicePicker } from "@/components/video/VideoSettings";
 import {
   BUSY,
+  NODE_STAGE_LABEL,
   STATUS_LABEL,
   STATUS_TONE,
   type ScriptChecks,
@@ -382,7 +383,11 @@ export default function TemplateVideoPage() {
         style={{ marginBottom: 12 }}
         message={busyLabels[tv.step] ?? "Đang dựng"}
         description={
-          tv.progress !== null ? <Progress percent={Math.round(tv.progress * 100)} size="small" /> : undefined
+          tv.node_stage ? (
+            NODE_STAGE_LABEL[tv.node_stage]
+          ) : tv.progress !== null ? (
+            <Progress percent={Math.round(tv.progress * 100)} size="small" />
+          ) : undefined
         }
       />
     ) : null;

@@ -11,6 +11,7 @@ mat_cat_ops.py, template_kinds.py).
 
 import json
 import re
+import shutil
 import subprocess
 import time
 from collections.abc import Callable
@@ -22,7 +23,7 @@ from sqlalchemy.orm import Session as DbSession
 
 from reels_render.ffmpeg import find_tools
 
-from . import config, tts
+from . import config, render_nodes, tts
 from .claude import ClaudeError, ScriptOutputError, json_object
 from .models import Job, KnowledgeTopic, MediaItem, TemplateVideoJob
 from .script_rules import DEFAULT_BANNED_WORDS, banned_hits
@@ -128,8 +129,11 @@ def keep_image(db: DbSession, storage: DirectoryStorage, tv: TemplateVideoJob, m
     return STORED + key
 
 
-def _with_image_files(storage: DirectoryStorage, tv: TemplateVideoJob, script: dict, folder: Path) -> dict:
-    """The data for render.mjs: each photo kept for the video as a file in the step's folder (a sample stays as it is)."""
+def _with_image_files(
+    storage: DirectoryStorage, tv: TemplateVideoJob, script: dict, folder: Path, relative: bool = False
+) -> dict:
+    """The data for render.mjs: each photo kept for the video as a file in the step's folder (a sample stays as it is),
+    named by its absolute path, or `images/<name>` (beside the data file) for a render machine's bundle."""
     from .mat_cat import MatCatError
 
     out = json.loads(json.dumps(script))
@@ -143,10 +147,11 @@ def _with_image_files(storage: DirectoryStorage, tv: TemplateVideoJob, script: d
         target = folder / "images" / source.name
         target.parent.mkdir(exist_ok=True)
         target.write_bytes(source.read_bytes())
+        named = f"images/{source.name}" if relative else str(target.resolve())
         if field == "hero_image":
-            out["hero_image"] = str(target.resolve())
+            out["hero_image"] = named
         else:
-            out["spec_image"]["src"] = str(target.resolve())
+            out["spec_image"]["src"] = named
     return out
 
 
@@ -566,9 +571,12 @@ def run_step(
         db.commit()
         return output[-3000:]
 
+    if step == "final" and not voices:
+        raise MatCatError("Video chưa có giọng đọc, hãy tạo giọng trước")
+    if step in NODE_STEPS and render_nodes.enabled(db):
+        _hand_off(db, storage, job, tv, step, script, voices, folder)
+
     if step == "final":
-        if not voices:
-            raise MatCatError("Video chưa có giọng đọc, hãy tạo giọng trước")
         output, code = run_render([str(data), "--check", *voice_args], TIMEOUTS["stills"], folder=tool)
         blocking = [i for i in _read(LAYOUT, output, []) if i.get("level") == "blocking"]
         if code != 0 or blocking:
@@ -595,6 +603,93 @@ def run_step(
     tv.error = None
     db.commit()
     return output[-3000:]
+
+
+# ---------- on a render machine (render_nodes.py) ----------
+# With "render trên máy render" on, the draft and the final (the long renders) are packed for a machine: the data with
+# its photos named `images/<name>`, the voice lines, and the tool folder (TOOL_FILES, without node_modules, which the
+# machine installs once per tool version). The voice and the stills stay on the VPS: they are short or call ElevenLabs.
+
+NODE_STEPS = ("draft", "final")
+TOOL_FILES = ("render.mjs", "huyen_thoai.html", "cues.json", "schema.json", "package.json", "package-lock.json")
+TOOL_FOLDERS = ("fonts", "sfx")
+TOOL_SAMPLES = "data/*.png"  # the sample photos a data file may name (data/<name>.png)
+
+
+def tool_files() -> list[tuple[str, Path]]:
+    """What a machine needs of the tool folder, as (name in the bundle's tool/, file)."""
+    tool = tool_dir()
+    found = [(name, tool / name) for name in TOOL_FILES]
+    for folder in TOOL_FOLDERS:
+        found += [(p.relative_to(tool).as_posix(), p) for p in sorted((tool / folder).rglob("*")) if p.is_file()]
+    found += [(p.relative_to(tool).as_posix(), p) for p in sorted(tool.glob(TOOL_SAMPLES))]
+    return found
+
+
+def _hand_off(
+    db: DbSession,
+    storage: DirectoryStorage,
+    job: Job,
+    tv: TemplateVideoJob,
+    step: str,
+    script: dict,
+    voices: Path | None,
+    folder: Path,
+) -> None:
+    """Pack the step for a render machine and stop: the job stays running until the machine sends the MP4
+    (routes_render_nodes.done → attach)."""
+    from .mat_cat import MatCatError
+
+    bundle = folder / "bundle"
+    (bundle / "tool").mkdir(parents=True)
+    read = []
+    for name, file in tool_files():
+        if not file.is_file():
+            raise MatCatError(f"Máy dựng thiếu tools/{tool_dir().name}/{name}")
+        target = bundle / "tool" / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(file, target)
+        read.append((name, file.read_bytes()))
+    data = _with_image_files(storage, tv, script, bundle, relative=True)
+    (bundle / "data.json").write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+    if voices:
+        shutil.copytree(voices, bundle / "voice")
+    manifest = {
+        "kind": "template",
+        "template": TEMPLATE_KEY,
+        "step": step,
+        "tv": tv.id,
+        "version": tv.script_version,
+        "tool_hash": render_nodes.tool_hash(read),
+        "data": "data.json",
+        "voice_dir": "voice" if voices else None,
+        "check": step == "final",
+        "args": ["--scale", "1"] if step == "draft" else [],
+        "timeout": TIMEOUTS[step],
+        "check_timeout": TIMEOUTS["stills"],
+    }
+    render_nodes.pack(db, storage, job, manifest, bundle)
+    raise render_nodes.HandedOff
+
+
+def attach(
+    db: DbSession, storage: DirectoryStorage, tv: TemplateVideoJob, manifest: dict, made: Path, result: dict
+) -> str:
+    """A machine's MP4 saved as the draft or the final, as run_step does after its own render; the log line."""
+    from .mat_cat import MatCatError
+
+    if tv.script_version != manifest["version"]:
+        raise MatCatError("Kịch bản đã đổi trong lúc chờ máy render, hãy dựng lại")
+    step = manifest["step"]
+    if isinstance(result.get("timeline"), dict):
+        tv.timeline_json = {**(tv.timeline_json or {}), **result["timeline"]}
+    key = _store(storage, f"template-videos/{tv.id}/{step}-v{tv.script_version}.mp4", made)
+    if step == "draft":
+        tv.draft_key, tv.status = key, "rendered"
+    else:
+        tv.final_key, tv.status = key, "final_ready"
+    tv.error = None
+    return str(result.get("log") or "")
 
 
 def _store(storage: DirectoryStorage, key: str, source: Path) -> str:

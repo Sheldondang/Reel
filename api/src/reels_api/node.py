@@ -1,7 +1,8 @@
 """`python -m reels_api node`: a member's computer renders the team's jobs (render_nodes.py).
 
 It asks the api for a job every few seconds with its token, downloads the job's bundle, renders it with this
-computer's FFmpeg (and HyperFrames for a motion scene), measures QC, uploads the MP4 and says it is done. It never
+computer's FFmpeg (HyperFrames for a motion scene, and render.mjs in Chrome on the graphics card for a "Video mẫu"
+render; REELS_NODE_GPU=0 draws it on the CPU), measures QC, uploads the MP4 and says it is done. It never
 touches the database or the storage itself, only /api/node/... over HTTPS. A lost connection is retried; a render
 that fails is reported with FFmpeg's or HyperFrames' reason, so the job fails on the video page as any other.
 
@@ -75,11 +76,19 @@ class Client:
             self.call("PUT", path, file, "video/mp4", source.stat().st_size).close()
 
 
+def _safe_name(name: str) -> bool:
+    """A file the api packs: a relative path of plain parts ("tool/fonts/x.woff2"), never absolute, a drive, a
+    backslash, a hidden part or "..", so nothing lands outside the job's folder."""
+    parts = name.split("/")
+    return (
+        bool(name) and "\\" not in name and ":" not in name and all(part and not part.startswith(".") for part in parts)
+    )
+
+
 def _unpack(bundle: Path, folder: Path) -> dict:
     with zipfile.ZipFile(bundle) as archive:
         for name in archive.namelist():
-            # The api packs flat files only; anything else is not a bundle it made.
-            if "/" in name or "\\" in name or name.startswith("."):
+            if not _safe_name(name):
                 raise ValueError(f"unexpected file in bundle: {name!r}")
         archive.extractall(folder)
     return json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
@@ -91,7 +100,10 @@ def _reason(err: Exception) -> tuple[str, str]:
     from reels_render.errors import FFmpegError
 
     from .motion import MotionError
+    from .render_nodes import TemplateRenderError
 
+    if isinstance(err, TemplateRenderError):
+        return err.message, err.detail
     if isinstance(err, FFmpegError):
         return "FFmpeg lỗi khi render video (máy render)", err.stderr_tail
     if isinstance(err, MotionError):
@@ -270,10 +282,13 @@ def run(server: str, token: str, once: bool = False, claude: bool = False, rende
         return write_loop(client, once)
     if claude:
         threading.Thread(target=write_loop, args=(client, once), daemon=True).start()
+    from .render_nodes import MACHINE_KINDS, gpu_on
+
     log.info("Máy render đang chờ job từ %s (Ctrl+C để dừng)", server)
+    log.info("Video mẫu vẽ bằng %s", "card đồ họa" if gpu_on() else "CPU (REELS_NODE_GPU=0)")
     while True:
         try:
-            job = client.json("POST", "/claim")
+            job = client.json("POST", "/claim", {"kinds": list(MACHINE_KINDS)})
             if job.get("job_id"):
                 work(client, job["job_id"], job["kind"])
                 continue

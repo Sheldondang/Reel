@@ -51,6 +51,8 @@ export type TemplateVideo = {
   job_run_id: number | null;
   step: "script" | "stills" | "draft" | "voice" | "timing" | "final" | null;
   progress: number | null;
+  /** A step on a render machine: "ready" waits for one, "taken" is being rendered by one. */
+  node_stage: "ready" | "taken" | null;
   stills: { t: number; url: string }[];
   draft_url: string | null;
   final_url: string | null;
@@ -105,6 +107,12 @@ export type TemplateKind = {
 };
 
 export const MAT_CAT_KEY = "mat-cat-2d";
+
+/** Where a step handed to a render machine stands (Cài đặt › Máy render). */
+export const NODE_STAGE_LABEL: Record<"ready" | "taken", string> = {
+  ready: "Đang chờ máy render nhận",
+  taken: "Máy render đang dựng",
+};
 
 export type TemplateScript = {
   meta?: Record<string, unknown>;

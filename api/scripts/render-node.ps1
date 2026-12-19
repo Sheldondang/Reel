@@ -4,12 +4,14 @@
 #
 # The first run installs what it needs: a Python 3.12 venv in api\.venv with the api and the render core, and (for
 # "Cảnh động") HyperFrames and GSAP in %LOCALAPPDATA%\reels-hyperframes. FFmpeg must already be on PATH (winget install
-# Gyan.FFmpeg). The token is shown once when the machine is added on Cài đặt › Máy render; it is passed through the
+# Gyan.FFmpeg). "Video mẫu" (Huyền thoại 3D) also needs Node 22 and Google Chrome; its tool is installed by the first job
+# in %LOCALAPPDATA%\reels-templates, and Chrome draws on the graphics card unless -NoGpu is given. The token is shown once when the machine is added on Cài đặt › Máy render; it is passed through the
 # environment, never written to a file. Ctrl+C stops the machine; a job it was rendering goes back to the queue.
 param(
     [Parameter(Mandatory = $true)][string]$Server,
     [Parameter(Mandatory = $true)][string]$Token,
-    [switch]$SkipMotion
+    [switch]$SkipMotion,
+    [switch]$NoGpu
 )
 $ErrorActionPreference = "Stop"
 $api = Split-Path -Parent $PSScriptRoot
@@ -47,6 +49,15 @@ if (-not $SkipMotion) {
     $env:PATH = "$(Join-Path $hf 'node_modules\.bin');$env:PATH"
     $env:HYPERFRAMES_NO_UPDATE_CHECK = "1"; $env:HYPERFRAMES_NO_TELEMETRY = "1"; $env:DO_NOT_TRACK = "1"
 }
+
+if (-not (Get-Command npm -ErrorAction SilentlyContinue)) {
+    Write-Warning "Chưa có Node 22: máy này sẽ báo lỗi khi nhận Video mẫu (winget install OpenJS.NodeJS.LTS)"
+}
+$chrome = @($env:CHROME_PATH, "C:\Program Files\Google\Chrome\Application\chrome.exe") | Where-Object { $_ -and (Test-Path $_) } | Select-Object -First 1
+if (-not $chrome) {
+    Write-Warning "Chưa thấy Google Chrome: Video mẫu cần Chrome (hoặc đặt CHROME_PATH)"
+}
+$env:REELS_NODE_GPU = if ($NoGpu) { "0" } else { "1" }
 
 $env:REELS_SERVER = $Server
 $env:REELS_NODE_TOKEN = $Token
