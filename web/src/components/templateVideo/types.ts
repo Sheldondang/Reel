@@ -38,6 +38,7 @@ export type TemplateVideo = {
   topic_name: string;
   plan_item_id: number | null;
   idea: string;
+  build_mode: BuildMode;
   title: string;
   status: TemplateStatus;
   error: string | null;
@@ -86,12 +87,18 @@ export type TemplateCost = {
   } | null;
 };
 
+export type BuildMode = "ai" | "code";
+
 /** A template of "Video mẫu" for the picker (GET /template-videos/templates). */
 export type TemplateKind = {
   key: string;
   name: string;
   description: string;
   tags: string[];
+  /** How a video of it can be built; the form opens on "ai". */
+  build_modes: BuildMode[];
+  /** The name of the group the form picks for it ("theo mẫu"), if any. */
+  default_topic_name: string | null;
   upload_voice: boolean;
   sample_url: string | null;
   poster_url: string | null;

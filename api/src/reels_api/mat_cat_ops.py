@@ -38,10 +38,13 @@ def create(
     template_key: str = mat_cat.TEMPLATE_KEY,
     voice: dict | None = None,
     auto: bool = False,
+    build_mode: str = "ai",
 ) -> TemplateVideoJob:
     """Step 1 (spec section 2): the idea, group, plan idea and voice. `auto` ("Tự động") starts the whole run at once,
     from the AI script (or the stills, when a script is given) to Chờ duyệt; see advance."""
-    template_kinds.get(template_key)  # 422 for a template that does not exist
+    kind = template_kinds.get(template_key)  # 422 for a template that does not exist
+    if build_mode not in template_kinds.build_modes(kind):
+        raise invalid("Mẫu này chưa có cách dựng đã chọn")
     topic = db.get(KnowledgeTopic, topic_id)
     if topic is None:
         raise invalid("Hãy chọn nhóm chủ đề")
@@ -61,6 +64,7 @@ def create(
         topic_id=topic_id,
         plan_item_id=plan_item_id,
         idea=idea,
+        build_mode=build_mode,
         created_by_id=me.user_id,
     )
     db.add(tv)
@@ -351,6 +355,7 @@ def payload(db: DbSession, tv: TemplateVideoJob, detail: bool = True) -> dict:
         "topic_name": topic.name if topic else "",
         "plan_item_id": tv.plan_item_id,
         "idea": tv.idea,
+        "build_mode": tv.build_mode,
         "title": tv.title,
         "status": tv.status,
         "error": tv.error,

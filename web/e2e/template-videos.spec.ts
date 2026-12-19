@@ -18,10 +18,34 @@ test("the hub shows the four cards and the picked template's form", async ({ pag
   await expect(page.getByRole("textbox", { name: /Ý tưởng/ })).toBeVisible();
 });
 
-test("the Build PC filter keeps the two series; Săn sale links to the Build PC screen", async ({ page }) => {
+test("the form opens on AI, the choice follows the link and changes the URL, the tick changes the main button", async ({
+  page,
+}) => {
+  await loginAsSeed(page);
+  await page.goto("/template-videos?mau=mat-cat-2d");
+  await expect(page).toHaveURL(/dung=ai/);
+  await expect(page.getByRole("button", { name: /Dựng bằng AI/ })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("textbox", { name: /Ý tưởng/ }).fill("Bếp Hoàng Cầm");
+  await page.getByRole("button", { name: /Dựng bằng code/ }).click();
+  await expect(page).toHaveURL(/dung=code/);
+  await expect(page.getByRole("textbox", { name: /Ý tưởng/ })).toHaveValue("Bếp Hoàng Cầm");
+  await expect(page.getByRole("button", { name: "Viết kịch bản" })).toBeVisible();
+  await page.getByRole("checkbox", { name: "Chạy tự động đến Chờ duyệt" }).check();
+  await expect(page.getByRole("button", { name: "Tạo video" })).toBeVisible();
+});
+
+test("a missing idea is reported in place and nothing is sent", async ({ page }) => {
+  await loginAsSeed(page);
+  await page.goto("/template-videos?mau=mat-cat-2d");
+  await page.getByRole("button", { name: "Viết kịch bản" }).click();
+  await expect(page.getByText("Nhập ý tưởng trước")).toBeVisible();
+  await expect(page).toHaveURL(/template-videos\?/);
+});
+
+test("the Series tab keeps the two series; Săn sale links to the Build PC screen", async ({ page }) => {
   await loginAsSeed(page);
   await page.goto("/template-videos");
-  await page.getByText("Build PC", { exact: true }).click();
+  await page.getByText("Series", { exact: true }).click();
   await expect(page.getByRole("button", { name: /Mặt cắt 2D/ })).toHaveCount(0);
   await page.getByRole("button", { name: /Săn sale build PC/ }).click();
   await expect(page.getByRole("link", { name: "Mở Cấu hình Build PC" })).toHaveAttribute("href", "/buildpc");

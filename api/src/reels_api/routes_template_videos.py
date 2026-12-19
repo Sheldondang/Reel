@@ -30,6 +30,7 @@ class NewBody(BaseModel):
     voice_id: str | None = Field(default=None, max_length=200)
     voice_speed: float | None = None
     auto: bool = False  # "Tự động": from the idea to Chờ duyệt in one go
+    build_mode: str = Field(default="ai", pattern="^(ai|code)$")  # see template_kinds.build_modes
 
 
 class ScriptBody(BaseModel):
@@ -99,7 +100,16 @@ def create_template_video(
 ) -> dict:
     voice = body.model_dump(include={"voice_id", "voice_speed"}, exclude_unset=True)
     tv = mat_cat_ops.create(
-        db, me, body.topic_id, body.idea, body.plan_item_id, body.script_json, body.template_key, voice, body.auto
+        db,
+        me,
+        body.topic_id,
+        body.idea,
+        body.plan_item_id,
+        body.script_json,
+        body.template_key,
+        voice,
+        body.auto,
+        body.build_mode,
     )
     return mat_cat_ops.payload(db, tv)
 

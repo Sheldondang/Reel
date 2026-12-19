@@ -1,11 +1,29 @@
 "use client";
 
-import { App, Alert, Button, Form, Input, InputNumber, Radio, Select } from "antd";
+import { CodeOutlined, EditOutlined, InfoCircleOutlined, PlayCircleOutlined, StarOutlined } from "@ant-design/icons";
+import {
+  App,
+  Alert,
+  Button,
+  Checkbox,
+  Collapse,
+  Flex,
+  Form,
+  Input,
+  InputNumber,
+  Popover,
+  Select,
+  Tag,
+  theme,
+  Tooltip,
+  Typography,
+} from "antd";
+import type { ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { VoicePicker } from "@/components/video/VideoSettings";
 import { api, errorMessage, type Plan, type PlanItem } from "@/lib/api";
-import { MAT_CAT_KEY, type TemplateKind, type TemplateVideo } from "./types";
+import { MAT_CAT_KEY, type BuildMode, type TemplateKind, type TemplateVideo } from "./types";
 
 type Values = {
   topic_id?: number;
@@ -13,28 +31,136 @@ type Values = {
   plan_item_id?: number;
   voice_id?: string;
   voice_speed?: number;
-  mode?: "steps" | "auto";
 };
 
-/** Step 1 of a "Video mẫu" template, in the hub's right panel: the idea, the group, if any the idea of the 30-day plan it
- * is made for, the voice, and whether the steps run one by one or all at once ("Tự động"). Give it `key={template.key}`
- * so a new card starts a clean form. */
+const AUTO_KEY = "tpl-auto";
+const modeKey = (slug: string) => `tpl-build-mode:${slug}`;
+
+function stored(key: string): string | null {
+  try {
+    return window.localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+function store(key: string, value: string) {
+  try {
+    window.localStorage.setItem(key, value);
+  } catch {
+    // Private mode: the choice is only not remembered.
+  }
+}
+
+/** The build mode a template opens with: the one in the link, else the last one chosen for it, else AI; always one the
+ * template has. */
+export function startMode(template: TemplateKind, fromUrl: string | null): BuildMode {
+  const has = (mode: string | null): mode is BuildMode =>
+    (mode === "ai" || mode === "code") && template.build_modes.includes(mode);
+  if (has(fromUrl)) return fromUrl;
+  const last = stored(modeKey(template.key));
+  if (has(last)) return last;
+  return template.build_modes.includes("ai") ? "ai" : "code";
+}
+
+function ModeButton({
+  on,
+  disabled,
+  icon,
+  title,
+  hint,
+  tip,
+  onClick,
+}: {
+  on: boolean;
+  disabled: boolean;
+  icon: ReactNode;
+  title: string;
+  hint: string;
+  tip?: string;
+  onClick: () => void;
+}) {
+  const { token } = theme.useToken();
+  const button = (
+    <button
+      type="button"
+      aria-pressed={on}
+      aria-disabled={disabled}
+      onClick={() => {
+        if (!disabled) onClick();
+      }}
+      style={{
+        all: "unset",
+        boxSizing: "border-box",
+        flex: 1,
+        minWidth: 0,
+        padding: "10px 12px",
+        cursor: disabled ? "not-allowed" : "pointer",
+        opacity: disabled ? 0.5 : 1,
+        border: `2px solid ${on ? token.colorPrimary : token.colorBorderSecondary}`,
+        background: on ? token.colorPrimaryBg : token.colorBgContainer,
+        borderRadius: 8,
+      }}
+    >
+      <Typography.Text strong style={{ display: "block", color: on ? token.colorPrimary : undefined }}>
+        {icon} {title}
+      </Typography.Text>
+      <Typography.Text type="secondary" style={{ display: "block", fontSize: 13 }}>
+        {hint}
+      </Typography.Text>
+    </button>
+  );
+  return tip ? (
+    <Tooltip title={tip}>
+      <div style={{ flex: 1, minWidth: 0, display: "flex" }}>{button}</div>
+    </Tooltip>
+  ) : (
+    button
+  );
+}
+
+/** Step 1 of a "Video mẫu" template, in the hub's right panel: how it is built (AI or code), the idea, and the extras
+ * folded away (group, 30-day plan idea, voice, speed). Give it `key={template.key}` so a new card starts a clean form. */
 export default function CreateTemplateVideoForm({
   template,
   topics,
+  urlMode,
+  onMode,
 }: {
   template: TemplateKind;
   topics: { id: number; name: string }[];
+  /** `dung` of the link, if any. */
+  urlMode: string | null;
+  /** The build mode changed: the page puts it in the link. */
+  onMode: (mode: BuildMode) => void;
 }) {
   const { message } = App.useApp();
   const router = useRouter();
   const [form] = Form.useForm<Values>();
   const [ideas, setIdeas] = useState<{ group: number; items: PlanItem[] } | null>(null);
   const [saving, setSaving] = useState(false);
+  const [mode, setMode] = useState<BuildMode>(() => startMode(template, urlMode));
+  const [auto, setAuto] = useState(() => stored(AUTO_KEY) === "1");
+  const [open, setOpen] = useState(false);
+  const [fromTemplate, setFromTemplate] = useState(true);
+  const touched = useRef(false);
   const group = Form.useWatch("topic_id", form);
   const voice = Form.useWatch("voice_id", form) ?? "";
-  const auto = Form.useWatch("mode", form) === "auto";
+  const speed = Form.useWatch("voice_speed", form) ?? 1;
 
+  const defaultTopic = template.default_topic_name
+    ? topics.find((topic) => topic.name === template.default_topic_name)
+    : undefined;
+  // The group arrives after the cards: fill it in once, unless the member has already picked one.
+  useEffect(() => {
+    if (defaultTopic && !touched.current && form.getFieldValue("topic_id") === undefined) {
+      form.setFieldValue("topic_id", defaultTopic.id);
+    }
+  }, [defaultTopic, form]);
+  // The link may name no mode, or one the template lacks: show the one in use.
+  useEffect(() => {
+    if (urlMode !== mode) onMode(mode);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the form opens; later changes go through choose()
+  }, []);
   useEffect(() => {
     if (!group) return;
     api<Plan>(`/plans/${group}`)
@@ -42,6 +168,12 @@ export default function CreateTemplateVideoForm({
       .catch(() => setIdeas(null));
   }, [group]);
   const free = ideas && ideas.group === group ? ideas.items : [];
+
+  function choose(next: BuildMode) {
+    setMode(next);
+    store(modeKey(template.key), next);
+    onMode(next);
+  }
 
   async function submit(values: Values) {
     setSaving(true);
@@ -53,7 +185,8 @@ export default function CreateTemplateVideoForm({
         plan_item_id: values.plan_item_id ?? null,
         voice_id: values.voice_id ?? "",
         voice_speed: values.voice_speed ?? 1,
-        auto: values.mode === "auto",
+        build_mode: mode,
+        auto,
       });
       router.push(`/template-videos/${made.id}`);
     } catch (err) {
@@ -62,100 +195,189 @@ export default function CreateTemplateVideoForm({
     }
   }
 
+  function send() {
+    form.validateFields().then(
+      (values) => void submit(values),
+      (info: { errorFields: { name: (string | number)[] }[] }) => {
+        // The idea is on show; a missing group is in the folded block, so open it.
+        if (info.errorFields.some((field) => field.name[0] === "topic_id")) setOpen(true);
+      },
+    );
+  }
+
+  const groupName = topics.find((topic) => topic.id === group)?.name ?? "chưa chọn nhóm";
+  const summary = `${groupName} · ${voice ? voice : "giọng của nhóm"} · ${Number(speed).toFixed(1)}x`;
+
   return (
-    <>
-      {template.key === MAT_CAT_KEY ? (
-        <Alert
-          type="info"
-          showIcon
-          style={{ marginBottom: 16 }}
-          message="Nguyên tắc nội dung"
-          description="Chỉ dùng nhân vật Tèo của kênh, không vẽ lại hay vẽ gần giống nhân vật, tên, câu thoại đặc trưng của kênh khác. Kiến thức phải đúng, có giới hạn an toàn thì nói trong lời đọc. Video 50–70 giây, không quá 90 giây."
+    <Form form={form} layout="vertical" initialValues={{ voice_speed: 1 }} requiredMark="optional">
+      <Flex align="center" gap={8} style={{ marginBottom: 12 }}>
+        <Popover
+          trigger="click"
+          placement="bottomLeft"
+          title="Nguyên tắc nội dung"
+          content={
+            <div style={{ maxWidth: 320 }}>
+              {template.key === MAT_CAT_KEY
+                ? "Chỉ dùng nhân vật Tèo của kênh, không vẽ lại hay vẽ gần giống nhân vật, tên, câu thoại đặc trưng của kênh khác. Kiến thức phải đúng, có giới hạn an toàn thì nói trong lời đọc. Video 50–70 giây, không quá 90 giây."
+                : "Chỉ dùng số liệu có thật và kiểm chứng được, mỗi số liệu có nguồn. Không chắc thì bỏ, không bịa giá, thông số hay thị phần. Không phóng đại (số 1, mạnh nhất), không chê thương hiệu khác. AI chỉ viết dữ liệu của tập; hình 3D và 7 cảnh là cố định."}
+            </div>
+          }
+        >
+          <Button type="text" size="small" icon={<InfoCircleOutlined />} aria-label="Nguyên tắc nội dung">
+            Nguyên tắc nội dung
+          </Button>
+        </Popover>
+      </Flex>
+
+      <Typography.Text strong style={{ display: "block", marginBottom: 8 }}>
+        Cách dựng
+      </Typography.Text>
+      <Flex gap={12} style={{ marginBottom: 16 }} role="group" aria-label="Cách dựng">
+        <ModeButton
+          on={mode === "ai"}
+          disabled={!template.build_modes.includes("ai")}
+          icon={<StarOutlined />}
+          title="Dựng bằng AI"
+          hint={template.build_modes.includes("ai") ? "AI tạo ảnh mới, nhiều phong cách" : "Sắp có"}
+          tip={template.build_modes.includes("ai") ? undefined : "Mẫu này chưa có bản dựng bằng AI"}
+          onClick={() => choose("ai")}
         />
-      ) : (
+        <ModeButton
+          on={mode === "code"}
+          disabled={!template.build_modes.includes("code")}
+          icon={<CodeOutlined />}
+          title="Dựng bằng code"
+          hint={template.build_modes.includes("code") ? "Khung dựng sẵn, nhanh, đồng bộ" : "Sắp có"}
+          tip={template.build_modes.includes("code") ? undefined : "Mẫu này chưa có bản dựng bằng code"}
+          onClick={() => choose("code")}
+        />
+      </Flex>
+
+      <Form.Item
+        name="idea"
+        label="Ý tưởng"
+        required
+        rules={[{ required: true, whitespace: true, message: "Nhập ý tưởng trước" }]}
+      >
+        <Input.TextArea
+          rows={3}
+          maxLength={2000}
+          showCount
+          placeholder={
+            template.key === MAT_CAT_KEY
+              ? 'Ví dụ: "Bếp Hoàng Cầm" cho nhà không có gas'
+              : 'Ví dụ: "GTX 1060, card của cả một thế hệ game thủ"'
+          }
+        />
+      </Form.Item>
+
+      <Collapse
+        style={{ marginBottom: 16 }}
+        activeKey={open ? ["more"] : []}
+        onChange={(keys) => setOpen(keys.length > 0)}
+        items={[
+          {
+            key: "more",
+            forceRender: true,
+            label: (
+              <span>
+                <Typography.Text strong>Tùy chọn thêm</Typography.Text>{" "}
+                <Typography.Text type="secondary" style={{ fontSize: 13 }}>
+                  · {summary}
+                </Typography.Text>
+              </span>
+            ),
+            children: (
+              <>
+                <Form.Item
+                  name="topic_id"
+                  label={
+                    <span>
+                      Nhóm chủ đề
+                      {fromTemplate && defaultTopic && group === defaultTopic.id && (
+                        <Tag color="green" bordered={false} style={{ marginInlineStart: 8 }}>
+                          theo mẫu
+                        </Tag>
+                      )}
+                    </span>
+                  }
+                  rules={[{ required: true, message: "Chọn nhóm chủ đề" }]}
+                >
+                  <Select
+                    showSearch
+                    optionFilterProp="label"
+                    placeholder="Chọn nhóm"
+                    options={topics.map((topic) => ({ value: topic.id, label: topic.name }))}
+                    onChange={() => {
+                      touched.current = true;
+                      setFromTemplate(false);
+                      form.setFieldValue("plan_item_id", undefined);
+                    }}
+                  />
+                </Form.Item>
+                <Form.Item name="plan_item_id" label="Kế hoạch 30 ngày">
+                  <Select
+                    allowClear
+                    showSearch
+                    optionFilterProp="label"
+                    placeholder="Không chọn: video lẻ"
+                    disabled={!group}
+                    options={free.map((item) => ({
+                      value: item.id,
+                      label: `${item.day === null ? "Backlog" : `Ngày ${item.day}`}: ${item.topic}`,
+                    }))}
+                    onChange={(id: number | undefined) => {
+                      const found = free.find((item) => item.id === id);
+                      if (found && !form.getFieldValue("idea")) form.setFieldValue("idea", found.topic);
+                    }}
+                  />
+                </Form.Item>
+                <Form.Item name="voice_id" label="Giọng đọc">
+                  <VoicePicker
+                    values={{ voice_id: voice }}
+                    unset="Giọng của nhóm (theo Giọng đọc theo vai)"
+                    onChange={(patch) => form.setFieldValue("voice_id", patch.voice_id ?? "")}
+                  />
+                </Form.Item>
+                <Form.Item name="voice_speed" label="Tốc độ đọc" style={{ marginBottom: 0 }}>
+                  <InputNumber aria-label="Tốc độ đọc" min={0.7} max={1.5} step={0.05} />
+                </Form.Item>
+              </>
+            ),
+          },
+        ]}
+      />
+
+      {auto && (
         <Alert
-          type="info"
-          showIcon
           style={{ marginBottom: 16 }}
-          message="Nguyên tắc nội dung"
-          description="Chỉ dùng số liệu có thật và kiểm chứng được, mỗi số liệu có nguồn. Không chắc thì bỏ, không bịa giá, thông số hay thị phần. Không phóng đại (số 1, mạnh nhất), không chê thương hiệu khác. AI chỉ viết dữ liệu của tập; hình 3D và 7 cảnh là cố định."
+          type="warning"
+          showIcon
+          message="Chạy liền không hỏi lại, có tốn phí"
+          description="AI viết kịch bản (một lần), dựng ảnh tĩnh, đọc giọng, dựng bản cuối rồi gửi sang Chờ duyệt; bỏ bản nháp. Gọi AI và giọng tính phí (vd ElevenLabs) sẽ trừ tiền; VieNeu không tính phí. Bước nào lỗi, hoặc kịch bản AI viết chưa qua kiểm tra, thì dừng ở đó để bạn sửa."
         />
       )}
-      <Form
-        form={form}
-        layout="vertical"
-        initialValues={{ mode: "steps", voice_speed: 1 }}
-        onFinish={(values) => void submit(values)}
-      >
-        <Form.Item name="idea" label="Ý tưởng" rules={[{ required: true, message: "Hãy nhập ý tưởng" }]}>
-          <Input.TextArea
-            rows={3}
-            maxLength={2000}
-            showCount
-            placeholder={
-              template.key === MAT_CAT_KEY
-                ? 'Ví dụ: "Bếp Hoàng Cầm" cho nhà không có gas'
-                : 'Ví dụ: "GTX 1060, card của cả một thế hệ game thủ"'
-            }
-          />
-        </Form.Item>
-        <Form.Item name="topic_id" label="Nhóm chủ đề" rules={[{ required: true, message: "Hãy chọn nhóm" }]}>
-          <Select
-            showSearch
-            optionFilterProp="label"
-            placeholder="Chọn nhóm"
-            options={topics.map((topic) => ({ value: topic.id, label: topic.name }))}
-            onChange={() => form.setFieldValue("plan_item_id", undefined)}
-          />
-        </Form.Item>
-        <Form.Item name="plan_item_id" label="Ý tưởng của kế hoạch 30 ngày (không bắt buộc)">
-          <Select
-            allowClear
-            showSearch
-            optionFilterProp="label"
-            placeholder="Không chọn: video lẻ ngoài kế hoạch"
-            disabled={!group}
-            options={free.map((item) => ({
-              value: item.id,
-              label: `${item.day === null ? "Backlog" : `Ngày ${item.day}`}: ${item.topic}`,
-            }))}
-            onChange={(id: number | undefined) => {
-              const found = free.find((item) => item.id === id);
-              if (found && !form.getFieldValue("idea")) form.setFieldValue("idea", found.topic);
-            }}
-          />
-        </Form.Item>
-        <Form.Item name="voice_id" label="Giọng đọc" style={{ marginBottom: 8 }}>
-          <VoicePicker
-            values={{ voice_id: voice }}
-            unset="Giọng của nhóm (theo Giọng đọc theo vai)"
-            onChange={(patch) => form.setFieldValue("voice_id", patch.voice_id ?? "")}
-          />
-        </Form.Item>
-        <Form.Item name="voice_speed" label="Tốc độ đọc">
-          <InputNumber aria-label="Tốc độ đọc" min={0.7} max={1.5} step={0.05} />
-        </Form.Item>
-        <Form.Item name="mode" label="Chế độ">
-          <Radio.Group
-            options={[
-              { value: "steps", label: "Từng bước (dừng sau mỗi bước để xem, sửa)" },
-              { value: "auto", label: "Tự động (từ ý tưởng đến Chờ duyệt)" },
-            ]}
-          />
-        </Form.Item>
-        {auto && (
-          <Alert
-            style={{ marginBottom: 16 }}
-            type="warning"
-            showIcon
-            message="Chạy liền không hỏi lại, có tốn phí"
-            description="AI viết kịch bản (một lần), dựng ảnh tĩnh, đọc giọng, dựng bản cuối rồi gửi sang Chờ duyệt; bỏ bản nháp. Gọi AI và giọng tính phí (vd ElevenLabs) sẽ trừ tiền; VieNeu không tính phí. Bước nào lỗi, hoặc kịch bản AI viết chưa qua kiểm tra, thì dừng ở đó để bạn sửa."
-          />
-        )}
-        <Button type="primary" htmlType="submit" loading={saving} disabled={topics.length === 0} block>
-          {auto ? "Tạo và chạy tự động" : "Tạo video"}
+      <Flex align="center" gap={16} wrap>
+        <Button
+          type="primary"
+          size="large"
+          loading={saving}
+          disabled={topics.length === 0}
+          icon={auto ? <PlayCircleOutlined /> : <EditOutlined />}
+          onClick={send}
+        >
+          {auto ? "Tạo video" : "Viết kịch bản"}
         </Button>
-      </Form>
-    </>
+        <Checkbox
+          checked={auto}
+          onChange={(event) => {
+            setAuto(event.target.checked);
+            store(AUTO_KEY, event.target.checked ? "1" : "0");
+          }}
+        >
+          Chạy tự động đến Chờ duyệt
+        </Checkbox>
+      </Flex>
+    </Form>
   );
 }

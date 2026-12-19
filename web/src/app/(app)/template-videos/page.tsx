@@ -5,6 +5,7 @@ import HubPicker from "@/components/templateVideo/HubPicker";
 import {
   STATUS_LABEL,
   STATUS_TONE,
+  type BuildMode,
   type HubCard,
   type TemplateKind,
   type TemplateVideo,
@@ -22,7 +23,7 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 
-type Filter = "all" | "template" | "series";
+type Filter = "template" | "series";
 
 /** The two Build PC series the hub shows, and the flow each opens. */
 const SERIES_FLOWS: { code: string; flow: "compare" | "buildpc" }[] = [
@@ -79,7 +80,7 @@ function Hub() {
   const [topics, setTopics] = useState<{ id: number; name: string }[]>([]);
   const [kinds, setKinds] = useState<TemplateKind[] | null>(null);
   const [overview, setOverview] = useState<SeriesOverview | null | undefined>(undefined);
-  const [filter, setFilter] = useState<Filter>("all");
+  const [filter, setFilter] = useState<Filter>("template");
   const [comparing, setComparing] = useState(false);
 
   const load = useCallback(async () => {
@@ -115,17 +116,20 @@ function Hub() {
     return list;
   }, [kinds, overview]);
 
-  const shown = (cards ?? []).filter((card) => filter === "all" || card.kind === filter);
+  const shown = (cards ?? []).filter((card) => card.kind === filter);
   const wanted = params.get("mau");
   const selected = (cards ?? []).find((card) => card.key === wanted) ?? shown[0] ?? null;
 
   function pick(key: string) {
     router.replace(`${pathname}?mau=${encodeURIComponent(key)}`, { scroll: false });
   }
+  function setBuildMode(mode: BuildMode) {
+    if (selected) router.replace(`${pathname}?mau=${encodeURIComponent(selected.key)}&dung=${mode}`, { scroll: false });
+  }
   function chooseFilter(next: Filter) {
     setFilter(next);
-    const first = (cards ?? []).find((card) => next === "all" || card.kind === next);
-    if (first && !(selected && (next === "all" || selected.kind === next))) pick(first.key);
+    const first = (cards ?? []).find((card) => card.kind === next);
+    if (first && !(selected && selected.kind === next)) pick(first.key);
   }
 
   const templateKey = selected?.kind === "template" ? selected.key : null;
@@ -162,7 +166,7 @@ function Hub() {
     <div>
       <PageHeader
         title="Video mẫu"
-        description="Nơi bắt đầu video dựng sẵn khung: mẫu dựng bằng code (không cần ảnh hay clip nguồn) và hai series Build PC. Chọn một mẫu ở lưới, điền ở khung bên phải; làm xong thì gửi sang Chờ duyệt như video MP4 tải lên."
+        description="Chọn một mẫu, chọn cách dựng (AI hoặc code) rồi nhập ý tưởng ở khung bên phải; hai series Build PC nằm ở tab Series. làm xong thì gửi sang Chờ duyệt như video MP4 tải lên."
         actions={<GuideButton screen="template-videos" />}
       />
       <Flex wrap gap={24} align="flex-start" style={{ marginBottom: 24 }}>
@@ -172,9 +176,8 @@ function Hub() {
             value={filter}
             onChange={chooseFilter}
             options={[
-              { value: "all", label: "Tất cả" },
-              { value: "template", label: "Dựng bằng code" },
-              { value: "series", label: "Build PC" },
+              { value: "template", label: "Mẫu" },
+              { value: "series", label: "Series" },
             ]}
           />
           <HubPicker cards={cards === null ? null : shown} selected={selected?.key ?? null} onPick={pick} />
@@ -195,7 +198,13 @@ function Hub() {
               {topics.length === 0 && (
                 <Alert style={{ marginBottom: 16 }} type="warning" showIcon message="Chưa có nhóm chủ đề nào." />
               )}
-              <CreateTemplateVideoForm key={selected.template.key} template={selected.template} topics={topics} />
+              <CreateTemplateVideoForm
+                key={selected.template.key}
+                template={selected.template}
+                topics={topics}
+                urlMode={params.get("dung")}
+                onMode={setBuildMode}
+              />
             </>
           ) : selected ? (
             <SeriesPanel card={selected} topics={overview?.topics ?? []} onCompare={() => setComparing(true)} />
