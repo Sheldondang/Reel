@@ -18,6 +18,14 @@ export const THEMES: Record<string, Theme> = {
   hoangHon: {name: 'Hoàng Hôn',      bg: '#0d0508', primary: '#ff5e5b', secondary: '#ffb86b', highlight: '#c77dff', font: 'bevn'},
   aurora:   {name: 'Cực Quang',      bg: '#02080a', primary: '#00e5c7', secondary: '#8f7cff', highlight: '#ffe066', font: 'lexend'},
   tokyo:    {name: 'Tokyo Night',    bg: '#07030a', primary: '#ff3fa4', secondary: '#3ff0ff', highlight: '#fff200', font: 'bungee'},
+  dongRetro: {name: 'Đồng Retro',   bg: '#0e0906', primary: '#c8743a', secondary: '#f3e1c7', highlight: '#4fd1c5', font: 'oswald'},
+  trangBac:  {name: 'Trắng Bạc',    bg: '#0b0d10', primary: '#dfe6ee', secondary: '#22e3ff', highlight: '#ffb300', font: 'bai'},
+  xanhNavy:  {name: 'Xanh Navy',    bg: '#050a16', primary: '#3d8bff', secondary: '#c9d3e6', highlight: '#ffd166', font: 'bevn'},
+  hongPastel:{name: 'Hồng Pastel',  bg: '#120a10', primary: '#ff8fc1', secondary: '#ffe0ec', highlight: '#9ad7ff', font: 'lexend'},
+  hoangGia:  {name: 'Hoàng Gia',    bg: '#0a0612', primary: '#8b5cf6', secondary: '#f5c542', highlight: '#ff6ec7', font: 'bungee'},
+  toiGian:   {name: 'Tối Giản',     bg: '#0a0a0a', primary: '#f2f2f2', secondary: '#9aa0a6', highlight: '#ff3b30', font: 'montserrat'},
+  doiDau:    {name: 'Đối Đầu',      bg: '#05070c', primary: '#ff8a00', secondary: '#00c2ff', highlight: '#ffffff', font: 'chakra'},
+  canhBao:   {name: 'Vàng Chanh',   bg: '#0a0a05', primary: '#e6ff00', secondary: '#ffffff', highlight: '#ff2d55', font: 'bungee'},
 };
 
 export const rgba = (hex: string, a: number) => {

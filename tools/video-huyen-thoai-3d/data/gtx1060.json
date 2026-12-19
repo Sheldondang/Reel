@@ -1,7 +1,12 @@
 {
   "series": "huyen_thoai",
   "episode": 1,
-  "theme": "den_vang",
+  "theme": "vangDen",
+  "style": {
+    "hook": "auto",
+    "bg": "auto",
+    "transition": "auto"
+  },
   "model": {
     "kind": "gpu",
     "fans": 2

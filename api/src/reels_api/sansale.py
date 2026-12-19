@@ -32,6 +32,14 @@ THEMES = (
     "hoangHon",
     "aurora",
     "tokyo",
+    "dongRetro",
+    "trangBac",
+    "xanhNavy",
+    "hongPastel",
+    "hoangGia",
+    "toiGian",
+    "doiDau",
+    "canhBao",
 )
 VARIANTS = {
     "hook": ("slam", "slide", "scramble", "depth"),

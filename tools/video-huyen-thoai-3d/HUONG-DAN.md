@@ -1,6 +1,7 @@
 # Bộ dựng "Huyền thoại phần cứng 3D" (Video mẫu)
 
-Cả video dựng bằng code: card đồ họa 3D (three.js), bộ màu Vàng Đen, lưới chạy xuống, 7 cảnh, tiếng động riêng.
+Cả video dựng bằng code: card đồ họa 3D (three.js), 18 bộ màu (`theme`), kiểu mở đầu, nền và chuyển cảnh (`style`),
+7 cảnh, tiếng động riêng.
 AI chỉ viết **dữ liệu của tập** theo `schema.json`; trang `huyen_thoai.html` vẽ từng khung theo thời gian (`render(t)`).
 Quyết định: `docs/decisions/2026-12-19-template-video-huyen-thoai-3d.md`.
 
@@ -13,7 +14,7 @@ Quyết định: `docs/decisions/2026-12-19-template-video-huyen-thoai-3d.md`.
 | `render.mjs` | Kiểm bố cục, ảnh tĩnh, render đủ, trộn tiếng (−14 LUFS), ghép MP4 |
 | `data/gtx1060.json` | Tập mẫu |
 | `sfx/` | 7 tiếng của bộ Săn Sale + 29 tiếng tổng hợp bằng `synth_sfx.py` (seed cố định) |
-| `fonts/` | Oswald, Be Vietnam Pro (OFL) |
+| `fonts/` | Oswald, Be Vietnam Pro và font tiêu đề của các bộ màu: Chakra Petch, Bai Jamjuree, Lexend, Bungee, Montserrat (OFL) |
 
 ## Chạy
 Cần Node 18+, ffmpeg, Chrome/Chromium (`CHROME_PATH`).
@@ -30,9 +31,19 @@ Cảnh = max(thời lượng gốc, 0,25 + giọng + 0,35 giây); chuyển độ
 ## 7 cảnh (giây gốc)
 hook 4,5 · launch 5 · specs 7 · compare 5 · big_stat 4,5 · today 4,5 · poll 4 (tổng 34,5).
 
+## Bộ màu và kiểu hiệu ứng
+`theme`: 18 mã của `remotion/sansale/src/themes.ts` (mặc định `vangDen`). `style`: `"auto"` hoặc
+`{"hook": ..., "bg": ..., "transition": ...}`, mỗi ô một kiểu hoặc `"auto"`; ô thiếu giữ kiểu gốc.
+- `hook`: `scan` · `holo` · `sweep` · `bounce` · `shatter`
+- `bg`: `grid` · `floor` · `rays` · `dust` · `circuit`
+- `transition`: `scanT` · `glitch` · `pixel` · `zoom`
+
+`auto` chọn theo tên sản phẩm (băm), cùng sản phẩm luôn cùng kiểu. Kiểu đã dùng in ở dòng `Kiểu:` và trong `TIMELINE`.
+
 ## Luật tiếng (`cues.json`)
 Mốc tiếng = mốc chuyển động thật; tối đa 3 tiếng đập trầm; tiếng lặp nhỏ hơn tiếng chốt. Dòng ✓/✗ cảnh 6 dùng tên
-`ROW`, tự thành chuông đúng hoặc còi sai theo dữ liệu.
+`ROW`, tự thành chuông đúng hoặc còi sai theo dữ liệu. `hook_styles` thay tiếng quét ở giây 0 theo kiểu mở đầu,
+`transition_styles` là tiếng chuyển cảnh của từng kiểu (trừ `scanT` dùng danh sách `transition`).
 
 ## Tốc độ
 Máy không GPU (WebGL phần mềm): khoảng 0,35–0,45 giây một khung ở 1080×1920, tức 6–9 phút cho 35–41 giây video.
