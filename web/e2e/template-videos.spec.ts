@@ -5,10 +5,10 @@ import { loginAsSeed, resetDatabase } from "./helpers";
 // series on the left, the picked card's form or action on the right.
 test.beforeEach(() => resetDatabase());
 
-test("the hub shows the four cards and the picked template's form", async ({ page }) => {
+test("the Mẫu tab shows the templates and the picked template's form; Series has the two series", async ({ page }) => {
   await loginAsSeed(page);
   await page.goto("/template-videos");
-  for (const name of ["Mặt cắt 2D", "Huyền thoại phần cứng 3D", "Săn sale build PC", "So sánh 2 sản phẩm"]) {
+  for (const name of ["Mặt cắt 2D", "Huyền thoại phần cứng 3D"]) {
     await expect(page.getByRole("button", { name: new RegExp(name) })).toBeVisible();
   }
   const mat = page.getByRole("button", { name: /Mặt cắt 2D/ });
@@ -16,6 +16,10 @@ test("the hub shows the four cards and the picked template's form", async ({ pag
   await expect(page).toHaveURL(/\?mau=mat-cat-2d/);
   await expect(mat).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByRole("textbox", { name: /Ý tưởng/ })).toBeVisible();
+  await page.getByTitle("Series").click();
+  for (const name of ["Săn sale build PC", "So sánh 2 sản phẩm"]) {
+    await expect(page.getByRole("button", { name: new RegExp(name) })).toBeVisible();
+  }
 });
 
 test("the form opens on AI, the choice follows the link and changes the URL, the tick changes the main button", async ({
@@ -45,7 +49,7 @@ test("a missing idea is reported in place and nothing is sent", async ({ page })
 test("the Series tab keeps the two series; Săn sale links to the Build PC screen", async ({ page }) => {
   await loginAsSeed(page);
   await page.goto("/template-videos");
-  await page.getByText("Series", { exact: true }).click();
+  await page.getByTitle("Series").click();
   await expect(page.getByRole("button", { name: /Mặt cắt 2D/ })).toHaveCount(0);
   await page.getByRole("button", { name: /Săn sale build PC/ }).click();
   await expect(page.getByRole("link", { name: "Mở Cấu hình Build PC" })).toHaveAttribute("href", "/buildpc");
@@ -54,6 +58,7 @@ test("the Series tab keeps the two series; Săn sale links to the Build PC scree
 test("So sánh opens the compare dialog", async ({ page }) => {
   await loginAsSeed(page);
   await page.goto("/template-videos");
+  await page.getByTitle("Series").click();
   await page.getByRole("button", { name: /So sánh 2 sản phẩm/ }).click();
   await page.getByRole("button", { name: "Tạo video so sánh" }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
