@@ -1,0 +1,496 @@
+"""The "Huyền thoại phần cứng 3D" template of "Video mẫu" (docs/decisions/2026-12-19-template-video-huyen-thoai-3d.md).
+
+A whole video drawn by code: a 3D graphics card (three.js) in the Vàng Đen theme, 7 fixed scenes and its own sounds. The
+render core is `tools/video-huyen-thoai-3d` (huyen_thoai.html in headless Chrome and render.mjs, run with Node). The
+"script" is the episode's data (the tool's schema.json): this module checks it, has the AI write it, reads one voice
+line per scene with the Studio's voice service and runs the worker's steps (`stills`, `draft`, `voice`, `final`). The
+queue, the job log, "Tự động" and the send to Chờ duyệt are the ones every template of "Video mẫu" shares (mat_cat.py,
+mat_cat_ops.py, template_kinds.py).
+"""
+
+import json
+import re
+import subprocess
+import time
+from collections.abc import Callable
+from functools import cache
+from pathlib import Path
+
+from sqlalchemy import update
+from sqlalchemy.orm import Session as DbSession
+
+from reels_render.ffmpeg import find_tools
+
+from . import config, tts
+from .claude import ClaudeError, ScriptOutputError, json_object
+from .models import Job, KnowledgeTopic, TemplateVideoJob
+from .script_rules import DEFAULT_BANNED_WORDS, banned_hits
+from .storage import DirectoryStorage
+
+TEMPLATE_KEY = "huyen-thoai-3d"
+TEMPLATE_NAME = "Huyền thoại phần cứng 3D"
+DESCRIPTION = "Card đồ họa 3D xoay, năm ra mắt, thông số bám vào card, so giá, số liệu lớn, giờ còn ai dùng, điểm danh."
+TAGS = ["PC", "3D", "Series Huyền thoại"]
+
+STEPS = ("script", "stills", "draft", "voice", "final")
+UPLOAD_VOICE = False  # the voice is one line per scene, read by the Studio; a single uploaded file cannot be split
+TIMEOUTS = {"stills": 180, "voice": 300, "draft": 600, "final": 840}  # the final 1080×1920 render of ~40 s is 6–9 min
+SCENES = ("hook", "launch", "specs", "compare", "big_stat", "today", "poll")
+BASE_SECONDS = (4.5, 5, 7, 5, 4.5, 4.5, 4)
+LEAD, TAIL = 0.25, 0.35  # as render.mjs: the line starts 0.25 s into its scene and leaves 0.35 s before the next
+EXAMPLE = "gtx1060.json"
+
+
+def tool_dir() -> Path:
+    """The folder with render.mjs and huyen_thoai.html: HT3D_DIR, or tools/video-huyen-thoai-3d of the repository."""
+    raw = config.read_env("HT3D_DIR")
+    return Path(raw) if raw else Path(__file__).resolve().parents[3] / "tools" / "video-huyen-thoai-3d"
+
+
+@cache
+def _schema(folder: Path) -> dict:
+    return json.loads((folder / "schema.json").read_text(encoding="utf-8"))
+
+
+def schema() -> dict:
+    return _schema(tool_dir())
+
+
+def sample_file(name: str) -> Path | None:
+    """The catalog's sample video and its poster, kept in the tool folder's `media/`."""
+    file = tool_dir() / "media" / name
+    return file if file.is_file() else None
+
+
+# ---------- the data: checks ----------
+
+
+def issue(code: str, message: str, field: str | None = None) -> dict:
+    """Same shape as Mặt cắt 2D's (mat_cat.issue), with the field's path in `keyword` so the page can point at it."""
+    return {"code": code, "message": message, "sentence": None, "keyword": field}
+
+
+_TYPES = {"string": str, "integer": int, "number": (int, float), "boolean": bool, "object": dict, "array": list}
+LABELS = {
+    "product": "Tên sản phẩm",
+    "tagline": "Dòng phụ",
+    "launch": "Ra mắt",
+    "specs": "Thông số",
+    "compare": "So sánh",
+    "big_stat": "Số liệu lớn",
+    "today": "Giờ còn ai dùng",
+    "poll": "Điểm danh",
+    "voice": "Lời đọc",
+    "sources": "Nguồn",
+}
+
+
+def _where(path: str) -> str:
+    head = re.split(r"[.\[]", path, maxsplit=1)[0]
+    return f"{LABELS.get(head, head)} ({path})"
+
+
+def _walk(value: object, rule: dict, path: str, errors: list[dict]) -> None:
+    kinds = rule.get("type")
+    kinds = kinds if isinstance(kinds, list) else [kinds] if kinds else []
+    if kinds and not any(
+        isinstance(value, _TYPES[k]) and not (k in ("integer", "number") and isinstance(value, bool)) for k in kinds
+    ):
+        names = {
+            "string": "chữ",
+            "integer": "số nguyên",
+            "number": "số",
+            "boolean": "đúng/sai",
+            "object": "nhóm",
+            "array": "danh sách",
+        }
+        errors.append(issue("type", f"{_where(path)}: phải là {' hoặc '.join(names[k] for k in kinds)}", path))
+        return
+    if "enum" in rule and value not in rule["enum"]:
+        errors.append(issue("enum", f"{_where(path)}: chỉ nhận {', '.join(map(str, rule['enum']))}", path))
+    if isinstance(value, str):
+        if len(value) > rule.get("maxLength", 10**9):
+            errors.append(
+                issue(
+                    "too_long", f"{_where(path)}: dài {len(value)} ký tự, tối đa {rule['maxLength']} («{value}»)", path
+                )
+            )
+        if len(value.strip()) < rule.get("minLength", 0):
+            errors.append(issue("too_short", f"{_where(path)}: còn trống hoặc quá ngắn", path))
+    if isinstance(value, int | float) and not isinstance(value, bool):
+        if "minimum" in rule and value < rule["minimum"]:
+            errors.append(issue("range", f"{_where(path)}: nhỏ nhất là {rule['minimum']}", path))
+        if "maximum" in rule and value > rule["maximum"]:
+            errors.append(issue("range", f"{_where(path)}: lớn nhất là {rule['maximum']}", path))
+        if "exclusiveMinimum" in rule and value <= rule["exclusiveMinimum"]:
+            errors.append(issue("range", f"{_where(path)}: phải lớn hơn {rule['exclusiveMinimum']}", path))
+    if isinstance(value, dict):
+        for key in rule.get("required", []):
+            if key not in value:
+                errors.append(
+                    issue(
+                        "missing",
+                        f"{_where(f'{path}.{key}' if path else key)}: còn thiếu",
+                        f"{path}.{key}" if path else key,
+                    )
+                )
+        for key, sub in rule.get("properties", {}).items():
+            if key in value:
+                _walk(value[key], sub, f"{path}.{key}" if path else key, errors)
+    if isinstance(value, list):
+        if len(value) > rule.get("maxItems", 10**9):
+            errors.append(
+                issue("too_many", f"{_where(path)}: tối đa {rule['maxItems']} mục, đang có {len(value)}", path)
+            )
+        if len(value) < rule.get("minItems", 0):
+            errors.append(issue("too_few", f"{_where(path)}: cần ít nhất {rule['minItems']} mục", path))
+        for n, item in enumerate(value):
+            if "items" in rule:
+                _walk(item, rule["items"], f"{path}[{n}]", errors)
+
+
+def _texts(script: dict) -> list[tuple[str, str]]:
+    """Every text that is shown or read, with its path, for the banned words."""
+    found: list[tuple[str, str]] = []
+
+    def walk(node: object, path: str) -> None:
+        if isinstance(node, str):
+            found.append((path, node))
+        elif isinstance(node, dict):
+            for key, value in node.items():
+                if key not in ("sources", "anchor", "series", "theme", "file", "scene", "kind"):
+                    walk(value, f"{path}.{key}" if path else key)
+        elif isinstance(node, list):
+            for n, value in enumerate(node):
+                walk(value, f"{path}[{n}]")
+
+    walk(script, "")
+    return found
+
+
+def scene_seconds(script: dict, read: dict[str, float] | None = None) -> list[float]:
+    """Each scene's length: its base length, longer when its voice line needs it (`read`: seconds of each scene's line,
+    measured; otherwise estimated from the words, about 3.2 a second)."""
+    lines = {v.get("scene"): v.get("text", "") for v in script.get("voice") or [] if isinstance(v, dict)}
+    out = []
+    for key, base in zip(SCENES, BASE_SECONDS, strict=True):
+        spoken = (read or {}).get(key)
+        if spoken is None and lines.get(key):
+            spoken = len(str(lines[key]).split()) / 3.2
+        out.append(round(max(base, LEAD + spoken + TAIL) if spoken else base, 2))
+    return out
+
+
+def validate(script: object, banned_words: list[str] | None = None) -> dict:
+    """`errors` stop a save, `warnings` are shown and do not. The schema's limits keep every text inside its box; the
+    render's own layout check (text outside the safe area, a glyph the font lacks) runs with the stills."""
+    if not isinstance(script, dict):
+        return {"errors": [issue("shape", "Dữ liệu phải là một object JSON")], "warnings": [], "seconds": 0}
+    errors: list[dict] = []
+    warnings: list[dict] = []
+    _walk(script, schema(), "", errors)
+    fans = (script.get("model") or {}).get("fans", 2) if isinstance(script.get("model"), dict) else 2
+    specs = script.get("specs") if isinstance(script.get("specs"), list) else []
+    for n, spec in enumerate(specs):
+        if isinstance(spec, dict) and spec.get("anchor") == "fan_m" and fans != 3:
+            errors.append(
+                issue("anchor", f"Thông số {n + 1}: điểm neo “fan_m” chỉ có ở card 3 quạt", f"specs[{n}].anchor")
+            )
+    anchors = [s.get("anchor") for s in specs if isinstance(s, dict)]
+    if len(set(anchors)) < len(anchors):
+        warnings.append(
+            issue("anchor_twice", "Hai thông số trỏ cùng một điểm trên card, đường chỉ sẽ chồng nhau", "specs")
+        )
+    poll = script.get("poll") if isinstance(script.get("poll"), dict) else {}
+    title = str(poll.get("title") or "")
+    if title.count("\n") > 1 or any(len(line) > 12 for line in title.split("\n")):
+        errors.append(issue("poll_title", "Điểm danh: tiêu đề tối đa 2 dòng, mỗi dòng tối đa 12 ký tự", "poll.title"))
+    voices = [v for v in script.get("voice") or [] if isinstance(v, dict)]
+    scenes = [v.get("scene") for v in voices]
+    if len(set(scenes)) < len(scenes):
+        errors.append(issue("voice_twice", "Lời đọc: mỗi cảnh chỉ một đoạn", "voice"))
+    if not voices:
+        warnings.append(issue("no_voice", "Chưa có lời đọc: video sẽ không có giọng", "voice"))
+    for v in voices:
+        if re.search(r"\d", str(v.get("text") or "")):
+            warnings.append(
+                issue("spoken_digits", f"Lời đọc cảnh {v.get('scene')}: có chữ số, nên viết theo cách đọc", "voice")
+            )
+    sources = " ".join(str(s) for s in script.get("sources") or [])
+    year = (script.get("launch") or {}).get("year") if isinstance(script.get("launch"), dict) else None
+    if year and str(year) not in sources:
+        warnings.append(issue("source_year", "Nguồn: chưa thấy nguồn nào nhắc năm ra mắt", "sources"))
+    banned = DEFAULT_BANNED_WORDS if banned_words is None else banned_words
+    for path, text in _texts(script):
+        for word in banned_hits(text, banned):
+            errors.append(issue("banned_word", f"{_where(path)}: có từ cấm “{word}”", path))
+    return {"errors": errors, "warnings": warnings, "seconds": round(sum(scene_seconds(script)), 1)}
+
+
+def voice_lines(script: dict) -> list[str]:
+    """The lines the voice reads, in scene order (one per scene that has one)."""
+    by_scene = {
+        v.get("scene"): str(v.get("text") or "").strip() for v in script.get("voice") or [] if isinstance(v, dict)
+    }
+    return [by_scene[key] for key in SCENES if by_scene.get(key)]
+
+
+def title_of(script: dict) -> str:
+    episode = script.get("episode")
+    number = f" #{int(episode):02d}" if isinstance(episode, int) else ""
+    return f"Huyền thoại{number} {script.get('product') or ''}".strip()
+
+
+def caption_of(script: dict) -> str:
+    poll = script.get("poll") if isinstance(script.get("poll"), dict) else {}
+    return " ".join(str(poll.get(k) or "").strip() for k in ("question", "note")).strip()
+
+
+def item_count(script: dict) -> int:
+    return len(voice_lines(script))
+
+
+# ---------- the AI writes the data ----------
+
+
+def prompt(topic: KnowledgeTopic, idea: str) -> str:
+    example = (tool_dir() / "data" / EXAMPLE).read_text(encoding="utf-8")
+    banned = ", ".join(topic.banned_words or DEFAULT_BANNED_WORDS)
+    rules = json.dumps(schema(), ensure_ascii=False)
+    return f"""Bạn viết dữ liệu cho một tập video "Huyền thoại phần cứng" của nhóm "{topic.name}": video dọc 9:16 dựng sẵn bằng code
+(card đồ họa 3D, 7 cảnh cố định). Bạn chỉ điền dữ liệu, không viết code.
+
+Ý tưởng / sản phẩm: {idea.strip()}
+
+Trả về ĐÚNG MỘT object JSON theo đúng cấu trúc của tập mẫu ở cuối, không kèm chữ nào khác.
+
+7 CẢNH: hook (tên + dòng phụ) · launch (năm và giá ra mắt, nguồn) · specs (3–5 thông số, mỗi cái gắn một điểm neo trên card:
+fan_l, fan_r, fan_m chỉ khi card 3 quạt, pcie, power, rgb, io) · compare (hai giá trị so sánh, kết luận) · big_stat (một con số
+lớn có mốc từ/đến) · today (số liệu "giờ còn ai dùng" + 2–3 dòng ✓/✗ + kết luận) · poll (câu điểm danh, hai nút).
+
+LUẬT:
+- Chữ trên màn hình viết HOA, ngắn, đúng giới hạn ký tự của schema (vượt là bị chặn).
+- Chỉ dùng số liệu có thật và kiểm chứng được; ghi nguồn cho từng số liệu vào "sources" (tên trang, ngày). Không chắc thì bỏ,
+  không bịa giá, thông số, FPS hay thị phần.
+- "voice": mỗi cảnh tối đa một đoạn lời đọc, 8–30 chữ, xưng "mình" gọi "anh em"; viết số và tên tiếng Anh theo cách đọc
+  ("ghê tê ích mười không sáu mươi", "hai trăm bốn mươi chín đô"). Chữ trên màn hình vẫn viết chuẩn.
+- Không phóng đại (số 1, mạnh nhất, thần thánh...), không hứa hẹn, không chê thương hiệu khác.
+- Tuyệt đối không dùng các từ cấm: {banned}.
+
+Schema (giới hạn từng trường): {rules}
+
+Tập mẫu đầy đủ (viết tập mới theo đúng cấu trúc này, đổi "episode" theo số tập):
+{example}"""
+
+
+def generate(
+    topic: KnowledgeTopic, idea: str, label: str, count_call: Callable[[], None], call: Callable[[str, str], str]
+) -> dict:
+    """One call, never looped. Data that fails the checks is still kept so a member fixes it on the page."""
+    count_call()
+    raw = call(prompt(topic, idea), label)
+    try:
+        return json_object(raw)
+    except ScriptOutputError as err:
+        raise ClaudeError(f"Dữ liệu AI viết không đọc được: {err}", raw[:2000]) from None
+
+
+# ---------- the worker's steps ----------
+
+TIMELINE = re.compile(r"^TIMELINE (\{.*\})\s*$", re.M)
+LAYOUT = re.compile(r"^LAYOUT (\[.*\])\s*$", re.M)
+STILL = re.compile(r"^STILL ([\d.]+) (.+\.jpg)\s*$", re.M)
+
+
+def _read(pattern: re.Pattern, output: str, default):
+    found = pattern.findall(output)
+    return json.loads(found[-1]) if found else default
+
+
+def _voice_folder(storage: DirectoryStorage, tv: TemplateVideoJob, folder: Path) -> Path | None:
+    """The scenes' lines made by the voice step (tv.timing_json: [{scene, key, seconds}]) copied as <scene>.mp3."""
+    if not tv.timing_json:
+        return None
+    target = folder / "voice"
+    target.mkdir(exist_ok=True)
+    for line in tv.timing_json:
+        if not isinstance(line, dict) or not storage.exists(line.get("key") or ""):
+            from .mat_cat import MatCatError
+
+            raise MatCatError("Giọng đọc đã cũ hoặc bị xoá, hãy tạo lại giọng")
+        storage.copy_to(line["key"], target / f"{line['scene']}.mp3")
+    return target
+
+
+def _make_voice(db: DbSession, storage: DirectoryStorage, tv: TemplateVideoJob, script: dict, folder: Path) -> None:
+    """One line per scene read by the video's voice (mat_cat.job_voice, its backup when every key is spent); a line read
+    before with the same voice, speed and words is taken from storage. Real API calls, once per line, never looped.
+    Keeps the lines as tv.timing_json and the whole voice (lines back to back) as tv.voice_key to listen to."""
+    from .mat_cat import MatCatError, _speak, job_voice, line_key
+
+    voice, backup, speed = job_voice(db, tv)
+    ffmpeg = find_tools().ffmpeg
+    by_scene = {
+        v.get("scene"): str(v.get("text") or "").strip() for v in script.get("voice") or [] if isinstance(v, dict)
+    }
+    failed: set[str] = set()
+    lines, parts = [], []
+    for key in SCENES:
+        text = by_scene.get(key)
+        if not text:
+            continue
+        stored = line_key(tv.id, voice or config.voice_id(), text, speed)
+        if storage.exists(stored):
+            data = storage.path(stored).read_bytes()
+        else:
+            try:
+                try:
+                    data = _speak(db, text, voice, failed, speed)
+                except tts.TtsError as err:
+                    if not err.key_fault or not backup or backup == (voice or config.voice_id()):
+                        raise
+                    data = _speak(db, text, backup, failed, speed)
+                    stored = line_key(tv.id, backup, text, speed)
+            except tts.TtsError as err:
+                raise MatCatError(f"Lời đọc cảnh {key}: {err.message}", err.detail) from None
+            storage.save_bytes(stored, data)
+        mp3 = folder / f"{key}.mp3"
+        mp3.write_bytes(data)
+        probe = subprocess.run(
+            [find_tools().ffprobe, "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(mp3)],
+            capture_output=True,
+            text=True,
+        )
+        try:
+            seconds = round(float(probe.stdout.strip()), 3)
+        except ValueError:
+            raise MatCatError(f"Lời đọc cảnh {key}: không đọc được file giọng", probe.stderr[-2000:]) from None
+        lines.append({"scene": key, "key": stored, "seconds": seconds})
+        parts.append(mp3)
+    if not parts:
+        raise MatCatError("Dữ liệu chưa có lời đọc nào")
+    listing = folder / "voice.txt"
+    listing.write_text("".join(f"file '{p.name}'\n" for p in parts), encoding="utf-8")
+    whole = folder / "voice.wav"
+    done = subprocess.run(
+        [
+            ffmpeg,
+            "-v",
+            "error",
+            "-y",
+            "-f",
+            "concat",
+            "-safe",
+            "0",
+            "-i",
+            str(listing),
+            "-ar",
+            "44100",
+            "-ac",
+            "1",
+            str(whole),
+        ],
+        capture_output=True,
+        text=True,
+        cwd=folder,
+    )
+    if done.returncode != 0 or not whole.is_file():
+        raise MatCatError("Không ghép được các đoạn giọng", done.stderr[-2000:])
+    old = tv.voice_key
+    tv.voice_key = f"template-videos/{tv.id}/voice-{tv.script_version}-{whole.stat().st_size}.wav"
+    storage.save_file(tv.voice_key, whole)
+    if old and old != tv.voice_key:
+        storage.delete(old)
+    tv.timing_json, tv.final_key = lines, None
+
+
+def run_step(
+    db: DbSession, job: Job, tv: TemplateVideoJob, step: str, storage: DirectoryStorage, folder: Path, name: str
+) -> str:
+    """One step for mat_cat.run (which logs it and marks the video failed on error)."""
+    from .mat_cat import MatCatError, banned_of, check_message, run_render, settled
+
+    script = tv.script_json
+    if not script:
+        raise MatCatError("Video chưa có dữ liệu")
+    report = validate(script, banned_of(db, tv))
+    if report["errors"]:
+        raise MatCatError("Dữ liệu chưa qua kiểm tra: " + check_message(report))
+    data = folder / f"{name}.json"
+    data.write_text(json.dumps(script, ensure_ascii=False), encoding="utf-8")
+    base = f"template-videos/{tv.id}"
+    tool = tool_dir()
+    last = {"at": 0.0}
+
+    def progress(fraction: float) -> None:
+        if time.monotonic() - last["at"] < 2:
+            return
+        last["at"] = time.monotonic()
+        db.execute(update(Job).where(Job.id == job.id).values(params={**job.params, "progress": round(fraction, 3)}))
+        db.commit()
+
+    if step == "voice":
+        _make_voice(db, storage, tv, script, folder)
+        tv.status, tv.error = settled(tv), None
+        db.commit()
+        return "Đã tạo giọng: " + ", ".join(f"{line['scene']} {line['seconds']:g}s" for line in tv.timing_json)
+
+    voices = _voice_folder(storage, tv, folder) if step in ("stills", "final") else None
+    voice_args = ["--voice-dir", str(voices)] if voices else []
+
+    if step == "stills":
+        out = folder / "stills"
+        output, code = run_render(
+            [str(data), "--stills", "auto", "--out-dir", str(out), *voice_args], TIMEOUTS["stills"], folder=tool
+        )
+        files = STILL.findall(output)
+        if code != 0 or not files:
+            raise MatCatError("Không dựng được ảnh tĩnh", output[-3000:])
+        stored = [
+            {"t": float(t), "key": _store(storage, f"{base}/still-v{tv.script_version}-{n:02d}.jpg", Path(file))}
+            for n, (t, file) in enumerate(files, start=1)
+        ]
+        timeline = _read(TIMELINE, output, {})
+        timeline["layout"] = _read(LAYOUT, output, [])
+        tv.stills, tv.timeline_json, tv.status, tv.error = stored, timeline, "stills_ready", None
+        db.commit()
+        return output[-3000:]
+
+    if step == "final":
+        if not voices:
+            raise MatCatError("Video chưa có giọng đọc, hãy tạo giọng trước")
+        output, code = run_render([str(data), "--check", *voice_args], TIMEOUTS["stills"], folder=tool)
+        blocking = [i for i in _read(LAYOUT, output, []) if i.get("level") == "blocking"]
+        if code != 0 or blocking:
+            detail = "\n".join(f"{i['scene']}: {i['issue']} «{i['text']}»" for i in blocking)
+            raise MatCatError(
+                "Bố cục chưa qua kiểm tra: " + (blocking[0]["issue"] if blocking else "lỗi khi kiểm"),
+                detail or output[-3000:],
+            )
+        args = [str(data), "--out", str(folder / "final.mp4"), *voice_args]
+    else:  # draft: 540×960 without the voice, to watch the motion quickly
+        args = [str(data), "--out", str(folder / "draft.mp4"), "--scale", "1"]
+    out = folder / f"{step}.mp4"
+    output, code = run_render(args, TIMEOUTS[step], progress, folder=tool)
+    if code != 0 or not out.is_file():
+        raise MatCatError("Dựng video không thành công", output[-3000:])
+    timeline = _read(TIMELINE, output, None)
+    if timeline is not None:
+        tv.timeline_json = {**(tv.timeline_json or {}), **timeline}
+    key = _store(storage, f"{base}/{step}-v{tv.script_version}.mp4", out)
+    if step == "draft":
+        tv.draft_key, tv.status = key, "rendered"
+    else:
+        tv.final_key, tv.status = key, "final_ready"
+    tv.error = None
+    db.commit()
+    return output[-3000:]
+
+
+def _store(storage: DirectoryStorage, key: str, source: Path) -> str:
+    storage.save_file(key, source)
+    return key
+
+
+def remove_leftovers(name: str) -> None:
+    """render.mjs keeps nothing in its folder when given --out and --out-dir; nothing to clean."""

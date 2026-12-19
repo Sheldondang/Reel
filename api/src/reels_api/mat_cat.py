@@ -485,11 +485,17 @@ def _node() -> str:
     return found
 
 
-def run_render(args: list[str], timeout: int, on_progress: Callable[[float], None] | None = None) -> tuple[str, int]:
-    """`node render.mjs ...` in the tool's folder; its output (the progress line is `khung i/N`) and exit code."""
-    folder = tool_dir()
+def run_render(
+    args: list[str],
+    timeout: int,
+    on_progress: Callable[[float], None] | None = None,
+    folder: Path | None = None,
+) -> tuple[str, int]:
+    """`node render.mjs ...` in a template's tool folder (this template's unless `folder` is given); its output (the
+    progress line is `khung i/N`) and exit code."""
+    folder = folder or tool_dir()
     if not (folder / "render.mjs").is_file() or not (folder / "node_modules").is_dir():
-        raise MatCatError("Máy dựng chưa có render.mjs hoặc chưa chạy npm install trong tools/video-mat-cat-2d")
+        raise MatCatError(f"Máy dựng chưa có render.mjs hoặc chưa chạy npm install trong tools/{folder.name}")
     process = subprocess.Popen(
         [_node(), "render.mjs", *args],
         cwd=folder,
