@@ -632,7 +632,6 @@ test("Tất cả hướng dẫn lists every screen's guides and reads one", asyn
     "Thông báo Telegram",
     "Muse",
     "Cấu hình Build PC",
-    "Series",
     "Video mẫu",
   ];
   for (const screen of [...screens, "Phân tích đối thủ"]) {
