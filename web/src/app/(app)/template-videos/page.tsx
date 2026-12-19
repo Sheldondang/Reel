@@ -61,11 +61,9 @@ function SeriesPanel({
       ) : (
         <>
           <Typography.Text>Chọn linh kiện và tạo video ở màn Cấu hình Build PC.</Typography.Text>
-          <Link href="/buildpc">
-            <Button type="primary" block>
-              Mở Cấu hình Build PC
-            </Button>
-          </Link>
+          <Button type="primary" block href="/buildpc">
+            Mở Cấu hình Build PC
+          </Button>
         </>
       )}
     </Flex>

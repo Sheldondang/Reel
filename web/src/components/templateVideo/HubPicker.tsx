@@ -61,10 +61,23 @@ function SeriesPreview({ card }: { card: Extract<HubCard, { kind: "series" }> })
     fontSize: 22,
     lineHeight: 1.2,
     color: "#fff",
+    textWrap: "balance",
   } as const;
   if (card.flow === "compare") {
+    const big = { fontSize: 56, lineHeight: 1 } as const;
     return (
-      <div style={{ ...box, background: "linear-gradient(90deg, #1677ff 50%, #f5222d 50%)" }}>{card.series.name}</div>
+      <div
+        aria-label={card.series.name}
+        style={{
+          ...box,
+          justifyContent: "space-between",
+          background: "linear-gradient(90deg, #1E3A5F 50%, #7A1E2A 50%)",
+        }}
+      >
+        <span style={big}>A</span>
+        <span style={{ fontSize: 28 }}>VS</span>
+        <span style={big}>B</span>
+      </div>
     );
   }
   const look = SANSALE_THEMES.vangDen;
@@ -112,6 +125,7 @@ export default function HubPicker({
         return (
           <button
             key={card.key}
+            className="hub-card"
             type="button"
             aria-pressed={on}
             onClick={() => onPick(card.key)}
@@ -142,6 +156,7 @@ export default function HubPicker({
           </button>
         );
       })}
+      <style>{`.hub-card:focus-visible { outline: 2px solid ${token.colorPrimary}; outline-offset: 2px; }`}</style>
     </div>
   );
 }
