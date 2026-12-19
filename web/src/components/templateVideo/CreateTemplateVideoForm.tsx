@@ -156,11 +156,7 @@ export default function CreateTemplateVideoForm({
       form.setFieldValue("topic_id", defaultTopic.id);
     }
   }, [defaultTopic, form]);
-  // The link may name no mode, or one the template lacks: show the one in use.
-  useEffect(() => {
-    if (urlMode !== mode) onMode(mode);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the form opens; later changes go through choose()
-  }, []);
+  // A link without `dung`, or with one the template lacks, is only read: the mode shown is `mode`, the address stays.
   useEffect(() => {
     if (!group) return;
     api<Plan>(`/plans/${group}`)
