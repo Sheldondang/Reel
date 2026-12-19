@@ -30,7 +30,9 @@
   function rng(seed) { let s = seed >>> 0 || 1; return () => { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return ((s >>> 0) % 100000) / 100000; }; }
   function rr(ctx, x, y, w, h, r) { r = Math.min(r, Math.abs(w) / 2, Math.abs(h) / 2); ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
   const OUT = 'rgba(40,25,15,0.55)';
-  function fillStroke(ctx, fill, lw = 3, stroke = OUT) { ctx.fillStyle = fill; ctx.fill(); if (lw) { ctx.lineWidth = lw; ctx.strokeStyle = stroke; ctx.stroke(); } }
+  function fillStroke(ctx, fill, lw = 3, stroke) { ctx.fillStyle = fill; ctx.fill(); if (lw) { ctx.lineWidth = lw * .85; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+      ctx.strokeStyle = stroke || (typeof fill === 'string' && fill[0] === '#' ? hexA(shade(fill, -.5), .8) : 'rgba(55,32,18,.45)'); ctx.stroke(); } }
+  function hexA(hex, a) { const n = parseInt(hex.slice(1, 7), 16); return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`; }
 
   // ---------- texture vẽ sẵn ----------
   const TEX = {};
@@ -672,7 +674,7 @@
     ctx.beginPath(); ctx.moveTo(-w0 / 2, 0); ctx.lineTo(-w1 / 2, len); ctx.arc(0, len, w1 / 2, Math.PI, 0, true); ctx.lineTo(w0 / 2, 0); ctx.arc(0, 0, w0 / 2, 0, Math.PI, true); ctx.closePath();
     ctx.fillStyle = col; ctx.fill();
     ctx.save(); ctx.clip(); const g = ctx.createLinearGradient(-w0 / 2, 0, w0 / 2, 0); g.addColorStop(0, 'rgba(0,0,0,.28)'); g.addColorStop(.45, 'rgba(0,0,0,0)'); g.addColorStop(.75, 'rgba(255,255,255,.12)'); g.addColorStop(1, 'rgba(0,0,0,.08)'); ctx.fillStyle = g; ctx.fillRect(-w0, -w0, w0 * 2, len + w0 * 2); ctx.restore();
-    ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(30,18,10,.6)'; ctx.stroke();
+    ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(75,42,24,.5)'; ctx.stroke();
   }
   D.character = (ctx, o, t) => {
     const s = (o.size || 1) * 0.9, face = Math.sign(o.face || 1) || 1, pose = o.pose || 'stand';
@@ -709,7 +711,7 @@
       ctx.translate(0, 74); ctx.rotate(knee);
       capsule(ctx, 70, 31, 25, side < 0 ? shade(over, -.15) : over);
       // giày
-      ctx.translate(0, 68); ctx.rotate(-knee + sw * .6); rr(ctx, -15, -4, 44, 20, 9); { const bc = side < 0 ? shade(boot, -.2) : boot; const bg = ctx.createLinearGradient(0, -4, 0, 16); bg.addColorStop(0, shade(bc, .25)); bg.addColorStop(1, shade(bc, -.2)); fillStroke(ctx, bg, 2.5, 'rgba(20,10,5,.7)'); }
+      ctx.translate(0, 68); ctx.rotate(-knee + sw * .6); rr(ctx, -15, -4, 44, 20, 9); { const bc = side < 0 ? shade(boot, -.2) : boot; const bg = ctx.createLinearGradient(0, -4, 0, 16); bg.addColorStop(0, shade(bc, .25)); bg.addColorStop(1, shade(bc, -.2)); fillStroke(ctx, bg, 2.5, 'rgba(60,32,18,.55)'); }
       rr(ctx, -16, 11, 47, 7, 3); fillStroke(ctx, '#d8c8a8', 1.5, 'rgba(40,25,10,.7)'); ctx.fillStyle = 'rgba(255,255,255,.3)'; ctx.beginPath(); ctx.ellipse(20, 0, 6, 3, -.3, 0, 7); ctx.fill();
       ctx.strokeStyle = '#e8dcc0'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(-2, -1); ctx.lineTo(8, 3); ctx.moveTo(-2, 4); ctx.lineTo(8, 0); ctx.stroke();
       ctx.restore();
@@ -761,7 +763,7 @@
     ctx.strokeStyle = 'rgba(0,0,0,.18)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-14, -250); ctx.quadraticCurveTo(-8, -238, -16, -228); ctx.moveTo(12, -252); ctx.quadraticCurveTo(16, -240, 10, -230); ctx.stroke();
     { const rim = ctx.createLinearGradient(-30, 0, 34, 0); rim.addColorStop(.82, 'rgba(255,240,210,0)'); rim.addColorStop(1, 'rgba(255,240,210,.32)'); ctx.fillStyle = rim; ctx.fillRect(-40, -270, 80, 140); }
     ctx.restore();
-    ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(30,18,10,.6)'; ctx.stroke();
+    ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(75,42,24,.5)'; ctx.stroke();
     if (outfit === 'overalls') {
     // dây đeo + khuy
     ctx.strokeStyle = over; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(-15, -220); ctx.lineTo(-18, -257); ctx.moveTo(15, -220); ctx.lineTo(18, -257); ctx.stroke();
@@ -770,7 +772,7 @@
     ctx.restore();
     // cổ + bóng dưới cằm + cổ áo
     rr(ctx, -12, -280, 24, 26, 6); fillStroke(ctx, skinD, 2); ctx.fillStyle = 'rgba(60,25,10,.28)'; ctx.fillRect(-12, -280, 24, 8);
-    ctx.fillStyle = shade(shirt, .08); ctx.strokeStyle = 'rgba(30,18,10,.6)'; ctx.lineWidth = 2; [[-1], [1]].forEach(([sd]) => { ctx.beginPath(); ctx.moveTo(sd * 2, -258); ctx.lineTo(sd * 15, -266); ctx.lineTo(sd * 19, -252); ctx.closePath(); ctx.fill(); ctx.stroke(); });
+    ctx.fillStyle = shade(shirt, .08); ctx.strokeStyle = 'rgba(75,42,24,.5)'; ctx.lineWidth = 2; [[-1], [1]].forEach(([sd]) => { ctx.beginPath(); ctx.moveTo(sd * 2, -258); ctx.lineTo(sd * 15, -266); ctx.lineTo(sd * 19, -252); ctx.closePath(); ctx.fill(); ctx.stroke(); });
     // ĐẦU (nhìn 3/4 sang phải)
     ctx.save(); ctx.translate(2, -302); ctx.scale(1.14, 1.14); ctx.rotate(headTilt);
     ctx.beginPath(); ctx.moveTo(-20, -18); ctx.quadraticCurveTo(-24, 14, -10, 26); ctx.quadraticCurveTo(4, 34, 16, 26); ctx.quadraticCurveTo(24, 18, 23, 6); ctx.lineTo(27, 0); ctx.lineTo(23, -4); ctx.quadraticCurveTo(24, -26, 4, -30); ctx.quadraticCurveTo(-16, -30, -20, -18); ctx.closePath();
@@ -780,7 +782,7 @@
     ctx.restore(); ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(60,30,15,.65)'; ctx.stroke();
     // tóc sau gáy, tai
     ctx.fillStyle = '#2b1d14'; ctx.beginPath(); ctx.moveTo(-21, -16); ctx.quadraticCurveTo(-26, 0, -18, 10); ctx.lineTo(-12, -14); ctx.closePath(); ctx.fill();
-    ctx.beginPath(); ctx.ellipse(-8, 0, 6, 9, 0, 0, 7); fillStroke(ctx, skinD, 2, 'rgba(60,30,15,.6)');
+    ctx.beginPath(); ctx.ellipse(-8, 0, 6, 9, 0, 0, 7); fillStroke(ctx, skinD, 2, 'rgba(110,55,30,.5)');
     // lông mày, mắt, kính
     // nét mặt theo tư thế (ghi đè bằng o.expr): happy · worried · squint · surprised · think · tired · focus
     const EX = { cheer: 'happy', happy: 'happy', cough: 'squint', shrug: 'worried', think: 'think', wipe: 'tired', dig: 'focus', saw: 'focus', fan: 'focus', stir: 'focus', chop: 'focus', hammer: 'focus', eat: 'happy', tuck: 'focus' };
@@ -899,10 +901,14 @@
       const z = lerp(1, cam.zoom, par);
       ctx.setTransform(z, 0, 0, z, W / 2 + (o.x - cam.x * par) * z, H / 2 + (o.y - cam.y * par) * z);
       ctx.globalAlpha = al;
+      if (SOFT_SHADOW[o.type] && o.shadow !== false && Math.abs(o.y || 0) < 6 && !o.rot) { const sw = (o.w || SOFT_SHADOW[o.type]) * .62 * (tr.sx || 1); const g = ctx.createRadialGradient(0, 0, 2, 0, 0, sw); g.addColorStop(0, 'rgba(20,12,4,.32)'); g.addColorStop(1, 'rgba(20,12,4,0)'); ctx.save(); ctx.translate(tr.dx, 2); ctx.scale(1, .14); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, sw, 0, 7); ctx.fill(); ctx.restore(); }
+      const farBlur = par < .75 && (o.type === 'hills' || o.type === 'cloud' || o.type === 'tree' || o.type === 'bush' || o.type === 'house') ? (.75 - par) * 4 : 0;
+      if (farBlur > .3) ctx.filter = `blur(${farBlur.toFixed(1)}px)`;
       ctx.translate(tr.dx, tr.dy); ctx.rotate(o.rot || 0); ctx.scale(tr.sx * (o.scale || 1), tr.sy * (o.scale || 1));
       if (o.anim === 'dig' && p < 1) { const dd = (o.depth || o.h || 300) * ease.out(clamp(p)); ctx.save(); ctx.beginPath(); ctx.rect(-5000, -40, 10000, dd + 40); ctx.clip(); (D[o.type] || noop(o.type))(ctx, o, t, clamp(p)); ctx.restore(); }
       else if (o.anim === 'wipe' && p < 1) { const hh = (o.h || 300) * ease.out(clamp(p)); ctx.save(); ctx.beginPath(); ctx.rect(-5000, -hh, 10000, hh + 5); ctx.clip(); (D[o.type] || noop(o.type))(ctx, o, t, clamp(p)); ctx.restore(); }
       else (D[o.type] || noop(o.type))(ctx, o, t, clamp(p));
+      ctx.filter = 'none';
       if ((o.type === 'fire' || o.type === 'campfire') && o.light !== false) { const fh = o.type === 'campfire' ? 130 : (o.h || 120); LIGHTS.push({ x: W / 2 + (o.x - cam.x * par) * z, y: H / 2 + (o.y - fh * .45 - cam.y * par) * z, r: (260 + fh * 1.6) * z, a: al * (o.lightPower || 1) * Math.min(1, fh / 90) }); }
       if (o.type === 'light') LIGHTS.push({ x: W / 2 + (o.x - cam.x * par) * z, y: H / 2 + (o.y - cam.y * par) * z, r: (o.r || 400) * z, a: al * (o.power || 1), color: o.color });
     }
@@ -911,6 +917,7 @@
     drawOverlay(t);
   }
   const LIGHTS = [];
+  const SOFT_SHADOW = { log: 170, pot: 150, bucket: 110, tank: 220, jar: 120, house: 600, tree: 220, bush: 160, bowdrill: 240, campfire: 180, stove: 160, table: 260, pen: 300, biogas: 200, tinder: 110 };
   function drawLighting(t) {
     const m = (S.meta && S.meta.mood) || (S.world && S.world.mood) || 'day';
     // ánh nắng chéo từ trên trái: ấm phía sáng, mát phía tối
@@ -986,5 +993,5 @@
     buildTextures(); buildTimeline(spec, timing); buildObjects(spec);
     return { duration: DURATION, sentences: SENT.map(s => ({ t0: s.t0, t1: s.t1, text: s.words.map(w => w.w).join(' ') })), pops: OBJS.filter(o => o.sIdx != null && o.sfx !== false && o.anim !== 'none').map(o => ({ t: o.tIn, kind: o.sfx || (o.anim === 'drop' ? 'thud' : o.anim === 'draw' ? 'whoosh' : 'pop') })), fx: FX.map(f => ({ t: f.t, type: f.type })) };
   }
-  window.ENGINE = { load, renderAt, probe: ts => ts.map(probe), camKeys, frame: (t, q) => { renderAt(t); return cv.toDataURL('image/jpeg', q || 0.92); }, get duration() { return DURATION; } };
+  window.ENGINE = { load, renderAt, probe: ts => ts.map(probe), camKeys, frame: (t, q) => { renderAt(t); return cv.toDataURL('image/jpeg', q || 0.97); }, get duration() { return DURATION; } };
 })();
