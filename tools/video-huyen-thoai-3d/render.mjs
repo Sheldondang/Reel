@@ -3,7 +3,8 @@
 //   node render.mjs data/gtx1060.json --check                       kiểm bố cục, in TIMELINE và LAYOUT
 //   node render.mjs data/gtx1060.json --stills auto --out-dir out/s  16 ảnh tĩnh rải đều (hoặc --stills 3,12.5)
 //   node render.mjs data/gtx1060.json --out out/gtx1060.mp4         render đủ (khung + tiếng)
-// Tuỳ chọn: --voice-dir <thư mục>: giọng từng cảnh (<mã cảnh>.mp3|.wav), cảnh dài theo giọng.
+// Tuỳ chọn: --gpu: Chrome vẽ bằng card đồ họa (máy render), mặc định bằng CPU.
+//           --voice-dir <thư mục>: giọng từng cảnh (<mã cảnh>.mp3|.wav), cảnh dài theo giọng.
 //           --fps 30 · --scale 2 (1080×1920) · --no-music
 //           --audio-only --out tieng.wav: chỉ trộn lại tiếng (đổi nhạc/giọng không dựng lại hình)
 // Ảnh thật trong dữ liệu (hero_image, spec_image.src) phải là PNG nền trong; sai thì in "LỖI ẢNH: ..." và thoát mã 2.
@@ -91,13 +92,21 @@ const server = http.createServer((req, res) => {
 await new Promise(r => server.listen(0, '127.0.0.1', r));
 const port = server.address().port;
 const exe = [process.env.CHROME_PATH, 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe', '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'].find(p => p && fs.existsSync(p));
-const browser = await chromium.launch({ executablePath: exe, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--force-color-profile=srgb'] });
+// --gpu (máy render): Chrome vẽ 3D bằng card đồ họa; mặc định vẽ bằng CPU (SwiftShader) như trên VPS.
+const GL = flag('gpu')
+  ? ['--use-gl=angle', `--use-angle=${process.platform === 'win32' ? 'd3d11' : 'default'}`, '--ignore-gpu-blocklist', '--enable-gpu-rasterization']
+  : ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
+const browser = await chromium.launch({ executablePath: exe, args: [...GL, '--force-color-profile=srgb'] });
 const page = await browser.newPage({ viewport: { width: 540, height: 960 }, deviceScaleFactor: SCALE });
 page.on('pageerror', e => console.log('[lỗi trang]', e.message));
 page.on('console', m => { if (m.type() === 'error') console.log('[trang]', m.text()); });
 await page.goto(`http://127.0.0.1:${port}/huyen_thoai.html?data=__data.json`);
 await page.waitForFunction('window.ready===true', null, { timeout: 120000 });
 await page.evaluate('document.fonts.ready');
+// Card đồ họa Chrome đang dùng (SwiftShader = CPU), để log máy render cho biết có chạy bằng GPU thật không.
+const gpuName = await page.evaluate(`(() => { const g = document.createElement('canvas').getContext('webgl'); const x = g && g.getExtension('WEBGL_debug_renderer_info'); return g ? (x ? g.getParameter(x.UNMASKED_RENDERER_WEBGL) : g.getParameter(g.RENDERER)) : 'không có WebGL'; })()`);
+console.log('GPU ' + gpuName);
+if (flag('gpu') && /swiftshader/i.test(gpuName)) console.log('CẢNH BÁO: đã yêu cầu card đồ họa nhưng Chrome vẫn vẽ bằng CPU');
 const scenes = await page.evaluate('window.SCENES');
 const TOTAL = await page.evaluate('window.TOTAL');
 const pageImageIssues = await page.evaluate('window.IMAGE_ISSUES');

@@ -370,6 +370,8 @@ def payload(db: DbSession, tv: TemplateVideoJob, detail: bool = True) -> dict:
         "auto": bool(active and (active.params or {}).get("auto")),
         "step": active.params.get("step") if active else None,
         "progress": (active.params or {}).get("progress") if active and active.status == "running" else None,
+        # "ready": packed, waiting for a render machine; "taken": a machine is rendering it (render_nodes.py).
+        "node_stage": active.node_stage if active and active.status == "running" else None,
         "stills": [
             {"t": s["t"], "url": _url(tv, f"stills/{n}") + f"?v={tv.script_version}"}
             for n, s in enumerate(tv.stills or [])

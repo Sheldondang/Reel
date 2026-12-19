@@ -6,11 +6,20 @@ storage, marks the job `node_stage = "ready"` and leaves it running. A machine r
 (node.py) claims it over HTTPS with its token, renders it (FFmpeg, HyperFrames, QC), uploads the result, and the
 api finishes the job exactly as the worker would have. A job waits for a machine as long as it takes (the owner's
 choice); a machine that stops answering for STALE gives its job back for another to take.
+
+A "Video mẫu" render (Huyền thoại 3D's draft and final, huyen_thoai_3d.py) travels the same way: its bundle holds the
+episode's data, photos and voice lines and the template's tool folder (render.mjs, the page, fonts, sounds), and the
+machine runs render.mjs with its own Chrome on its graphics card (docs/decisions/2026-12-20-template-video-on-render-machine.md).
 """
 
+import hashlib
 import io
 import json
 import logging
+import os
+import shutil
+import subprocess
+import sys
 import time
 import zipfile
 from dataclasses import asdict
@@ -28,6 +37,10 @@ log = logging.getLogger(__name__)
 
 SETTING = "render_on_node"
 KINDS = ("render", "motion")
+# The job kind of "Video mẫu" (mat_cat.JOB_KIND), named here so a machine never imports the api's database side.
+TEMPLATE_KIND = "matcat"
+# What a machine on this code renders; one on older code claims without naming kinds and gets KINDS only.
+MACHINE_KINDS = (*KINDS, TEMPLATE_KIND)
 STALE = timedelta(minutes=10)
 ONLINE = timedelta(minutes=1)
 
@@ -54,13 +67,14 @@ def output_key(job_id: int) -> str:
 
 
 def pack(db: DbSession, storage: DirectoryStorage, job: Job, manifest: dict, folder: Path) -> None:
-    """Zip `folder` (the files the manifest names) with the manifest, and hand the job to the render machines."""
+    """Zip `folder` (the files the manifest names, with their subfolders) with the manifest, and hand the job to the
+    render machines."""
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w", zipfile.ZIP_STORED) as bundle:
         bundle.writestr("manifest.json", json.dumps(manifest, ensure_ascii=False))
-        for path in sorted(folder.iterdir()):
+        for path in sorted(folder.rglob("*")):
             if path.is_file():
-                bundle.write(path, path.name)
+                bundle.write(path, path.relative_to(folder).as_posix())
     storage.save_bytes(bundle_key(job.id), buffer.getvalue())
     storage.save_bytes(manifest_key(job.id), json.dumps(manifest, ensure_ascii=False).encode())
     db.execute(update(Job).where(Job.id == job.id).values(node_stage="ready", node_id=None, node_seen_at=None))
@@ -72,8 +86,8 @@ def manifest_of(storage: DirectoryStorage, job_id: int) -> dict:
     return json.loads(storage.path(manifest_key(job_id)).read_bytes())
 
 
-def claim(db: DbSession, node_id: int) -> Job | None:
-    """The oldest job waiting for a machine, after giving back those whose machine went silent."""
+def claim(db: DbSession, node_id: int, kinds: tuple[str, ...] = KINDS) -> Job | None:
+    """The oldest job of `kinds` waiting for a machine, after giving back those whose machine went silent."""
     db.execute(
         update(Job)
         .where(Job.status == "running", Job.node_stage == "taken", Job.node_seen_at < now() - STALE)
@@ -81,7 +95,7 @@ def claim(db: DbSession, node_id: int) -> Job | None:
     )
     job = db.scalar(
         select(Job)
-        .where(Job.status == "running", Job.node_stage == "ready")
+        .where(Job.status == "running", Job.node_stage == "ready", Job.kind.in_(kinds))
         .order_by(Job.id)
         .limit(1)
         .with_for_update(skip_locked=True)
@@ -110,6 +124,8 @@ def render_bundle(folder: Path, manifest: dict) -> dict:
 
     output = folder / "output.mp4"
     started = time.monotonic()
+    if manifest["kind"] == "template":
+        return render_template(folder, manifest, started)
     if manifest["kind"] == "motion":
         photo = folder / manifest["photo"] if manifest.get("photo") else None
         made = motion.render_clip(folder / "work", manifest["html"], manifest["seconds"], photo)
@@ -171,3 +187,124 @@ def options_dict(options) -> dict:
         if values[name] == "upper":
             del values[name]
     return values
+
+
+# --- A "Video mẫu" render on a machine (manifest kind "template") ---
+
+
+class TemplateRenderError(Exception):
+    """A template render the machine could not finish: the Vietnamese reason and render.mjs's output."""
+
+    def __init__(self, message: str, detail: str = ""):
+        super().__init__(message)
+        self.message, self.detail = message, detail
+
+
+def tool_cache() -> Path:
+    """Where a machine keeps each template's tool folder with its node_modules, installed once per version."""
+    base = os.environ.get("LOCALAPPDATA") or str(Path.home() / ".cache")
+    return Path(base) / "reels-templates"
+
+
+def tool_hash(files: list[tuple[str, bytes]]) -> str:
+    digest = hashlib.sha256()
+    for name, data in sorted(files):
+        digest.update(name.encode() + b"\0" + hashlib.sha256(data).digest())
+    return digest.hexdigest()[:16]
+
+
+def _npm() -> str:
+    found = shutil.which("npm.cmd" if sys.platform == "win32" else "npm") or shutil.which("npm")
+    if not found:
+        raise TemplateRenderError("Máy render chưa cài Node.js 22 (winget install OpenJS.NodeJS.LTS)")
+    return found
+
+
+def prepare_tool(source: Path, template: str, digest: str) -> Path:
+    """The bundle's tool folder copied to this machine's cache and `npm ci` run there, once per tool version; a
+    folder left half-installed by a stopped run is installed again."""
+    target = tool_cache() / f"{template}-{digest}"
+    if (target / ".ready").is_file():
+        return target
+    shutil.rmtree(target, ignore_errors=True)
+    shutil.copytree(source, target)
+    log.info("Cài bộ dựng %s (%s) lần đầu: npm ci", template, digest)
+    done = subprocess.run(
+        [_npm(), "ci", "--omit=dev", "--no-audit", "--no-fund"],
+        cwd=target,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        timeout=600,
+    )
+    if done.returncode != 0:
+        raise TemplateRenderError("Máy render không cài được bộ dựng (npm ci)", (done.stdout + done.stderr)[-3000:])
+    (target / ".ready").write_text(digest, encoding="utf-8")
+    return target
+
+
+def gpu_on() -> bool:
+    """Chrome draws the 3D on the graphics card unless REELS_NODE_GPU=0 (a computer without a usable one)."""
+    return os.environ.get("REELS_NODE_GPU", "1").strip() != "0"
+
+
+LAYOUT_LINE = "LAYOUT "
+
+
+def _blocking(output: str) -> list[dict]:
+    found = [line[len(LAYOUT_LINE) :] for line in output.splitlines() if line.startswith(LAYOUT_LINE)]
+    try:
+        issues = json.loads(found[-1]) if found else []
+    except ValueError:
+        return []
+    return [i for i in issues if isinstance(i, dict) and i.get("level") == "blocking"]
+
+
+def render_template(folder: Path, manifest: dict, started: float) -> dict:
+    """render.mjs of the bundle's tool folder (installed in the machine's cache) to folder/output.mp4: the layout
+    check first when the manifest asks for it (the final), then the render, on the graphics card."""
+    from reels_render.ffmpeg import find_tools, probe
+
+    from .mat_cat import MatCatError, run_render
+
+    tool = prepare_tool(folder / "tool", manifest["template"], manifest["tool_hash"])
+    gpu = ["--gpu"] if gpu_on() else []
+    data = str(folder / manifest["data"])
+    voice = ["--voice-dir", str(folder / manifest["voice_dir"])] if manifest.get("voice_dir") else []
+    output = folder / "output.mp4"
+    logs = []
+    try:
+        if manifest.get("check"):
+            text, code = run_render([data, "--check", *voice, *gpu], manifest["check_timeout"], folder=tool)
+            logs.append(text)
+            blocking = _blocking(text)
+            if code != 0 or blocking:
+                detail = "\n".join(f"{i['scene']}: {i['issue']} «{i['text']}»" for i in blocking)
+                raise TemplateRenderError(
+                    "Bố cục chưa qua kiểm tra: " + (blocking[0]["issue"] if blocking else "lỗi khi kiểm"),
+                    detail or text[-3000:],
+                )
+        text, code = run_render(
+            [data, "--out", str(output), *manifest.get("args", []), *voice, *gpu], manifest["timeout"], folder=tool
+        )
+    except MatCatError as err:
+        raise TemplateRenderError(err.message, err.detail) from None
+    logs.append(text)
+    if code != 0 or not output.is_file():
+        raise TemplateRenderError("Dựng video không thành công (máy render)", text[-3000:])
+    timeline = None
+    for line in text.splitlines():
+        if line.startswith("TIMELINE "):
+            try:
+                timeline = json.loads(line[len("TIMELINE ") :])
+            except ValueError:
+                timeline = None
+    seconds = float(probe(find_tools().ffprobe, output)["format"]["duration"])
+    return {
+        "seconds": seconds,
+        "elapsed": round(time.monotonic() - started, 1),
+        "qc": None,
+        "timeline": timeline,
+        "log": "\n".join(logs)[-3000:],
+    }

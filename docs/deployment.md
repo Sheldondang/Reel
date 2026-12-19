@@ -143,6 +143,7 @@ when set to an empty string. Containers use real environment variables only.
 | `CHANGELOG_URL` | api, optional: where the MCP tool `get_whats_new` reads the web's `changelog.json`; empty: the origin of `MCP_PUBLIC_URL` + `/changelog.json`. Tests point it at the fake services |
 | `REELS_CLAUDE_BIN` | render machine only, optional: the `claude` program for `node --claude` when it is not on PATH. See [Claude on a machine](#claude-on-a-machine-claude-trên-máy) |
 | `REELS_SERVER`, `REELS_NODE_TOKEN` | render machine only (`python -m reels_api node` on a member's computer), never the api or the worker: the web address and the machine's token from Cài đặt › Máy render. `api/scripts/render-node.ps1` sets both for its run. See [Render machine](#render-machine) |
+| `REELS_NODE_GPU` | render machine only: `0` has Chrome draw "Video mẫu" on the CPU instead of the graphics card (default `1`). `render-node.ps1 -NoGpu` sets it. See [Render machine](#render-machine) |
 | `COOKIE_SECURE` | api: `true` adds the Secure flag to the session cookie; set on the Coolify application, empty on localhost |
 | `ELEVENLABS_API_KEY` | api + worker: scene narration and the voice list; a key pasted on Cài đặt › AI và nguồn tư liệu wins over it; with neither, a render with voice text fails with a clear reason |
 | `VIENEU_API_KEY` | api + worker, optional: VieNeu's Vietnamese narration voices (`vn_sk_…`, from VieNeu's Nhà phát triển page); a key pasted on Cài đặt › AI và nguồn tư liệu wins over it. With a key, VieNeu's voices join the voice picker beside ElevenLabs'; a video whose voice is a VieNeu one (`vieneu:<name>`) is read by VieNeu |
@@ -220,21 +221,26 @@ settings page says so. A deploy with no `feat`/`fix`/`perf` change sends nothing
 ## Render machine
 
 A member's own computer can render for the team, so the VPS only prepares jobs (narration, checks, files) and keeps
-the web, the database and posting. Turn it on in **Cài đặt › Máy render** ("Render và cảnh động chạy trên máy
-render"); while it is on, a render or a motion scene **waits until a machine takes it** (the owner's choice, no VPS
+the web, the database and posting. Turn it on in **Cài đặt › Máy render** ("Render, cảnh động và Video mẫu chạy
+trên máy render"); while it is on, a render, a motion scene or a Huyền thoại 3D draft or final **waits until a machine
+takes it** (the owner's choice, no VPS
 fallback): turn the switch off to have the VPS render again.
 
 1. **Cài đặt › Máy render › Thêm máy**: name the computer and copy the command; the token is shown once.
-2. On the computer (Windows), with FFmpeg (`winget install Gyan.FFmpeg`), Python 3.12 and, for motion scenes,
-   Node 22 (`winget install OpenJS.NodeJS.LTS`), from the repository root:
+2. On the computer (Windows), with FFmpeg (`winget install Gyan.FFmpeg`), Python 3.12 and, for motion scenes and
+   Video mẫu, Node 22 (`winget install OpenJS.NodeJS.LTS`) and, for Video mẫu, Google Chrome, from the repository root:
    `powershell -ExecutionPolicy Bypass -File api\scripts\render-node.ps1 -Server https://<web-domain> -Token <token>`.
    The first run makes `api\.venv`, installs the api and the render core, and HyperFrames with GSAP in
    `%LOCALAPPDATA%\reels-hyperframes` (`-SkipMotion` leaves them out). It then waits for jobs; Ctrl+C stops it.
+   The first Video mẫu job installs that template's tool (`npm ci`) in `%LOCALAPPDATA%\reels-templates\`, once per
+   version of the tool; Chrome then draws on the graphics card (`-NoGpu` draws on the CPU, for a computer whose card
+   Chrome cannot use: the log's `GPU ...` line names what Chrome drew with).
 3. The machine shows "Đang chạy" on the page while it asks for jobs (every 5 s). A job it took and stopped answering
    for 10 minutes goes back to the queue; deleting the machine revokes its token and gives its job back.
 
 The machine talks only to `/api/node/...` over HTTPS with its token (no cookie, no database, no storage): it
-downloads the job's bundle, renders with its own FFmpeg (and HyperFrames), measures QC and uploads the MP4 (under
+downloads the job's bundle, renders with its own FFmpeg (and HyperFrames, or the template's render.mjs in Chrome),
+measures QC and uploads the MP4 (under
 95 MB, Cloudflare's limit). The motion markup is checked before it is stored (`motion.check_markup`); on a Windows
 machine the render's Chrome gets the proxy environment variables but not the Docker image's `--proxy-server`
 wrapper, so that check is the main guard there.

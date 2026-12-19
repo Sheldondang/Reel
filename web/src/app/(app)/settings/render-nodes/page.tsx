@@ -96,11 +96,12 @@ export default function RenderNodesPage() {
         <Flex vertical gap={8}>
           <Flex gap={12} align="center" wrap>
             <Switch checked={data.enabled} onChange={toggle} aria-label="Render trên máy render" />
-            <Typography.Text strong>Render và cảnh động chạy trên máy render</Typography.Text>
+            <Typography.Text strong>Render, cảnh động và Video mẫu chạy trên máy render</Typography.Text>
           </Flex>
           <Typography.Text type="secondary">
-            Bật: máy chủ chỉ chuẩn bị (giọng đọc, kiểm tra, gom file), rồi máy render của thành viên dựng MP4 và cảnh
-            động. Khi không có máy nào đang chạy, job đợi đến khi máy bật lại. Tắt: máy chủ tự render như trước.
+            Bật: máy chủ chỉ chuẩn bị (giọng đọc, kiểm tra, gom file), rồi máy render của thành viên dựng MP4, cảnh động
+            và bản nháp, bản cuối của Video mẫu Huyền thoại 3D (Chrome vẽ bằng card đồ họa của máy). Khi không có máy
+            nào đang chạy, job đợi đến khi máy bật lại. Tắt: máy chủ tự render như trước.
           </Typography.Text>
           {data.enabled && !anyOnline && (
             <Alert
@@ -185,7 +186,8 @@ export default function RenderNodesPage() {
           )}
           <Typography.Text type="secondary">
             Trên máy render cần Python 3.12 đã cài Reels Studio (thư mục api và worker), FFmpeg, và cho cảnh động thêm
-            Node 22 với HyperFrames. Chạy lệnh trong PowerShell ở thư mục api; hướng dẫn đầy đủ ở docs/deployment.md.
+            Node 22 với HyperFrames; Video mẫu cần thêm Google Chrome. Chạy lệnh trong PowerShell ở thư mục api; hướng
+            dẫn đầy đủ ở docs/deployment.md.
           </Typography.Text>
           <Typography.Text type="secondary">
             Máy có Claude Code (đã đăng nhập gói Claude) viết được cho nhóm khi chọn “Claude trên máy” trong Cài đặt ›

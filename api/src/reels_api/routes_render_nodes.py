@@ -16,7 +16,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session as DbSession
 
-from . import auto_approve, buildpc_jobs, claude_local, edit_log, motion, render_nodes, review
+from . import auto_approve, buildpc_jobs, claude_local, edit_log, mat_cat, motion, render_nodes, review
 from .db import get_db
 from .errors import ApiError
 from .models import AppSetting, Job, RenderNode, Session, Video
@@ -44,6 +44,14 @@ class DoneBody(BaseModel):
     seconds: float
     elapsed: float
     qc: dict | None = None
+    # A "Video mẫu" render: render.mjs's TIMELINE and the end of its output, for the video's render log.
+    timeline: dict | None = None
+    log: str = Field("", max_length=MAX_DETAIL)
+
+
+class ClaimBody(BaseModel):
+    # The job kinds this machine renders; a machine on code from before "Video mẫu" names none.
+    kinds: list[str] | None = None
 
 
 class FailBody(BaseModel):
@@ -165,8 +173,11 @@ def _taken(db: DbSession, node: RenderNode, job_id: int) -> Job:
 
 
 @router.post("/api/node/claim")
-def claim(node: RenderNode = Depends(current_node), db: DbSession = Depends(get_db)) -> dict:
-    job = render_nodes.claim(db, node.id)
+def claim(
+    body: ClaimBody | None = None, node: RenderNode = Depends(current_node), db: DbSession = Depends(get_db)
+) -> dict:
+    kinds = tuple(k for k in (body.kinds if body and body.kinds else ()) if k in render_nodes.MACHINE_KINDS)
+    job = render_nodes.claim(db, node.id, kinds or render_nodes.KINDS)
     return {"job_id": job.id, "kind": job.kind} if job else {"job_id": None}
 
 
@@ -235,6 +246,8 @@ def done(
         raise ApiError(409, "no_output", "Chưa nhận được MP4 của job này")
     if not (math.isfinite(body.seconds) and body.seconds > 0 and math.isfinite(body.elapsed)):
         raise ApiError(422, "invalid_value", "Số giây không hợp lệ")
+    if job.kind == mat_cat.JOB_KIND:
+        return _template_done(db, storage, node, job, body)
     with tempfile.TemporaryDirectory(prefix="reels_node_") as raw:
         made = storage.copy_to(key, Path(raw) / "output.mp4")
         try:
@@ -262,6 +275,28 @@ def done(
     return {"ok": True}
 
 
+def _template_done(db: DbSession, storage: DirectoryStorage, node: RenderNode, job: Job, body: DoneBody) -> dict:
+    """A "Video mẫu" step a machine rendered: saved as the video's draft or final, then "Tự động" goes on."""
+    from .jobs import _advance_template_video
+
+    job_id = job.id
+    with tempfile.TemporaryDirectory(prefix="reels_node_") as raw:
+        made = storage.copy_to(render_nodes.output_key(job_id), Path(raw) / "output.mp4")
+        try:
+            mat_cat.node_done(db, storage, job, made, body.model_dump(), node.name)
+        except mat_cat.MatCatError as err:
+            db.rollback()
+            job = _taken(db, node, job_id)
+            mat_cat.node_failed(db, job, err.message, err.detail, node.name)
+            _finish(db, job, "failed", err.message, err.detail)
+            render_nodes.clean(storage, job_id)
+            return {"ok": False, "error": err.message}
+    _finish(db, job, "done")
+    render_nodes.clean(storage, job_id)
+    _advance_template_video(db, storage, job)
+    return {"ok": True}
+
+
 @router.post("/api/node/jobs/{job_id}/fail")
 def fail(
     job_id: int,
@@ -275,6 +310,9 @@ def fail(
     _finish(db, job, "failed", body.error[:300] or "Máy render không render được", body.detail[-MAX_DETAIL:])
     if job.kind == "motion":
         motion.fail_pending(db, job)
+    if job.kind == mat_cat.JOB_KIND:
+        mat_cat.node_failed(db, job, job.error, job.error_detail or "", node.name)
+        db.commit()
     render_nodes.clean(storage, job_id)
     return {"ok": True}
 
