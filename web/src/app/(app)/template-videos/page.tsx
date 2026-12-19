@@ -1,6 +1,6 @@
 "use client";
 
-import CreateTemplateVideoForm from "@/components/templateVideo/CreateTemplateVideoForm";
+import CreateTemplateVideoForm, { startMode } from "@/components/templateVideo/CreateTemplateVideoForm";
 import HubPicker, { seriesReady } from "@/components/templateVideo/HubPicker";
 import {
   STATUS_LABEL,
@@ -23,7 +23,7 @@ import { usePolling } from "@/lib/polling";
 import { Alert, App, Button, Card, Flex, Segmented, Space, Switch, Table, Tag, Typography } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import Link from "next/link";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 type Filter = "template" | "series";
@@ -148,7 +148,6 @@ function WeekCard({ overview }: { overview: SeriesOverview }) {
 
 function Hub() {
   const { message } = App.useApp();
-  const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
   const [items, setItems] = useState<TemplateVideo[] | null>(null);
@@ -213,8 +212,16 @@ function Hub() {
   const selected = (cards ?? []).find((card) => card.key === wanted) ?? shown[0] ?? null;
 
   const panel = useRef<HTMLElement>(null);
+  // Which card and build mode are picked is only the browser's address: replaceState changes it (and useSearchParams
+  // follows) without the server round trip a router.replace costs, and without a new history entry.
+  function writeUrl(query: string) {
+    window.history.replaceState(null, "", `${pathname}${query}`);
+  }
   function pick(key: string, reveal = true) {
-    router.replace(`${pathname}?mau=${encodeURIComponent(key)}`, { scroll: false });
+    // The mode goes in together with the card, so the address changes once.
+    const card = (cards ?? []).find((one) => one.key === key);
+    const mode = card?.kind === "template" ? `&dung=${startMode(card.template, null)}` : "";
+    writeUrl(`?mau=${encodeURIComponent(key)}${mode}`);
     // On a narrow screen the panel sits under every card: bring it into view after a click.
     if (reveal && window.matchMedia("(max-width: 999px)").matches) {
       const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -222,7 +229,7 @@ function Hub() {
     }
   }
   function setBuildMode(mode: BuildMode) {
-    if (selected) router.replace(`${pathname}?mau=${encodeURIComponent(selected.key)}&dung=${mode}`, { scroll: false });
+    if (selected) writeUrl(`?mau=${encodeURIComponent(selected.key)}&dung=${mode}`);
   }
   function chooseFilter(next: Filter) {
     setFilter(next);

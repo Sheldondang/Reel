@@ -22,12 +22,10 @@ test("the Mẫu tab shows the templates and the picked template's form; Series h
   }
 });
 
-test("the form opens on AI, the choice follows the link and changes the URL, the tick changes the main button", async ({
-  page,
-}) => {
+test("the form opens on AI, the choice changes the URL, the tick changes the main button", async ({ page }) => {
   await loginAsSeed(page);
   await page.goto("/template-videos?mau=mat-cat-2d");
-  await expect(page).toHaveURL(/dung=ai/);
+  // The link has no `dung`: AI is shown, the address is left alone.
   await expect(page.getByRole("button", { name: /Dựng bằng AI/ })).toHaveAttribute("aria-pressed", "true");
   await page.getByRole("textbox", { name: /Ý tưởng/ }).fill("Bếp Hoàng Cầm");
   await page.getByRole("button", { name: /Dựng bằng code/ }).click();
@@ -87,4 +85,36 @@ test("the old Series screen lands on Video mẫu with the series filter on", asy
   await expect(page).toHaveURL(/\/template-videos\?loc=series/);
   await expect(page.getByRole("button", { name: /Mặt cắt 2D/ })).toHaveCount(0);
   await expect(page.getByText("Lịch tuần của series")).toBeVisible();
+});
+
+// Changing the card or the build mode only changes the address in the browser: no server round trip (`_rsc`), one change
+// of the address, and the video list is not asked for again each time.
+test("picking a card or a build mode does not go to the server", async ({ page }) => {
+  await loginAsSeed(page);
+  await page.goto("/template-videos?mau=mat-cat-2d");
+  await expect(page.getByRole("button", { name: /Dựng bằng AI/ })).toBeVisible();
+  // An old link without `dung` is only read, not rewritten.
+  await page.waitForTimeout(500);
+  expect(page.url()).not.toContain("dung=");
+
+  const rsc: string[] = [];
+  const lists: string[] = [];
+  page.on("request", (request) => {
+    const url = request.url();
+    if (url.includes("_rsc=")) rsc.push(url);
+    if (/\/api\/template-videos(\?|$)/.test(url)) lists.push(url);
+  });
+  const history = await page.evaluate(() => window.history.length);
+
+  await page.getByRole("button", { name: /Huyền thoại phần cứng 3D/ }).click();
+  await expect(page).toHaveURL(/mau=huyen-thoai-3d&dung=ai$/);
+  await page.getByRole("button", { name: /Dựng bằng code/ }).click();
+  await expect(page).toHaveURL(/mau=huyen-thoai-3d&dung=code$/);
+  await page.getByRole("button", { name: /Mặt cắt 2D/ }).click();
+  await expect(page).toHaveURL(/mau=mat-cat-2d&dung=ai$/);
+  await page.waitForTimeout(500);
+
+  expect(rsc).toEqual([]);
+  expect(lists.length).toBeLessThanOrEqual(1);
+  expect(await page.evaluate(() => window.history.length)).toBe(history);
 });
