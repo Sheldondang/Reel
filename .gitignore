@@ -81,3 +81,6 @@ web/.e2e-data/
 
 # "Có gì mới": written by the deploy from the merged PRs (web/scripts/changelog.ts)
 web/public/changelog.json
+
+# Owner's reference files, kept locally, never committed and never deleted without asking
+tham-khao/

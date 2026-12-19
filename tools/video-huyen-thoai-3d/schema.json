@@ -6,7 +6,11 @@
   "properties": {
     "series": {"type": "string", "enum": ["huyen_thoai"]},
     "episode": {"type": "integer", "minimum": 1, "maximum": 999},
-    "theme": {"type": "string", "enum": ["den_vang"]},
+    "theme": {"type": "string", "default": "vangDen", "description": "Bộ màu và font tiêu đề, như remotion/sansale/src/themes.ts", "enum": ["vangDen", "doNeon", "cyberTim", "hoPhach", "bangLanh", "synthwave", "matrix", "hoangHon", "aurora", "tokyo", "dongRetro", "trangBac", "xanhNavy", "hongPastel", "hoangGia", "toiGian", "doiDau", "canhBao"]},
+    "style": {"type": ["string", "object"], "description": "Kiểu hiệu ứng: \"auto\" (chọn theo tên sản phẩm, cùng sản phẩm luôn cùng kiểu) hoặc {hook, bg, transition}, mỗi ô một kiểu hoặc \"auto\"; thiếu ô nào thì giữ kiểu gốc scan, grid, scanT", "properties": {
+      "hook": {"type": "string", "enum": ["scan", "holo", "sweep", "bounce", "shatter", "auto"]},
+      "bg": {"type": "string", "enum": ["grid", "floor", "rays", "dust", "circuit", "auto"]},
+      "transition": {"type": "string", "enum": ["scanT", "glitch", "pixel", "zoom", "auto"]}}},
     "model": {"type": "object", "required": ["kind"], "properties": {
       "kind": {"type": "string", "enum": ["gpu"]},
       "fans": {"type": "integer", "enum": [2, 3]}}},

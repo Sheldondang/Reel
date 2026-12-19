@@ -1,4 +1,4 @@
-// The template's ten colour sets and ten ready-made looks ("Mẫu 01…10"), as remotion/sansale draws them. The JSON is
+// The template's eighteen colour sets and ten ready-made looks ("Mẫu 01…10"), as remotion/sansale draws them. The JSON is
 // written by remotion/sansale/export-looks.ts (CI fails when it is out of date); this file only types it and names the
 // fonts for people.
 import data from "./sansaleTemplates.json";

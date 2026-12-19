@@ -69,6 +69,43 @@ def test_data_over_the_schemas_limits_is_refused_and_names_the_field(change, fie
     assert (field, code) in [(i["keyword"], i["code"]) for i in report["errors"]]
 
 
+@pytest.mark.parametrize(
+    ("style", "field", "code"),
+    [
+        ("random", "style", "style"),
+        ({"hook": "spin"}, "style.hook", "enum"),
+        ({"bg": "stars"}, "style.bg", "enum"),
+        ({"transition": "scan"}, "style.transition", "enum"),
+        (3, "style", "type"),
+    ],
+)
+def test_an_effect_style_outside_the_templates_list_is_refused(style, field, code):
+    data = sample()
+    data["style"] = style
+    assert (field, code) in [(i["keyword"], i["code"]) for i in huyen_thoai_3d.validate(data, [])["errors"]]
+
+
+@pytest.mark.parametrize(
+    "style",
+    ["auto", {"hook": "shatter", "bg": "circuit", "transition": "pixel"}, {"hook": "auto"}, {}],
+)
+def test_an_effect_style_is_auto_or_one_choice_a_group_and_its_names_are_not_checked_for_banned_words(style):
+    data = sample()
+    data["style"] = style
+    assert huyen_thoai_3d.validate(data, ["auto", "shatter"])["errors"] == []
+
+
+def test_every_colour_set_of_the_build_pc_templates_is_a_theme_of_this_one():
+    themes = json.loads(
+        (huyen_thoai_3d.tool_dir().parents[1] / "web/src/components/video/sansaleTemplates.json").read_text("utf-8")
+    )["themes"]
+    allowed = huyen_thoai_3d.schema()["properties"]["theme"]["enum"]
+    assert sorted(allowed) == sorted(themes) and len(allowed) == 18
+    data = sample()
+    data["theme"] = "den_vang"
+    assert ("theme", "enum") in [(i["keyword"], i["code"]) for i in huyen_thoai_3d.validate(data, [])["errors"]]
+
+
 def test_a_fan_in_the_middle_needs_a_card_with_three_fans():
     data = sample()
     data["specs"][0]["anchor"] = "fan_m"

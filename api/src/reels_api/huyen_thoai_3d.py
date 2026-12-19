@@ -1,8 +1,9 @@
 """The "Huyền thoại phần cứng 3D" template of "Video mẫu" (docs/decisions/2026-12-19-template-video-huyen-thoai-3d.md).
 
-A whole video drawn by code: a 3D graphics card (three.js) in the Vàng Đen theme, 7 fixed scenes and its own sounds. The
-render core is `tools/video-huyen-thoai-3d` (huyen_thoai.html in headless Chrome and render.mjs, run with Node). The
-"script" is the episode's data (the tool's schema.json): this module checks it, has the AI write it, reads one voice
+A whole video drawn by code: a 3D graphics card (three.js) in one of 18 colour sets, 7 fixed scenes, effect styles (the
+opening, the background, the cuts between scenes: `style`, see docs/decisions/2026-12-19-huyen-thoai-3d-themes-effects.md)
+and its own sounds. The render core is `tools/video-huyen-thoai-3d` (huyen_thoai.html in headless Chrome and render.mjs,
+run with Node). The "script" is the episode's data (the tool's schema.json): this module checks it, has the AI write it, reads one voice
 line per scene with the Studio's voice service and runs the worker's steps (`stills`, `draft`, `voice`, `final`). The
 queue, the job log, "Tự động" and the send to Chờ duyệt are the ones every template of "Video mẫu" shares (mat_cat.py,
 mat_cat_ops.py, template_kinds.py).
@@ -158,7 +159,7 @@ def _texts(script: dict) -> list[tuple[str, str]]:
             found.append((path, node))
         elif isinstance(node, dict):
             for key, value in node.items():
-                if key not in ("sources", "anchor", "series", "theme", "file", "scene", "kind"):
+                if key not in ("sources", "anchor", "series", "theme", "style", "file", "scene", "kind"):
                     walk(value, f"{path}.{key}" if path else key)
         elif isinstance(node, list):
             for n, value in enumerate(node):
@@ -196,6 +197,8 @@ def validate(script: object, banned_words: list[str] | None = None) -> dict:
             errors.append(
                 issue("anchor", f"Thông số {n + 1}: điểm neo “fan_m” chỉ có ở card 3 quạt", f"specs[{n}].anchor")
             )
+    if isinstance(script.get("style"), str) and script["style"] != "auto":
+        errors.append(issue("style", "Kiểu hiệu ứng: chỉ nhận “auto” hoặc từng ô hook, bg, transition", "style"))
     anchors = [s.get("anchor") for s in specs if isinstance(s, dict)]
     if len(set(anchors)) < len(anchors):
         warnings.append(

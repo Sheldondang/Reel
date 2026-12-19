@@ -1,4 +1,4 @@
-// Writes the template's ten colour sets (THEMES) and ten ready-made looks (TEMPLATES, "Mẫu 01…10") as JSON on stdout, for
+// Writes the template's eighteen colour sets (THEMES) and ten ready-made looks (TEMPLATES, "Mẫu 01…10") as JSON on stdout, for
 // the web app's "Mẫu đang dùng" card (web/src/components/video/sansaleTemplates.ts reads the file). CI runs this and fails
 // when the committed JSON differs. Needs Node 22.6+:
 //   node --experimental-strip-types export-looks.ts > ../../web/src/components/video/sansaleTemplates.json

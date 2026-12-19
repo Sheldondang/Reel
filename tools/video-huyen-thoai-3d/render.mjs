@@ -45,7 +45,7 @@ if (VOICE_DIR) {
 }
 
 // ---------- 2. trang dựng qua máy chủ tĩnh trên máy ----------
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.woff2': 'font/woff2' };
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.woff2': 'font/woff2', '.ttf': 'font/ttf' };
 const server = http.createServer((req, res) => {
   const u = decodeURIComponent(new URL(req.url, 'http://x').pathname);
   if (u === '/favicon.ico') { res.writeHead(204); res.end(); return; }
@@ -66,8 +66,10 @@ await page.waitForFunction('window.ready===true', null, { timeout: 120000 });
 await page.evaluate('document.fonts.ready');
 const scenes = await page.evaluate('window.SCENES');
 const TOTAL = await page.evaluate('window.TOTAL');
-console.log('TIMELINE ' + JSON.stringify({ total: TOTAL, scenes, voices }));
+const STYLE = await page.evaluate('window.STYLE'); // kiểu mở đầu, nền, chuyển cảnh đã chọn (data.style hoặc "auto")
+console.log('TIMELINE ' + JSON.stringify({ total: TOTAL, scenes, voices, style: STYLE }));
 console.log(`Thời lượng: ${TOTAL.toFixed(1)}s · ` + scenes.map(s => `${s.key} ${s.dur.toFixed(1)}s`).join(' · '));
+console.log(`Kiểu: mở đầu ${STYLE.hook} · nền ${STYLE.bg} · chuyển cảnh ${STYLE.transition}`);
 
 async function finish(code = 0) { await browser.close(); server.close(); process.exit(code); }
 
@@ -111,15 +113,18 @@ const cues = JSON.parse(fs.readFileSync(path.join(ROOT, 'cues.json'), 'utf8'));
 const durs = scenes.map(s => s.dur), starts = scenes.map(s => s.start);
 const rows = (data.today && data.today.rows) || [];
 const ev = [];
+// kiểu mở đầu khác "scan" thay tiếng quét ở giây 0 bằng tiếng của kiểu đó; chuyển cảnh khác "scanT" dùng một tiếng chung
+const hookCues = STYLE.hook === 'scan' ? cues.scenes.hook
+  : [...cues.scenes.hook.filter(c => !(c.name === 'scan' && c.t === 0)), ...(cues.hook_styles[STYLE.hook] || [])];
 KEYS.forEach((k, i) => {
-  for (const c of cues.scenes[k]) {
+  for (const c of (k === 'hook' ? hookCues : cues.scenes[k])) {
     let name = c.name;
     if (name === 'ROW') { if (c.row >= rows.length) continue; name = rows[c.row].ok ? 'ok' : 'no'; }
     if (c.t > durs[i]) continue;
     ev.push([name, starts[i] + c.t, c.gain ?? -6]);
   }
 });
-cues.transition.forEach((name, i) => ev.push([name, starts[i + 1], cues.transition_gain]));
+cues.transition.forEach((name, i) => ev.push([cues.transition_styles[STYLE.transition] || name, starts[i + 1], cues.transition_gain]));
 ev.sort((a, b) => a[1] - b[1]);
 const nImp = ev.filter(e => IMPACTS.has(e[0])).length;
 if (nImp > 3) console.log(`CẢNH BÁO: ${nImp} tiếng đập trầm, luật là tối đa 3`);

@@ -342,5 +342,57 @@
     "gain": -5
    }
   ]
+ },
+ "hook_styles": {
+  "_doc": "Thay tiếng scan ở giây 0 của cảnh hook khi data.style.hook khác scan",
+  "holo": [
+   {
+    "t": 0.0,
+    "name": "glitch",
+    "gain": -5
+   },
+   {
+    "t": 0.95,
+    "name": "ting",
+    "gain": -6
+   }
+  ],
+  "sweep": [
+   {
+    "t": 0.15,
+    "name": "whoosh",
+    "gain": -5
+   }
+  ],
+  "bounce": [
+   {
+    "t": 0.0,
+    "name": "swoosh_down",
+    "gain": -5
+   },
+   {
+    "t": 0.33,
+    "name": "stamp",
+    "gain": -6
+   }
+  ],
+  "shatter": [
+   {
+    "t": 0.0,
+    "name": "zip",
+    "gain": -5
+   },
+   {
+    "t": 0.9,
+    "name": "click",
+    "gain": -4
+   }
+  ]
+ },
+ "transition_styles": {
+  "_doc": "Tiếng mọi chuyển cảnh khi data.style.transition khác scanT",
+  "glitch": "glitch",
+  "pixel": "blip2",
+  "zoom": "whoosh"
  }
 }

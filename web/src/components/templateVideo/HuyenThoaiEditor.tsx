@@ -1,5 +1,6 @@
 "use client";
 
+import { SANSALE_THEMES } from "@/components/video/sansaleTemplates";
 import { api, errorMessage } from "@/lib/api";
 import { Alert, Typography } from "antd";
 import { useEffect, useState } from "react";
@@ -50,6 +51,11 @@ const LABELS: Record<string, string> = {
   scene: "Cảnh",
   text: "Lời",
   sources: "Nguồn",
+  theme: "Bộ màu",
+  style: "Kiểu hiệu ứng (để trống: kiểu gốc)",
+  hook: "Mở đầu",
+  bg: "Nền",
+  transition: "Chuyển cảnh",
 };
 const OPTIONS: Record<string, string> = {
   gpu: "Card đồ họa",
@@ -67,6 +73,24 @@ const OPTIONS: Record<string, string> = {
   big_stat: "5 · Số liệu lớn",
   today: "6 · Giờ còn ai dùng",
   poll: "7 · Điểm danh",
+  // the effect styles (docs/decisions/2026-12-19-huyen-thoai-3d-themes-effects.md)
+  auto: "Tự chọn theo tên sản phẩm",
+  scan: "Tia quét",
+  holo: "Hologram",
+  sweep: "Đèn rọi lướt",
+  bounce: "Rơi nảy",
+  shatter: "Ghép mảnh",
+  grid: "Lưới chạy",
+  floor: "Sàn phối cảnh",
+  rays: "Tia sáng tỏa",
+  dust: "Hạt bụi sáng",
+  circuit: "Mạch điện",
+  scanT: "Tia quét",
+  glitch: "Nhiễu RGB",
+  pixel: "Vỡ điểm ảnh",
+  zoom: "Xuyên vào",
+  // the colour sets, shared with Build PC
+  ...Object.fromEntries(Object.entries(SANSALE_THEMES).map(([code, theme]) => [code, `${theme.name} · ${theme.font}`])),
 };
 
 /** The data editor of "Huyền thoại phần cứng 3D": the fields of schema.json (read from the api, so the limits are the
@@ -96,7 +120,7 @@ export default function HuyenThoaiEditor({
     if (issue.keyword && !problems[issue.keyword]) problems[issue.keyword] = issue.message;
   const options: FormOptions = {
     labels: LABELS,
-    hidden: ["series", "theme", "durations", "file"],
+    hidden: ["series", "durations", "file"],
     multiline: ["text"],
     problems,
     options: OPTIONS,

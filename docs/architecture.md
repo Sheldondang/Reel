@@ -1679,7 +1679,10 @@ question). The draft is skipped. A failed step, or an AI script that fails the c
 ### "Video mẫu" › Huyền thoại phần cứng 3D
 
 A 1080×1920 video of about 35–45 s drawn by code: a three.js graphics card in headless Chrome, 7 fixed scenes, its own
-sounds ([decision](decisions/2026-12-19-template-video-huyen-thoai-3d.md)). `huyen_thoai_3d.py` is the template's module
+sounds ([decision](decisions/2026-12-19-template-video-huyen-thoai-3d.md)), in one of 18 colour sets (`theme`, shared with
+Build PC) and with effect styles for the opening, the background and the cuts (`style`, a fixed choice or `"auto"` picked
+from the product's name; [decision](decisions/2026-12-19-huyen-thoai-3d-themes-effects.md)). `render.mjs` prints the
+styles it used in its `TIMELINE` line (`style`). `huyen_thoai_3d.py` is the template's module
 (`template_key = "huyen-thoai-3d"`); the render core is `tools/video-huyen-thoai-3d` (`huyen_thoai.html`, `schema.json`,
 `cues.json`, `render.mjs`, run with Node as it is; `HT3D_DIR` points at it, the api image keeps only `schema.json`, `data/` and
 `media/`). The "script" is the episode's data: `validate` walks `schema.json` (types, enums, character limits, list sizes;
