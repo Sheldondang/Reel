@@ -24,7 +24,7 @@ from reels_render.ffmpeg import find_tools
 
 from . import config, tts
 from .claude import ClaudeError, ScriptOutputError, json_object
-from .models import Job, KnowledgeTopic, TemplateVideoJob
+from .models import Job, KnowledgeTopic, MediaItem, TemplateVideoJob
 from .script_rules import DEFAULT_BANNED_WORDS, banned_hits
 from .storage import DirectoryStorage
 
@@ -61,6 +61,93 @@ def sample_file(name: str) -> Path | None:
     """The catalog's sample video and its poster, kept in the tool folder's `media/`."""
     file = tool_dir() / "media" / name
     return file if file.is_file() else None
+
+
+# ---------- the episode's own product photos (hero_image, spec_image.src) ----------
+# A photo is one kept for the video ("storage:<key>", copied from Kho tư liệu by keep_image, so deleting the library's item
+# never changes the video) or a sample photo of the tool (data/<name>.png,
+# beside the sample episode). render.mjs checks the same file again.
+
+STORED = "storage:"
+IMAGE_FIELDS = (("hero_image", "Ảnh mở đầu"), ("spec_image.src", "Ảnh mặt trước"))
+_SAMPLE_PHOTO = re.compile(r"^data/[\w.-]+\.png$")
+
+
+class ImageError(Exception):
+    def __init__(self, message: str, status: int = 400):
+        super().__init__(message)
+        self.status = status
+
+
+def png_problem(data: bytes) -> str | None:
+    """Why a photo is not a cut-out the template can show: not a PNG, or no alpha channel (render.mjs checks the same)."""
+    if len(data) < 33 or data[:8] != b"\x89PNG\r\n\x1a\n" or data[12:16] != b"IHDR":
+        return "Ảnh không phải file PNG"
+    if data[25] in (4, 6):  # grey or colour, with alpha
+        return None
+    at = 8
+    while at + 8 <= len(data):  # a palette or colour PNG with a tRNS chunk is transparent too
+        size, kind = int.from_bytes(data[at : at + 4], "big"), data[at + 4 : at + 8]
+        if kind == b"tRNS":
+            return None
+        if kind in (b"IDAT", b"IEND"):
+            break
+        at += 12 + size
+    return "Ảnh PNG không có nền trong (kênh alpha): hãy dùng ảnh đã tách nền"
+
+
+def _image_ref(script: dict, field: str) -> str | None:
+    node: object = script
+    for part in field.split("."):
+        node = node.get(part) if isinstance(node, dict) else None
+    return node if isinstance(node, str) else None
+
+
+def image_file(storage: DirectoryStorage, tv: TemplateVideoJob, ref: str) -> Path | None:
+    """The file a photo's reference names, for the page's preview and the render: kept for this video, or a sample."""
+    if ref.startswith(STORED):
+        key = ref.removeprefix(STORED)
+        ok = key.startswith(f"template-videos/{tv.id}/image-") and ".." not in key and storage.exists(key)
+        return storage.path(key) if ok else None
+    if _SAMPLE_PHOTO.match(ref):
+        file = tool_dir() / ref
+        return file if file.is_file() else None
+    return None
+
+
+def keep_image(db: DbSession, storage: DirectoryStorage, tv: TemplateVideoJob, media_id: int) -> str:
+    """Copies a cut-out photo of Kho tư liệu for this video and returns its reference for the data."""
+    item = db.get(MediaItem, media_id)
+    if item is None or item.kind != "photo" or not storage.exists(item.storage_key):
+        raise ImageError("Không thấy ảnh này trong Kho tư liệu", 404)
+    data = storage.path(item.storage_key).read_bytes()
+    if problem := png_problem(data):
+        raise ImageError(problem)
+    key = f"template-videos/{tv.id}/image-{media_id}.png"
+    storage.save_bytes(key, data)
+    return STORED + key
+
+
+def _with_image_files(storage: DirectoryStorage, tv: TemplateVideoJob, script: dict, folder: Path) -> dict:
+    """The data for render.mjs: each photo kept for the video as a file in the step's folder (a sample stays as it is)."""
+    from .mat_cat import MatCatError
+
+    out = json.loads(json.dumps(script))
+    for field, name in IMAGE_FIELDS:
+        ref = _image_ref(out, field)
+        if not ref or not ref.startswith(STORED):
+            continue
+        source = image_file(storage, tv, ref)
+        if source is None:
+            raise MatCatError(f"{name}: ảnh đã bị xoá, hãy chọn lại ảnh")
+        target = folder / "images" / source.name
+        target.parent.mkdir(exist_ok=True)
+        target.write_bytes(source.read_bytes())
+        if field == "hero_image":
+            out["hero_image"] = str(target.resolve())
+        else:
+            out["spec_image"]["src"] = str(target.resolve())
+    return out
 
 
 # ---------- the data: checks ----------
@@ -159,7 +246,18 @@ def _texts(script: dict) -> list[tuple[str, str]]:
             found.append((path, node))
         elif isinstance(node, dict):
             for key, value in node.items():
-                if key not in ("sources", "anchor", "series", "theme", "style", "file", "scene", "kind"):
+                if key not in (
+                    "sources",
+                    "anchor",
+                    "series",
+                    "theme",
+                    "style",
+                    "file",
+                    "scene",
+                    "kind",
+                    "hero_image",
+                    "spec_image",
+                ):
                     walk(value, f"{path}.{key}" if path else key)
         elif isinstance(node, list):
             for n, value in enumerate(node):
@@ -199,6 +297,10 @@ def validate(script: object, banned_words: list[str] | None = None) -> dict:
             )
     if isinstance(script.get("style"), str) and script["style"] != "auto":
         errors.append(issue("style", "Kiểu hiệu ứng: chỉ nhận “auto” hoặc từng ô hook, bg, transition", "style"))
+    for field, name in IMAGE_FIELDS:
+        ref = _image_ref(script, field)
+        if ref is not None and not (ref.startswith(STORED) or _SAMPLE_PHOTO.match(ref)):
+            errors.append(issue("image", f"{name}: hãy chọn ảnh từ Kho tư liệu", field))
     anchors = [s.get("anchor") for s in specs if isinstance(s, dict)]
     if len(set(anchors)) < len(anchors):
         warnings.append(
@@ -257,7 +359,10 @@ def item_count(script: dict) -> int:
 
 
 def prompt(topic: KnowledgeTopic, idea: str) -> str:
-    example = (tool_dir() / "data" / EXAMPLE).read_text(encoding="utf-8")
+    sample = json.loads((tool_dir() / "data" / EXAMPLE).read_text(encoding="utf-8"))
+    for field in ("hero_image", "spec_image"):  # the sample's own photos would show the GTX 1060 in another episode
+        sample.pop(field, None)
+    example = json.dumps(sample, ensure_ascii=False, indent=2)
     banned = ", ".join(topic.banned_words or DEFAULT_BANNED_WORDS)
     rules = json.dumps(schema(), ensure_ascii=False)
     return f"""Bạn viết dữ liệu cho một tập video "Huyền thoại phần cứng" của nhóm "{topic.name}": video dọc 9:16 dựng sẵn bằng code
@@ -279,6 +384,7 @@ LUẬT:
   ("ghê tê ích mười không sáu mươi", "hai trăm bốn mươi chín đô"). Chữ trên màn hình vẫn viết chuẩn.
 - Không phóng đại (số 1, mạnh nhất, thần thánh...), không hứa hẹn, không chê thương hiệu khác.
 - Tuyệt đối không dùng các từ cấm: {banned}.
+- Không điền "hero_image" và "spec_image": ảnh thật của sản phẩm do người làm video chọn từ Kho tư liệu.
 
 Schema (giới hạn từng trường): {rules}
 
@@ -420,7 +526,8 @@ def run_step(
     if report["errors"]:
         raise MatCatError("Dữ liệu chưa qua kiểm tra: " + check_message(report))
     data = folder / f"{name}.json"
-    data.write_text(json.dumps(script, ensure_ascii=False), encoding="utf-8")
+    rendered = _with_image_files(storage, tv, script, folder) if step != "voice" else script
+    data.write_text(json.dumps(rendered, ensure_ascii=False), encoding="utf-8")
     base = f"template-videos/{tv.id}"
     tool = tool_dir()
     last = {"at": 0.0}

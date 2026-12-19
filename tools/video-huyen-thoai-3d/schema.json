@@ -21,11 +21,22 @@
       "price": {"type": "string", "maxLength": 10},
       "source": {"type": "string", "maxLength": 60}}},
     "specs": {"type": "array", "minItems": 3, "maxItems": 5, "items": {"type": "object", "required": ["label", "value", "anchor"], "properties": {
-      "label": {"type": "string", "maxLength": 24},
+      "label": {"type": "string", "maxLength": 32},
       "value": {"type": ["number", "string"], "maxLength": 7},
       "unit": {"type": "string", "maxLength": 5},
       "anchor": {"type": "string", "enum": ["fan_l", "fan_r", "fan_m", "pcie", "power", "rgb", "io"]}}}},
     "spec_footer": {"type": "string", "maxLength": 26},
+    "hero_image": {"type": "string", "minLength": 5, "maxLength": 300, "description": "Ảnh thật (PNG nền trong) cho cảnh mở đầu và cảnh kết; không có thì giữ card 3D"},
+    "spec_image": {"type": "object", "required": ["src"], "description": "Ảnh mặt trước (PNG nền trong) thay card 3D ở cảnh thông số; anchors: điểm neo [x%, y%] trên ảnh, thiếu thì lấy chỗ đó trên card 2 quạt", "properties": {
+      "src": {"type": "string", "minLength": 5, "maxLength": 300},
+      "anchors": {"type": "object", "properties": {
+        "fan_l": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number", "minimum": 0, "maximum": 100}},
+        "fan_r": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number", "minimum": 0, "maximum": 100}},
+        "fan_m": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number", "minimum": 0, "maximum": 100}},
+        "pcie": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number", "minimum": 0, "maximum": 100}},
+        "power": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number", "minimum": 0, "maximum": 100}},
+        "rgb": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number", "minimum": 0, "maximum": 100}},
+        "io": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number", "minimum": 0, "maximum": 100}}}}}},
     "compare": {"type": "object", "required": ["a", "b", "unit", "verdict"], "properties": {
       "title": {"type": "string", "maxLength": 22},
       "a": {"type": "object", "required": ["name", "value"], "properties": {"name": {"type": "string", "maxLength": 14}, "value": {"type": "number", "exclusiveMinimum": 0}}},

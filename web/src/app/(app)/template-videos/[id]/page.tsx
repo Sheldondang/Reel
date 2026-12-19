@@ -291,6 +291,7 @@ export default function TemplateVideoPage() {
   const fields =
     scenes && parsed ? (
       <HuyenThoaiEditor
+        tvId={tv.id}
         data={parsed}
         checks={jsonEdit === null ? tv.checks : checks}
         disabled={!editable}

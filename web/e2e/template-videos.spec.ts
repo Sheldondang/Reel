@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { readFileSync } from "node:fs";
 import { loginAsSeed, resetDatabase } from "./helpers";
 
 // The "Video mẫu" hub (docs/decisions/2026-12-19-video-mau-hub.md, 2026-12-19-video-mau-all-series.md): cards of the code
@@ -117,4 +118,59 @@ test("picking a card or a build mode does not go to the server", async ({ page }
   expect(rsc).toEqual([]);
   expect(lists.length).toBeLessThanOrEqual(1);
   expect(await page.evaluate(() => window.history.length)).toBe(history);
+});
+
+// A cut-out (PNG with alpha, a clear border round a red card) as Kho tư liệu holds it.
+const CUTOUT = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAMgAAABkCAYAAADDhn8LAAAAxElEQVR42u3TMQ0AIAxFwYIQZiTgf0ICM0bAAGMTljsBHX76IgAAAAAAAAAAAAAAAAAAAOCtZB+crR+z8svYK/Wnq0lBICAQEAgIBAQCAgGBgEBAIIBAQCAgEBAICAQEAgIBgYBAQCCAQEAgIBAQCAgEBAICAYGAQACBgEBAICAQEAgIBAQCAgGBgEAAgYBAQCAgEBAICAQEAgIBgQACAYGAQEAgIBAQCAgEBAICAYEAAgEAAAAAAAAAAAAAAAAAAADIcAGk4wR41b47ugAAAABJRU5ErkJggg==",
+  "base64",
+);
+
+test("Huyền thoại 3D: product photos come from Kho tư liệu and a click on the front photo places an anchor", async ({
+  page,
+}) => {
+  // docs/decisions/2026-12-20-huyen-thoai-3d-product-photos.md
+  await loginAsSeed(page);
+  const headers = { Origin: new URL(page.url()).origin };
+  const knowledge = await (await page.request.get("/api/knowledge")).json();
+  const sample = JSON.parse(readFileSync("../tools/video-huyen-thoai-3d/data/gtx1060.json", "utf8"));
+  delete sample.hero_image;
+  delete sample.spec_image;
+  const made = await page.request.post("/api/template-videos", {
+    data: { template_key: "huyen-thoai-3d", topic_id: knowledge.topics[0].id, script_json: sample },
+    headers,
+  });
+  expect(made.status()).toBe(201);
+  const tvId = (await made.json()).id;
+  const upload = await page.request.post("/api/media", {
+    multipart: { file: { name: "gtx-cutout.png", mimeType: "image/png", buffer: CUTOUT }, folder: "" },
+    headers,
+  });
+  expect(upload.status()).toBe(201);
+
+  await page.goto(`/template-videos/${tvId}`);
+  const photos = page.locator("fieldset", { hasText: "Ảnh thật sản phẩm" });
+  await photos.getByRole("button", { name: "Chọn từ Kho tư liệu" }).first().click();
+  const library = page.getByRole("dialog", { name: "Kho tư liệu" });
+  await library.getByRole("button", { name: "Dùng" }).first().click();
+  await expect(photos.getByRole("img", { name: "Ảnh mở đầu" })).toBeVisible();
+
+  await photos.getByRole("button", { name: "Chọn từ Kho tư liệu" }).click();
+  await library.getByRole("button", { name: "Dùng" }).first().click();
+  const front = photos.getByRole("img", { name: "Ảnh mặt trước" });
+  await expect(front).toBeVisible();
+  const box = (await front.boundingBox())!;
+  await page.mouse.click(box.x + box.width * 0.5, box.y + box.height * 0.25);
+  // a click lands within a pixel of where it was aimed: the anchor is the click's place in percent of the photo
+  const near = async (name: string) => Number(await photos.getByRole("spinbutton", { name }).inputValue());
+  expect(Math.abs((await near("Quạt trái ngang (%)")) - 50)).toBeLessThan(1);
+  expect(Math.abs((await near("Quạt trái dọc (%)")) - 25)).toBeLessThan(1);
+
+  await page.getByRole("button", { name: "Lưu kịch bản" }).click();
+  await expect
+    .poll(async () => (await (await page.request.get(`/api/template-videos/${tvId}`)).json()).script_json)
+    .toMatchObject({
+      hero_image: expect.stringMatching(/^storage:/),
+      spec_image: { anchors: { fan_l: [expect.any(Number), expect.any(Number)] } },
+    });
 });
