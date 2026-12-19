@@ -38,6 +38,12 @@ log = logging.getLogger("reels_api.mat_cat")
 JOB_KIND = "matcat"
 TEMPLATE_KEY = "mat-cat-2d"
 TEMPLATE_NAME = "Mặt cắt 2D – Tèo Tự Chế"
+DESCRIPTION = (
+    "Minh họa 2D nhìn ngang mặt cắt (thấy bên trong đất, bể, hầm), lời đọc theo vòng “Nhưng… / nên…”, mỗi câu có vật "
+    "mọc ra đúng lúc đọc tới từ khóa, nhân vật Tèo làm từng việc. Dài 50–70 giây."
+)
+TAGS = ["2D", "Tèo Tự Chế"]
+UPLOAD_VOICE = True  # one voice file for the whole video, matched to the sentences (the "timing" step)
 
 # What a member may start from the page, and what each step is called in the job log.
 STEPS = {
@@ -335,6 +341,34 @@ def check_message(report: dict) -> str:
     return first["message"] + (f" (và {more} lỗi khác)" if more else "")
 
 
+def title_of(script: dict) -> str:
+    meta = script.get("meta") if isinstance(script.get("meta"), dict) else {}
+    return str(meta.get("title") or "")
+
+
+def caption_of(script: dict) -> str:
+    """The end card and its call to action, the caption a video of this template is sent with."""
+    meta = script.get("meta") if isinstance(script.get("meta"), dict) else {}
+    return " ".join(str(meta.get(key) or "").strip() for key in ("endCard", "endCta")).strip()
+
+
+def item_count(script: dict) -> int:
+    return len(script.get("sentences") or [])
+
+
+def sample_file(name: str) -> Path | None:
+    """The catalog's sample video and its poster, kept in the tool folder's `media/`."""
+    file = tool_dir() / "media" / name
+    return file if file.is_file() else None
+
+
+def remove_leftovers(name: str) -> None:
+    """What a step of this template leaves in the tool folder (the timeline and the stills) once it is kept."""
+    shutil.rmtree(tool_dir() / "tmp" / name, ignore_errors=True)
+    for leftover in (tool_dir() / "out").glob(f"{name}_*.jpg"):
+        leftover.unlink(missing_ok=True)
+
+
 def banned_of(db: DbSession, tv: TemplateVideoJob) -> list[str]:
     topic = db.get(KnowledgeTopic, tv.topic_id)
     return list(topic.banned_words or []) if topic and topic.banned_words else DEFAULT_BANNED_WORDS
@@ -485,11 +519,17 @@ def _node() -> str:
     return found
 
 
-def run_render(args: list[str], timeout: int, on_progress: Callable[[float], None] | None = None) -> tuple[str, int]:
-    """`node render.mjs ...` in the tool's folder; its output (the progress line is `khung i/N`) and exit code."""
-    folder = tool_dir()
+def run_render(
+    args: list[str],
+    timeout: int,
+    on_progress: Callable[[float], None] | None = None,
+    folder: Path | None = None,
+) -> tuple[str, int]:
+    """`node render.mjs ...` in a template's tool folder (this template's unless `folder` is given); its output (the
+    progress line is `khung i/N`) and exit code."""
+    folder = folder or tool_dir()
     if not (folder / "render.mjs").is_file() or not (folder / "node_modules").is_dir():
-        raise MatCatError("Máy dựng chưa có render.mjs hoặc chưa chạy npm install trong tools/video-mat-cat-2d")
+        raise MatCatError(f"Máy dựng chưa có render.mjs hoặc chưa chạy npm install trong tools/{folder.name}")
     process = subprocess.Popen(
         [_node(), "render.mjs", *args],
         cwd=folder,
@@ -601,7 +641,9 @@ def voice_cost(
     and their characters, and whether the service bills them."""
     voice, _, speed = job_voice(db, tv, voice_id, speed)
     voice = voice or config.voice_id()
-    lines = voice_lines(tv.script_json or {})
+    from . import template_kinds
+
+    lines = template_kinds.get(tv.template_key).voice_lines(tv.script_json or {})
     missing = [line for line in lines if not storage.exists(line_key(tv.id, voice, line, speed))]
     service = tts.key_name(voice)
     return {
@@ -700,10 +742,13 @@ def _store(storage: DirectoryStorage, key: str, source: Path) -> str:
 def run(db: DbSession, job: Job, storage: DirectoryStorage, call: Callable[[str, str], str] | None = None) -> None:
     """One step of one template video. Whatever happens is logged on a TemplateVideoRender row; a failed step marks only
     this video `failed` and never touches another."""
+    from . import template_kinds
+
     step = job.params["step"]
     tv = db.get(TemplateVideoJob, job.params["tv"], with_for_update=True)
     if tv is None:
         raise MatCatError("Video mẫu đã bị xoá")
+    kind = template_kinds.get(tv.template_key)
     version = job.params.get("version", tv.script_version)
     row = TemplateVideoRender(job_id=tv.id, kind=step, script_version=version)
     db.add(row)
@@ -716,7 +761,7 @@ def run(db: DbSession, job: Job, storage: DirectoryStorage, call: Callable[[str,
     try:
         if version != tv.script_version:
             raise MatCatError("Kịch bản đã đổi trong lúc chờ dựng, hãy dựng lại")
-        log_text = _run_step(db, job, tv, step, storage, folder, name)
+        log_text = kind.run_step(db, job, tv, step, storage, folder, name)
         tv = db.get(TemplateVideoJob, tv.id, populate_existing=True)
     except MatCatError as err:
         failure = err
@@ -727,9 +772,7 @@ def run(db: DbSession, job: Job, storage: DirectoryStorage, call: Callable[[str,
         log_text = f"{type(err).__name__}: {err}"
     finally:
         shutil.rmtree(folder, ignore_errors=True)
-        shutil.rmtree(tool_dir() / "tmp" / name, ignore_errors=True)
-        for leftover in (tool_dir() / "out").glob(f"{name}_*.jpg"):
-            leftover.unlink(missing_ok=True)
+        kind.remove_leftovers(name)
     db.rollback()
     row = db.get(TemplateVideoRender, row.id)
     row.finished_at = datetime.now(UTC)
@@ -747,7 +790,8 @@ def run(db: DbSession, job: Job, storage: DirectoryStorage, call: Callable[[str,
     db.commit()
 
 
-def _run_step(db: DbSession, job: Job, tv: TemplateVideoJob, step: str, storage, folder: Path, name: str) -> str:
+def run_step(db: DbSession, job: Job, tv: TemplateVideoJob, step: str, storage, folder: Path, name: str) -> str:
+    """One step of a Mặt cắt 2D video for run (which logs it and marks the video failed on error)."""
     script = tv.script_json
     if not script:
         raise MatCatError("Video chưa có kịch bản")
@@ -847,14 +891,17 @@ def _timeline(tv: TemplateVideoJob, name: str) -> None:
 
 def run_script(db: DbSession, job: Job, call: Callable[[str, str], str], count_call: Callable[[], None]) -> None:
     """ "AI viết kịch bản": one call; the script is kept as the AI wrote it and the page's checks say what is wrong."""
+    from . import template_kinds
+
     tv = db.get(TemplateVideoJob, job.params["tv"], with_for_update=True)
     if tv is None:
         raise MatCatError("Video mẫu đã bị xoá")
     topic = db.get(KnowledgeTopic, tv.topic_id)
     if topic is None:
         raise MatCatError("Nhóm chủ đề đã bị xoá")
+    kind = template_kinds.get(tv.template_key)
     try:
-        data = generate(topic, tv.idea, f"job {job.id}", count_call, call)
+        data = kind.generate(topic, tv.idea, f"job {job.id}", count_call, call)
     except ClaudeError as err:
         db.rollback()
         db.execute(
@@ -864,8 +911,7 @@ def run_script(db: DbSession, job: Job, call: Callable[[str, str], str], count_c
         raise MatCatError(err.message, err.detail) from None
     tv = db.get(TemplateVideoJob, tv.id, with_for_update=True, populate_existing=True)
     tv.script_json = data
-    meta = data.get("meta") if isinstance(data.get("meta"), dict) else {}
-    tv.title = str(meta.get("title") or tv.idea)[:300]
+    tv.title = (kind.title_of(data) or tv.idea)[:300]
     keep_script_version(tv)
     tv.error = None
     db.commit()

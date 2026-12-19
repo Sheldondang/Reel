@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { VoicePicker } from "@/components/video/VideoSettings";
 import { api, errorMessage, type Plan, type PlanItem } from "@/lib/api";
-import type { TemplateVideo } from "./types";
+import { MAT_CAT_KEY, type TemplateKind, type TemplateVideo } from "./types";
 
 type Values = {
   topic_id?: number;
@@ -16,19 +16,20 @@ type Values = {
   mode?: "steps" | "auto";
 };
 
-/** Step 1 of "Mặt cắt 2D": the idea, the group, if any the idea of the 30-day plan it is made for, the voice, and
+/** Step 1 of a "Video mẫu" template: the idea, the group, if any the idea of the 30-day plan it is made for, the voice, and
  * whether the steps run one by one or all at once ("Tự động", spec section 2). */
 export default function CreateTemplateVideo({
-  open,
+  template,
   topics,
   onClose,
 }: {
-  open: boolean;
+  template: TemplateKind | null;
   topics: { id: number; name: string }[];
   onClose: () => void;
 }) {
   const { message } = App.useApp();
   const router = useRouter();
+  const open = template !== null;
   const [form] = Form.useForm<Values>();
   const [ideas, setIdeas] = useState<{ group: number; items: PlanItem[] } | null>(null);
   const [saving, setSaving] = useState(false);
@@ -48,6 +49,7 @@ export default function CreateTemplateVideo({
     setSaving(true);
     try {
       const made = await api<TemplateVideo>("/template-videos", "POST", {
+        template_key: template?.key,
         topic_id: values.topic_id,
         idea: values.idea?.trim() ?? "",
         plan_item_id: values.plan_item_id ?? null,
@@ -65,7 +67,7 @@ export default function CreateTemplateVideo({
   return (
     <Modal
       open={open}
-      title="Tạo video Mặt cắt 2D – Tèo Tự Chế"
+      title={`Tạo video ${template?.name ?? ""}`}
       okText={auto ? "Tạo và chạy tự động" : "Tạo video"}
       cancelText="Hủy"
       confirmLoading={saving}
@@ -73,13 +75,23 @@ export default function CreateTemplateVideo({
       onOk={() => form.submit()}
       destroyOnHidden
     >
-      <Alert
-        type="info"
-        showIcon
-        style={{ marginBottom: 16 }}
-        message="Nguyên tắc nội dung"
-        description="Chỉ dùng nhân vật Tèo của kênh, không vẽ lại hay vẽ gần giống nhân vật, tên, câu thoại đặc trưng của kênh khác. Kiến thức phải đúng, có giới hạn an toàn thì nói trong lời đọc. Video 50–70 giây, không quá 90 giây."
-      />
+      {template?.key === MAT_CAT_KEY ? (
+        <Alert
+          type="info"
+          showIcon
+          style={{ marginBottom: 16 }}
+          message="Nguyên tắc nội dung"
+          description="Chỉ dùng nhân vật Tèo của kênh, không vẽ lại hay vẽ gần giống nhân vật, tên, câu thoại đặc trưng của kênh khác. Kiến thức phải đúng, có giới hạn an toàn thì nói trong lời đọc. Video 50–70 giây, không quá 90 giây."
+        />
+      ) : (
+        <Alert
+          type="info"
+          showIcon
+          style={{ marginBottom: 16 }}
+          message="Nguyên tắc nội dung"
+          description="Chỉ dùng số liệu có thật và kiểm chứng được, mỗi số liệu có nguồn. Không chắc thì bỏ, không bịa giá, thông số hay thị phần. Không phóng đại (số 1, mạnh nhất), không chê thương hiệu khác. AI chỉ viết dữ liệu của tập; hình 3D và 7 cảnh là cố định."
+        />
+      )}
       <Form
         form={form}
         layout="vertical"
@@ -91,7 +103,11 @@ export default function CreateTemplateVideo({
             rows={3}
             maxLength={2000}
             showCount
-            placeholder='Ví dụ: "Bếp Hoàng Cầm" cho nhà không có gas'
+            placeholder={
+              template?.key === MAT_CAT_KEY
+                ? 'Ví dụ: "Bếp Hoàng Cầm" cho nhà không có gas'
+                : 'Ví dụ: "GTX 1060, card của cả một thế hệ game thủ"'
+            }
           />
         </Form.Item>
         <Form.Item name="topic_id" label="Nhóm chủ đề" rules={[{ required: true, message: "Hãy chọn nhóm" }]}>
@@ -143,7 +159,7 @@ export default function CreateTemplateVideo({
             type="warning"
             showIcon
             message="Chạy liền không hỏi lại, có tốn phí"
-            description="AI viết kịch bản (một lần), dựng ảnh tĩnh, đọc giọng từng câu, dựng bản cuối rồi gửi sang Chờ duyệt; bỏ bản nháp. Gọi AI và giọng tính phí (vd ElevenLabs) sẽ trừ tiền; VieNeu không tính phí. Bước nào lỗi, hoặc kịch bản AI viết chưa qua kiểm tra, thì dừng ở đó để bạn sửa."
+            description="AI viết kịch bản (một lần), dựng ảnh tĩnh, đọc giọng, dựng bản cuối rồi gửi sang Chờ duyệt; bỏ bản nháp. Gọi AI và giọng tính phí (vd ElevenLabs) sẽ trừ tiền; VieNeu không tính phí. Bước nào lỗi, hoặc kịch bản AI viết chưa qua kiểm tra, thì dừng ở đó để bạn sửa."
           />
         )}
       </Form>

@@ -3,6 +3,7 @@
 import GuideButton from "@/components/GuideButton";
 import PageHeader from "@/components/PageHeader";
 import StatusText from "@/components/StatusText";
+import HuyenThoaiEditor from "@/components/templateVideo/HuyenThoaiEditor";
 import VoiceWave from "@/components/templateVideo/VoiceWave";
 import { VoicePicker } from "@/components/video/VideoSettings";
 import {
@@ -41,6 +42,16 @@ import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 
 const STEP_TITLES = ["Ý tưởng", "Kịch bản", "Xem trước", "Bản nháp", "Giọng đọc", "Bản cuối", "Gửi duyệt"];
+// A template that reads one line per scene (no voice file to upload) keeps its data as fields, and its scenes are named.
+const SCENE_NAMES: Record<string, string> = {
+  hook: "1 · Mở đầu",
+  launch: "2 · Ra mắt",
+  specs: "3 · Thông số",
+  compare: "4 · So sánh",
+  big_stat: "5 · Số liệu lớn",
+  today: "6 · Giờ còn ai dùng",
+  poll: "7 · Điểm danh",
+};
 const BUSY_LABEL: Record<string, string> = {
   script: "AI đang viết kịch bản",
   stills: "Đang dựng ảnh tĩnh (khoảng 10 giây)",
@@ -48,6 +59,13 @@ const BUSY_LABEL: Record<string, string> = {
   voice: "Đang tạo giọng từng câu rồi khớp thời gian",
   timing: "Đang khớp giọng với từng câu",
   final: "Đang dựng bản cuối (khoảng 2 phút)",
+};
+const BUSY_LABEL_3D: Record<string, string> = {
+  ...BUSY_LABEL,
+  stills: "Đang dựng ảnh tĩnh (vài phút)",
+  draft: "Đang dựng bản nháp (vài phút)",
+  voice: "Đang tạo giọng từng cảnh",
+  final: "Đang dựng bản cuối (6–9 phút trên máy không có card đồ họa)",
 };
 
 /** The step a video is at when the page opens. */
@@ -177,14 +195,14 @@ function scriptCostText(cost: TemplateCost | null): string {
 }
 
 /** The "Tạo giọng" confirm text: how many sentences the voice still has to read, and whether its service bills them. */
-function voiceCostText(cost: TemplateCost | null): string {
+function voiceCostText(cost: TemplateCost | null, unit = "câu"): string {
   const voice = cost?.voice;
   if (!voice) return "Đang tính chi phí…";
-  if (!voice.to_read) return "Mọi câu đã được đọc bằng giọng và tốc độ này: không gọi dịch vụ giọng, không tốn phí.";
+  if (!voice.to_read) return "Mọi đoạn đã được đọc bằng giọng và tốc độ này: không gọi dịch vụ giọng, không tốn phí.";
   const paid = voice.free ? `${voice.service} không tính phí` : `${voice.service} tính phí theo ký tự`;
   return (
-    `Sẽ đọc ${voice.to_read}/${voice.sentences} câu (${voice.characters.toLocaleString("vi-VN")} ký tự) bằng ` +
-    `${voice.service}: ${paid}. Câu đã đọc thì dùng lại. Chỉ bấm một lần.`
+    `Sẽ đọc ${voice.to_read}/${voice.sentences} ${unit} (${voice.characters.toLocaleString("vi-VN")} ký tự) bằng ` +
+    `${voice.service}: ${paid}. Đoạn đã đọc thì dùng lại. Chỉ bấm một lần.`
   );
 }
 
@@ -250,7 +268,12 @@ export default function TemplateVideoPage() {
   }
 
   const scriptText =
-    jsonEdit ?? JSON.stringify(tv.script_json ?? { meta: {}, world: { objects: [] }, sentences: [] }, null, 2);
+    jsonEdit ??
+    JSON.stringify(
+      tv.script_json ?? (tv.upload_voice ? { meta: {}, world: { objects: [] }, sentences: [] } : {}),
+      null,
+      2,
+    );
   let parsed: TemplateScript | null = null;
   let parseError: string | null = null;
   try {
@@ -259,10 +282,26 @@ export default function TemplateVideoPage() {
     parseError = error instanceof Error ? error.message : "JSON lỗi";
   }
   const editable = !busy;
+  const scenes = !tv.upload_voice; // one line per scene, read by the Studio; the data is fields, not sentences
+  const busyLabels = scenes ? BUSY_LABEL_3D : BUSY_LABEL;
   const table =
-    parsed && Array.isArray(parsed.sentences)
+    !scenes && parsed && Array.isArray(parsed.sentences)
       ? sentenceTable(parsed, setSentenceText, setSentenceRead, !editable)
       : null;
+  const fields =
+    scenes && parsed ? (
+      <HuyenThoaiEditor
+        data={parsed}
+        checks={jsonEdit === null ? tv.checks : checks}
+        disabled={!editable}
+        onChange={(next) => {
+          setJsonEdit(JSON.stringify(next, null, 2));
+          setChecks(null);
+        }}
+      />
+    ) : (
+      <Typography.Text type="secondary">Sửa JSON cho đúng rồi các ô sẽ hiện.</Typography.Text>
+    );
 
   function setSentenceText(index: number, text: string) {
     if (!parsed) return;
@@ -340,7 +379,7 @@ export default function TemplateVideoPage() {
         type="info"
         showIcon
         style={{ marginBottom: 12 }}
-        message={BUSY_LABEL[tv.step] ?? "Đang dựng"}
+        message={busyLabels[tv.step] ?? "Đang dựng"}
         description={
           tv.progress !== null ? <Progress percent={Math.round(tv.progress * 100)} size="small" /> : undefined
         }
@@ -413,8 +452,10 @@ export default function TemplateVideoPage() {
         items={[
           {
             key: "table",
-            label: "Bảng câu",
-            children: table ? (
+            label: scenes ? "Các ô dữ liệu" : "Bảng câu",
+            children: scenes ? (
+              fields
+            ) : table ? (
               <Table
                 size="small"
                 pagination={false}
@@ -466,24 +507,26 @@ export default function TemplateVideoPage() {
         <Flex wrap gap={12}>
           {tv.stills.map((still, i) => (
             <div key={still.url} style={{ width: 180 }}>
-              <Image src={still.url} width={180} alt={`Câu ${i + 1}`} />
+              <Image src={still.url} width={180} alt={`${scenes ? "Ảnh" : "Câu"} ${i + 1}`} />
               <Flex justify="space-between" align="center">
                 <Typography.Text type="secondary">
-                  Câu {i + 1} · {still.t}s
+                  {scenes ? "Ảnh" : "Câu"} {i + 1} · {still.t}s
                 </Typography.Text>
-                <Button
-                  size="small"
-                  type="link"
-                  onClick={() => {
-                    setStep(1);
-                    setTimeout(
-                      () => document.getElementById(`sentence-${i + 1}`)?.scrollIntoView({ behavior: "smooth" }),
-                      100,
-                    );
-                  }}
-                >
-                  Sửa câu
-                </Button>
+                {!scenes && (
+                  <Button
+                    size="small"
+                    type="link"
+                    onClick={() => {
+                      setStep(1);
+                      setTimeout(
+                        () => document.getElementById(`sentence-${i + 1}`)?.scrollIntoView({ behavior: "smooth" }),
+                        100,
+                      );
+                    }}
+                  >
+                    Sửa câu
+                  </Button>
+                )}
               </Flex>
             </div>
           ))}
@@ -494,7 +537,9 @@ export default function TemplateVideoPage() {
     <div key="draft">
       {runningNote}
       <Typography.Paragraph type="secondary">
-        Bản nháp chạy theo nhịp ước tính (5 âm tiết/giây), có phụ đề và hiệu ứng âm thanh, chưa có giọng.
+        {scenes
+          ? "Bản nháp nhỏ (540×960), chưa có giọng, để xem chuyển động nhanh. Bản cuối dựng theo độ dài giọng từng cảnh."
+          : "Bản nháp chạy theo nhịp ước tính (5 âm tiết/giây), có phụ đề và hiệu ứng âm thanh, chưa có giọng."}
       </Typography.Paragraph>
       <Button
         type="primary"
@@ -544,7 +589,7 @@ export default function TemplateVideoPage() {
         </Button>
         <Popconfirm
           title="Tạo giọng bằng dịch vụ giọng của Studio?"
-          description={voiceCostText(cost)}
+          description={voiceCostText(cost, scenes ? "đoạn" : "câu")}
           onOpenChange={(open) => void askCost(open)}
           okText="Tạo giọng"
           cancelText="Hủy"
@@ -560,28 +605,42 @@ export default function TemplateVideoPage() {
             Tạo giọng
           </Button>
         </Popconfirm>
-        <Upload
-          accept=".wav,.mp3"
-          showUploadList={false}
-          disabled={!tv.has_script || busy}
-          beforeUpload={(file) => {
-            void act(() => upload(`/template-videos/${id}/voice`, file), "Đã tải giọng lên, đang khớp từng câu");
-            setTimingEdit(null);
-            return false;
-          }}
-        >
-          <Button icon={<UploadOutlined />} disabled={!tv.has_script || busy}>
-            Tải giọng .wav / .mp3 lên
-          </Button>
-        </Upload>
+        {!scenes && (
+          <Upload
+            accept=".wav,.mp3"
+            showUploadList={false}
+            disabled={!tv.has_script || busy}
+            beforeUpload={(file) => {
+              void act(() => upload(`/template-videos/${id}/voice`, file), "Đã tải giọng lên, đang khớp từng câu");
+              setTimingEdit(null);
+              return false;
+            }}
+          >
+            <Button icon={<UploadOutlined />} disabled={!tv.has_script || busy}>
+              Tải giọng .wav / .mp3 lên
+            </Button>
+          </Upload>
+        )}
       </Flex>
       <Typography.Paragraph type="secondary">
-        Đọc đúng từng câu theo thứ tự, mỗi câu ngắt nghỉ khoảng 0,3 giây. Bấm Tạo giọng để Studio đọc từng câu bằng
-        giọng đã chọn ở trên (nối cách nhau 0,7 giây), hoặc tự tạo giọng (VieNeu, thu tay) rồi tải lên đây. File tối đa
-        50 MB.
+        {scenes
+          ? "Mỗi cảnh một đoạn lời đọc. Bấm Tạo giọng để Studio đọc từng đoạn bằng giọng đã chọn ở trên; mẫu này không nhận file giọng tải lên. Mỗi cảnh dài bằng độ dài đoạn đọc của nó (tối thiểu độ dài gốc), phần dư giữ khung cuối."
+          : "Đọc đúng từng câu theo thứ tự, mỗi câu ngắt nghỉ khoảng 0,3 giây. Bấm Tạo giọng để Studio đọc từng câu bằng giọng đã chọn ở trên (nối cách nhau 0,7 giây), hoặc tự tạo giọng (VieNeu, thu tay) rồi tải lên đây. File tối đa 50 MB."}
       </Typography.Paragraph>
       {tv.voice_url && <audio src={tv.voice_url} controls style={{ width: "100%", marginBottom: 12 }} />}
-      {shownTiming && shownTiming.length > 0 && (
+      {scenes && tv.scene_voice && tv.scene_voice.length > 0 && (
+        <Table
+          size="small"
+          pagination={false}
+          rowKey="scene"
+          columns={[
+            { title: "Cảnh", dataIndex: "scene", render: (scene: string) => SCENE_NAMES[scene] ?? scene },
+            { title: "Giọng đọc (giây)", dataIndex: "seconds", width: 180 },
+          ]}
+          dataSource={tv.scene_voice}
+        />
+      )}
+      {!scenes && shownTiming && shownTiming.length > 0 && (
         <>
           {tv.voice_url && (
             <VoiceWave src={tv.voice_url} timing={shownTiming} disabled={!editable} onChange={setTimingEdit} />
@@ -630,7 +689,11 @@ export default function TemplateVideoPage() {
       >
         {tv.final_url ? "Dựng lại bản cuối" : "Dựng bản cuối theo giọng"}
       </Button>
-      {!tv.has_voice && <Typography.Text type="secondary"> Cần tải giọng đọc lên trước (bước 5).</Typography.Text>}
+      {!tv.has_voice && (
+        <Typography.Text type="secondary">
+          {scenes ? " Cần tạo giọng đọc trước (bước 5)." : " Cần tải giọng đọc lên trước (bước 5)."}
+        </Typography.Text>
+      )}
       {tv.final_url && (
         <video src={tv.final_url} controls style={{ display: "block", maxHeight: 560, maxWidth: "100%" }} />
       )}
@@ -725,7 +788,7 @@ export default function TemplateVideoPage() {
           type="info"
           showIcon
           style={{ marginBottom: 12 }}
-          message={`Chế độ Tự động: ${(tv.step && BUSY_LABEL[tv.step]) || "đang chạy"}`}
+          message={`Chế độ Tự động: ${(tv.step && busyLabels[tv.step]) || "đang chạy"}`}
           description="Xong bước này Studio tự sang bước sau (bỏ bản nháp) và gửi video sang Chờ duyệt. Bước nào lỗi thì dừng ở đó để bạn sửa rồi làm tiếp từng bước."
         />
       )}

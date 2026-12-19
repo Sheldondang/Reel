@@ -1635,7 +1635,17 @@ was opened with. Set on Kho kiến thức › Cài đặt nhóm › Đăng YouTu
 `series` row per series for what members change. A video made from one (`create_video_from_series`) carries `series_code`,
 `series_data` (checked by the series' model) and `episode_no`; `series.checks` gives its warnings.
 
-### "Video mẫu" › Mặt cắt 2D
+### "Video mẫu" (a family of templates) › Mặt cắt 2D
+
+"Video mẫu" is several templates ("khuôn") on one table, one queue and one set of routes; `template_video_jobs.template_key`
+says which. `template_kinds.py` is the registry (`KINDS`: key → module) and `catalog()` for the picker (`GET
+/api/template-videos/templates`, with the sample video and poster served from the tool folder's `media/`). A template is
+a module that exposes the same names (listed at the top of `template_kinds.py`: checks, title and caption, the voice's
+lines, `generate`, `run_step`, `UPLOAD_VOICE`, ...); `mat_cat.run`, `run_script`, `mat_cat_ops` (create, save, queue, advance,
+publish, payload) and the MCP tools call the video's own module, so a template's behaviour lives in its module and a
+new template adds a module and a line in `KINDS`. A template with `UPLOAD_VOICE = False` reads one line per scene with
+the Studio's voice, refuses `POST .../voice` and `PUT .../timing` (409), and sends `scene_voice` instead of `timing`.
+The two templates are Mặt cắt 2D (`mat_cat.py`, below) and Huyền thoai phần cứng 3D (the next section).
 
 A video drawn only by code from a JSON script (`mat_cat.py`, `mat_cat_ops.py`, `routes_template_videos.py`, the page
 `web/src/app/(app)/template-videos`; [decision](decisions/2026-12-17-template-video-mat-cat-2d.md)). Tables
@@ -1665,6 +1675,27 @@ done, the worker (`jobs._advance_template_video` → `mat_cat_ops.advance`) queu
 → voice → final, then sends the final render to Chờ duyệt as the button does (title from the script, caption its end
 question). The draft is skipped. A failed step, or an AI script that fails the checks, stops the run there (status
 `failed`, the reason in `error`); nothing is retried. The payload's `auto` is true while such a job is queued or running.
+
+### "Video mẫu" › Huyền thoại phần cứng 3D
+
+A 1080×1920 video of about 35–45 s drawn by code: a three.js graphics card in headless Chrome, 7 fixed scenes, its own
+sounds ([decision](decisions/2026-12-19-template-video-huyen-thoai-3d.md)). `huyen_thoai_3d.py` is the template's module
+(`template_key = "huyen-thoai-3d"`); the render core is `tools/video-huyen-thoai-3d` (`huyen_thoai.html`, `schema.json`,
+`cues.json`, `render.mjs`, run with Node as it is; `HT3D_DIR` points at it, the api image keeps only `schema.json`, `data/` and
+`media/`). The "script" is the episode's data: `validate` walks `schema.json` (types, enums, character limits, list sizes;
+each error's `keyword` is the field's path, e.g. `specs[0].anchor`, which the page shows under that field), then the
+rules the schema cannot say (`fan_m` only on a 3-fan card, the poll title's lines, one voice line a scene, the group's
+banned words on every text shown or read) and warns on repeated anchors, digits in a voice line and a year no source
+names. The AI is called once with the schema and `data/gtx1060.json` as the sample (`generate`).
+Steps are the shared ones: `stills` (16 stills, `STILL <s> <file>` lines, the timeline and layout it prints are kept),
+`draft` (540×960, no voice), `voice`, `final`. `voice` reads one line per scene with the video's voice (`mat_cat.job_voice`,
+`_speak`, the same per-line cache `mat_cat.line_key` as Mặt cắt 2D, so a line is paid once), keeps the lines as
+`timing_json = [{scene, key, seconds}]` and their concatenation as `voice_key`. `stills` (once a voice exists) and `final` pass
+them to `render.mjs --voice-dir`, which sets each scene's length to max(its base length, 0.25 s + the line + 0.35 s) and
+mixes the sound to -14 LUFS. `final` first runs `render.mjs --check` and stops on a `blocking` layout issue (text outside
+the safe area, a glyph the font lacks), so a render of 6–9 minutes is never spent on a layout that fails. The page
+edits the data as fields built from `GET /api/template-videos/templates/<key>/schema` (`SchemaForm.tsx`), so the limits
+the page counts are the tool's own.
 
 ### ChatGPT and Claude MCP connection
 
