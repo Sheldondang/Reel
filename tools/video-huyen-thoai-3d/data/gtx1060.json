@@ -38,7 +38,7 @@
       "anchor": "pcie"
     },
     {
-      "label": "Điện năng · 1 dây 6 pin",
+      "label": "Điện năng · bản gốc 1 dây 6 pin",
       "value": 120,
       "unit": "W",
       "anchor": "power"
@@ -50,6 +50,18 @@
       "anchor": "rgb"
     }
   ],
+  "hero_image": "media/gtx1060_hop.png",
+  "spec_image": {
+    "src": "media/gtx1060_mat_truoc.png",
+    "anchors": {
+      "fan_l": [32.8, 39.2],
+      "fan_r": [73.2, 39.2],
+      "pcie": [38.5, 85],
+      "power": [93, 12],
+      "rgb": [60, 4],
+      "io": [4.5, 54]
+    }
+  },
   "spec_footer": "KIẾN TRÚC PASCAL · 16NM",
   "compare": {
     "title": "VÌ SAO HUYỀN THOẠI",

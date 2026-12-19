@@ -288,9 +288,9 @@ def test_mcp_makes_a_video_of_this_template_and_refuses_a_voice_file(mcp_client,
 # --- the worker's steps, render.mjs faked ---
 
 
-def fake_render(monkeypatch, tmp_path, layout="[]") -> list[list[str]]:
+def fake_render(monkeypatch, tmp_path, layout="[]", given: list[dict] | None = None) -> list[list[str]]:
     """render.mjs faked for every step: the stills (`STILL <s> <file>` lines), the layout check, an MP4 for --out, and the
-    voice made by the Studio's service (an 0.5 s tone). Returns each call's arguments."""
+    voice made by the Studio's service (an 0.5 s tone). Returns each call's arguments; `given` collects the data files."""
     tone = tmp_path / "tone.mp3"
     subprocess.run(
         ["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "sine=frequency=300:duration=0.5", str(tone)], check=True
@@ -301,6 +301,11 @@ def fake_render(monkeypatch, tmp_path, layout="[]") -> list[list[str]]:
 
     def fake(args, timeout, on_progress=None, folder=None):
         calls.append(list(args))
+        if given is not None:  # the data, and the photo files it names while they still exist
+            data = json.loads(Path(args[0]).read_text(encoding="utf-8"))
+            photos = [data.get("hero_image"), (data.get("spec_image") or {}).get("src")]
+            data["_files"] = {p: Path(p).read_bytes() for p in photos if p and Path(p).is_absolute()}
+            given.append(data)
         assert folder == huyen_thoai_3d.tool_dir()  # this template's folder, not Mặt cắt 2D's
         timeline = 'TIMELINE {"duration": 34.5, "scenes": []}'
         if "--check" in args:
@@ -463,3 +468,115 @@ def test_a_video_keeps_how_it_was_built(an, topic):  # noqa: F811
         assert made.status_code == 201 and made.json()["build_mode"] == (mode or "ai")
     wrong = {"template_key": KEY, "topic_id": topic.id, "idea": "x", "build_mode": "zz"}
     assert an.post("/api/template-videos", json=wrong).status_code == 422
+
+
+# --- the episode's own product photos (hero_image, spec_image) ---
+
+
+def cutout_png(size=(90, 60)) -> bytes:
+    """A PNG with an alpha channel and a clear background: a product photo with its background taken away."""
+    import io
+
+    from PIL import Image
+
+    picture = Image.new("RGBA", size, (0, 0, 0, 0))
+    picture.paste((200, 30, 40, 255), (20, 15, 70, 45))
+    buffer = io.BytesIO()
+    picture.save(buffer, "PNG")
+    return buffer.getvalue()
+
+
+def library_photo(db, me, storage, data: bytes, name="card.png") -> int:
+    from reels_api.models import MediaItem
+
+    storage.save_bytes(f"media/{name}", data)
+    item = MediaItem(kind="photo", name=name, folder="", storage_key=f"media/{name}", created_by_id=me.id)
+    db.add(item)
+    db.commit()
+    return item.id
+
+
+def test_a_png_without_an_alpha_channel_or_a_photo_that_is_not_a_png_is_not_a_cutout():
+    from conftest import photo_bytes
+
+    assert huyen_thoai_3d.png_problem(cutout_png()) is None
+    assert "alpha" in huyen_thoai_3d.png_problem(photo_bytes(kind="PNG"))
+    assert huyen_thoai_3d.png_problem(photo_bytes()) == "Ảnh không phải file PNG"
+
+
+def test_the_sample_shows_its_own_photos_and_the_ai_is_never_given_them(topic):  # noqa: F811
+    data = sample()
+    assert data["hero_image"] == "media/gtx1060_hop.png" and data["spec_image"]["src"].startswith("media/")
+    for ref in (data["hero_image"], data["spec_image"]["src"]):
+        assert huyen_thoai_3d.png_problem((huyen_thoai_3d.tool_dir() / ref).read_bytes()) is None
+    written = huyen_thoai_3d.prompt(topic, "GTX 970")
+    assert "gtx1060_hop" not in written and "gtx1060_mat_truoc" not in written and "hero_image" in written
+
+
+@pytest.mark.parametrize(
+    ("change", "field", "code"),
+    [
+        (lambda d: d.update(hero_image="C:/anh/card.png"), "hero_image", "image"),
+        (lambda d: d["spec_image"].update(src="media/../../secret.png"), "spec_image.src", "image"),
+        (lambda d: d["spec_image"]["anchors"].update(fan_l=[120, 40]), "spec_image.anchors.fan_l[0]", "range"),
+        (lambda d: d["spec_image"]["anchors"].update(pcie=[40]), "spec_image.anchors.pcie", "too_few"),
+        (lambda d: d["spec_image"].pop("src"), "spec_image.src", "missing"),
+    ],
+)
+def test_a_photo_is_one_kept_for_the_video_or_a_sample_and_its_anchors_are_percents(change, field, code):
+    data = sample()
+    change(data)
+    assert (field, code) in [(i["keyword"], i["code"]) for i in huyen_thoai_3d.validate(data, [])["errors"]]
+
+
+def test_a_cutout_from_the_library_is_copied_for_the_video_and_shown_back(an, db, me, storage, topic):  # noqa: F811
+    tv_id = made(an, topic, script_json=sample())["id"]
+    media_id = library_photo(db, me, storage, cutout_png())
+    kept = an.post(f"/api/template-videos/{tv_id}/images", json={"media_id": media_id})
+    assert kept.status_code == 200, kept.text
+    ref = kept.json()["ref"]
+    assert ref.startswith("storage:template-videos/") and storage.exists(ref.removeprefix("storage:"))
+    shown = an.get(f"/api/template-videos/{tv_id}/image", params={"ref": ref})
+    assert shown.status_code == 200 and shown.headers["content-type"] == "image/png"
+    assert shown.content == cutout_png()
+    sample_shown = an.get(f"/api/template-videos/{tv_id}/image", params={"ref": "media/gtx1060_hop.png"})
+    assert sample_shown.status_code == 200
+    data = sample()
+    data["hero_image"] = ref
+    assert an.put(f"/api/template-videos/{tv_id}/script", json={"script_json": data}).status_code == 200
+    for other in ("storage:media/card.png", "media/sample.mp4", "../huyen_thoai.html"):
+        assert an.get(f"/api/template-videos/{tv_id}/image", params={"ref": other}).status_code == 404
+
+
+def test_a_photo_with_its_background_or_a_clip_is_refused_with_why(an, db, me, storage, topic):  # noqa: F811
+    from conftest import photo_bytes
+
+    tv_id = made(an, topic, script_json=sample())["id"]
+    opaque = library_photo(db, me, storage, photo_bytes(kind="PNG"), "opaque.png")
+    refused = an.post(f"/api/template-videos/{tv_id}/images", json={"media_id": opaque})
+    assert refused.status_code == 400 and "nền trong" in refused.json()["message"]
+    assert an.post(f"/api/template-videos/{tv_id}/images", json={"media_id": 99999}).status_code == 404
+
+
+def test_the_render_gets_the_videos_own_photo_as_a_file_and_stops_when_it_is_gone(
+    an, db, me, storage, topic, monkeypatch, tmp_path
+):  # noqa: F811
+    seen: list[dict] = []
+    fake_render(monkeypatch, tmp_path, given=seen)
+    tv_id = made(an, topic, script_json=sample())["id"]
+    ref = an.post(
+        f"/api/template-videos/{tv_id}/images", json={"media_id": library_photo(db, me, storage, cutout_png())}
+    ).json()["ref"]
+    data = sample()
+    data["spec_image"]["src"] = ref
+    assert an.put(f"/api/template-videos/{tv_id}/script", json={"script_json": data}).status_code == 200
+    assert an.post(f"/api/template-videos/{tv_id}/stills").status_code == 202
+    assert run_queued(db, "stills").status == "done"
+    given = Path(seen[0]["spec_image"]["src"])
+    assert given.is_absolute() and seen[0]["_files"][str(given)] == cutout_png()
+    assert seen[0]["hero_image"] == "media/gtx1060_hop.png"  # the tool's own sample photo is found by the tool
+
+    storage.delete(ref.removeprefix("storage:"))
+    assert an.post(f"/api/template-videos/{tv_id}/stills").status_code == 202
+    failed = run_queued(db, "stills")
+    assert failed.status == "failed" and "Ảnh mặt trước" in failed.error

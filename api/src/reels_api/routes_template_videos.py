@@ -10,7 +10,7 @@ from fastapi.responses import FileResponse, PlainTextResponse
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session as DbSession
 
-from . import mat_cat, mat_cat_ops, template_kinds
+from . import huyen_thoai_3d, mat_cat, mat_cat_ops, template_kinds
 from .db import get_db
 from .errors import ApiError
 from .models import Session
@@ -43,6 +43,10 @@ class StillsBody(BaseModel):
 
 class TimingBody(BaseModel):
     timing: list[list[float]]
+
+
+class ImageBody(BaseModel):
+    media_id: int
 
 
 class PublishBody(BaseModel):
@@ -251,6 +255,40 @@ def _file(storage: DirectoryStorage, key: str | None, media_type: str) -> FileRe
     if not key or not storage.exists(key):
         raise ApiError(404, "file_not_found", "Chưa có file này")
     return FileResponse(storage.path(key), media_type=media_type, headers={"Cache-Control": "private, max-age=300"})
+
+
+@router.post("/{tv_id}/images")
+def keep_image(
+    tv_id: int,
+    body: ImageBody,
+    me: Session = Depends(current_member),
+    db: DbSession = Depends(get_db),
+    storage: DirectoryStorage = Depends(get_storage),
+) -> dict:
+    """Huyền thoại 3D: a cut-out photo of Kho tư liệu copied for the video; the page puts the returned `ref` in the data
+    (hero_image or spec_image.src) and saves it with the rest."""
+    tv = mat_cat_ops.get(db, tv_id)
+    if tv.template_key != huyen_thoai_3d.TEMPLATE_KEY:
+        raise ApiError(400, "no_images", "Mẫu này không dùng ảnh sản phẩm")
+    try:
+        return {"ref": huyen_thoai_3d.keep_image(db, storage, tv, body.media_id)}
+    except huyen_thoai_3d.ImageError as err:
+        raise ApiError(err.status, "bad_image", str(err)) from None
+
+
+@router.get("/{tv_id}/image")
+def image(
+    tv_id: int,
+    ref: str = Query(max_length=300),
+    me: Session = Depends(current_member),
+    db: DbSession = Depends(get_db),
+    storage: DirectoryStorage = Depends(get_storage),
+) -> FileResponse:
+    """A photo the data names (kept for this video, or a sample of the template), for the page's preview."""
+    file = huyen_thoai_3d.image_file(storage, mat_cat_ops.get(db, tv_id), ref)
+    if file is None:
+        raise ApiError(404, "file_not_found", "Chưa có file này")
+    return FileResponse(file, media_type="image/png", headers={"Cache-Control": "private, max-age=300"})
 
 
 @router.get("/{tv_id}/stills/{n}")

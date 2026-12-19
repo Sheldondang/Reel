@@ -89,6 +89,8 @@ COPY --chown=app:app tools/video-huyen-thoai-3d/render.mjs tools/video-huyen-tho
 COPY --chown=app:app tools/video-huyen-thoai-3d/fonts tools/video-huyen-thoai-3d/fonts
 COPY --chown=app:app tools/video-huyen-thoai-3d/sfx tools/video-huyen-thoai-3d/sfx
 COPY --chown=app:app tools/video-huyen-thoai-3d/data tools/video-huyen-thoai-3d/data
+# the sample episode's product photos (data/gtx1060.json names them); the sample MP4 stays out of the worker
+COPY --chown=app:app tools/video-huyen-thoai-3d/media/*.png tools/video-huyen-thoai-3d/media/
 ENV HT3D_DIR=/app/tools/video-huyen-thoai-3d
 
 COPY worker/pyproject.toml worker/

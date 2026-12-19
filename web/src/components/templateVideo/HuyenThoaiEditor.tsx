@@ -4,6 +4,7 @@ import { SANSALE_THEMES } from "@/components/video/sansaleTemplates";
 import { api, errorMessage } from "@/lib/api";
 import { Alert, Typography } from "antd";
 import { useEffect, useState } from "react";
+import HuyenThoaiPhotos from "./HuyenThoaiPhotos";
 import { SchemaNode, type FormOptions, type Schema } from "./SchemaForm";
 import type { ScriptChecks, TemplateScript } from "./types";
 
@@ -97,10 +98,12 @@ const OPTIONS: Record<string, string> = {
  * tool's own), each with its character count and the check's message under it. `onChange` gets the whole data. */
 export default function HuyenThoaiEditor({
   data,
+  tvId,
   checks,
   disabled,
   onChange,
 }: {
+  tvId: number;
   data: TemplateScript;
   checks: ScriptChecks | null | undefined;
   disabled: boolean;
@@ -120,7 +123,7 @@ export default function HuyenThoaiEditor({
     if (issue.keyword && !problems[issue.keyword]) problems[issue.keyword] = issue.message;
   const options: FormOptions = {
     labels: LABELS,
-    hidden: ["series", "durations", "file"],
+    hidden: ["series", "durations", "file", "hero_image", "spec_image"], // the photos have their own picker
     multiline: ["text"],
     problems,
     options: OPTIONS,
@@ -128,6 +131,12 @@ export default function HuyenThoaiEditor({
   };
   return (
     <div style={{ maxWidth: 720 }}>
+      <HuyenThoaiPhotos tvId={tvId} data={data} disabled={disabled} onChange={onChange} />
+      {["hero_image", "spec_image.src"].map((field) =>
+        problems[field] ? (
+          <Alert key={field} type="error" showIcon message={problems[field]} style={{ marginBottom: 8 }} />
+        ) : null,
+      )}
       <SchemaNode
         schema={schema}
         name=""

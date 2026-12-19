@@ -103,6 +103,20 @@ const STYLE=window.STYLE=Object.fromEntries(Object.entries(LOOKS).map(([k,opts])
  return [k,opts.includes(v)?v:v==='auto'?opts[hash(`${D.product}|${k}`)%opts.length]:opts[0]]}));
 const rnd1=s=>{s=Math.sin(s*127.1)*43758.5453;return s-Math.floor(s)};
 const fmt=v=>Number(v).toLocaleString('vi-VN');
+// Ảnh thật (không bắt buộc): D.hero_image (cảnh mở đầu và cảnh kết), D.spec_image.src (mặt trước, cảnh thông số). render.mjs đã
+// kiểm file là PNG có kênh alpha và đổi đường dẫn sang địa chỉ nó phục vụ; ở đây nạp trước để biết cỡ ảnh và kiểm nền có trong
+// thật không (có điểm ảnh trong suốt). Ảnh lỗi ghi vào IMAGE_ISSUES và bị bỏ qua: cảnh giữ card 3D.
+window.IMAGE_ISSUES=[];
+function loadImg(src,what){if(!src)return Promise.resolve(null);return new Promise(ok=>{const im=new Image();
+ im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.drawImage(im,0,0,64,64);
+  const a=g.getImageData(0,0,64,64).data;let clear=0;for(let i=3;i<a.length;i+=4)if(a[i]<250)clear++;
+  if(clear<20){IMAGE_ISSUES.push(`${what}: ảnh không có nền trong (cần PNG đã tách nền)`);ok(null)}else ok(im)};
+ im.onerror=()=>{IMAGE_ISSUES.push(`${what}: không mở được ảnh`);ok(null)};im.src=src})}
+const HERO=await loadImg(D.hero_image,'Ảnh mở đầu (hero_image)');
+const SPEC=await loadImg(D.spec_image&&D.spec_image.src,'Ảnh mặt trước (spec_image)');
+const SPEC_DEFAULT={fan_l:[25,50],fan_r:[75,50],fan_m:[50,50],pcie:[32,100],power:[84,0],rgb:[58,0],io:[0,50]}; // card 2 quạt, % rộng×cao
+// khung chứa ảnh vừa khít (contain) trong ô w×h: [trái, trên, rộng, cao] tính từ góc ô
+const fit=(im,w,h)=>{const k=Math.min(w/im.naturalWidth,h/im.naturalHeight),dw=im.naturalWidth*k,dh=im.naturalHeight*k;return[(w-dw)/2,(h-dh)/2,dw,dh]};
 const W=540,H=960;
 const R=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});
 R.setPixelRatio(2);R.setSize(W,H);R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=0.9;
@@ -232,11 +246,32 @@ const top=(h)=>`<div style="position:absolute;left:0;right:0;top:112px;text-alig
 
 // 1. Hook
 // kiểu mở đầu (STYLE.hook): cách card hiện ra trong khoảng 1 giây đầu; chữ của cảnh giữ nhịp cũ
-function s1(t){const hk=STYLE.hook,cv=R.domElement;pose(t,{rotY:-0.42+eio(pr(t,0,4))*0.4,ang:-0.12+eio(pr(t,0,4))*0.2});
+// Ảnh mở đầu: hiện theo kiểu mở đầu (tia quét, hologram, đèn rọi, rơi nảy, ghép mảnh; mặc định bay lên), lóe sáng quét ngang,
+// rồi phóng to mờ dần nhường chỗ card 3D (3,3–4,5 giây). Quầng sáng sau ảnh lấy màu chính của bộ màu.
+function heroHTML(t,hk){const u=HERO.src,out=eio(pr(t,3.3,4.3)),fl=Math.sin(t*2.2)*6,BW=460,BH=356;
+ let inn=back(pr(t,0.25,1.0)),op=Math.min(pr(t,0.25,0.5),1-out),y=(1-inn)*220,rot=(1-inn)*-6,sh=pr(t,1.2,2.1),img='',over='',filt='';
+ if(hk==='bounce'){inn=1;rot=0;y=-(1-bounceOut(pr(t,0,0.9)))*560;op=Math.min(pr(t,0,0.1),1-out)}
+ if(hk==='scan'||hk==='holo'||hk==='sweep'||hk==='shatter'){inn=1;y=0;rot=0;op=1-out}
+ if(hk==='sweep'){op=Math.min(eo(pr(t,0,0.4)),1-out);sh=pr(t,0.2,1.0)}
+ if(hk==='holo'&&t<0.95){op*=Math.floor(t*40)%3===0?0.3:0.85;filt='grayscale(1) brightness(1.5) drop-shadow(0 0 8px #fff3d1)';
+  over=`<div style="position:absolute;inset:0;background:repeating-linear-gradient(#fff3d1 0 2px,transparent 2px 6px);opacity:.25"></div>`}
+ let clip='';if(hk==='scan'){const s=eo(pr(t,0,0.9));if(s<1){clip=`clip-path:inset(-80px -80px ${(1-s)*100}% -80px);`;
+  over+=`<div style="position:absolute;left:-40px;right:-40px;top:${s*BH}px;height:3px;background:#d4a64a;box-shadow:0 0 18px 5px #d4a64a"></div>`}}
+ const p=hk==='shatter'?eo(pr(t,0.05,1.0)):1;
+ if(p<1){const[ox,oy,dw,dh]=fit(HERO,BW,BH),n=6,m=4,cw=dw/n,ch=dh/m;
+  for(let i=0;i<n;i++)for(let j=0;j<m;j++){const k=i*m+j,dx=(rnd1(k)-0.5)*600*(1-p),dy=(rnd1(k+9)-0.5)*800*(1-p),r=(rnd1(k+3)-0.5)*170*(1-p);
+   img+=`<div style="position:absolute;left:${ox+i*cw}px;top:${oy+j*ch}px;width:${cw+0.5}px;height:${ch+0.5}px;opacity:${0.4+0.6*p};background:url('${u}') ${-i*cw}px ${-j*ch}px/${dw}px ${dh}px no-repeat;transform:translate(${dx}px,${dy}px) rotate(${r}deg)"></div>`}}
+ else img=`<img src="${u}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:${filt||'drop-shadow(0 24px 30px rgba(0,0,0,.6))'}">`;
+ const m=`-webkit-mask:url('${u}') center/contain no-repeat;mask:url('${u}') center/contain no-repeat`;
+ return `<div data-nocheck style="position:absolute;left:40px;width:${BW}px;top:250px;height:${BH}px;${clip}opacity:${op};transform:translateY(${y+fl-out*40}px) scale(${(0.72+0.28*inn)*(1+out*0.35)}) rotate(${rot}deg)">
+  <div style="position:absolute;inset:-60px;background:radial-gradient(closest-side,rgba(212,166,74,.38),transparent);filter:blur(10px);opacity:${p}"></div>${img}
+  ${sh>0&&sh<1&&p>=1?`<div style="position:absolute;inset:0;${m};background:linear-gradient(105deg,transparent ${sh*140-40}%,rgba(255,255,255,.55) ${sh*140-25}%,transparent ${sh*140-10}%)"></div>`:''}${over}</div>`;}
+function s1(t){const hk=HERO?'none':STYLE.hook,cv=R.domElement;pose(t,{rotY:-0.42+eio(pr(t,0,4))*0.4,ang:-0.12+eio(pr(t,0,4))*0.2});
  if(hk==='bounce'){const p=pr(t,0,0.9);gpu.position.y+=(1-bounceOut(p))*3.2;const sq=0.08*Math.sin(pr(t,0.33,0.5)*Math.PI);gpu.scale.set(1+sq*0.6,1-sq,1);
   cv.style.transform=`translateY(${shake(t,0.33,0.35,6)}px)`}
  const wire=hk==='holo'&&t<0.95;if(wire){HOLO.opacity=Math.floor(t*40)%3===0?0.3:0.95;floor.visible=false;gpu.traverse(o=>{if(o.isMesh)o.material=HOLO})}
  if(hk==='sweep'){sweepAt(t,0.15,1.3,45);cv.style.opacity=eo(pr(t,0,0.35))}else sweepAt(t,1.0,2.6);
+ if(HERO)cv.style.opacity=pr(t,3.5,4.5); // có ảnh mở đầu: card 3D chỉ hiện khi ảnh mờ đi
  comp.render();if(wire)gpu.traverse(o=>{if(o.isMesh)o.material=MAT.get(o)});
  const scan=hk==='scan'?eo(pr(t,0,0.9)):1;cv.style.clipPath=scan<1?`inset(0 0 ${(1-scan)*100}% 0)`:'none';
  let fx='';
@@ -254,7 +289,7 @@ function s1(t){const hk=STYLE.hook,cv=R.domElement;pose(t,{rotY:-0.42+eio(pr(t,0
    for(let i=0;i<n;i++)for(let j=0;j<m;j++){const k=i*m+j,dx=(rnd1(k)-0.5)*1200*(1-p),dy=(rnd1(k+9)-0.5)*1600*(1-p),r=(rnd1(k+3)-0.5)*3*(1-p);
     const sx=x0+i*cw,sy=y0+j*ch;g.save();g.globalAlpha=0.4+0.6*p;g.translate(sx+cw/2+dx,sy+ch/2+dy);g.rotate(r);g.drawImage(SHC,sx,sy,cw,ch,-cw/2,-ch/2,cw+1,ch+1);g.restore()}}}}
  const a=back(pr(t,0.5,0.9)),b=eo(pr(t,1.0,1.4)),c=back(pr(t,1.5,1.9));
- ov.innerHTML=LOGO+fx+
+ ov.innerHTML=LOGO+fx+(HERO?heroHTML(t,STYLE.hook):'')+
  top(`<span class="chip" style="transform:scale(${a});display:inline-block">HUYỀN THOẠI #${String(D.episode).padStart(2,'0')}</span>`)+
  `<div style="position:absolute;left:0;right:0;top:640px;text-align:center">
    <div class="gold" style="font-size:96px;line-height:1;opacity:${b};transform:translateY(${(1-b)*30}px)">${esc(D.product)}</div>
@@ -272,7 +307,7 @@ function s2(t){pose(t,{y:1.55,rotY:-0.3+t*0.06,ang:0.05,look:0.6});sweepAt(t,2.2
    <div class="src" style="margin-top:14px;opacity:${pr(t,2.8,3.1)}">${esc(D.launch.source)}</div></div>`;}
 
 // 3. Thông số: HUD bám điểm neo trên card
-function s3(t){const a=eio(pr(t,0,7));pose(t,{y:0.95,rotY:-0.25+a*0.45,ang:0.08-a*0.12});sweepAt(t,5.0,6.5,20);comp.render();R.domElement.style.clipPath='none';
+function s3(t){const a=eio(pr(t,0,7));pose(t,{y:0.95,rotY:-0.25+a*0.45,ang:0.08-a*0.12});sweepAt(t,5.0,6.5,20);if(SPEC)gpu.visible=false;comp.render();R.domElement.style.clipPath='none';
  const ring=pr(t,0.2,0.7);
  let h=LOGO+top(`<span class="chip">THÔNG SỐ</span>`)+
  `<div style="position:absolute;left:270px;top:430px">
@@ -280,11 +315,18 @@ function s3(t){const a=eio(pr(t,0,7));pose(t,{y:0.95,rotY:-0.25+a*0.45,ang:0.08-
   <div style="position:absolute;left:-175px;top:-175px;width:350px;height:350px;border-radius:50%;border:3px solid transparent;border-top-color:#ff5a3caa;border-bottom-color:#d4a64aaa;transform:rotate(${-t*55}deg) scale(${ring});opacity:${ring}"></div></div>`;
  const ANC={fan_l:new THREE.Vector3(-FX,0,0.3),fan_r:new THREE.Vector3(FX,0,0.3),fan_m:new THREE.Vector3(0,0,0.3),pcie:new THREE.Vector3(-0.45,-Hh/2-0.05,-0.16),power:new THREE.Vector3(0.85,Hh/2+0.05,-0.08),rgb:new THREE.Vector3(0.2,Hh/2,0.24),io:new THREE.Vector3(-L/2-0.03,0,0.02)};
  const SLOT=[[24,200],[338,200],[24,620],[338,620],[181,744]];
- const pts=D.specs.slice(0,5).map((q,i)=>({p:ANC[q.anchor]||ANC.fan_l,l:q.label,v:q.value,u:q.unit||'',x:SLOT[i][0],y:SLOT[i][1],st:0.6+i*0.8}));
- let svg='';for(const q of pts){const o=eo(pr(t,q.st,q.st+0.4));if(o<=0)continue;const[sx,sy]=proj(q.p);const bx=q.x+89,by=q.y+(q.y<400?66:0);
+ // có ảnh mặt trước: ảnh thay card 3D trong ô 480×290 quanh (270, 430); điểm neo là [x%, y%] của ảnh, thiếu thì lấy chỗ đó trên card 2 quạt
+ let at=null;if(SPEC){const[ox,oy,dw,dh]=fit(SPEC,480,290),e=eo(pr(t,0,0.5)),fy=Math.sin(t*1.3)*3;
+  const L0=30+ox,T0=285+oy+fy,own=(D.spec_image&&D.spec_image.anchors)||{};
+  at=k=>{const a=Array.isArray(own[k])&&own[k].length===2?own[k]:SPEC_DEFAULT[k]||SPEC_DEFAULT.fan_l;return[L0+a[0]/100*dw,T0+a[1]/100*dh]};
+  h+=`<div data-nocheck style="position:absolute;left:${L0}px;top:${T0}px;width:${dw}px;height:${dh}px;opacity:${e};transform:scale(${0.94+0.06*e})">
+   <div style="position:absolute;inset:-50px;background:radial-gradient(closest-side,rgba(212,166,74,.30),transparent);filter:blur(10px)"></div>
+   <img src="${SPEC.src}" style="position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 18px 24px rgba(0,0,0,.6))"></div>`}
+ const pts=D.specs.slice(0,5).map((q,i)=>({k:ANC[q.anchor]?q.anchor:'fan_l',l:q.label,v:q.value,u:q.unit||'',x:SLOT[i][0],y:SLOT[i][1],st:0.6+i*0.8}));
+ let svg='';for(const q of pts){const o=eo(pr(t,q.st,q.st+0.4));if(o<=0)continue;const[sx,sy]=at?at(q.k):proj(ANC[q.k]);const bx=q.x+89,by=q.y+(q.y<400?66:0);
   const n=(typeof q.v==='number')?Math.round(q.v*eo(pr(t,q.st+0.2,q.st+1.0))):q.v;
   svg+=`<line x1="${sx}" y1="${sy}" x2="${sx+(bx-sx)*o}" y2="${sy+(by-sy)*o}" stroke="#d4a64a" stroke-width="2"/><circle cx="${sx}" cy="${sy}" r="5" fill="#ff5a3c"/>`;
-  h+=`<div class="lab" style="left:${q.x}px;top:${q.y}px;opacity:${pr(t,q.st+0.3,q.st+0.5)}"><small>${q.l}</small><b>${typeof n==='number'?fmt(n):esc(n)}<i>${esc(q.u)}</i></b></div>`}
+  h+=`<div class="lab" style="left:${q.x}px;top:${q.y}px;opacity:${pr(t,q.st+0.3,q.st+0.5)}"><small>${esc(q.l)}</small><b>${typeof n==='number'?fmt(n):esc(n)}<i>${esc(q.u)}</i></b></div>`}
  h+=`<svg style="position:absolute;left:0;top:0" width="540" height="960">${svg}</svg>`;
  h+=`<div style="position:absolute;left:0;right:0;top:850px;text-align:center;opacity:${pr(t,4.6,5.0)}"><span class="box" style="font-size:20px;color:#d4a64a">${esc(D.spec_footer||"")}</span></div>`;
  ov.innerHTML=h;}
@@ -328,10 +370,13 @@ function s6(t){pose(t,{y:1.75,rotY:-0.2+t*0.05,ang:0.05,look:0.8,dist:14});comp.
  h+=`</div><div style="position:absolute;left:0;right:0;top:850px;text-align:center;transform:scale(${f});opacity:${pr(t,3.5,3.6)}"><span class="box gold" style="font-size:34px">${esc(T6.verdict)}</span></div>`;
  ov.innerHTML=h;}
 
-// 7. Điểm danh
-function s7(t){pose(t,{rotY:-0.3+eio(pr(t,0,4))*0.5,ang:0.1-eio(pr(t,0,4))*0.15});sweepAt(t,0.4,1.8,26);comp.render();R.domElement.style.clipPath='none';
+// 7. Điểm danh: có ảnh mở đầu thì ảnh nhỏ hiện lại ở chỗ card 3D (phía trên câu hỏi)
+function s7(t){pose(t,{rotY:-0.3+eio(pr(t,0,4))*0.5,ang:0.1-eio(pr(t,0,4))*0.15});sweepAt(t,0.4,1.8,26);if(HERO)gpu.visible=false;comp.render();R.domElement.style.clipPath='none';
+ const hb=back(pr(t,0.3,0.8)),heroSmall=HERO?`<div data-nocheck style="position:absolute;left:120px;width:300px;top:300px;height:240px;opacity:${pr(t,0.3,0.45)};transform:translateY(${Math.sin(t*2.2)*5}px) scale(${hb})">
+  <div style="position:absolute;inset:-40px;background:radial-gradient(closest-side,rgba(212,166,74,.32),transparent);filter:blur(10px)"></div>
+  <img src="${HERO.src}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 16px 20px rgba(0,0,0,.6))"></div>`:'';
  const a=eo(pr(t,0.2,0.6)),b1=back(pr(t,1.0,1.35)),b2=back(pr(t,1.3,1.65));const pulse=1+0.05*Math.sin(t*7)*pr(t,1.8,2.0);
- ov.innerHTML=LOGO+top(`<div class="gold" style="font-size:62px;line-height:1.05;opacity:${a};transform:translateY(${(1-a)*-20}px)">${esc(D.poll.title).replace(/\n/g,"<br>")}</div>`)+
+ ov.innerHTML=LOGO+heroSmall+top(`<div class="gold" style="font-size:62px;line-height:1.05;opacity:${a};transform:translateY(${(1-a)*-20}px)">${esc(D.poll.title).replace(/\n/g,"<br>")}</div>`)+
  `<div style="position:absolute;left:0;right:0;top:690px;text-align:center"><div style="font-size:38px;opacity:${pr(t,0.6,0.9)}">${esc(D.poll.question)}</div>
   <div style="display:flex;justify-content:center;gap:22px;margin-top:24px">
    <div style="transform:scale(${b1*pulse});background:#d4a64a;color:#111;font-size:32px;padding:10px 28px;border-radius:12px;box-shadow:0 0 22px #d4a64a">${esc(D.poll.a)}</div>

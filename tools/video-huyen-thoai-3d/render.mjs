@@ -6,6 +6,7 @@
 // Tuỳ chọn: --voice-dir <thư mục>: giọng từng cảnh (<mã cảnh>.mp3|.wav), cảnh dài theo giọng.
 //           --fps 30 · --scale 2 (1080×1920) · --no-music
 //           --audio-only --out tieng.wav: chỉ trộn lại tiếng (đổi nhạc/giọng không dựng lại hình)
+// Ảnh thật trong dữ liệu (hero_image, spec_image.src) phải là PNG nền trong; sai thì in "LỖI ẢNH: ..." và thoát mã 2.
 // Dòng in ra cho máy đọc: "TIMELINE {json}", "LAYOUT [json]", "STILL <giây> <file>", "khung i/N".
 import http from 'node:http';
 import fs from 'node:fs';
@@ -44,11 +45,44 @@ if (VOICE_DIR) {
   data.durations = durs;
 }
 
+// ---------- 1b. ảnh thật (hero_image, spec_image.src): file có thật, PNG có kênh alpha ----------
+// Đường dẫn: tuyệt đối, hoặc tính từ thư mục file dữ liệu, rồi từ thư mục bộ dựng (ảnh mẫu ở media/). Trang nhận ảnh ở /__img/.
+const IMAGES = {}, imageErrors = [];
+function pngProblem(file) {
+  const b = fs.readFileSync(file);
+  if (b.length < 33 || b.readUInt32BE(0) !== 0x89504e47 || b.readUInt32BE(4) !== 0x0d0a1a0a || b.toString('ascii', 12, 16) !== 'IHDR') return 'không phải file PNG';
+  const colour = b[25];
+  if (colour === 4 || colour === 6) return null; // xám + alpha, màu + alpha
+  for (let at = 8; at + 8 <= b.length;) { // bảng màu hoặc màu có chunk tRNS cũng có nền trong
+    const len = b.readUInt32BE(at), type = b.toString('ascii', at + 4, at + 8);
+    if (type === 'tRNS') return null;
+    if (type === 'IDAT' || type === 'IEND') break;
+    at += 12 + len;
+  }
+  return 'PNG không có kênh alpha (nền trong): hãy dùng ảnh đã tách nền';
+}
+function useImage(value, slot, what) {
+  if (!value) return value;
+  const dir = path.dirname(path.resolve(dataPath));
+  const found = (path.isAbsolute(value) ? [value] : [path.resolve(dir, value), path.resolve(ROOT, value)])
+    .find(p => fs.existsSync(p) && fs.statSync(p).isFile());
+  if (!found) { imageErrors.push(`${what}: không thấy file «${value}»`); return undefined; }
+  const problem = pngProblem(found);
+  if (problem) { imageErrors.push(`${what}: ${problem} («${value}»)`); return undefined; }
+  IMAGES[slot] = found;
+  return `/__img/${slot}.png`;
+}
+data.hero_image = useImage(data.hero_image, 'hero', 'Ảnh mở đầu (hero_image)');
+if (data.spec_image) data.spec_image = { ...data.spec_image, src: useImage(data.spec_image.src, 'spec', 'Ảnh mặt trước (spec_image)') };
+if (imageErrors.length) { for (const e of imageErrors) console.error('LỖI ẢNH: ' + e); process.exit(2); }
+
 // ---------- 2. trang dựng qua máy chủ tĩnh trên máy ----------
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.woff2': 'font/woff2', '.ttf': 'font/ttf' };
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.woff2': 'font/woff2', '.ttf': 'font/ttf', '.png': 'image/png' };
 const server = http.createServer((req, res) => {
   const u = decodeURIComponent(new URL(req.url, 'http://x').pathname);
   if (u === '/favicon.ico') { res.writeHead(204); res.end(); return; }
+  const img = /^\/__img\/(\w+)\.png$/.exec(u);
+  if (img && IMAGES[img[1]]) { res.writeHead(200, { 'content-type': 'image/png' }); fs.createReadStream(IMAGES[img[1]]).pipe(res); return; }
   if (u === '/__data.json') { res.writeHead(200, { 'content-type': 'application/json' }); res.end(JSON.stringify(data)); return; }
   const f = path.join(ROOT, path.normalize(u).replace(/^([/\\])+/, ''));
   if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; }
@@ -66,6 +100,8 @@ await page.waitForFunction('window.ready===true', null, { timeout: 120000 });
 await page.evaluate('document.fonts.ready');
 const scenes = await page.evaluate('window.SCENES');
 const TOTAL = await page.evaluate('window.TOTAL');
+const pageImageIssues = await page.evaluate('window.IMAGE_ISSUES');
+if (pageImageIssues.length) { for (const e of pageImageIssues) console.error('LỖI ẢNH: ' + e); await browser.close(); server.close(); process.exit(2); }
 const STYLE = await page.evaluate('window.STYLE'); // kiểu mở đầu, nền, chuyển cảnh đã chọn (data.style hoặc "auto")
 console.log('TIMELINE ' + JSON.stringify({ total: TOTAL, scenes, voices, style: STYLE }));
 console.log(`Thời lượng: ${TOTAL.toFixed(1)}s · ` + scenes.map(s => `${s.key} ${s.dur.toFixed(1)}s`).join(' · '));
