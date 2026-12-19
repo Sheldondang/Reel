@@ -436,7 +436,6 @@ test("the menu is four headed groups in the order of the work, with no Bình lu�
     "Video",
     "Bài viết",
     "Cấu hình Build PC",
-    "Series",
     "Video mẫu",
     "Bài đăng",
     "Thống kê",

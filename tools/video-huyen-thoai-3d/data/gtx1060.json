@@ -1,0 +1,136 @@
+{
+  "series": "huyen_thoai",
+  "episode": 1,
+  "theme": "den_vang",
+  "model": {
+    "kind": "gpu",
+    "fans": 2
+  },
+  "product": "GTX 1060",
+  "tagline": "CẢ THẾ HỆ DÙNG",
+  "launch": {
+    "year": 2016,
+    "price": "249 USD",
+    "source": "Giá đề xuất của NVIDIA · tháng 7/2016"
+  },
+  "specs": [
+    {
+      "label": "Nhân CUDA",
+      "value": 1280,
+      "unit": "",
+      "anchor": "fan_l"
+    },
+    {
+      "label": "Bộ nhớ GDDR5",
+      "value": 6,
+      "unit": "GB",
+      "anchor": "fan_r"
+    },
+    {
+      "label": "Bus bộ nhớ",
+      "value": 192,
+      "unit": "-BIT",
+      "anchor": "pcie"
+    },
+    {
+      "label": "Điện năng · 1 dây 6 pin",
+      "value": 120,
+      "unit": "W",
+      "anchor": "power"
+    },
+    {
+      "label": "Xung Boost",
+      "value": 1708,
+      "unit": "MHZ",
+      "anchor": "rgb"
+    }
+  ],
+  "spec_footer": "KIẾN TRÚC PASCAL · 16NM",
+  "compare": {
+    "title": "VÌ SAO HUYỀN THOẠI",
+    "a": {
+      "name": "GTX 1060",
+      "value": 249
+    },
+    "b": {
+      "name": "GTX 980",
+      "value": 549
+    },
+    "unit": "USD",
+    "verdict": "HIỆU NĂNG NGANG NHAU",
+    "note": "Theo NVIDIA lúc ra mắt · giá đề xuất khi mở bán"
+  },
+  "big_stat": {
+    "chip": "TOP 1 KHẢO SÁT STEAM",
+    "value": 59,
+    "label": "THÁNG LIÊN TIẾP",
+    "from": "12/2017",
+    "to": "10/2022",
+    "note": "Card phổ biến nhất trên Steam suốt gần 5 năm"
+  },
+  "today": {
+    "chip": "GIỜ CÒN AI DÙNG?",
+    "stat_value": 1.43,
+    "stat_decimals": 2,
+    "stat_unit": "%",
+    "stat_note": "máy trên Steam vẫn dùng GTX 1060 (khảo sát 11/2026)",
+    "rows": [
+      {
+        "label": "GAME ESPORT",
+        "ok": true
+      },
+      {
+        "label": "GAME AAA MỚI",
+        "ok": false
+      },
+      {
+        "label": "DLSS",
+        "ok": false
+      }
+    ],
+    "verdict": "CÒN XÀI NHẸ ĐƯỢC"
+  },
+  "poll": {
+    "title": "ANH EM\nĐIỂM DANH",
+    "question": "TỪNG DÙNG CHƯA?",
+    "a": "ĐÃ DÙNG",
+    "b": "CHƯA",
+    "note": "Bình luận ngay bên dưới nhé"
+  },
+  "sources": [
+    "NVIDIA newsroom 07/07/2016 (MSRP 249 USD, 1280 CUDA)",
+    "AnandTech 07/2016 (ngày lên kệ 19/07/2016, 16nm)",
+    "Hardware Busters 07/2026 (Steam 12/2017–10/2022, 120W, 1×6 pin)",
+    "PBX Science 02/12/2026 (Steam 11/2026: 1,43%)"
+  ],
+  "voice": [
+    {
+      "scene": "hook",
+      "text": "Có một chiếc card mà gần như anh em chơi game nào cũng từng dùng qua."
+    },
+    {
+      "scene": "launch",
+      "text": "Ra mắt tháng bảy năm hai không mười sáu, giá chỉ từ hai trăm bốn mươi chín đô thôi anh em."
+    },
+    {
+      "scene": "specs",
+      "text": "Một nghìn hai trăm tám mươi nhân cu đa, sáu ghi bộ nhớ, mà chỉ ăn một trăm hai mươi oát, cắm đúng một dây sáu pin."
+    },
+    {
+      "scene": "compare",
+      "text": "Nhà en vi đi a nói hiệu năng ngang ghê tê ích chín tám mươi, con card từng bán năm trăm bốn mươi chín đô."
+    },
+    {
+      "scene": "big_stat",
+      "text": "Kết quả là em nó đứng đầu khảo sát phần cứng Steam năm mươi chín tháng liền."
+    },
+    {
+      "scene": "today",
+      "text": "Giờ vẫn còn khoảng một phẩy bốn phần trăm máy trên Steam dùng em nó. Game e sport vẫn ổn, game ba A mới thì đuối rồi."
+    },
+    {
+      "scene": "poll",
+      "text": "Anh em nào từng dùng con này, điểm danh ở bình luận nhé."
+    }
+  ]
+}

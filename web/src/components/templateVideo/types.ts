@@ -1,4 +1,6 @@
-/** A "Video mẫu" › "Mặt cắt 2D" video as the api sends it (api mat_cat_ops.payload). */
+import type { SeriesRow } from "@/components/series/types";
+
+/** A "Video mẫu" video of any template as the api sends it (api mat_cat_ops.payload). */
 export type TemplateStatus =
   | "draft"
   | "script_running"
@@ -30,6 +32,8 @@ export type TemplateVideo = {
   id: number;
   template_key: string;
   template_name: string;
+  /** False when the template reads one line per scene with the Studio's voice: no voice file to upload, no timing. */
+  upload_voice: boolean;
   topic_id: number;
   topic_name: string;
   plan_item_id: number | null;
@@ -59,6 +63,8 @@ export type TemplateVideo = {
   voice_used: string;
   /** [[start, end], ...] seconds, one pair per sentence. */
   timing: [number, number][] | null;
+  /** What each scene's line read, for a template without a voice upload. */
+  scene_voice: { scene: string; seconds: number }[] | null;
   timeline: { duration: number; sentences: { t0: number; t1: number; text: string }[] } | null;
   sentence_count: number;
   /** Only on the one-video read. */
@@ -79,6 +85,19 @@ export type TemplateCost = {
     characters: number;
   } | null;
 };
+
+/** A template of "Video mẫu" for the picker (GET /template-videos/templates). */
+export type TemplateKind = {
+  key: string;
+  name: string;
+  description: string;
+  tags: string[];
+  upload_voice: boolean;
+  sample_url: string | null;
+  poster_url: string | null;
+};
+
+export const MAT_CAT_KEY = "mat-cat-2d";
 
 export type TemplateScript = {
   meta?: Record<string, unknown>;
@@ -126,3 +145,12 @@ export const STATUS_TONE: Record<TemplateStatus, "idle" | "active" | "done" | "s
   published: "success",
   failed: "danger",
 };
+
+/** How a series card makes a video: its own create dialog ("series"), the compare dialog, the Build PC screen, or the
+ * "Tạo Review đơn" button of the Video screen. */
+export type SeriesFlow = "series" | "compare" | "buildpc" | "review";
+
+/** A card of the "Video mẫu" hub: a template drawn by code, or a series that opens the flow it already has. */
+export type HubCard =
+  | { kind: "template"; key: string; template: TemplateKind }
+  | { kind: "series"; key: string; series: SeriesRow; flow: SeriesFlow };

@@ -4454,7 +4454,12 @@ def create_mcp(app: FastAPI) -> FastMCP | None:
 
         return await run_in_threadpool(invoke, operation)
 
-    @tool("Đọc video mẫu Mặt cắt 2D", read=True)
+    def own_template_video(db, me, template_video_id: int) -> None:
+        """Only the member who made a template video changes or sends it; reading stays shared."""
+        tv = mat_cat_ops.get(db, template_video_id)
+        ensure_owner(tv.created_by_id, me.user_id, "video mẫu này", "sửa hoặc dựng được")
+
+    @tool("Đọc video mẫu", read=True)
     async def template_video_get(
         template_video_id: int,
         include_script: Annotated[bool, Field(description="Kèm kịch bản JSON đầy đủ (dài)")] = False,
@@ -4471,9 +4476,17 @@ def create_mcp(app: FastAPI) -> FastMCP | None:
 
         return await run_in_threadpool(invoke, operation)
 
-    @tool("Tạo video mẫu Mặt cắt 2D", read=False)
+    @tool("Tạo video mẫu", read=False)
     async def template_video_create(
         topic_id: int,
+        template_key: Annotated[
+            str,
+            Field(
+                max_length=60,
+                description='Khuôn: "mat-cat-2d" (Mặt cắt 2D – Tèo Tự Chế, mặc định) hoặc "huyen-thoai-3d" (Huyền thoại '
+                "phần cứng 3D: script_json là dữ liệu một tập theo schema.json, mỗi cảnh một lời đọc)",
+            ),
+        ] = "mat-cat-2d",
         idea: Annotated[str, Field(max_length=2000, description='Ý tưởng, ví dụ "Bếp Hoàng Cầm"')] = "",
         plan_item_id: Annotated[
             int | None, Field(description="Ý tưởng của kế hoạch 30 ngày thuộc nhóm topic_id")
@@ -4497,22 +4510,26 @@ def create_mcp(app: FastAPI) -> FastMCP | None:
         ] = None,
         voice_speed: Annotated[float | None, Field(ge=0.7, le=1.5, description="Tốc độ đọc, 1 là bình thường")] = None,
     ) -> dict:
-        """Tạo job Video mẫu "Mặt cắt 2D – Tèo Tự Chế": video 1080×1920 dài 50–70 giây vẽ hoàn toàn bằng code, lời đọc
-        theo vòng "Nhưng… / nên…", nhân vật Tèo. Có script_json thì kịch bản được kiểm tra ngay (sai thì báo đúng câu và
+        """Tạo job Video mẫu theo template_key. "mat-cat-2d" (Mặt cắt 2D – Tèo Tự Chế): video 1080×1920 dài 50–70
+        giây vẽ hoàn toàn bằng code, lời đọc theo vòng "Nhưng… / nên…", nhân vật Tèo. "huyen-thoai-3d" (Huyền thoại
+        phần cứng 3D): card đồ họa 3D, 7 cảnh cố định ~35–40 giây; script_json là dữ liệu của tập, giọng đọc từng cảnh do
+        Studio tạo (template_video_generate_voice), không nhận file giọng (template_video_attach_voice bị từ chối). Có script_json thì kịch bản được kiểm tra ngay (sai thì báo đúng câu và
         từ khóa); không có thì dùng template_video_update_script hoặc generate_script. Luồng: kịch bản → template_video_stills
         → template_video_render (bản nháp) → template_video_attach_voice → template_video_render_final →
         template_video_publish (ra video MP4 tải lên ở Chờ duyệt)."""
 
         def operation(db, me):
             voice = {k: v for k, v in (("voice_id", voice_id), ("voice_speed", voice_speed)) if v is not None}
-            tv = mat_cat_ops.create(db, me, topic_id, idea, plan_item_id, script_json, voice=voice, auto=auto)
+            tv = mat_cat_ops.create(
+                db, me, topic_id, idea, plan_item_id, script_json, template_key, voice=voice, auto=auto
+            )
             if generate_script and script_json is None and not auto:
                 mat_cat_ops.queue(db, me, tv.id, "script")
             return mat_cat_ops.payload(db, mat_cat_ops.get(db, tv.id))
 
         return await run_in_threadpool(invoke, operation, write=True)
 
-    @tool("Lưu kịch bản video mẫu Mặt cắt 2D", read=False)
+    @tool("Lưu kịch bản video mẫu", read=False)
     async def template_video_update_script(template_video_id: int, script_json: dict) -> dict:
         """Lưu kịch bản (thay cả kịch bản cũ; ảnh tĩnh, bản nháp, bản cuối của kịch bản cũ bị bỏ). Kịch bản phải qua kiểm
         tra: id duy nhất, tween/remove trỏ id đã có, mọi "@từ khóa" có trong lời của câu, type/anim/pose/tool hợp lệ,
@@ -4520,6 +4537,7 @@ def create_mcp(app: FastAPI) -> FastMCP | None:
         giây, Tèo chưa làm gì ở câu nào) có trong checks.warnings."""
 
         def operation(db, me):
+            own_template_video(db, me, template_video_id)
             tv = mat_cat_ops.get(db, template_video_id, lock=True)
             mat_cat_ops.save_script(db, tv, script_json)
             db.commit()
@@ -4527,7 +4545,7 @@ def create_mcp(app: FastAPI) -> FastMCP | None:
 
         return await run_in_threadpool(invoke, operation, write=True)
 
-    @tool("Xem ảnh tĩnh video mẫu Mặt cắt 2D", read=False, images=True)
+    @tool("Xem ảnh tĩnh video mẫu", read=False, images=True)
     async def template_video_stills(
         template_video_id: int,
         make: Annotated[
@@ -4547,6 +4565,7 @@ def create_mcp(app: FastAPI) -> FastMCP | None:
 
         def operation(db, me):
             if make:
+                own_template_video(db, me, template_video_id)
                 job = mat_cat_ops.queue(db, me, template_video_id, "stills", times)
                 return [f"Đã xếp job dựng ảnh tĩnh #{job.id}; gọi lại với make false sau vài chục giây."]
             tv = mat_cat_ops.get(db, template_video_id)
@@ -4564,18 +4583,19 @@ def create_mcp(app: FastAPI) -> FastMCP | None:
 
         return await run_in_threadpool(invoke, operation, write=True)
 
-    @tool("Dựng bản nháp video mẫu Mặt cắt 2D", read=False)
+    @tool("Dựng bản nháp video mẫu", read=False)
     async def template_video_render(template_video_id: int) -> dict:
         """Dựng bản nháp theo nhịp ước tính (5 âm tiết/giây), có phụ đề và hiệu ứng âm thanh, chưa có giọng. Chạy nền
         2–3 phút: theo dõi bằng template_video_get (status rendered thì xem draft_url)."""
 
         def operation(db, me):
+            own_template_video(db, me, template_video_id)
             job = mat_cat_ops.queue(db, me, template_video_id, "draft")
             return {"job_run_id": job.id, "status": "queued"}
 
         return await run_in_threadpool(invoke, operation, write=True)
 
-    @tool("Tạo giọng đọc cho video mẫu Mặt cắt 2D", read=False, external=True)
+    @tool("Tạo giọng đọc cho video mẫu", read=False, external=True)
     async def template_video_generate_voice(
         template_video_id: int,
         voice_id: Annotated[
@@ -4603,12 +4623,13 @@ def create_mcp(app: FastAPI) -> FastMCP | None:
                 for name, value in (("voice_id", voice_id), ("voice_speed", voice_speed))
                 if value is not None
             }
+            own_template_video(db, me, template_video_id)
             job = mat_cat_ops.queue(db, me, template_video_id, "voice", voice=voice)
             return {"job_run_id": job.id, "status": "queued"}
 
         return await run_in_threadpool(invoke, operation, write=True)
 
-    @tool("Gắn giọng đọc cho video mẫu Mặt cắt 2D", read=False, external=True)
+    @tool("Gắn giọng đọc cho video mẫu", read=False, external=True)
     async def template_video_attach_voice(
         template_video_id: int,
         voice_url: Annotated[
@@ -4620,6 +4641,7 @@ def create_mcp(app: FastAPI) -> FastMCP | None:
         câu rồi mới template_video_render_final. Lời cần đọc: sentences trong script_json hoặc GET voice-script.txt."""
 
         def operation(db, me):
+            own_template_video(db, me, template_video_id)
             try:
                 with tempfile.TemporaryDirectory(prefix="matcat_voice_") as folder:
                     remote_media.check_url(voice_url)
@@ -4637,18 +4659,19 @@ def create_mcp(app: FastAPI) -> FastMCP | None:
 
         return await run_in_threadpool(invoke, operation, write=True)
 
-    @tool("Dựng bản cuối video mẫu Mặt cắt 2D", read=False)
+    @tool("Dựng bản cuối video mẫu", read=False)
     async def template_video_render_final(template_video_id: int) -> dict:
         """Dựng lại video khớp theo giọng đã gắn (cần template_video_attach_voice trước). Chạy nền 2–3 phút: theo dõi
         bằng template_video_get (status final_ready thì xem final_url)."""
 
         def operation(db, me):
+            own_template_video(db, me, template_video_id)
             job = mat_cat_ops.queue(db, me, template_video_id, "final")
             return {"job_run_id": job.id, "status": "queued"}
 
         return await run_in_threadpool(invoke, operation, write=True)
 
-    @tool("Gửi duyệt video mẫu Mặt cắt 2D", read=False)
+    @tool("Gửi duyệt video mẫu", read=False)
     async def template_video_publish(
         template_video_id: int,
         title: Annotated[str, Field(max_length=300)] = "",
@@ -4661,6 +4684,7 @@ def create_mcp(app: FastAPI) -> FastMCP | None:
         tạo, không tạo trùng."""
 
         def operation(db, me):
+            own_template_video(db, me, template_video_id)
             video, again = mat_cat_ops.publish(
                 db, get_storage(), me, template_video_id, title, caption, hashtags or [], pinned_comment_text
             )

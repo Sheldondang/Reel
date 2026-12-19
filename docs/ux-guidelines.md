@@ -313,6 +313,22 @@ Built:
   typed to confirm (the button waits for it), with an optional "Chuyển quyền sở hữu cho" (an active member who takes
   their Pages, topic groups, plan ideas and templates). "Thao tác gần nhất" says what was last done, by whom and
   when, in Vietnam time.
+- **Video mẫu** (`/template-videos`): the start of every ready-made frame, the code templates and every series (there
+  is no Series screen; `/series` redirects here with `?loc=series`). A flex-wrap layout: on the left a filter
+  ("Tất cả", "Dựng bằng code", "Series") over a grid of 9:16 cards that fills the width (a sample video or poster for a
+  code template; for a series a dark box with its name: gold on black for "Săn sale build PC" and "Review đơn", "A VS
+  B" on two halves for "So sánh 2 sản phẩm", one of eight fixed colours picked from the code for the others; the box
+  is `aria-hidden`, the name below it is the card's name; at most three lines of description; a card is a button with
+  `aria-pressed`, a primary-colour border when picked and a focus ring; a series that is off is dimmed and says "Đang
+  tắt"); on the right, at most 420 px and sticky on wide screens (under the grid on a phone, where a click on a card
+  scrolls to it), the picked card's panel. A code template's panel is its create form ("Ý tưởng", group, plan idea,
+  voice, "Chế độ", then "Tạo video" / "Tạo và chạy tự động"). An own series' panel has its tags, goal, days and next
+  episode, an on/off switch with its state in words, "Tạo video" (off or locked: disabled), "Sửa cấu hình" and, when it
+  gathers questions, "Câu hỏi chờ". "Săn sale build PC" links to the Build PC screen ("Mở Cấu hình Build PC"), "Review
+  đơn" to the Video screen, "So sánh 2 sản phẩm" opens the compare dialog. The picked card is `?mau=<key>`. Below,
+  "Video đã làm" lists the picked template's videos ("Xem tất cả" lifts the filter); for a series it says the videos
+  are on the Video screen. Last, "Lịch tuần của series". The look is the app's one theme; only the card's preview box
+  is dark.
 - **Tạo video** (on the video list): a grey strip on top holds what applies to the whole video, one row each, bold
   labels in a column (one above the other under 576 px): "Kiểu video" (not for "Từ video mẫu"), "Cách viết" ("AI
   viết kịch bản", "Từ video mẫu" or "Tự viết") and the topic group across the row (the member's own groups, those of

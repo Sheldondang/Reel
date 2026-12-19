@@ -2,7 +2,6 @@
 
 import {
   AimOutlined,
-  ApartmentOutlined,
   BellOutlined,
   BarChartOutlined,
   BookOutlined,
@@ -53,7 +52,6 @@ const NAV: { key: string; label: string; children: { key: string; icon: React.Re
       { key: "/videos", icon: <PlaySquareOutlined />, label: "Video" },
       { key: "/articles", icon: <FileTextOutlined />, label: "Bài viết" },
       { key: "/buildpc", icon: <DesktopOutlined />, label: "Cấu hình Build PC" },
-      { key: "/series", icon: <ApartmentOutlined />, label: "Series" },
       { key: "/template-videos", icon: <ExperimentOutlined />, label: "Video mẫu" },
     ],
   },

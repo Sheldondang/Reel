@@ -1,0 +1,168 @@
+// Dựng một tập "Huyền thoại phần cứng 3D" từ file dữ liệu (schema.json).
+// Cách dùng:
+//   node render.mjs data/gtx1060.json --check                       kiểm bố cục, in TIMELINE và LAYOUT
+//   node render.mjs data/gtx1060.json --stills auto --out-dir out/s  16 ảnh tĩnh rải đều (hoặc --stills 3,12.5)
+//   node render.mjs data/gtx1060.json --out out/gtx1060.mp4         render đủ (khung + tiếng)
+// Tuỳ chọn: --voice-dir <thư mục>: giọng từng cảnh (<mã cảnh>.mp3|.wav), cảnh dài theo giọng.
+//           --fps 30 · --scale 2 (1080×1920) · --no-music
+//           --audio-only --out tieng.wav: chỉ trộn lại tiếng (đổi nhạc/giọng không dựng lại hình)
+// Dòng in ra cho máy đọc: "TIMELINE {json}", "LAYOUT [json]", "STILL <giây> <file>", "khung i/N".
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import { spawnSync, execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { chromium } from 'playwright-core';
+
+const ROOT = path.dirname(fileURLToPath(import.meta.url));
+const args = process.argv.slice(2);
+const opt = (k, d) => { const i = args.indexOf('--' + k); return i >= 0 ? args[i + 1] : d; };
+const flag = k => args.includes('--' + k);
+const dataPath = args.find(a => a.endsWith('.json'));
+if (!dataPath) { console.error('Thiếu file dữ liệu .json'); process.exit(2); }
+const data = JSON.parse(fs.readFileSync(dataPath, 'utf8'));
+const FPS = +opt('fps', 30), SCALE = +opt('scale', 2);
+const KEYS = ['hook', 'launch', 'specs', 'compare', 'big_stat', 'today', 'poll'];
+const BASE = [4.5, 5, 7, 5, 4.5, 4.5, 4];
+const LEAD = 0.25, TAIL = 0.35; // giọng vào sau đầu cảnh 0,25s, chừa 0,35s trước cảnh sau
+const IMPACTS = new Set(['impact', 'impact_big', 'boom']);
+
+function duration(f) { return +execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]).toString().trim(); }
+function run(cmd, a) { const r = spawnSync(cmd, a, { encoding: 'utf8', maxBuffer: 64 << 20 }); if (r.status !== 0) { console.error(r.stderr || r.stdout); throw new Error(`${cmd} lỗi (mã ${r.status})`); } return r; }
+
+// ---------- 1. giọng từng cảnh → thời lượng cảnh ----------
+const voices = {};
+const VOICE_DIR = opt('voice-dir', null);
+if (VOICE_DIR) {
+  const durs = [...BASE];
+  KEYS.forEach((k, i) => {
+    const f = ['.mp3', '.wav', '.m4a'].map(e => path.join(VOICE_DIR, k + e)).find(p => fs.existsSync(p));
+    if (!f) return;
+    const d = duration(f); voices[k] = { file: path.resolve(f), seconds: d };
+    durs[i] = Math.round(Math.max(BASE[i], LEAD + d + TAIL) * 100) / 100;
+  });
+  data.durations = durs;
+}
+
+// ---------- 2. trang dựng qua máy chủ tĩnh trên máy ----------
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.woff2': 'font/woff2' };
+const server = http.createServer((req, res) => {
+  const u = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+  if (u === '/favicon.ico') { res.writeHead(204); res.end(); return; }
+  if (u === '/__data.json') { res.writeHead(200, { 'content-type': 'application/json' }); res.end(JSON.stringify(data)); return; }
+  const f = path.join(ROOT, path.normalize(u).replace(/^([/\\])+/, ''));
+  if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; }
+  res.writeHead(200, { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res);
+});
+await new Promise(r => server.listen(0, '127.0.0.1', r));
+const port = server.address().port;
+const exe = [process.env.CHROME_PATH, 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe', '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'].find(p => p && fs.existsSync(p));
+const browser = await chromium.launch({ executablePath: exe, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--force-color-profile=srgb'] });
+const page = await browser.newPage({ viewport: { width: 540, height: 960 }, deviceScaleFactor: SCALE });
+page.on('pageerror', e => console.log('[lỗi trang]', e.message));
+page.on('console', m => { if (m.type() === 'error') console.log('[trang]', m.text()); });
+await page.goto(`http://127.0.0.1:${port}/huyen_thoai.html?data=__data.json`);
+await page.waitForFunction('window.ready===true', null, { timeout: 120000 });
+await page.evaluate('document.fonts.ready');
+const scenes = await page.evaluate('window.SCENES');
+const TOTAL = await page.evaluate('window.TOTAL');
+console.log('TIMELINE ' + JSON.stringify({ total: TOTAL, scenes, voices }));
+console.log(`Thời lượng: ${TOTAL.toFixed(1)}s · ` + scenes.map(s => `${s.key} ${s.dur.toFixed(1)}s`).join(' · '));
+
+async function finish(code = 0) { await browser.close(); server.close(); process.exit(code); }
+
+// ---------- 3. kiểm bố cục ----------
+if (flag('check') || opt('stills', null)) {
+  const issues = await page.evaluate('window.checkLayout()');
+  console.log('LAYOUT ' + JSON.stringify(issues));
+  for (const it of issues) console.log((it.level === 'blocking' ? 'LỖI ' : 'CẢNH BÁO ') + `${it.scene}: ${it.issue} «${it.text}»`);
+}
+
+// ---------- 4. ảnh tĩnh ----------
+const STILLS = opt('stills', null);
+if (STILLS) {
+  const dir = opt('out-dir', path.join(ROOT, 'out', 'stills')); fs.mkdirSync(dir, { recursive: true });
+  const ts = STILLS === 'auto' ? Array.from({ length: 16 }, (_, i) => +((i + 0.5) * TOTAL / 16).toFixed(2)) : STILLS.split(',').map(Number);
+  for (const [i, t] of ts.entries()) {
+    await page.evaluate(`render(${t})`);
+    const f = path.join(dir, `still_${String(i).padStart(2, '0')}.jpg`);
+    await page.screenshot({ path: f, type: 'jpeg', quality: 85 });
+    console.log(`STILL ${t} ${f}`);
+  }
+}
+if (flag('check') || STILLS) await finish(0);
+
+// ---------- 5. render đủ ----------
+const OUT = opt('out', path.join(ROOT, 'out', path.basename(dataPath, '.json') + '.mp4'));
+fs.mkdirSync(path.dirname(path.resolve(OUT)), { recursive: true });
+const TMP = fs.mkdtempSync(path.join(path.dirname(path.resolve(OUT)), '.ht3d-'));
+const AUDIO_ONLY = flag('audio-only');
+const N = AUDIO_ONLY ? 0 : Math.round(TOTAL * FPS); const t0 = Date.now();
+for (let i = 0; i < N; i++) {
+  await page.evaluate(`render(${i / FPS})`);
+  await page.screenshot({ path: path.join(TMP, `f${String(i).padStart(5, '0')}.jpg`), type: 'jpeg', quality: 90 });
+  if (i % 15 === 0 || i === N - 1) console.log(`khung ${i + 1}/${N}`);
+}
+await browser.close(); server.close();
+if (!AUDIO_ONLY) console.log(`Đã dựng hình trong ${((Date.now() - t0) / 1000).toFixed(0)}s`);
+
+// ---------- 6. tiếng: cues.json + nhạc + giọng, −14 LUFS ----------
+const cues = JSON.parse(fs.readFileSync(path.join(ROOT, 'cues.json'), 'utf8'));
+const durs = scenes.map(s => s.dur), starts = scenes.map(s => s.start);
+const rows = (data.today && data.today.rows) || [];
+const ev = [];
+KEYS.forEach((k, i) => {
+  for (const c of cues.scenes[k]) {
+    let name = c.name;
+    if (name === 'ROW') { if (c.row >= rows.length) continue; name = rows[c.row].ok ? 'ok' : 'no'; }
+    if (c.t > durs[i]) continue;
+    ev.push([name, starts[i] + c.t, c.gain ?? -6]);
+  }
+});
+cues.transition.forEach((name, i) => ev.push([name, starts[i + 1], cues.transition_gain]));
+ev.sort((a, b) => a[1] - b[1]);
+const nImp = ev.filter(e => IMPACTS.has(e[0])).length;
+if (nImp > 3) console.log(`CẢNH BÁO: ${nImp} tiếng đập trầm, luật là tối đa 3`);
+const sfx = n => path.join(ROOT, 'sfx', n + '.wav');
+const vlist = KEYS.filter(k => voices[k]);
+const music = !flag('no-music');
+const ins = [], fl = [], labs = [];
+let idx = 0;
+if (music) {
+  ins.push('-stream_loop', '-1', '-i', sfx(cues.music.file));
+  fl.push(`[0:a]aresample=48000,aformat=channel_layouts=stereo,volume=${vlist.length ? cues.music.gain_with_voice : cues.music.gain}dB,atrim=0:${TOTAL}[mus]`); idx = 1;
+}
+for (const [name, t, g] of ev) {
+  ins.push('-i', sfx(name)); const ms = Math.round(t * 1000);
+  fl.push(`[${idx}:a]aresample=48000,aformat=channel_layouts=stereo,adelay=${ms}|${ms},volume=${g}dB[s${idx}]`); labs.push(`[s${idx}]`); idx++;
+}
+const vl = [];
+for (const k of vlist) {
+  ins.push('-i', voices[k].file); const ms = Math.round((starts[KEYS.indexOf(k)] + LEAD) * 1000);
+  fl.push(`[${idx}:a]aresample=48000,aformat=channel_layouts=stereo,adelay=${ms}|${ms}[v${idx}]`); vl.push(`[v${idx}]`); idx++;
+}
+fl.push(labs.join('') + `amix=inputs=${labs.length}:normalize=0[sfx]`);
+let mixIn;
+if (vl.length) {
+  fl.push(vl.join('') + `amix=inputs=${vl.length}:normalize=0,apad=whole_dur=${TOTAL}[voice]`, '[voice]asplit=2[vk][vm]');
+  if (music) { fl.push('[mus][vk]sidechaincompress=threshold=0.03:ratio=6:attack=20:release=300[musd]'); mixIn = '[musd][sfx][vm]amix=inputs=3:normalize=0[mix]'; }
+  else { fl.push('[vk]anullsink'); mixIn = '[sfx][vm]amix=inputs=2:normalize=0[mix]'; }
+} else mixIn = music ? '[mus][sfx]amix=inputs=2:normalize=0[mix]' : '[sfx]anull[mix]';
+fl.push(mixIn, `[mix]afade=t=out:st=${Math.max(0, TOTAL - 0.7)}:d=0.7,atrim=0:${TOTAL}[out]`);
+const RAW = path.join(TMP, 'raw.wav'), AUDIO = path.join(TMP, 'audio.wav');
+run('ffmpeg', ['-v', 'error', '-y', ...ins, '-filter_complex', fl.join(';'), '-map', '[out]', '-ar', '48000', RAW]);
+// chuẩn hoá −14 LUFS hai lượt: đo rồi chỉnh tuyến tính (một lượt không tới đích với bản ngắn, nhiều tiếng chốt)
+const LN = 'loudnorm=I=-14:TP=-1.5:LRA=11';
+const meas = run('ffmpeg', ['-hide_banner', '-i', RAW, '-af', LN + ':print_format=json', '-f', 'null', '-']).stderr;
+const m = JSON.parse(meas.slice(meas.lastIndexOf('{'), meas.lastIndexOf('}') + 1));
+run('ffmpeg', ['-v', 'error', '-y', '-i', RAW, '-af', `${LN}:measured_I=${m.input_i}:measured_TP=${m.input_tp}:measured_LRA=${m.input_lra}:measured_thresh=${m.input_thresh}:offset=${m.target_offset}:linear=true`, '-ar', '48000', AUDIO]);
+console.log(`Tiếng: ${ev.length} tiếng động · ${vl.length} đoạn giọng · ${nImp} tiếng đập trầm`);
+
+if (AUDIO_ONLY) { fs.copyFileSync(AUDIO, path.resolve(OUT)); fs.rmSync(TMP, { recursive: true, force: true }); console.log('→', path.resolve(OUT)); process.exit(0); }
+
+// ---------- 7. ghép MP4 ----------
+run('ffmpeg', ['-v', 'error', '-y', '-framerate', String(FPS), '-i', path.join(TMP, 'f%05d.jpg'), '-i', AUDIO,
+  '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '19', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', path.resolve(OUT)]);
+fs.rmSync(TMP, { recursive: true, force: true });
+console.log('→', path.resolve(OUT));
+process.exit(0);

@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Dữ liệu một tập Huyền thoại phần cứng",
+  "type": "object",
+  "required": ["series", "episode", "model", "product", "tagline", "launch", "specs", "compare", "big_stat", "today", "poll", "sources"],
+  "properties": {
+    "series": {"type": "string", "enum": ["huyen_thoai"]},
+    "episode": {"type": "integer", "minimum": 1, "maximum": 999},
+    "theme": {"type": "string", "enum": ["den_vang"]},
+    "model": {"type": "object", "required": ["kind"], "properties": {
+      "kind": {"type": "string", "enum": ["gpu"]},
+      "fans": {"type": "integer", "enum": [2, 3]}}},
+    "product": {"type": "string", "minLength": 2, "maxLength": 11, "description": "Tên ngắn trên cảnh 1, chữ to 96px"},
+    "tagline": {"type": "string", "maxLength": 18},
+    "launch": {"type": "object", "required": ["year", "price", "source"], "properties": {
+      "year": {"type": "integer", "minimum": 1990, "maximum": 2026},
+      "price": {"type": "string", "maxLength": 10},
+      "source": {"type": "string", "maxLength": 60}}},
+    "specs": {"type": "array", "minItems": 3, "maxItems": 5, "items": {"type": "object", "required": ["label", "value", "anchor"], "properties": {
+      "label": {"type": "string", "maxLength": 24},
+      "value": {"type": ["number", "string"], "maxLength": 7},
+      "unit": {"type": "string", "maxLength": 5},
+      "anchor": {"type": "string", "enum": ["fan_l", "fan_r", "fan_m", "pcie", "power", "rgb", "io"]}}}},
+    "spec_footer": {"type": "string", "maxLength": 26},
+    "compare": {"type": "object", "required": ["a", "b", "unit", "verdict"], "properties": {
+      "title": {"type": "string", "maxLength": 22},
+      "a": {"type": "object", "required": ["name", "value"], "properties": {"name": {"type": "string", "maxLength": 14}, "value": {"type": "number", "exclusiveMinimum": 0}}},
+      "b": {"type": "object", "required": ["name", "value"], "properties": {"name": {"type": "string", "maxLength": 14}, "value": {"type": "number", "exclusiveMinimum": 0}}},
+      "unit": {"type": "string", "maxLength": 5},
+      "verdict": {"type": "string", "maxLength": 22},
+      "note": {"type": "string", "maxLength": 60}}},
+    "big_stat": {"type": "object", "required": ["chip", "value", "label", "from", "to"], "properties": {
+      "chip": {"type": "string", "maxLength": 22},
+      "value": {"type": "integer", "minimum": 0, "maximum": 999},
+      "label": {"type": "string", "maxLength": 18},
+      "from": {"type": "string", "maxLength": 8},
+      "to": {"type": "string", "maxLength": 8},
+      "note": {"type": "string", "maxLength": 60}}},
+    "today": {"type": "object", "required": ["stat_value", "stat_note", "rows", "verdict"], "properties": {
+      "chip": {"type": "string", "maxLength": 20},
+      "stat_value": {"type": "number", "minimum": 0},
+      "stat_decimals": {"type": "integer", "minimum": 0, "maximum": 2},
+      "stat_unit": {"type": "string", "maxLength": 3},
+      "stat_note": {"type": "string", "maxLength": 60},
+      "rows": {"type": "array", "minItems": 2, "maxItems": 3, "items": {"type": "object", "required": ["label", "ok"], "properties": {
+        "label": {"type": "string", "maxLength": 14}, "ok": {"type": "boolean"}}}},
+      "verdict": {"type": "string", "maxLength": 20}}},
+    "poll": {"type": "object", "required": ["title", "question", "a", "b"], "properties": {
+      "title": {"type": "string", "maxLength": 24, "description": "Tối đa 2 dòng (\\n), mỗi dòng tối đa 12 ký tự"},
+      "question": {"type": "string", "maxLength": 18},
+      "a": {"type": "string", "maxLength": 9},
+      "b": {"type": "string", "maxLength": 9},
+      "note": {"type": "string", "maxLength": 40}}},
+    "voice": {"type": "array", "maxItems": 7, "items": {"type": "object", "required": ["scene", "text"], "properties": {
+      "scene": {"type": "string", "enum": ["hook", "launch", "specs", "compare", "big_stat", "today", "poll"]},
+      "text": {"type": "string", "maxLength": 220},
+      "file": {"type": "string"}}}},
+    "durations": {"type": "array", "maxItems": 7, "items": {"type": "number", "minimum": 0}},
+    "sources": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 5}}
+  }
+}

@@ -20,7 +20,15 @@ RUN pip install ./worker ./api && useradd --system --uid 10001 app && mkdir -p /
 # needs these two folders too; a pip-installed api cannot find tools/ by its own path, hence MATCAT_DIR.
 COPY tools/video-mat-cat-2d/engine tools/video-mat-cat-2d/engine
 COPY tools/video-mat-cat-2d/kich-ban-mau tools/video-mat-cat-2d/kich-ban-mau
+COPY tools/video-mat-cat-2d/media tools/video-mat-cat-2d/media
 ENV MATCAT_DIR=/app/tools/video-mat-cat-2d
+
+# "Huyền thoại phần cứng 3D" (huyen_thoai_3d.py): the data's limits (schema.json), the sample episode the AI prompt shows
+# (data/) and the template picker's sample video (media/); HT3D_DIR for the same reason as MATCAT_DIR.
+COPY tools/video-huyen-thoai-3d/schema.json tools/video-huyen-thoai-3d/schema.json
+COPY tools/video-huyen-thoai-3d/data tools/video-huyen-thoai-3d/data
+COPY tools/video-huyen-thoai-3d/media tools/video-huyen-thoai-3d/media
+ENV HT3D_DIR=/app/tools/video-huyen-thoai-3d
 
 COPY api/alembic.ini ./
 COPY api/migrations ./migrations

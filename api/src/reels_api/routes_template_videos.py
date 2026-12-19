@@ -10,7 +10,7 @@ from fastapi.responses import FileResponse, PlainTextResponse
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session as DbSession
 
-from . import mat_cat, mat_cat_ops
+from . import mat_cat, mat_cat_ops, template_kinds
 from .db import get_db
 from .errors import ApiError
 from .models import Session
@@ -60,6 +60,31 @@ def list_template_videos(
     topic_id: int | None = None, me: Session = Depends(current_member), db: DbSession = Depends(get_db)
 ) -> dict:
     return {"items": mat_cat_ops.listing(db, topic_id)}
+
+
+@router.get("/templates")
+def templates(me: Session = Depends(current_member)) -> dict:
+    """The templates of "Video mẫu" for the picker: name, description, tags, and the sample video and poster if any."""
+    return {"items": template_kinds.catalog()}
+
+
+@router.get("/templates/{key}/schema")
+def template_schema(key: str, me: Session = Depends(current_member)) -> dict:
+    """The data's limits (a JSON Schema) of a template that keeps its data as fields, for the page's data editor."""
+    kind = template_kinds.get(key)
+    if not hasattr(kind, "schema"):
+        raise ApiError(404, "no_schema", "Mẫu này không có sơ đồ dữ liệu")
+    return kind.schema()
+
+
+@router.get("/templates/{key}/{name}")
+def template_sample(key: str, name: str, me: Session = Depends(current_member)) -> FileResponse:
+    """The sample video (sample.mp4) or poster (poster.jpg) of a template."""
+    types = {template_kinds.SAMPLE_VIDEO: "video/mp4", template_kinds.SAMPLE_POSTER: "image/jpeg"}
+    file = template_kinds.get(key).sample_file(name) if name in types else None
+    if file is None:
+        raise ApiError(404, "file_not_found", "Chưa có file này")
+    return FileResponse(file, media_type=types[name], headers={"Cache-Control": "private, max-age=300"})
 
 
 @router.get("/lists")
@@ -114,8 +139,7 @@ def check_script(
     tv_id: int, body: ScriptBody, me: Session = Depends(current_member), db: DbSession = Depends(get_db)
 ) -> dict:
     """The page's "Kiểm tra": the checks of a script that is not saved yet."""
-    tv = mat_cat_ops.get(db, tv_id)
-    return mat_cat.validate(body.script_json, mat_cat.banned_of(db, tv))
+    return mat_cat_ops.check(db, mat_cat_ops.get(db, tv_id), body.script_json)
 
 
 @router.post("/{tv_id}/stills", status_code=202)

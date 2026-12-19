@@ -2425,7 +2425,7 @@ def list_jobs(
                 what = {
                     text_looks.JOB_KIND: "Chữ & phụ đề",
                     script_split.JOB_KIND: "Tạo video Tự viết",
-                    mat_cat.JOB_KIND: "Video mẫu Mặt cắt 2D",
+                    mat_cat.JOB_KIND: "Video mẫu",
                 }.get(job.kind, "Kế hoạch 30 ngày")
                 titles[owner] = f"{what} · {group.name}"
             else:

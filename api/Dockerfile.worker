@@ -79,6 +79,18 @@ COPY --chown=app:app tools/video-mat-cat-2d/fonts tools/video-mat-cat-2d/fonts
 COPY --chown=app:app tools/video-mat-cat-2d/kich-ban-mau tools/video-mat-cat-2d/kich-ban-mau
 ENV MATCAT_DIR=/app/tools/video-mat-cat-2d CHROME_PATH=/opt/hyperframes/chrome-offline
 
+# "Video mẫu" › Huyền thoại phần cứng 3D (api/src/reels_api/huyen_thoai_3d.py): the same, with three.js (the page's 3D) and
+# its own pinned playwright-core; the page, the data's schema, the sound cues, the sounds, the fonts and the sample episode.
+COPY --chown=app:app tools/video-huyen-thoai-3d/package.json tools/video-huyen-thoai-3d/package-lock.json tools/video-huyen-thoai-3d/
+USER app
+RUN cd tools/video-huyen-thoai-3d && npm_config_cache=/tmp/npm npm ci --no-fund --no-audit && rm -rf /tmp/npm
+USER root
+COPY --chown=app:app tools/video-huyen-thoai-3d/render.mjs tools/video-huyen-thoai-3d/huyen_thoai.html tools/video-huyen-thoai-3d/schema.json tools/video-huyen-thoai-3d/cues.json tools/video-huyen-thoai-3d/
+COPY --chown=app:app tools/video-huyen-thoai-3d/fonts tools/video-huyen-thoai-3d/fonts
+COPY --chown=app:app tools/video-huyen-thoai-3d/sfx tools/video-huyen-thoai-3d/sfx
+COPY --chown=app:app tools/video-huyen-thoai-3d/data tools/video-huyen-thoai-3d/data
+ENV HT3D_DIR=/app/tools/video-huyen-thoai-3d
+
 COPY worker/pyproject.toml worker/
 COPY worker/src worker/src
 COPY api/pyproject.toml api/
@@ -96,6 +108,8 @@ RUN python -m reels_api.image_edit
 # One still of a "Mặt cắt 2D" script through the tool's own render.mjs (its Node, playwright-core, Chrome and font).
 RUN cd tools/video-mat-cat-2d && HOME=/tmp node render.mjs kich-ban-mau/vuon-ao-chuong.json --stills 5 \
     && test -s out/vuon-ao-chuong_5s.jpg && rm -rf out tmp
+# The sample episode's layout check through the 3D tool's own render.mjs (three.js in headless Chrome with software WebGL).
+RUN cd tools/video-huyen-thoai-3d && HOME=/tmp node render.mjs data/gtx1060.json --check | grep -q '^LAYOUT ' && rm -rf out tmp
 
 # Only one worker takes jobs (Postgres advisory lock): during a deploy the new container waits until
 # the old one has stopped. SIGTERM kills the running job; the next worker marks it failed.

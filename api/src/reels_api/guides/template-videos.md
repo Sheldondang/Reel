@@ -1,10 +1,18 @@
 <!-- screen: template-videos -->
-# Hướng dẫn: Video mẫu › Mặt cắt 2D – Tèo Tự Chế
+# Hướng dẫn: Video mẫu
 
-**Video mẫu** dựng video hoàn toàn bằng code theo một mẫu có sẵn, không cần ảnh hay clip nguồn. Mẫu **Mặt cắt 2D – Tèo Tự Chế** làm video 1080×1920 dài 50–70 giây: minh họa 2D nhìn ngang mặt cắt (thấy bên trong đất, bể, hầm), lời đọc theo vòng "Nhưng… / nên…", mỗi câu có vật mọc ra đúng lúc đọc tới từ khóa, nhân vật Tèo làm từng việc. Âm thanh gồm lời đọc và hiệu ứng tự sinh theo hành động trên hình, không có nhạc nền.
+**Video mẫu** là nơi bắt đầu các video dựng sẵn khung: mẫu dựng bằng code và mọi series của kênh. Bên trái là lưới thẻ, có bộ lọc **Tất cả / Dựng bằng code / Series**; bấm một thẻ thì khung bên phải đổi theo thẻ đó (mẫu đang chọn nằm trong địa chỉ trang, nên gửi link hay tải lại trang vẫn giữ). Bên dưới là bảng **Video đã làm**, chỉ hiện video của mẫu đang chọn (nút **Xem tất cả** bỏ lọc), và cuối màn là **Lịch tuần của series**.
+
+- **Mặt cắt 2D** và **Huyền thoại phần cứng 3D**: video dựng hoàn toàn bằng code, không cần ảnh hay clip nguồn. Điền form ở khung bên phải. Cùng bảy bước, cùng danh sách video (cột **Mẫu** cho biết video làm bằng mẫu nào); mỗi mẫu có phần hướng dẫn riêng bên dưới.
+- **Series** (Giải đáp, Deal tuần, Tier list…, cùng So sánh 2 sản phẩm, Săn sale build PC, Review đơn): khung bên phải có nút tạo video, công tắc bật/tắt, **Sửa cấu hình** và **Câu hỏi chờ**. Xem hướng dẫn "Series ở Video mẫu".
+
+Video của series là video thường, nằm ở màn **Video**, không nằm trong bảng của màn này.
+
+## Mặt cắt 2D – Tèo Tự Chế
+Mẫu này làm video 1080×1920 dài 50–70 giây: minh họa 2D nhìn ngang mặt cắt (thấy bên trong đất, bể, hầm), lời đọc theo vòng "Nhưng… / nên…", mỗi câu có vật mọc ra đúng lúc đọc tới từ khóa, nhân vật Tèo làm từng việc. Âm thanh gồm lời đọc và hiệu ứng tự sinh theo hành động trên hình, không có nhạc nền.
 
 ## Tạo mới
-Bấm **Tạo mới**, nhập ý tưởng (ví dụ "Bếp Hoàng Cầm"), chọn nhóm chủ đề và (không bắt buộc) ý tưởng của kế hoạch 30 ngày. Chọn luôn **Giọng đọc** và **Tốc độ đọc** nếu muốn (để trống là giọng của nhóm theo Giọng đọc theo vai; đổi lại được ở bước 5), rồi chọn **Chế độ**:
+Bấm thẻ mẫu, rồi ở khung bên phải nhập ý tưởng (ví dụ "Bếp Hoàng Cầm"), chọn nhóm chủ đề và (không bắt buộc) ý tưởng của kế hoạch 30 ngày. Chọn luôn **Giọng đọc** và **Tốc độ đọc** nếu muốn (để trống là giọng của nhóm theo Giọng đọc theo vai; đổi lại được ở bước 5), rồi chọn **Chế độ** và bấm **Tạo video** (hoặc **Tạo và chạy tự động**):
 
 - **Từng bước:** tạo video rồi dừng, bạn tự bấm từng bước bên dưới.
 - **Tự động:** chỉ cần ý tưởng. Studio chạy liền AI viết kịch bản (một lần), dựng ảnh tĩnh, tạo giọng, dựng bản cuối rồi gửi sang **Chờ duyệt**, bỏ bản nháp, không hỏi lại từng bước. Có tốn phí AI và giọng đọc tính phí (VieNeu thì không). Trang hiện dòng "Chế độ Tự động" khi đang chạy. Bước nào lỗi, hoặc kịch bản AI viết chưa qua kiểm tra, thì dừng ở đó và báo lý do; sửa xong làm tiếp từng bước như thường. Video gửi đi lấy tiêu đề của kịch bản, caption là câu hỏi cuối video; sửa ở màn **Video** trước khi duyệt.
@@ -28,5 +36,19 @@ Thanh bước ở đầu trang cho bấm sang bất kỳ bước nào.
 ## Khi dựng lỗi
 Trạng thái **Lỗi** kèm lý do, và log của lần dựng mở được ngay dưới thanh bước. Một video lỗi không ảnh hưởng video khác. Sửa kịch bản hoặc bấm dựng lại. Mỗi video chỉ chạy một bước tại một thời điểm.
 
+## Huyền thoại phần cứng 3D
+Mẫu làm video dọc 1080×1920 dài khoảng 35–45 giây cho series "Huyền thoại phần cứng": một card đồ họa 3D xoay, bộ màu Vàng Đen, nền lưới chạy xuống, **7 cảnh cố định** (mở đầu, ra mắt, thông số, so sánh, số liệu lớn, giờ còn ai dùng, điểm danh) và tiếng động riêng. Hình 3D và 7 cảnh là cố định; AI (hoặc bạn) chỉ điền **dữ liệu của tập**: tên sản phẩm, năm và giá ra mắt, 3–5 thông số gắn vào một điểm trên card, so sánh hai giá trị, một số liệu lớn, các dòng ✓/✗ "giờ còn ai dùng", câu điểm danh, lời đọc từng cảnh và nguồn.
+
+Các bước giống Mặt cắt 2D, khác ở những chỗ sau:
+
+- **Tạo mới:** nhập ý tưởng là tên card (ví dụ "GTX 1060"), chọn nhóm, giọng và chế độ Từng bước hoặc Tự động như trên.
+- **Bước 2 (Kịch bản):** tab **Các ô dữ liệu** là các ô nhập có đếm ký tự trên giới hạn của từng ô; ô nào vượt giới hạn hay sai kiểu thì **Kiểm tra** báo ngay dưới ô đó và **Lưu kịch bản** bị chặn (chữ trên màn hình có giới hạn riêng để không tràn khung). Tab **JSON thô** sửa được cả dữ liệu. Mỗi cảnh có tối đa một đoạn lời đọc, nên viết số và tên tiếng Anh theo cách đọc ("hai trăm bốn mươi chín đô"); lời đọc có chữ số chỉ bị nhắc. Chỉ dùng số liệu có thật, mỗi số liệu có nguồn; từ cấm của nhóm bị chặn cả ở chữ trên màn hình lẫn lời đọc. Điểm neo "quạt giữa" chỉ có ở card 3 quạt.
+- **Bước 3 (Xem trước):** 16 ảnh tĩnh rải đều. Dựng mất vài phút.
+- **Bước 5 (Giọng đọc):** mỗi cảnh một đoạn do dịch vụ giọng của Studio đọc (hộp xác nhận báo số đoạn và ký tự sẽ đọc; đoạn đã đọc bằng cùng giọng, tốc độ, lời thì dùng lại, không tốn phí). **Mẫu này không nhận file giọng tải lên.** Mỗi cảnh dài bằng độ dài đoạn đọc của nó, tối thiểu độ dài gốc (4–7 giây).
+- **Bước 6 (Bản cuối):** kiểm lại bố cục (chữ ra ngoài vùng an toàn, hoặc phông thiếu một ký tự, thì dừng và báo lỗi, chưa tốn công dựng) rồi dựng đủ khung ở 1080×1920; trên máy không có card đồ họa mất 6–9 phút. Bản nháp (540×960, chưa có giọng) dựng nhanh hơn để xem chuyển động.
+- **Gửi duyệt:** tiêu đề mặc định là "Huyền thoại #<số tập> <tên card>", caption mặc định là câu hỏi điểm danh và ghi chú của nó.
+
+Nên xem MP4 bản cuối một lượt trước khi duyệt, nhất là chữ có nằm trong khung và tiếng động có khớp hình.
+
 ## Trợ lý (Claude, Muse)
-Qua kết nối MCP có các công cụ `template_video_create` (có `auto` cho chế độ Tự động, chọn được giọng và tốc độ), `template_video_update_script`, `template_video_stills`, `template_video_render`, `template_video_generate_voice` (chọn được giọng và tốc độ), `template_video_attach_voice`, `template_video_render_final`, `template_video_publish` và `template_video_get` để theo dõi.
+Qua kết nối MCP có các công cụ `template_video_create` (có `template_key` để chọn mẫu: `mat-cat-2d` hoặc `huyen-thoai-3d`; `auto` cho chế độ Tự động, chọn được giọng và tốc độ), `template_video_update_script`, `template_video_stills`, `template_video_render`, `template_video_generate_voice` (chọn được giọng và tốc độ), `template_video_attach_voice` (chỉ Mặt cắt 2D), `template_video_render_final`, `template_video_publish` và `template_video_get` để theo dõi.
