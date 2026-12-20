@@ -6,6 +6,7 @@ import json
 import subprocess
 from pathlib import Path
 
+import pytest
 from fastapi.testclient import TestClient
 from test_huyen_thoai_3d import fake_render, made, sample
 from test_mat_cat import an, me, run_queued, topic  # noqa: F401  (fixtures)
