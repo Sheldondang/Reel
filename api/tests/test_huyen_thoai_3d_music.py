@@ -12,10 +12,17 @@ from test_huyen_thoai_3d import fake_render, made, sample
 from test_mat_cat import an, me, run_queued, topic  # noqa: F401  (fixtures)
 
 from reels_api import huyen_thoai_3d, mat_cat, render_nodes
-from reels_api.models import MusicTrack, TemplateVideoJob, TemplateVideoRender
+from reels_api.models import AppSetting, MusicTrack, TemplateVideoJob, TemplateVideoRender
 from reels_api.node import _unpack
 
 SONG = b"ID3 fake song bytes"
+
+
+@pytest.fixture(autouse=True)
+def worker_up(db):
+    """The worker has started on this code and said it runs the `music` step (worker.announce_steps)."""
+    db.merge(AppSetting(key=mat_cat.WORKER_STEPS, value=mat_cat.worker_steps_value()))
+    db.commit()
 
 
 def track(db, storage, me, name="Windy Hill", claimed=False) -> MusicTrack:  # noqa: F811

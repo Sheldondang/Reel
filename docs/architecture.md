@@ -1714,7 +1714,10 @@ track to `template_video_jobs.music_key` (`music_name`, migration 0175; a claime
 gain, sidechain ducking under the voice and the −14 LUFS pass. Changing it once a draft or final exists queues the `music`
 step (`music_running`): `_remix` runs render.mjs `--audio-only` for each and FFmpeg copies the old video stream with the
 new sound into a new key (the URL's `v` is the file name, so no cached sound plays). Refused while a step runs and once
-the video is sent to Chờ duyệt.
+the video is sent to Chờ duyệt. A step added after the start (now `music`), and a draft or final with chosen music, is queued only once the
+worker has announced it runs it (`worker.announce_steps` writes `app_settings.worker_template_steps` on start;
+`mat_cat.ensure_worker_runs`, 409 `worker_updating`), because CI deploys the api 16–17 minutes before the worker
+([decision](decisions/2026-12-20-worker-announces-template-steps.md)).
 Steps are the shared ones: `stills` (16 stills, `STILL <s> <file>` lines, the timeline and layout it prints are kept),
 `draft` (540×960, no voice), `voice`, `final`, `music` (sound only, above). `voice` reads one line per scene with the video's voice (`mat_cat.job_voice`,
 `_speak`, the same per-line cache `mat_cat.line_key` as Mặt cắt 2D, so a line is paid once), keeps the lines as
