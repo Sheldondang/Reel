@@ -1,0 +1,10 @@
+{
+  "hook": [
+    {
+      "t": 0.3,
+      "name": "scan",
+      "gain": -12
+    }
+  ],
+  "transition": "scan_short"
+}

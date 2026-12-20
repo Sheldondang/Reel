@@ -42,7 +42,8 @@ hook 4,5 · launch 5 · specs 7 · compare 5 · big_stat 4,5 · today 4,5 · pol
 `auto` chọn theo tên sản phẩm (băm), cùng sản phẩm luôn cùng kiểu. Kiểu đã dùng in ở dòng `Kiểu:` và trong `TIMELINE`.
 
 ## Phong cách dùng chung (`style_pack`)
-`style_pack` lấy một phong cách của thư viện `tools/video-styles` (xem README ở đó): `vhs` · `tap_chi` · `bios` · `the_bai`,
+`style_pack` lấy một phong cách của thư viện `tools/video-styles` (xem README ở đó): `vhs` · `tap_chi` · `phim_tai_lieu` ·
+`the_bai` · `game_8bit` · `ho_so_mat` · `bios` · `tier` (danh sách đã duyệt cho khuôn này, `templates.json`),
 `auto` (băm tên sản phẩm, chọn trong enum của `schema.json` trừ `classic`/`auto`) hoặc `classic`/không có (vẽ như trên).
 Có phong cách thì `theme`, `style`, bloom, nền lưới và sàn không dùng: card 3D vẽ nền trong suốt, đặt vào khung của phong
 cách; nền, chữ từng cảnh, lớp phủ và chuyển cảnh do phong cách vẽ; tiếng mở đầu và chuyển cảnh lấy từ `sfx.json` của nó.
@@ -50,6 +51,8 @@ Danh sách phong cách khuôn này nhận là enum `style_pack` trong `schema.js
 `render.mjs` tìm thư viện ở `HT3D_STYLES_DIR`, rồi `video-styles/` trong thư mục này (gói máy render), rồi
 `../video-styles`; không thấy thì in cảnh báo và dựng kiểu gốc. Dòng `Phong cách:` in phong cách đã dùng.
 `--bench 60` dựng thử 60 khung rải đều và in `BENCH <giây/khung>`.
+`--preview-style <tên>` xem thử bất kỳ phong cách nào của thư viện (cả 18), kể cả phong cách khuôn này không cho chọn;
+Studio không dùng cờ này.
 
 ## Ảnh thật sản phẩm (không bắt buộc)
 - `hero_image`: PNG nền trong. Cảnh mở đầu: ảnh hiện theo kiểu mở đầu (mặc định bay lên), lóe sáng quét ngang, mờ dần

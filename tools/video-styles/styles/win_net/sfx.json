@@ -1,0 +1,15 @@
+{
+  "hook": [
+    {
+      "t": 0,
+      "name": "click",
+      "gain": -8
+    },
+    {
+      "t": 2.6,
+      "name": "ting",
+      "gain": -10
+    }
+  ],
+  "transition": "pop"
+}

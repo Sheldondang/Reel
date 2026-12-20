@@ -1,0 +1,10 @@
+{
+  "hook": [
+    {
+      "t": 0,
+      "name": "ticks",
+      "gain": -12
+    }
+  ],
+  "transition": "zip"
+}

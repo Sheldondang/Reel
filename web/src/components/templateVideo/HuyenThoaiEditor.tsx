@@ -97,6 +97,10 @@ const OPTIONS: Record<string, string> = {
   tap_chi: "Tạp chí công nghệ",
   bios: "BIOS khởi động",
   the_bai: "Thẻ bài sưu tầm",
+  phim_tai_lieu: "Phim tài liệu",
+  game_8bit: "Game 8-bit",
+  ho_so_mat: "Hồ sơ mật",
+  tier: "Bảng xếp hạng Tier",
   // the colour sets, shared with Build PC
   ...Object.fromEntries(Object.entries(SANSALE_THEMES).map(([code, theme]) => [code, `${theme.name} · ${theme.font}`])),
 };

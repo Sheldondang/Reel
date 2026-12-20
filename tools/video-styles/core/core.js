@@ -47,7 +47,7 @@ export const fmt = (v, decimals = 0) => Number(v).toLocaleString('vi-VN', { mini
 // để trang nạp trước khi dựng; chỉ nhớ kết quả khi font đã nạp, nên không bao giờ giữ số đo của font dự phòng.
 const FIT = new Map();
 let measurer = null;
-export function fitSize(text, family, weight, max, width, min = 10) {
+export function fitSize(text, family, weight, max, width, min = 12) {
   const s = String(text ?? ''), key = `${family}|${weight}|${max}|${width}|${s}`;
   if (FIT.has(key)) return FIT.get(key);
   measurer = measurer || document.createElement('canvas').getContext('2d');
@@ -109,7 +109,11 @@ export async function loadStyle(base, name) {
 /** Font của thư viện (chữ máy JetBrains Mono, OFL), khai báo một lần cho trang. Họ font: "SMono". */
 export function installFonts(base) {
   const VI = 'U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB';
-  const f = (w, sub, range) => `@font-face{font-family:SMono;font-weight:${w};src:url(${base}/fonts/jetbrains-mono/jetbrains-mono-${sub}-${w}-normal.woff2)${range ? `;unicode-range:${range}` : ''}}`;
-  const css = [400, 700].flatMap(w => [f(w, 'latin'), f(w, 'latin-ext', 'U+0100-02AF,U+1E00-1EFF'), f(w, 'vietnamese', VI)]).join('\n');
+  const EXT = 'U+0100-02AF,U+1E00-1EFF';
+  // family: [folder, file prefix, weights]; SMono JetBrains Mono, SSerif Lora (chữ có chân), SPixel Tiny5 (chữ điểm ảnh)
+  const FAMILIES = { SMono: ['jetbrains-mono', 'jetbrains-mono', [400, 700]], SSerif: ['lora', 'lora', [400, 700]], SPixel: ['tiny5', 'tiny5', [400]] };
+  const css = Object.entries(FAMILIES).flatMap(([family, [dir, file, weights]]) => weights.flatMap(w =>
+    [['latin', ''], ['latin-ext', EXT], ['vietnamese', VI]].map(([sub, range]) =>
+      `@font-face{font-family:${family};font-weight:${w};src:url(${base}/fonts/${dir}/${file}-${sub}-${w}-normal.woff2)${range ? `;unicode-range:${range}` : ''}}`))).join('\n');
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 }
