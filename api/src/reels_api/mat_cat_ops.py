@@ -7,9 +7,18 @@ from pathlib import Path
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session as DbSession
 
-from . import config, llm, mat_cat, template_kinds
+from . import config, llm, mat_cat, music_claims, template_kinds
 from .errors import ApiError
-from .models import Job, KnowledgeTopic, Session, TemplateVideoJob, TemplateVideoRender, TopicPlanItem, Video
+from .models import (
+    Job,
+    KnowledgeTopic,
+    MusicTrack,
+    Session,
+    TemplateVideoJob,
+    TemplateVideoRender,
+    TopicPlanItem,
+    Video,
+)
 from .storage import DirectoryStorage
 from .video_options import OptionError, clean_speed, clean_voice_id
 
@@ -175,6 +184,36 @@ def queue(
     job = mat_cat.enqueue(db, tv, me.user_id, step, **extra)
     db.commit()
     return job
+
+
+def set_music(
+    db: DbSession, storage: DirectoryStorage, me: Session, tv_id: int, track_id: int | None
+) -> tuple[TemplateVideoJob, Job | None]:
+    """The episode's background music from Thư viện nhạc (None: the template's own). A video that already has a draft
+    or a final gets its sound mixed again at once (the `music` step), its frames kept. Refused while a step runs, and
+    once the video is sent to Chờ duyệt (that copy would keep the old sound)."""
+    tv = get(db, tv_id, lock=True)
+    kind = template_kinds.get(tv.template_key)
+    if not getattr(kind, "MUSIC", False):
+        raise ApiError(400, "no_music", "Mẫu này chưa chọn được nhạc nền")
+    if tv.status in mat_cat.BUSY or mat_cat.active_job(db, tv.id) is not None:
+        raise ApiError(409, "template_video_busy", "Video này đang được dựng, hãy đợi xong rồi đổi nhạc")
+    if tv.status == "published":
+        raise ApiError(
+            409, "template_video_published", "Video đã gửi duyệt: đổi nhạc ở màn Video, hoặc sửa dữ liệu rồi dựng lại"
+        )
+    track = None
+    if track_id is not None:
+        track = db.get(MusicTrack, track_id)
+        if track is None or not storage.exists(track.storage_key):
+            raise ApiError(404, "track_not_found", "Không tìm thấy bài nhạc (có thể đã bị xóa)")
+        music_claims.ensure_usable(track)
+    kind.set_music(db, storage, tv, track)
+    job = None
+    if (tv.draft_key and storage.exists(tv.draft_key)) or (tv.final_key and storage.exists(tv.final_key)):
+        job = mat_cat.enqueue(db, tv, me.user_id, "music")
+    db.commit()
+    return tv, job
 
 
 def set_voice(tv: TemplateVideoJob, fields: dict) -> None:
@@ -376,9 +415,15 @@ def payload(db: DbSession, tv: TemplateVideoJob, detail: bool = True) -> dict:
             {"t": s["t"], "url": _url(tv, f"stills/{n}") + f"?v={tv.script_version}"}
             for n, s in enumerate(tv.stills or [])
         ],
-        "draft_url": _url(tv, "draft.mp4") + f"?v={tv.script_version}" if tv.draft_key else None,
-        "final_url": _url(tv, "final.mp4") + f"?v={tv.script_version}" if tv.final_key else None,
+        # `v` is the file's own name: a sound mixed again with new music is a new file, never the cached one.
+        "draft_url": _url(tv, "draft.mp4") + f"?v={tv.draft_key.rsplit('/', 1)[-1]}" if tv.draft_key else None,
+        "final_url": _url(tv, "final.mp4") + f"?v={tv.final_key.rsplit('/', 1)[-1]}" if tv.final_key else None,
         "voice_url": _url(tv, "voice") if tv.voice_key else None,
+        # The episode's background music (a template with MUSIC): None plays the template's own.
+        "music_choice": getattr(kind, "MUSIC", False),
+        "music": {"name": tv.music_name, "url": _url(tv, "music") + f"?k={tv.music_key.rsplit('/', 1)[-1]}"}
+        if tv.music_key
+        else None,
         "voice_id": tv.voice_id,
         "voice_speed": tv.voice_speed or 1.0,
         "voice_used": mat_cat.job_voice(db, tv)[0] or config.voice_id(),

@@ -54,8 +54,17 @@ STEPS = {
     "voice": "Tạo giọng mặt cắt 2D",
     "timing": "Khớp giọng mặt cắt 2D",
     "final": "Bản cuối mặt cắt 2D",
+    "music": "Trộn lại tiếng với nhạc nền mới",  # Huyền thoại 3D only (huyen_thoai_3d.MUSIC)
 }
-BUSY = ("stills_running", "rendering", "final_rendering", "timing_running", "script_running", "voice_running")
+BUSY = (
+    "stills_running",
+    "rendering",
+    "final_rendering",
+    "timing_running",
+    "script_running",
+    "voice_running",
+    "music_running",
+)
 TIMEOUTS = {"stills": 120, "timing": 180, "voice": 180, "draft": 600, "final": 600}
 MAX_VOICE_BYTES = 50 * 1024 * 1024
 VOICE_TYPES = {"wav": "audio/wav", "mp3": "audio/mpeg"}
@@ -406,6 +415,7 @@ def enqueue(db: DbSession, tv: TemplateVideoJob, user_id: int, step: str, **para
         "timing": "timing_running",
         "voice": "voice_running",
         "final": "final_rendering",
+        "music": "music_running",
     }[step]
     job = Job(
         knowledge_topic_id=tv.topic_id,

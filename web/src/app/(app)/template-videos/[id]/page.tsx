@@ -4,6 +4,7 @@ import GuideButton from "@/components/GuideButton";
 import PageHeader from "@/components/PageHeader";
 import StatusText from "@/components/StatusText";
 import HuyenThoaiEditor from "@/components/templateVideo/HuyenThoaiEditor";
+import HuyenThoaiMusic from "@/components/templateVideo/HuyenThoaiMusic";
 import VoiceWave from "@/components/templateVideo/VoiceWave";
 import { VoicePicker } from "@/components/video/VideoSettings";
 import {
@@ -67,6 +68,7 @@ const BUSY_LABEL_3D: Record<string, string> = {
   draft: "Đang dựng bản nháp (vài phút)",
   voice: "Đang tạo giọng từng cảnh",
   final: "Đang dựng bản cuối (6–9 phút trên máy không có card đồ họa)",
+  music: "Đang trộn lại tiếng với nhạc nền mới (không dựng lại hình)",
 };
 
 /** The step a video is at when the page opens. */
@@ -686,6 +688,7 @@ export default function TemplateVideoPage() {
     // 6. Final
     <div key="final">
       {runningNote}
+      {tv.music_choice && <HuyenThoaiMusic tv={tv} disabled={busy || working} onChanged={load} />}
       <Button
         type="primary"
         style={{ marginBottom: 12 }}

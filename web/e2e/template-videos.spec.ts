@@ -1,5 +1,8 @@
 import { expect, test } from "@playwright/test";
+import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import { loginAsSeed, resetDatabase } from "./helpers";
 
 // The "Video mẫu" hub (docs/decisions/2026-12-19-video-mau-hub.md, 2026-12-19-video-mau-all-series.md): cards of the code
@@ -173,4 +176,52 @@ test("Huyền thoại 3D: product photos come from Kho tư liệu and a click on
       hero_image: expect.stringMatching(/^storage:/),
       spec_image: { anchors: { fan_l: [expect.any(Number), expect.any(Number)] } },
     });
+});
+
+test("Huyền thoại 3D: an episode's background music is picked from Thư viện nhạc and set back to the default", async ({
+  page,
+}) => {
+  // docs/decisions/2026-12-20-huyen-thoai-3d-episode-music.md
+  await loginAsSeed(page);
+  const headers = { Origin: new URL(page.url()).origin };
+  const knowledge = await (await page.request.get("/api/knowledge")).json();
+  const sample = JSON.parse(readFileSync("../tools/video-huyen-thoai-3d/data/gtx1060.json", "utf8"));
+  delete sample.hero_image;
+  delete sample.spec_image;
+  const made = await page.request.post("/api/template-videos", {
+    data: { template_key: "huyen-thoai-3d", topic_id: knowledge.topics[0].id, script_json: sample },
+    headers,
+  });
+  expect(made.status()).toBe(201);
+  const tvId = (await made.json()).id;
+  const song = path.join(os.tmpdir(), `e2e-ht3d-song-${process.pid}.mp3`);
+  execFileSync("ffmpeg", ["-v", "error", "-y", "-f", "lavfi", "-i", "sine=frequency=330:duration=3", song]);
+  const added = await page.request.post("/api/music", {
+    multipart: {
+      file: { name: "Nhạc tập GTX.mp3", mimeType: "audio/mpeg", buffer: readFileSync(song) },
+      topics: "chung",
+      mood: "piano",
+    },
+    headers,
+  });
+  expect(added.status()).toBeLessThan(300);
+
+  await page.goto(`/template-videos/${tvId}`);
+  await page.getByRole("button", { name: "Bản cuối" }).click();
+  const music = page.getByTestId("ht3d-music");
+  await expect(music.getByTestId("ht3d-music-name")).toHaveText("Nhạc mặc định của khuôn");
+  await music.getByRole("button", { name: "Chọn từ Thư viện nhạc" }).click();
+  const picker = page.getByRole("dialog", { name: "Chọn nhạc từ thư viện" });
+  await picker
+    .getByTestId("library-track")
+    .filter({ hasText: "Nhạc tập GTX" })
+    .getByRole("button", { name: "Dùng bài này" })
+    .click();
+  await expect(music.getByTestId("ht3d-music-name")).toHaveText("Nhạc tập GTX");
+  await expect(music.locator("audio")).toHaveCount(1);
+  expect((await (await page.request.get(`/api/template-videos/${tvId}`)).json()).music.name).toBe("Nhạc tập GTX");
+
+  await music.getByRole("button", { name: "Dùng nhạc mặc định" }).click();
+  await expect(music.getByTestId("ht3d-music-name")).toHaveText("Nhạc mặc định của khuôn");
+  expect((await (await page.request.get(`/api/template-videos/${tvId}`)).json()).music).toBeNull();
 });

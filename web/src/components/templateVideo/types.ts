@@ -11,6 +11,7 @@ export type TemplateStatus =
   | "timing_running"
   | "voice_running"
   | "final_rendering"
+  | "music_running"
   | "final_ready"
   | "published"
   | "failed";
@@ -20,7 +21,7 @@ export type ScriptChecks = { errors: ScriptIssue[]; warnings: ScriptIssue[]; sec
 
 export type TemplateRender = {
   id: number;
-  kind: "stills" | "draft" | "final" | "timing" | "voice" | "script";
+  kind: "stills" | "draft" | "final" | "timing" | "voice" | "script" | "music";
   script_version: number;
   started_at: string;
   duration_s: number | null;
@@ -49,7 +50,7 @@ export type TemplateVideo = {
   created_at: string;
   updated_at: string;
   job_run_id: number | null;
-  step: "script" | "stills" | "draft" | "voice" | "timing" | "final" | null;
+  step: "script" | "stills" | "draft" | "voice" | "timing" | "final" | "music" | null;
   progress: number | null;
   /** A step on a render machine: "ready" waits for one, "taken" is being rendered by one. */
   node_stage: "ready" | "taken" | null;
@@ -57,6 +58,10 @@ export type TemplateVideo = {
   draft_url: string | null;
   final_url: string | null;
   voice_url: string | null;
+  /** Whether this template takes an episode's own background music (Huyền thoại 3D). */
+  music_choice: boolean;
+  /** The episode's music, a copy of a Thư viện nhạc track; null: the template's own music. */
+  music: { name: string; url: string } | null;
   /** True while a "Tự động" run is going: each step done queues the next, up to Chờ duyệt. */
   auto: boolean;
   /** The voice chosen for the video ("" or null: the group's) and its reading speed (1 is normal). */
@@ -132,6 +137,7 @@ export const STATUS_LABEL: Record<TemplateStatus, string> = {
   timing_running: "Đang khớp giọng",
   voice_running: "Đang tạo giọng",
   final_rendering: "Đang dựng bản cuối",
+  music_running: "Đang trộn lại tiếng",
   final_ready: "Đã có bản cuối",
   published: "Đã gửi duyệt",
   failed: "Lỗi",
@@ -144,6 +150,7 @@ export const BUSY: TemplateStatus[] = [
   "timing_running",
   "voice_running",
   "final_rendering",
+  "music_running",
 ];
 
 export const STATUS_TONE: Record<TemplateStatus, "idle" | "active" | "done" | "success" | "warning" | "danger"> = {
@@ -156,6 +163,7 @@ export const STATUS_TONE: Record<TemplateStatus, "idle" | "active" | "done" | "s
   timing_running: "active",
   voice_running: "active",
   final_rendering: "active",
+  music_running: "active",
   final_ready: "success",
   published: "success",
   failed: "danger",
