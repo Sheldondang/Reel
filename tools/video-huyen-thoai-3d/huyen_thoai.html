@@ -74,7 +74,7 @@ if(D.style_pack&&D.style_pack!=='classic'){
  if(name!=='classic'){core.installFonts(SB);PACK={name,style:await core.loadStyle(SB,name),core};
   // font của phong cách nạp trước, để chữ và số đo cỡ chữ (core.fitSize) dùng đúng font ngay từ khung đầu
   await Promise.all((PACK.style.fonts||[]).map(f=>document.fonts.load(f,'ĐÂY đây 0123')))}}
-window.PACK=PACK?{name:PACK.name,label:PACK.style.label,sfx:PACK.style.sfx}:null;
+window.PACK=PACK?{name:PACK.name,label:PACK.style.label,sfx:PACK.style.sfx,encode:PACK.style.encode||null}:null;
 // 10 bộ màu của engine (remotion/sansale/src/themes.ts) + font tiêu đề; mặc định Vàng Đen
 const THEMES={
  doNeon:{bg:'#050505',p:'#ff2a3d',s:'#3dff8a',h:'#ffb627',font:'TMontserrat'},

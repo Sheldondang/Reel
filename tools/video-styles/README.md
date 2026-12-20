@@ -27,6 +27,7 @@ The page serves this folder at `/__styles/` and loads a style with `core.loadSty
 | `overlay(g, T, s, ctx)` | Drawn last, over everything (scanlines, grain, vignette) |
 | `transition(t, s, ctx, g)` | The first seconds of a scene: `{stage: {transform, filter}}` or `null`; may also draw on `g` |
 | `enter(s, ctx)` | Optional, the opening: `{stage: {...}}` or `null` |
+| `encode` | Optional x264 settings for a style that is hard to compress: `{crf, tune, maxrate}` (VHS: grain, capped at 2.2 Mb/s); without it the template's own (crf 19) |
 
 `s = {kind, key, i, t, T, dur, total}`: the scene's kind, the template's own scene key, its index, the time in the scene,
 the video's time, the scene's length and the video's length. `ctx = {core, data, theme, W, H, meta, marks, logo}`:
@@ -38,6 +39,7 @@ the video's time, the scene's length and the video's length. `ctx = {core, data,
 ## Rules
 
 - Draw from time alone: no state between frames, no `Math.random` (use `core.seeded`), so any frame renders the same.
+- Grain and flicker change about 12 times a second, not every frame: every changed pixel costs bitrate.
 - Bake what does not move (paper, scanlines, frames) once in `setup`; a frame only copies it.
 - Keep every text inside x 10..530 of the page, and size long text with `core.fitSize` (one line, shrunk to a width).
 - Use only glyphs the fonts have (no ●, █, ▶, →): draw dots, bars and arrows with CSS or SVG. Shapes that are not text

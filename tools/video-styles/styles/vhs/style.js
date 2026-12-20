@@ -23,17 +23,20 @@ function osd(s, ctx) {
 const kicker = (text) => at(112, `<span style="${MONO};font-size:22px;color:${AMBER};border:2px solid ${AMBER};padding:3px 12px">${text}</span>`);
 const cursor = (s) => (Math.floor(s.T * 2) % 2 ? `<span style="display:inline-block;width:14px;height:5px;background:${CREAM};margin-left:4px"></span>` : '');
 
+const GRAIN_HZ = 12; // hạt và rung đổi 12 lần mỗi giây, như băng chiếu chậm, không phải mỗi khung
 export default {
   label: 'VHS hoài niệm',
   palette: 'own',
   base: '#0d0806',
   fonts: ['700 40px SMono'],
+  // hạt nhiễu khó nén: nén giữ hạt, chặn bitrate để 60 giây khoảng 15–20 MB
+  encode: { tune: 'grain', crf: 26, maxrate: '2200k' },
   setup(ctx) {
     const K = ctx.core;
     L = {
       bg: K.bake(1080, 1920, (g) => { const r = g.createRadialGradient(540, 860, 100, 540, 960, 1250); r.addColorStop(0, '#3a2a1f'); r.addColorStop(1, '#0d0806'); g.fillStyle = r; g.fillRect(0, 0, 1080, 1920); }),
       scan: K.scanlines(1080, 1920, 6, 3, 0.26),
-      noise: K.noiseFrames(4, 270, 480, 'vhs'),
+      noise: K.noiseFrames(4, 180, 320, 'vhs'), // hạt thô: phóng 6 lần, mịn mép khi phóng
       vig: K.vignette(1080, 1920, 0.65, 0.42),
     };
   },
@@ -43,7 +46,7 @@ export default {
   },
   // card trong màu băng cũ, rung nhẹ theo dò băng
   card(s, ctx) {
-    const K = ctx.core, wob = Math.sin(s.T * 9) * 1.5 + (K.noiseAt(Math.floor(s.T * 30), 'wob') - 0.5) * 2;
+    const K = ctx.core, wob = Math.sin(s.T * 9) * 1.5 + (K.noiseAt(Math.floor(s.T * GRAIN_HZ), 'wob') - 0.5) * 2;
     const filter = 'sepia(.35) saturate(.7) contrast(1.15) brightness(.95)';
     const boxes = { hook: [270, 400, 400], price: [270, 300, 330], specs: [270, 320, 380], compare: [270, 330, 360], stat: [270, 420, 360], list: [270, 300, 320], outro: [270, 420, 360] };
     const [x, y, w] = boxes[s.kind];
@@ -132,7 +135,7 @@ export default {
   // sọc quét, nhiễu (4 khung dựng sẵn, lặp), viền tối; vệt sáng lướt gần mỗi lần chuyển cảnh
   overlay(g, T) {
     g.drawImage(L.scan, 0, 0);
-    g.globalAlpha = 0.1; g.drawImage(L.noise[Math.floor(T * 30) % 4], 0, 0, 1080, 1920); g.globalAlpha = 1;
+    g.globalAlpha = 0.08; g.drawImage(L.noise[Math.floor(T * GRAIN_HZ) % 4], 0, 0, 1080, 1920); g.globalAlpha = 1;
     g.drawImage(L.vig, 0, 0);
   },
   // giật băng 0,3 giây đầu cảnh mới: dải nhiễu trắng, sân khấu lệch ngang, sáng chói rồi dịu
@@ -141,7 +144,7 @@ export default {
     const K = ctx.core, p = 1 - t / 0.3, seed = Math.floor(s.T * 30);
     for (let k = 0; k < 7; k++) {
       const y = K.noiseAt(k, seed) * 1920, h = 30 + K.noiseAt(k + 9, seed) * 140;
-      g.globalAlpha = 0.25 + 0.5 * p; g.drawImage(L.noise[(seed + k) % 4], 0, y / 4, 270, h / 4, 0, y, 1080, h);
+      g.globalAlpha = 0.25 + 0.5 * p; g.drawImage(L.noise[(seed + k) % 4], 0, y / 6, 180, h / 6, 0, y, 1080, h);
     }
     g.globalAlpha = 1;
     return { stage: { transform: `translateX(${((K.noiseAt(seed, 'dx') - 0.5) * 40 * p).toFixed(1)}px)`, filter: `brightness(${(1 + 0.6 * p).toFixed(2)}) saturate(${(1 - 0.5 * p).toFixed(2)})` } };

@@ -251,8 +251,16 @@ console.log(`Tiếng: ${ev.length} tiếng động · ${vl.length} đoạn giọ
 if (AUDIO_ONLY) { fs.copyFileSync(AUDIO, path.resolve(OUT)); fs.rmSync(TMP, { recursive: true, force: true }); console.log('→', path.resolve(OUT)); process.exit(0); }
 
 // ---------- 7. ghép MP4 ----------
+// Phong cách có hạt nhiễu (VHS) tự đặt cách nén: `encode: {tune, crf, maxrate}` trong style.js; không có thì crf 19 như cũ.
+function encodeArgs(e) {
+  if (!e) return ['-crf', '19'];
+  const a = ['-crf', String(e.crf || 19)];
+  if (e.tune) a.push('-tune', e.tune);
+  if (e.maxrate) a.push('-maxrate', e.maxrate, '-bufsize', e.bufsize || e.maxrate.replace(/\d+/, n => String(2 * n)));
+  return a;
+}
 run('ffmpeg', ['-v', 'error', '-y', '-framerate', String(FPS), '-i', path.join(TMP, 'f%05d.jpg'), '-i', AUDIO,
-  '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '19', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', path.resolve(OUT)]);
+  '-c:v', 'libx264', '-preset', 'veryfast', ...encodeArgs(PACK && PACK.encode), '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', path.resolve(OUT)]);
 fs.rmSync(TMP, { recursive: true, force: true });
 console.log('→', path.resolve(OUT));
 process.exit(0);

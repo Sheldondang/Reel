@@ -35,6 +35,11 @@ same as the CPU column.
 
 The styles are faster than classic because they drop bloom.
 
+**VHS file size** (after the owner watched the samples): its grain changed every frame, so x264 at crf 19 made 78 MB
+for 34 s (18.5 Mb/s). The grain is now coarser and softer (baked at 180×320, drawn at 8% instead of 10%), it and the
+card's shake change 12 times a second, and the style asks for `-tune grain -crf 26 -maxrate 2200k` (a style's optional
+`encode`; every other style and classic keep crf 19). Same sample: 9.9 MB for 33.7 s (2.3 Mb/s), about 17.6 MB a minute.
+
 ## Not done
 
 - A person watching a full MP4 of each style (required before the styles are used for real).
