@@ -9,6 +9,8 @@
 - `generate(topic, idea, label, count_call, call)`: the AI writes the data;
 - `run_step(db, job, tv, step, storage, folder, name)`, `remove_leftovers(name)`: the worker's steps;
 - `sample_file(name)`: the picker's sample video and poster.
+- optional `MUSIC = True` with `set_music(db, storage, tv, track)`: the episode takes background music from Thư viện nhạc
+  and runs the `music` step (remix the sound only);
 - optional `attach(db, storage, tv, manifest, made, result)`: keep an MP4 a render machine made, for a template whose
   `run_step` hands its renders to one (render_nodes.py; Huyền thoại 3D).
 

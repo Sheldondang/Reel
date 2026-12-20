@@ -5,6 +5,7 @@
 //   node render.mjs data/gtx1060.json --out out/gtx1060.mp4         render đủ (khung + tiếng)
 // Tuỳ chọn: --gpu: Chrome vẽ bằng card đồ họa (máy render), mặc định bằng CPU.
 //           --voice-dir <thư mục>: giọng từng cảnh (<mã cảnh>.mp3|.wav), cảnh dài theo giọng.
+//           --music <file>: nhạc nền của tập (bài từ Thư viện nhạc); không có thì nhạc mặc định của khuôn (cues.json)
 //           --fps 30 · --scale 2 (1080×1920) · --no-music
 //           --audio-only --out tieng.wav: chỉ trộn lại tiếng (đổi nhạc/giọng không dựng lại hình)
 // Ảnh thật trong dữ liệu (hero_image, spec_image.src) phải là PNG nền trong; sai thì in "LỖI ẢNH: ..." và thoát mã 2.
@@ -76,6 +77,16 @@ function useImage(value, slot, what) {
 data.hero_image = useImage(data.hero_image, 'hero', 'Ảnh mở đầu (hero_image)');
 if (data.spec_image) data.spec_image = { ...data.spec_image, src: useImage(data.spec_image.src, 'spec', 'Ảnh mặt trước (spec_image)') };
 if (imageErrors.length) { for (const e of imageErrors) console.error('LỖI ẢNH: ' + e); process.exit(2); }
+
+// ---------- 1c. nhạc nền của tập (--music): tuyệt đối, hoặc tính từ thư mục file dữ liệu ----------
+const MUSIC_ARG = opt('music', null);
+let MUSIC_FILE = null;
+if (MUSIC_ARG) {
+  const dir = path.dirname(path.resolve(dataPath));
+  MUSIC_FILE = (path.isAbsolute(MUSIC_ARG) ? [MUSIC_ARG] : [path.resolve(dir, MUSIC_ARG), path.resolve(MUSIC_ARG)])
+    .find(p => fs.existsSync(p) && fs.statSync(p).isFile()) || null;
+  if (!MUSIC_FILE) { console.error(`LỖI NHẠC: không thấy file nhạc «${MUSIC_ARG}»`); process.exit(2); }
+}
 
 // ---------- 2. trang dựng qua máy chủ tĩnh trên máy ----------
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.woff2': 'font/woff2', '.ttf': 'font/ttf', '.png': 'image/png' };
@@ -179,8 +190,12 @@ const music = !flag('no-music');
 const ins = [], fl = [], labs = [];
 let idx = 0;
 if (music) {
-  ins.push('-stream_loop', '-1', '-i', sfx(cues.music.file));
-  fl.push(`[0:a]aresample=48000,aformat=channel_layouts=stereo,volume=${vlist.length ? cues.music.gain_with_voice : cues.music.gain}dB,atrim=0:${TOTAL}[mus]`); idx = 1;
+  // Bài của tập được đưa về độ lớn của nhạc mặc định (cues.music.library_lufs) trước khi chỉnh như nhạc mặc định, nên
+  // bài nào cũng nằm dưới giọng như nhau; vẫn bị nén khi có giọng (sidechain) và cả bản vẫn chuẩn −14 LUFS ở dưới.
+  ins.push('-stream_loop', '-1', '-i', MUSIC_FILE || sfx(cues.music.file));
+  const level = MUSIC_FILE ? `loudnorm=I=${cues.music.library_lufs}:TP=-2:LRA=11,aresample=48000,` : '';
+  fl.push(`[0:a]aresample=48000,aformat=channel_layouts=stereo,${level}volume=${vlist.length ? cues.music.gain_with_voice : cues.music.gain}dB,atrim=0:${TOTAL}[mus]`); idx = 1;
+  console.log('Nhạc: ' + (MUSIC_FILE ? path.basename(MUSIC_FILE) : 'mặc định của khuôn (' + cues.music.file + ')'));
 }
 for (const [name, t, g] of ev) {
   ins.push('-i', sfx(name)); const ms = Math.round(t * 1000);

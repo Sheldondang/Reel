@@ -3,7 +3,9 @@
  "music": {
   "file": "beat",
   "gain": -12,
-  "gain_with_voice": -18
+  "gain_with_voice": -18,
+  "library_lufs": -19,
+  "_library_lufs": "Bài chọn từ Thư viện nhạc (--music) được đưa về độ lớn này trước khi chỉnh gain, bằng độ lớn đo được của beat.wav, nên đổi nhạc không đổi tương quan nhạc/giọng."
  },
  "transition": [
   "glitch",

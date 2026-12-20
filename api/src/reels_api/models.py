@@ -1748,6 +1748,9 @@ class TemplateVideoJob(Base):
     stills: Mapped[list | None] = mapped_column(JSONB)  # [{t, key}]
     draft_key: Mapped[str | None] = mapped_column(String(200))
     final_key: Mapped[str | None] = mapped_column(String(200))
+    # The episode's background music (0175): a copy of a Thư viện nhạc track and its name; none: the template's own.
+    music_key: Mapped[str | None] = mapped_column(String(200))
+    music_name: Mapped[str | None] = mapped_column(String(200))
     status: Mapped[str] = mapped_column(String(20), default="draft", server_default="draft")
     error: Mapped[str | None] = mapped_column(Text)
     video_id: Mapped[int | None] = mapped_column(ForeignKey("videos.id", ondelete="SET NULL"))

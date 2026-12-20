@@ -323,6 +323,33 @@ def final_video(
     return _file(storage, mat_cat_ops.get(db, tv_id).final_key, "video/mp4")
 
 
+class MusicBody(BaseModel):
+    track_id: int | None = None  # a Thư viện nhạc track; None: the template's own music
+
+
+@router.put("/{tv_id}/music")
+def set_music(
+    tv_id: int,
+    body: MusicBody,
+    me: Session = Depends(current_member),
+    db: DbSession = Depends(get_db),
+    storage: DirectoryStorage = Depends(get_storage),
+) -> dict:
+    """The episode's background music; a made draft or final gets its sound mixed again (`job_id`), not its frames."""
+    tv, job = mat_cat_ops.set_music(db, storage, me, tv_id, body.track_id)
+    return {**mat_cat_ops.payload(db, tv), "job_id": job.id if job else None}
+
+
+@router.get("/{tv_id}/music")
+def music_file(
+    tv_id: int,
+    me: Session = Depends(current_member),
+    db: DbSession = Depends(get_db),
+    storage: DirectoryStorage = Depends(get_storage),
+) -> FileResponse:
+    return _file(storage, mat_cat_ops.get(db, tv_id).music_key, "audio/mpeg")
+
+
 @router.get("/{tv_id}/voice")
 def voice_file(
     tv_id: int,

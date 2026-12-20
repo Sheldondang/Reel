@@ -14,6 +14,7 @@ import re
 import shutil
 import subprocess
 import time
+import uuid
 from collections.abc import Callable
 from functools import cache
 from pathlib import Path
@@ -25,7 +26,7 @@ from reels_render.ffmpeg import find_tools
 
 from . import config, render_nodes, tts
 from .claude import ClaudeError, ScriptOutputError, json_object
-from .models import Job, KnowledgeTopic, MediaItem, TemplateVideoJob
+from .models import Job, KnowledgeTopic, MediaItem, MusicTrack, TemplateVideoJob
 from .script_rules import DEFAULT_BANNED_WORDS, banned_hits
 from .storage import DirectoryStorage
 
@@ -34,7 +35,10 @@ TEMPLATE_NAME = "Huyền thoại phần cứng 3D"
 DESCRIPTION = "Card đồ họa 3D xoay, năm ra mắt, thông số bám vào card, so giá, số liệu lớn, giờ còn ai dùng, điểm danh."
 TAGS = ["PC", "3D", "Series Huyền thoại"]
 
-STEPS = ("script", "stills", "draft", "voice", "final")
+STEPS = ("script", "stills", "draft", "voice", "final", "music")
+# The episode's background music can be chosen from Thư viện nhạc (tv.music_key, a copy); changing it remixes only the
+# sound of the draft and the final (`music` step, render.mjs --audio-only), never their frames.
+MUSIC = True
 UPLOAD_VOICE = False  # the voice is one line per scene, read by the Studio; a single uploaded file cannot be split
 TIMEOUTS = {"stills": 180, "voice": 300, "draft": 600, "final": 840}  # the final 1080×1920 render of ~40 s is 6–9 min
 SCENES = ("hook", "launch", "specs", "compare", "big_stat", "today", "poll")
@@ -550,8 +554,13 @@ def run_step(
         db.commit()
         return "Đã tạo giọng: " + ", ".join(f"{line['scene']} {line['seconds']:g}s" for line in tv.timing_json)
 
-    voices = _voice_folder(storage, tv, folder) if step in ("stills", "final") else None
+    voices = _voice_folder(storage, tv, folder) if step in ("stills", "final", "music") else None
     voice_args = ["--voice-dir", str(voices)] if voices else []
+    music = _music_file(storage, tv, folder) if step in ("draft", "final", "music") else None
+    music_args = ["--music", str(music)] if music else []
+
+    if step == "music":
+        return _remix(db, storage, tv, data, voice_args, music_args, folder)
 
     if step == "stills":
         out = folder / "stills"
@@ -574,7 +583,7 @@ def run_step(
     if step == "final" and not voices:
         raise MatCatError("Video chưa có giọng đọc, hãy tạo giọng trước")
     if step in NODE_STEPS and render_nodes.enabled(db):
-        _hand_off(db, storage, job, tv, step, script, voices, folder)
+        _hand_off(db, storage, job, tv, step, script, voices, music, folder)
 
     if step == "final":
         output, code = run_render([str(data), "--check", *voice_args], TIMEOUTS["stills"], folder=tool)
@@ -585,9 +594,9 @@ def run_step(
                 "Bố cục chưa qua kiểm tra: " + (blocking[0]["issue"] if blocking else "lỗi khi kiểm"),
                 detail or output[-3000:],
             )
-        args = [str(data), "--out", str(folder / "final.mp4"), *voice_args]
+        args = [str(data), "--out", str(folder / "final.mp4"), *voice_args, *music_args]
     else:  # draft: 540×960 without the voice, to watch the motion quickly
-        args = [str(data), "--out", str(folder / "draft.mp4"), "--scale", "1"]
+        args = [str(data), "--out", str(folder / "draft.mp4"), "--scale", "1", *music_args]
     out = folder / f"{step}.mp4"
     output, code = run_render(args, TIMEOUTS[step], progress, folder=tool)
     if code != 0 or not out.is_file():
@@ -634,6 +643,7 @@ def _hand_off(
     step: str,
     script: dict,
     voices: Path | None,
+    music: Path | None,
     folder: Path,
 ) -> None:
     """Pack the step for a render machine and stop: the job stays running until the machine sends the MP4
@@ -654,6 +664,11 @@ def _hand_off(
     (bundle / "data.json").write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
     if voices:
         shutil.copytree(voices, bundle / "voice")
+    # Beside the data, so render.mjs finds it from there (an older machine passes the args as they are).
+    music_args = []
+    if music:
+        shutil.copyfile(music, bundle / f"music{music.suffix}")
+        music_args = ["--music", f"music{music.suffix}"]
     manifest = {
         "kind": "template",
         "template": TEMPLATE_KEY,
@@ -664,7 +679,7 @@ def _hand_off(
         "data": "data.json",
         "voice_dir": "voice" if voices else None,
         "check": step == "final",
-        "args": ["--scale", "1"] if step == "draft" else [],
+        "args": (["--scale", "1"] if step == "draft" else []) + music_args,
         "timeout": TIMEOUTS[step],
         "check_timeout": TIMEOUTS["stills"],
     }
@@ -690,6 +705,88 @@ def attach(
         tv.final_key, tv.status = key, "final_ready"
     tv.error = None
     return str(result.get("log") or "")
+
+
+# ---------- the episode's background music ----------
+
+
+def _music_file(storage: DirectoryStorage, tv: TemplateVideoJob, folder: Path) -> Path | None:
+    """The episode's music copied into the step's folder, or None for the template's own music."""
+    from .mat_cat import MatCatError
+
+    if not tv.music_key:
+        return None
+    if not storage.exists(tv.music_key):
+        raise MatCatError("Nhạc nền của video đã bị xoá, hãy chọn lại nhạc hoặc dùng nhạc mặc định")
+    target = folder / f"music{Path(tv.music_key).suffix or '.mp3'}"
+    storage.copy_to(tv.music_key, target)
+    return target
+
+
+def _remix(
+    db: DbSession,
+    storage: DirectoryStorage,
+    tv: TemplateVideoJob,
+    data: Path,
+    voice_args: list[str],
+    music_args: list[str],
+    folder: Path,
+) -> str:
+    """The draft and the final keep their frames and get the sound mixed again with the music now chosen: render.mjs
+    --audio-only (the same sounds, voice ducking and −14 LUFS as a render), then FFmpeg copies the video stream."""
+    from .mat_cat import MatCatError, run_render, settled
+
+    done, logs = [], []
+    for step, field in (("draft", "draft_key"), ("final", "final_key")):
+        old = getattr(tv, field)
+        if not old or not storage.exists(old):
+            continue
+        if step == "final" and not voice_args:
+            raise MatCatError("Video chưa có giọng đọc, hãy tạo giọng trước")
+        audio = folder / f"{step}-audio.wav"
+        args = [str(data), "--audio-only", "--out", str(audio), *(voice_args if step == "final" else []), *music_args]
+        output, code = run_render(args, TIMEOUTS["stills"], folder=tool_dir())
+        logs.append(output[-1500:])
+        if code != 0 or not audio.is_file():
+            raise MatCatError("Không trộn lại được tiếng", output[-3000:])
+        video, mixed = folder / f"{step}-old.mp4", folder / f"{step}-mixed.mp4"
+        storage.copy_to(old, video)
+        mux = subprocess.run(
+            [
+                find_tools().ffmpeg, "-v", "error", "-y", "-i", str(video), "-i", str(audio),
+                "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
+                "-shortest", "-movflags", "+faststart", str(mixed),
+            ],
+            capture_output=True,
+            text=True,
+        )  # fmt: skip
+        if mux.returncode != 0 or not mixed.is_file():
+            raise MatCatError("Không ghép được tiếng mới vào video", mux.stderr[-2000:])
+        # A new name each time, so the page and the browser's cache never play the old sound.
+        key = f"template-videos/{tv.id}/{step}-v{tv.script_version}-{uuid.uuid4().hex[:8]}.mp4"
+        _store(storage, key, mixed)
+        setattr(tv, field, key)
+        storage.delete(old)
+        done.append("bản nháp" if step == "draft" else "bản cuối")
+    if not done:
+        raise MatCatError("Chưa có bản nháp hay bản cuối để trộn lại tiếng")
+    tv.status, tv.error = settled(tv), None
+    db.commit()
+    return f"Đã trộn lại tiếng {' và '.join(done)} với {tv.music_name or 'nhạc mặc định của khuôn'}\n" + "\n".join(logs)
+
+
+def set_music(db: DbSession, storage: DirectoryStorage, tv: TemplateVideoJob, track: MusicTrack | None) -> None:
+    """The episode's music: a copy of the library track (editing or deleting it later never changes the video), or
+    None for the template's own music. The caller checks the track may be used (music_claims) and queues the remix."""
+    old = tv.music_key
+    if track is None:
+        tv.music_key, tv.music_name = None, None
+    else:
+        tv.music_key = f"template-videos/{tv.id}/music-{track.id}-{uuid.uuid4().hex[:6]}.mp3"
+        tv.music_name = track.name[:200]
+        storage.save_file(tv.music_key, storage.path(track.storage_key))
+    if old and old != tv.music_key:
+        storage.delete(old)
 
 
 def _store(storage: DirectoryStorage, key: str, source: Path) -> str:
