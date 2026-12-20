@@ -13,6 +13,7 @@ from sqlalchemy import create_engine, delete
 from sqlalchemy.engine import make_url
 from sqlalchemy.orm import Session as DbSession
 
+from reels_api import mat_cat
 from reels_api.config import database_url
 from reels_api.knowledge import default_clone_prompt, default_script_prompt
 from reels_api.models import (
@@ -90,6 +91,9 @@ def main() -> int:
         )
         # "Tự tìm ảnh" off: most E2E tests start from scenes without photos; the one about it turns it on.
         db.add(AppSetting(key="auto_photos", value=False))
+        # The E2E worker runs this checkout's code; it announced its template steps on start, and the wipe above took
+        # that row away, so put it back or the api refuses those steps as "worker updating" (mat_cat.ensure_worker_runs).
+        db.add(AppSetting(key=mat_cat.WORKER_STEPS, value=mat_cat.worker_steps_value()))
         db.add(
             KnowledgeTopic(
                 name="Sức khỏe",
