@@ -362,6 +362,7 @@ function Posts() {
       <Card styles={{ body: { padding: 0 } }} data-testid="post-list">
         <div role="group" aria-label="Lọc theo trạng thái">
           <Tabs
+            className="pill-tabs"
             activeKey={tab}
             onChange={(key) => setTab(key as BoardTab)}
             items={TABS.map(({ value, label }) => ({

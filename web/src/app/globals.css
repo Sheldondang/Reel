@@ -1430,3 +1430,30 @@ body {
 [data-theme="dark"] .sansale-open {
   background: var(--rs-primary-bg);
 }
+
+/* Tabs with counts (Bài đăng) read as a row of pills in dark: the chosen one in the light text colour. */
+[data-theme="dark"] .pill-tabs > .ant-tabs-nav::before,
+[data-theme="dark"] .pill-tabs .ant-tabs-ink-bar {
+  display: none;
+}
+
+[data-theme="dark"] .pill-tabs .ant-tabs-tab {
+  margin: 10px 0;
+  padding: 5px 14px;
+  border: 1px solid var(--rs-border);
+  border-radius: 999px;
+  background: var(--rs-surface);
+}
+
+[data-theme="dark"] .pill-tabs .ant-tabs-tab + .ant-tabs-tab {
+  margin-left: 8px;
+}
+
+[data-theme="dark"] .pill-tabs .ant-tabs-tab-active {
+  border-color: var(--rs-text);
+  background: var(--rs-text);
+}
+
+[data-theme="dark"] .pill-tabs.ant-tabs .ant-tabs-tab.ant-tabs-tab-active .ant-tabs-tab-btn {
+  color: var(--rs-layout);
+}

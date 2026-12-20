@@ -254,8 +254,11 @@ export function antdTheme(mode: ThemeMode): ThemeConfig {
       },
       Tag: { defaultBg: c.muted },
       Segmented: {
-        itemSelectedColor: c.primary,
-        ...(dark ? { trackBg: c.muted, itemSelectedBg: c.selected } : {}),
+        ...(dark ? {} : { itemSelectedColor: c.primary }),
+        // Dark: a pill bar whose chosen item is the light text colour with the page colour on it.
+        ...(dark
+          ? { trackBg: c.muted, itemSelectedBg: c.text, itemSelectedColor: c.layout, itemColor: c.textSecondary }
+          : {}),
       },
       Modal: {
         titleFontSize: 17,
