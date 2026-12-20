@@ -1,6 +1,7 @@
 # One HTML engine with a shared style library; Build PC and Review đơn move off Remotion (PR 0, 2026-12-20)
 
-Status: **proposed, waiting for the owner's approval.** Nothing in the code changes until it is approved.
+Status: **approved by the owner on 2026-12-20.** The answers to the five questions of PR 0 are at the end of this file.
+PR 1 may start.
 
 From the owner's spec "Thư viện phong cách dựng dùng chung, chuyển Build PC và Review đơn sang HTML" (version 1.0,
 2026-12-20, kept with its demos in the local, untracked `tham-khao/`). This is PR 0 of that spec: the survey and the
@@ -24,7 +25,7 @@ decision. PRs 1–5 build it.
 | Decision | What it says | Conflict? |
 | --- | --- | --- |
 | [decisions.md](../decisions.md) 2026-10-31, 11-05, 11-07, 11-23; [2026-12-03-buildpc-video](2026-12-03-buildpc-video.md) | No Remotion (paid licence above 3 people); Build PC first made as ten HyperFrames "Cảnh động" | No. Already reversed by 2026-12-04; this decision moves further away from Remotion, not towards it. |
-| [2026-12-04-remotion](2026-12-04-remotion.md) | Remotion allowed because one person uses the tool (free licence); **with 4 or more users the licence must be bought or `remotion/` removed** | **Open question.** [AGENTS.md](../../AGENTS.md) describes a team of about five. If that is true today, Remotion is already outside its free licence; this is a further reason for the move and makes PR 5's timing a licence matter, not only a quality one. The owner confirms the count. |
+| [2026-12-04-remotion](2026-12-04-remotion.md) | Remotion allowed because one person uses the tool (free licence); **with 4 or more users the licence must be bought or `remotion/` removed** | **No.** The owner confirmed on 2026-12-20 that only they use Remotion, so the free licence still applies. AGENTS.md's "team of about five" is the web app's members, not Remotion users. If that changes, the 2026-12-04 rule applies and this move makes removing Remotion easier. |
 | [2026-12-05-sansale-template](2026-12-05-sansale-template.md), [-render-worker](2026-12-05-sansale-render-worker.md), [-video-kind](2026-12-05-sansale-video-kind.md), [2026-12-06-sansale-review-render](2026-12-06-sansale-review-render.md) | Build PC and Review đơn are `videos.kind` `sansale-buildpc` / `sansale-review`; the episode is stored **in the Remotion template's own shape** (`episodes.json` is the one source, checked by a test and a CI step); one `sansale_render` job renders both | **Yes, in part.** Spec section 7 makes Review đơn a new "Video mẫu" template (`template_key review-don`) with its own `schema.json`. That would be a second Review đơn with a second data shape. See choice 2 below. |
 | [2026-12-10-review-scene-strip](2026-12-10-review-scene-strip.md) | Review đơn and Build PC share one scene-strip editor, because "two editors for the same template meant every change was made twice" | **Yes, if Review đơn becomes a Video mẫu card** (a second editor again). Choice 2 avoids it. |
 | [2026-12-14-series-look](2026-12-14-series-look.md) | "No second renderer"; then "every series looks like Săn sale build PC and Review đơn (Remotion)": `SeriesClip` renders the series scenes, the other templates move to it one series at a time | **Yes: reversed in direction.** Remotion stops being where the shared look lives; the HTML style library is. The series themselves stay on `SeriesClip` for now (out of scope, spec section 2.4). |
@@ -96,7 +97,7 @@ Rendered by Remotion `SeriesClip` through the motion job ([2026-12-14-series-loo
 `legend` → `stat`, `spec` → `specs`, `price`/`stamp` → `price`, `verdict` → `verdict`, `poll` → `outro`), so a later spec can
 move them style by style. Until then Remotion stays installed for them, whatever PR 5 decides for Build PC.
 
-## Decision (proposed)
+## Decision
 
 ### 1. One shared style library for every HTML template
 
@@ -127,32 +128,46 @@ tools/video-san-sale/         Build PC and Review đơn (one tool, two scene ord
 
 ### 2. Build PC and Review đơn keep their data, page and job; only the engine changes (differs from spec section 7)
 
-The spec makes Review đơn a new "Video mẫu" template (`template_key review-don`, own schema). **Proposed instead**: the HTML
+The spec made Review đơn a new "Video mẫu" template (`template_key review-don`, own schema). **Chosen instead** (the owner
+agreed on 2026-12-20 that the spec's card would have meant two Review đơn and two editors): the HTML
 tool reads the episode already stored in `videos.sansale` (the Remotion template's shape), and a video gets
 `sansale.engine` = `remotion` | `html`. Same page, same scene strip, same MCP tools, same checks, same `sansale_render` job,
 which spawns `tools/video-san-sale/render.mjs` instead of `remotion render` when the engine is `html`.
 
 Why: it keeps one data shape ([video kind](2026-12-05-sansale-video-kind.md)) and one editor
 ([scene strip](2026-12-10-review-scene-strip.md)); "same configuration rendered by both engines" (PR 4's acceptance) is
-then one switch on one video; nothing has to be migrated. The episode gains one field, `style` (choice 3), which Remotion
-ignores. The cost: the HTML tool must read every field of the Remotion shape, including the ones kept only for old
-episodes (`feature_mode: legacy`, `focus`).
-
-If the owner prefers the spec's version (a Video mẫu card), Review đơn would have two flows and two editors until the old
-one is removed; that is a separate decision to write down.
+then one switch on one video; nothing has to be migrated. The episode gains one field, `style_pack` (choice 3), which
+Remotion ignores. The cost: the HTML tool must read every field of the Remotion shape, including the ones kept only for old
+episodes (`feature_mode: legacy`, `focus`). Spec section 7's PR 3 ("a new Video mẫu template, `template_key review-don`")
+is replaced by this.
 
 ### 3. The style's name goes in a new field, `style_pack` (differs from spec section 3)
 
-`style` already means `"auto"` or `{hook, bg, transition}` in Huyền thoại's data. The new field is `style_pack`: a style
+Approved by the owner. `style` already means `"auto"` or `{hook, bg, transition}` in Huyền thoại's data. The new field is `style_pack`: a style
 name or `"auto"`. Missing means `classic`: the template as drawn today (Huyền thoại's current look with its `style`
 object; Build PC's current Remotion-equivalent look), so every stored episode renders as before. `theme` stays.
 
 ### 4. Parallel run, then switch (PR 4–5)
 
 PR 4 adds the HTML engine for Build PC behind `sansale.engine` (default `remotion`); members compare the same episode in
-both. PR 5 makes `html` the default for new videos and keeps Remotion as the fallback for a period the owner sets (proposed:
-two weeks without a blocking difference), then a separate decision removes Build PC/Review from Remotion. Remotion stays
-installed for the series scenes until those move.
+both. PR 5 makes `html` the default for new videos and keeps Remotion as Build PC's and Review đơn's fallback for **4 weeks
+after PR 5, or until the HTML engine has rendered about 20 videos in a row without a problem** (the owner, 2026-12-20).
+Then a separate decision removes Build PC/Review from Remotion. Remotion itself stays installed for the series scenes
+until those move.
+
+### 5. Styles each template allows
+
+From the spec's "Hợp nhất" column, set by the owner on 2026-12-20. `auto` picks only from its template's list.
+
+| Template | Allowed styles |
+| --- | --- |
+| Huyền thoại 3D | VHS hoài niệm, Tạp chí công nghệ, Phim tài liệu, Thẻ bài sưu tầm, Game 8-bit, Hồ sơ mật, BIOS khởi động, Bảng xếp hạng Tier |
+| Build PC | BIOS khởi động, Windows quán net, Màn chọn nhân vật, Biên lai in, Đèn RGB, Bản vẽ kỹ thuật, Neon game thủ, Phần mềm đo GPU |
+| Review đơn | Tạp chí công nghệ, Phim tài liệu, Đập hộp, Bảng đo FPS, Phần mềm đo GPU, Bản vẽ kỹ thuật, Bản tin thời sự |
+
+The four styles of PR 1 (VHS, Tạp chí, BIOS, Thẻ bài) are all allowed for Huyền thoại, so PR 1 can test them there. A
+style also has to pass `checkLayout` with its template's longest data; one that does not is left out of that list until
+it does.
 
 ## Plan
 
@@ -202,18 +217,19 @@ each), PR 3 about 4–5, PR 4 about 3–4, PR 5 about 1. Each waits for a person
   channel or shop).
 - **Two engines for a while**: until PR 5 and the series move, a change to Build PC's look has to be made in both, which
   is the problem this spec wants to end. Keep the parallel period short.
-- **Remotion licence**: see the table above; the owner confirms the number of users.
+- **Remotion licence**: fine today (one user, the owner); re-check if anyone else starts running Remotion.
 
-## Open questions for the owner
+## The owner's answers (2026-12-20)
 
-1. Choice 2: Build PC and Review đơn keep their data, page and job, with an engine switch (recommended), or Review đơn as
-   a new Video mẫu card as in the spec?
-2. Choice 3: the new field `style_pack` (recommended) instead of reusing `style`?
-3. How many people use the tool today (Remotion's free licence covers up to 3)?
-4. How long does Remotion stay as Build PC's fallback after PR 5 (proposed: two weeks without a blocking difference)?
-5. Which styles each template allows (a first proposal comes with PR 2, from the spec's "Hợp nhất" column).
+1. Build PC and Review đơn keep their data, page and `sansale_render` job, with the engine switch `sansale.engine`
+   (`remotion` | `html`). No new Video mẫu card `review-don`. The spec is corrected to match (choice 2).
+2. The style's name goes in the new field `style_pack` (choice 3).
+3. Only the owner uses Remotion, so its free licence applies.
+4. After PR 5 Remotion stays as Build PC's and Review đơn's fallback for 4 weeks, or until the HTML engine has rendered
+   about 20 videos in a row without a problem; the series scenes stay on Remotion (choice 4).
+5. The allowed styles per template are the table of choice 5.
 
 ## Not done
 
-- No code changed in PR 0. Nothing rendered; the render times above are estimates from the existing measurements.
+- No code changed in PR 0. Nothing rendered in PR 0; the render times above are estimates from the existing measurements.
 - The series scenes (`SeriesClip`) are not part of this plan.
