@@ -711,13 +711,13 @@ def attach(
 
 
 def _music_file(storage: DirectoryStorage, tv: TemplateVideoJob, folder: Path) -> Path | None:
-    """The episode's music copied into the step's folder, or None for the template's own music."""
+    """The episode's music copied into the step's folder, or None for no music (the template has none of its own)."""
     from .mat_cat import MatCatError
 
     if not tv.music_key:
         return None
     if not storage.exists(tv.music_key):
-        raise MatCatError("Nhạc nền của video đã bị xoá, hãy chọn lại nhạc hoặc dùng nhạc mặc định")
+        raise MatCatError("Nhạc nền của video đã bị xoá, hãy chọn lại nhạc hoặc bỏ nhạc")
     target = folder / f"music{Path(tv.music_key).suffix or '.mp3'}"
     storage.copy_to(tv.music_key, target)
     return target
@@ -772,7 +772,7 @@ def _remix(
         raise MatCatError("Chưa có bản nháp hay bản cuối để trộn lại tiếng")
     tv.status, tv.error = settled(tv), None
     db.commit()
-    return f"Đã trộn lại tiếng {' và '.join(done)} với {tv.music_name or 'nhạc mặc định của khuôn'}\n" + "\n".join(logs)
+    return f"Đã trộn lại tiếng {' và '.join(done)} với {tv.music_name or 'không có nhạc nền'}\n" + "\n".join(logs)
 
 
 def set_music(db: DbSession, storage: DirectoryStorage, tv: TemplateVideoJob, track: MusicTrack | None) -> None:

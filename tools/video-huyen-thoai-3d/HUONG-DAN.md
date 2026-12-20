@@ -54,10 +54,10 @@ hook 4,5 · launch 5 · specs 7 · compare 5 · big_stat 4,5 · today 4,5 · pol
 Mốc tiếng = mốc chuyển động thật; tối đa 3 tiếng đập trầm; tiếng lặp nhỏ hơn tiếng chốt. Dòng ✓/✗ cảnh 6 dùng tên
 `ROW`, tự thành chuông đúng hoặc còi sai theo dữ liệu. `hook_styles` thay tiếng quét ở giây 0 theo kiểu mở đầu,
 `transition_styles` là tiếng chuyển cảnh của từng kiểu (trừ `scanT` dùng danh sách `transition`).
-Nhạc nền: mặc định `music.file` (`beat`). `--music <file>` (tuyệt đối, hoặc tính từ thư mục file dữ liệu) thay bằng bài của
-tập; bài đó được đưa về `music.library_lufs` (bằng độ lớn của `beat.wav`) rồi mới chỉnh `gain`, nên vẫn nằm dưới giọng như
-nhạc mặc định, vẫn bị nén khi có giọng, cả bản vẫn −14 LUFS. File không có thì in `LỖI NHẠC: ...`, thoát mã 2. Đổi nhạc chỉ
-cần `--audio-only` rồi ghép tiếng mới vào video cũ (Studio làm vậy ở bước `music`).
+Nhạc nền: khuôn không có nhạc riêng (`music` không có `file`), không `--music` thì chỉ có tiếng động và giọng.
+`--music <file>` (tuyệt đối, hoặc tính từ thư mục file dữ liệu) là bài của tập; bài đó được đưa về `music.library_lufs`
+(−19) rồi hạ `gain_with_voice` (−12 dB) khi có giọng, vẫn bị nén theo giọng, cả bản vẫn −14 LUFS. File không có thì in
+`LỖI NHẠC: ...`, thoát mã 2. Đổi nhạc chỉ cần `--audio-only` rồi ghép tiếng mới vào video cũ (Studio làm vậy ở bước `music`).
 
 ## Tốc độ
 Máy không GPU (WebGL phần mềm): khoảng 0,35–0,45 giây một khung ở 1080×1920, tức 6–9 phút cho 35–41 giây video.

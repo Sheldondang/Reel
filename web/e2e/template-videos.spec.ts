@@ -178,7 +178,7 @@ test("Huyền thoại 3D: product photos come from Kho tư liệu and a click on
     });
 });
 
-test("Huyền thoại 3D: an episode's background music is picked from Thư viện nhạc and set back to the default", async ({
+test("Huyền thoại 3D: an episode's background music is picked from Thư viện nhạc and taken off again", async ({
   page,
 }) => {
   // docs/decisions/2026-12-20-huyen-thoai-3d-episode-music.md
@@ -209,7 +209,7 @@ test("Huyền thoại 3D: an episode's background music is picked from Thư vi�
   await page.goto(`/template-videos/${tvId}`);
   await page.getByRole("button", { name: "Bản cuối" }).click();
   const music = page.getByTestId("ht3d-music");
-  await expect(music.getByTestId("ht3d-music-name")).toHaveText("Nhạc mặc định của khuôn");
+  await expect(music.getByTestId("ht3d-music-name")).toHaveText("Không có nhạc nền (chỉ tiếng động)");
   await music.getByRole("button", { name: "Chọn từ Thư viện nhạc" }).click();
   const picker = page.getByRole("dialog", { name: "Chọn nhạc từ thư viện" });
   await picker
@@ -221,7 +221,7 @@ test("Huyền thoại 3D: an episode's background music is picked from Thư vi�
   await expect(music.locator("audio")).toHaveCount(1);
   expect((await (await page.request.get(`/api/template-videos/${tvId}`)).json()).music.name).toBe("Nhạc tập GTX");
 
-  await music.getByRole("button", { name: "Dùng nhạc mặc định" }).click();
-  await expect(music.getByTestId("ht3d-music-name")).toHaveText("Nhạc mặc định của khuôn");
+  await music.getByRole("button", { name: "Bỏ nhạc" }).click();
+  await expect(music.getByTestId("ht3d-music-name")).toHaveText("Không có nhạc nền (chỉ tiếng động)");
   expect((await (await page.request.get(`/api/template-videos/${tvId}`)).json()).music).toBeNull();
 });
