@@ -54,7 +54,7 @@ export default function HuyenThoaiMusic({
           </>
         ) : (
           <Typography.Text type="secondary" data-testid="ht3d-music-name">
-            Nhạc mặc định của khuôn
+            Không có nhạc nền (chỉ tiếng động)
           </Typography.Text>
         )}
         <Flex wrap gap={8}>
@@ -63,13 +63,13 @@ export default function HuyenThoaiMusic({
           </Button>
           {tv.music && (
             <Button disabled={disabled} loading={saving} onClick={() => void save(null)}>
-              Dùng nhạc mặc định
+              Bỏ nhạc
             </Button>
           )}
         </Flex>
         <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-          Nhạc tự nhỏ xuống khi có giọng, cả video chuẩn −14 LUFS. Bài được chép vào video, sửa hay xoá bài trong thư
-          viện không đổi video.
+          Nhạc nằm dưới giọng khoảng 12 dB và tự nhỏ thêm khi có giọng, cả video chuẩn −14 LUFS. Bài được chép vào
+          video, sửa hay xoá bài trong thư viện không đổi video.
           {made ? " Đổi nhạc chỉ trộn lại tiếng của bản nháp và bản cuối, không dựng lại hình." : ""}
         </Typography.Text>
       </Flex>

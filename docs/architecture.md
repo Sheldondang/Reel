@@ -1707,11 +1707,11 @@ rules the schema cannot say (`fan_m` only on a 3-fan card, the poll title's line
 banned words on every text shown or read) and warns on repeated anchors, digits in a voice line and a year no source
 names. The AI is called once with the schema and `data/gtx1060.json` as the sample (`generate`).
 Background music per episode ([decision](decisions/2026-12-20-huyen-thoai-3d-episode-music.md)): `PUT
-/api/template-videos/{id}/music` (`track_id`, or null for the template's own `cues.json` music) copies a Thư viện nhạc
+/api/template-videos/{id}/music` (`track_id`, or null for no music: the template has none of its own, [decision](decisions/2026-12-20-huyen-thoai-3d-no-default-music.md)) copies a Thư viện nhạc
 track to `template_video_jobs.music_key` (`music_name`, migration 0175; a claimed track is refused, `music_claims`), and
 `GET .../music` plays it. The draft and the final get `--music <file>` (on a render machine, `music.mp3` beside
-`data.json`); render.mjs brings the track to `cues.music.library_lufs` (the default `beat.wav`'s loudness) before the same
-gain, sidechain ducking under the voice and the −14 LUFS pass. Changing it once a draft or final exists queues the `music`
+`data.json`); render.mjs brings the track to `cues.music.library_lufs` (−19) and lowers it 12 dB under the voice
+(`gain_with_voice`) before the sidechain ducking and the −14 LUFS pass; without `--music` the sound is effects and voice only. Changing it once a draft or final exists queues the `music`
 step (`music_running`): `_remix` runs render.mjs `--audio-only` for each and FFmpeg copies the old video stream with the
 new sound into a new key (the URL's `v` is the file name, so no cached sound plays). Refused while a step runs and once
 the video is sent to Chờ duyệt. A step added after the start (now `music`), and a draft or final with chosen music, is queued only once the

@@ -1,11 +1,11 @@
 {
  "_doc": "Tiếng động theo cảnh. t = giây tính từ đầu cảnh, trùng mốc chuyển động trong render(t). gain = dB. Tối đa 3 tiếng impact/impact_big mỗi video.",
  "music": {
-  "file": "beat",
+  "_doc": "Khuôn không có nhạc nền riêng: chỉ có nhạc khi tập chọn bài từ Thư viện nhạc (--music); tiếng động vẫn giữ. Thêm \"file\" (tên trong sfx/) nếu muốn khuôn có lại nhạc mặc định.",
   "gain": -12,
-  "gain_with_voice": -18,
+  "gain_with_voice": -12,
   "library_lufs": -19,
-  "_library_lufs": "Bài chọn từ Thư viện nhạc (--music) được đưa về độ lớn này trước khi chỉnh gain, bằng độ lớn đo được của beat.wav, nên đổi nhạc không đổi tương quan nhạc/giọng."
+  "_library_lufs": "Bài của tập được đưa về độ lớn này trước khi chỉnh gain, nên bài nào cũng nằm dưới giọng như nhau (khoảng 16 dB khi có giọng, rồi còn bị nén theo giọng)."
  },
  "transition": [
   "glitch",

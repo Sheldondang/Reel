@@ -5,7 +5,7 @@
 //   node render.mjs data/gtx1060.json --out out/gtx1060.mp4         render đủ (khung + tiếng)
 // Tuỳ chọn: --gpu: Chrome vẽ bằng card đồ họa (máy render), mặc định bằng CPU.
 //           --voice-dir <thư mục>: giọng từng cảnh (<mã cảnh>.mp3|.wav), cảnh dài theo giọng.
-//           --music <file>: nhạc nền của tập (bài từ Thư viện nhạc); không có thì nhạc mặc định của khuôn (cues.json)
+//           --music <file>: nhạc nền của tập (bài từ Thư viện nhạc); không có thì không có nhạc (chỉ tiếng động), trừ khi cues.json có music.file
 //           --fps 30 · --scale 2 (1080×1920) · --no-music
 //           --audio-only --out tieng.wav: chỉ trộn lại tiếng (đổi nhạc/giọng không dựng lại hình)
 // Ảnh thật trong dữ liệu (hero_image, spec_image.src) phải là PNG nền trong; sai thì in "LỖI ẢNH: ..." và thoát mã 2.
@@ -186,17 +186,17 @@ const nImp = ev.filter(e => IMPACTS.has(e[0])).length;
 if (nImp > 3) console.log(`CẢNH BÁO: ${nImp} tiếng đập trầm, luật là tối đa 3`);
 const sfx = n => path.join(ROOT, 'sfx', n + '.wav');
 const vlist = KEYS.filter(k => voices[k]);
-const music = !flag('no-music');
+const music = !flag('no-music') && Boolean(MUSIC_FILE || cues.music.file);
 const ins = [], fl = [], labs = [];
 let idx = 0;
 if (music) {
-  // Bài của tập được đưa về độ lớn của nhạc mặc định (cues.music.library_lufs) trước khi chỉnh như nhạc mặc định, nên
-  // bài nào cũng nằm dưới giọng như nhau; vẫn bị nén khi có giọng (sidechain) và cả bản vẫn chuẩn −14 LUFS ở dưới.
+  // Bài của tập được đưa về cues.music.library_lufs trước khi chỉnh gain, nên bài nào cũng nằm dưới giọng như nhau;
+  // vẫn bị nén khi có giọng (sidechain) và cả bản vẫn chuẩn −14 LUFS ở dưới.
   ins.push('-stream_loop', '-1', '-i', MUSIC_FILE || sfx(cues.music.file));
   const level = MUSIC_FILE ? `loudnorm=I=${cues.music.library_lufs}:TP=-2:LRA=11,aresample=48000,` : '';
   fl.push(`[0:a]aresample=48000,aformat=channel_layouts=stereo,${level}volume=${vlist.length ? cues.music.gain_with_voice : cues.music.gain}dB,atrim=0:${TOTAL}[mus]`); idx = 1;
   console.log('Nhạc: ' + (MUSIC_FILE ? path.basename(MUSIC_FILE) : 'mặc định của khuôn (' + cues.music.file + ')'));
-}
+} else console.log('Nhạc: không có (chỉ tiếng động)');
 for (const [name, t, g] of ev) {
   ins.push('-i', sfx(name)); const ms = Math.round(t * 1000);
   fl.push(`[${idx}:a]aresample=48000,aformat=channel_layouts=stereo,adelay=${ms}|${ms},volume=${g}dB[s${idx}]`); labs.push(`[s${idx}]`); idx++;

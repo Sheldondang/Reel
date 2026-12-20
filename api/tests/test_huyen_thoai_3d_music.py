@@ -197,13 +197,12 @@ def test_a_render_machine_gets_the_music_beside_the_data(app, an, db, me, storag
     assert not Path(music).is_absolute() and (tmp_path / "b" / music).read_bytes() == SONG + b"Windy Hill"
 
 
-def test_the_template_cues_bring_a_library_track_to_the_default_musics_loudness():
+def test_without_a_chosen_track_the_episode_has_no_music_and_a_chosen_one_sits_12_db_under_the_voice():
+    """The template's own beat is gone (sound effects stay): no track chosen means no music, so a member adds their own.
+    A library track is brought to library_lufs, then lowered 12 dB under the voice (18 dB buried it, 2026-12-20)."""
     cues = json.loads((huyen_thoai_3d.tool_dir() / "cues.json").read_text(encoding="utf-8"))
-    beat = huyen_thoai_3d.tool_dir() / "sfx" / f"{cues['music']['file']}.wav"
-    measured = subprocess.run(
-        ["ffmpeg", "-hide_banner", "-i", str(beat), "-af", "loudnorm=I=-14:print_format=json", "-f", "null", "-"],
-        capture_output=True,
-        text=True,
-    ).stderr
-    loudness = float(json.loads(measured[measured.rindex("{") : measured.rindex("}") + 1])["input_i"])
-    assert cues["music"]["library_lufs"] == pytest.approx(loudness, abs=1)
+    music = cues["music"]
+    assert "file" not in music
+    assert music["gain_with_voice"] == -12
+    assert music["library_lufs"] == -19
+    assert cues["transition"] and (huyen_thoai_3d.tool_dir() / "sfx" / f"{cues['transition'][0]}.wav").exists()
