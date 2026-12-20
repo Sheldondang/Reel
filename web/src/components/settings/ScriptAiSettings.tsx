@@ -328,7 +328,7 @@ export default function ScriptAiSettings({
       <Col xs={24} xxl={16}>
         {settings && (
           <Collapse
-            style={{ background: "#fff" }}
+            style={{ background: COLORS.surface }}
             activeKey={open ?? [settings.active]}
             onChange={(keys) => setOpen(keys as string[])}
             items={settings.providers.map((provider) => ({

@@ -138,7 +138,11 @@ export default function SceneWarnings({
                     {group.words.map((word) => (
                       <Tag
                         key={word}
-                        style={{ marginInlineEnd: 0, background: "#FFF1B8", borderColor: COLORS.warningBorder }}
+                        style={{
+                          marginInlineEnd: 0,
+                          background: "light-dark(#FFF1B8, #3A2F10)",
+                          borderColor: COLORS.warningBorder,
+                        }}
                       >
                         {word}
                       </Tag>

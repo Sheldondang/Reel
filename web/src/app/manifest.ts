@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { COLORS } from "./theme";
+import { LIGHT } from "./theme";
 
 // Makes the app installable ("Cài app") on a phone's home screen or a computer. No service worker: the app is a
 // live tool behind a login, so nothing is cached for offline use (decisions 2026-11-20).
@@ -14,8 +14,8 @@ export default function manifest(): MetadataRoute.Manifest {
     scope: "/",
     display: "standalone",
     orientation: "any",
-    background_color: COLORS.layout,
-    theme_color: COLORS.brand,
+    background_color: LIGHT.layout,
+    theme_color: LIGHT.brand,
     icons: [
       { src: "/icon-192.png", sizes: "192x192", type: "image/png" },
       { src: "/icon-512.png", sizes: "512x512", type: "image/png" },

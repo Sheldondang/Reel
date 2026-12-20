@@ -67,9 +67,9 @@ function isOfPart(product: AffiliateProduct, part: string): boolean {
 
 /** The badge of a product in the list, and of each rule under it. */
 const MARKS: Record<CompatStatus, { mark: string; color: string }> = {
-  ok: { mark: "✓", color: "#15803D" },
-  warn: { mark: "⚠", color: "#B45309" },
-  unknown: { mark: "?", color: "#6B7280" },
+  ok: { mark: "✓", color: "light-dark(#15803D, #5DD39E)" },
+  warn: { mark: "⚠", color: "light-dark(#B45309, #F2C94C)" },
+  unknown: { mark: "?", color: "light-dark(#6B7280, #B4B1A7)" },
 };
 
 function CompatRules({ compat, testid }: { compat: Compat; testid: string }) {
@@ -452,7 +452,7 @@ export default function BuildpcPage() {
                           flex: 1,
                           height: 8,
                           borderRadius: 4,
-                          background: slot.video_id ? COLORS.brand : "#D9DCE0",
+                          background: slot.video_id ? COLORS.brand : "light-dark(#D9DCE0, #3A3A35)",
                         }}
                       />
                     ))}
@@ -778,7 +778,11 @@ export default function BuildpcPage() {
                           alignItems: "center",
                           justifyContent: "center",
                           fontWeight: 700,
-                          background: slot.video_id ? "#DCFCE7" : isNext ? COLORS.brand : "#EEF0F2",
+                          background: slot.video_id
+                            ? "light-dark(#DCFCE7, #12261C)"
+                            : isNext
+                              ? COLORS.brand
+                              : "light-dark(#EEF0F2, #2A2A26)",
                           color: isNext && !slot.video_id ? COLORS.brandInk : COLORS.text,
                         }}
                       >

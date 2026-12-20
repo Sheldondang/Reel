@@ -37,7 +37,11 @@ shows the API's Vietnamese message; the page uses the existing Ant Design theme 
 
 ## App Look
 
-One theme for every screen, in [web/src/app/theme.ts](../web/src/app/theme.ts): Ant Design in the
+Two modes with the same colour roles, light (the default) and dark, in [web/src/app/theme.ts](../web/src/app/theme.ts)
+([decision](decisions/2026-12-20-dark-mode.md)). Every screen follows the mode the member picked; layout, words and flow are
+the same in both.
+
+**Light** is Ant Design in the
 orange of the app's icon ([web/src/app/icon.svg](../web/src/app/icon.svg)), used as the icon uses
 it, and kept for two jobs only so it still points at something: the main action and where you
 are. Primary buttons are filled with that orange (`#F5551F`) with white on it; the selected menu
@@ -46,7 +50,26 @@ colour used wherever the brand is text or a thin mark on white (links, tabs, swi
 the outline round a video being edited), since the icon's orange is too light for small text on
 white. Anything informational (a running job, a note, an info banner) is a quiet slate blue
 (`#3B6A9A`), never antd's default blue and never the brand. Components take colours from `COLORS`
-there (or antd's tokens), never a hex value of their own.
+there (or antd's tokens), never a hex value of their own. That rule is what keeps both modes right: `COLORS.primary` is
+the CSS variable `var(--rs-primary)`, whose value follows the mode; where a real hex is needed (antd's theme, a contrast
+sum) a component reads `LIGHT` or `DARK` through `useThemeMode()`. A one-off tint with no role uses
+`light-dark(<light>, <dark>)`, so light keeps its old value. Video content keeps its own colours in both modes: the
+render, the text colours a member picks for a video, platform badges (Facebook blue, TikTok black, YouTube red) and
+everything inside a video preview.
+
+**Dark** is a warm near-black: the page `#111110`, cards, menu and header `#1A1A18`, empty areas and a table's head row
+`#22221F`, borders `#2E2E2A`, text `#EDEBE4` and `#B4B1A7`, the quietest small text (12 px or more) `#8F8C84`. The
+orange is a fill with near-black text on it (`#FF6B2C` with `#1A0B03`: white on it is under 3:1), and a lighter
+orange `#FF8A57` is the text, link and thin-mark colour; information stays slate blue (`#8DB4DD` on `#16222F`). Text
+on any solid fill (a red button, a count) is that near-black too. Page titles (PageHeader) and section titles are
+Barlow Condensed in capitals with a 6 x 22 px orange mark on their left, the menu's current item has a 3 px orange
+edge, and the logo's name is in the same capitals. These capitals are the only all-caps in the app, and only in dark.
+
+**The switch** is a 32 px square beside the account at the foot of the menu, between the name and the "Có gì mới"
+bell (on the folded rail and in a phone's header, beside the bell too): a moon while light ("Chuyển sang nền tối"), a
+sun while dark ("Chuyển sang nền sáng"). It applies at once without a reload and is kept on that browser
+(`localStorage` and a cookie, both `rs-theme`), not in the account; the login page follows it. The server renders the
+saved mode, so nothing flashes.
 
 The interface reads as a tool, not a template. A status is a small dot and a word
 ([StatusText](../web/src/components/StatusText.tsx)): grey for nothing yet, blue while a job
@@ -54,7 +77,7 @@ runs, dark grey when done, green once out or working, amber while waiting or nee
 when failed. Tags are kept for what really is a tag (a track's topics, "Mặc định", a platform).
 Details are joined with commas or set on lines of their own, never strung together with "·" (only text
 the api writes keeps its own, such as the AI model "DeepSeek · deepseek-chat");
-there are no all-caps labels and no decorative shadows (cards are told apart by their border);
+there are no all-caps labels (dark mode's page and section titles are the one exception) and no decorative shadows (cards are told apart by their border);
 alerts are for errors and warnings that block something, plain grey text for the rest; a screen's several yellow
 warnings are one `WarningBox` (banned words of a field on one line, folded from three warnings; 2026-11-29), never a
 yellow box each. An empty
@@ -168,7 +191,8 @@ two attributes per row.
 
 - Buttons say what happens, verb first, and name the thing when it is not obvious: "Lưu sản
   phẩm", "Tải MP4", never "OK", "Tiếp tục" or "Xác nhận" alone.
-- Sentence case everywhere ("Tạo video mới", not "Tạo Video Mới"); no all-caps.
+- Sentence case everywhere ("Tạo video mới", not "Tạo Video Mới"); no all-caps (dark mode shows page and section
+  titles in capitals by CSS; the words themselves stay in sentence case).
 - An error says what went wrong and what to do next: "Token Fanpage đã hết hạn. Dán token mới trong
   Quản lý kênh.", not "Có lỗi xảy ra".
 - Counts in numerals ("3 video"), the ellipsis is one character (`…`, never `...`), and a running

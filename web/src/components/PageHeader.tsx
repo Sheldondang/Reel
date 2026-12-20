@@ -21,7 +21,7 @@ export default function PageHeader({
   return (
     <div style={{ marginBottom: 20 }}>
       <Flex wrap gap={12} justify="space-between" align="center">
-        <Typography.Title level={3} style={{ margin: 0, fontWeight: 600 }}>
+        <Typography.Title level={3} className="page-title" style={{ margin: 0, fontWeight: 600 }}>
           {title}
         </Typography.Title>
         {actions && (

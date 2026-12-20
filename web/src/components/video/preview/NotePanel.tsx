@@ -1,5 +1,6 @@
 "use client";
 
+import { COLORS } from "@/app/theme";
 import { CommentOutlined, DeleteOutlined, RobotOutlined } from "@ant-design/icons";
 import { Button, Flex, Input, Popconfirm, Typography } from "antd";
 import { useState } from "react";
@@ -106,7 +107,7 @@ export function NoteTools({
               gap={2}
               role="listitem"
               data-testid="note"
-              style={{ border: "1px solid #e7e8ea", borderRadius: 6, padding: "6px 8px" }}
+              style={{ border: `1px solid ${COLORS.border}`, borderRadius: 6, padding: "6px 8px" }}
             >
               <Flex align="center" gap={6}>
                 <Button

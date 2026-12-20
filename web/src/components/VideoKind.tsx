@@ -74,7 +74,7 @@ export function VideoKindTags({
 
 const PLATFORMS = [
   { key: "facebook", name: "Facebook", Icon: FacebookFilled, color: "#1877F2" },
-  { key: "tiktok", name: "TikTok", Icon: TikTokFilled, color: "#111111" },
+  { key: "tiktok", name: "TikTok", Icon: TikTokFilled, color: "light-dark(#111111, #EDEBE4)" },
   { key: "youtube", name: "YouTube", Icon: YoutubeFilled, color: "#FF0000" },
   { key: "instagram", name: "Instagram", Icon: InstagramFilled, color: "#E1306C" },
 ] as const;

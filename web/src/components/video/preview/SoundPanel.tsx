@@ -1,5 +1,6 @@
 "use client";
 
+import { COLORS } from "@/app/theme";
 import { formatTrimmed } from "@/lib/format";
 import { DeleteOutlined, PlusOutlined, SoundOutlined } from "@ant-design/icons";
 import { Button, Flex, InputNumber, Popconfirm, Segmented, Typography } from "antd";
@@ -178,7 +179,7 @@ function SoundRow({
       vertical
       gap={6}
       data-testid="sound-row"
-      style={{ border: "1px solid #e7e8ea", borderRadius: 6, padding: "6px 8px" }}
+      style={{ border: `1px solid ${COLORS.border}`, borderRadius: 6, padding: "6px 8px" }}
     >
       <Flex align="center" gap={8}>
         <Typography.Text strong style={{ flex: 1, fontSize: 12 }}>

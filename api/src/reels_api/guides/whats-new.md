@@ -20,3 +20,9 @@
 
 ## Thanh "Đã có bản mới"
 Nếu bạn đang mở app đúng lúc app được cập nhật, một thanh xanh hiện ở trên cùng: **Đã có bản mới của Reels Studio**. Lưu những gì đang gõ dở rồi bấm **Tải lại** để dùng bản mới. Dùng tiếp bản cũ có thể gặp lỗi lạ.
+
+## Nền sáng / nền tối
+Cạnh tên bạn, giữa tên và chuông, có **nút sáng/tối** (vuông nhỏ). Đang nền sáng thì nút hiện **mặt trăng**: bấm để chuyển sang **nền tối**. Đang nền tối thì nút hiện **mặt trời**: bấm để về **nền sáng**.
+- Đổi ngay, không tải lại trang; mọi màn (cả trang đăng nhập) theo cùng một chế độ.
+- App nhớ lựa chọn **trên trình duyệt đang dùng**. Máy khác hay trình duyệt khác bắt đầu bằng nền sáng cho đến khi bạn chọn lại.
+- Chỉ giao diện app đổi màu. Video dựng ra, màu chữ bạn chọn cho video và khung xem trước video giữ nguyên.

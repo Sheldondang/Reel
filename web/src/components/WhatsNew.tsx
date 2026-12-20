@@ -25,7 +25,16 @@ function newestKey(changelog: Changelog): string {
  * seen, a window listing the changes that opens by itself once after a deploy brings new ones, and a bar asking an
  * open tab to reload once a newer version went live. `vertical` stacks the bell above the account on the rail.
  */
-export default function WhatsNew({ children, vertical = false }: { children: React.ReactNode; vertical?: boolean }) {
+export default function WhatsNew({
+  children,
+  vertical = false,
+  tools,
+}: {
+  children: React.ReactNode;
+  vertical?: boolean;
+  /** Small buttons between the account and the bell (the light/dark switch). */
+  tools?: React.ReactNode;
+}) {
   const { me, setMe } = useMe();
   const [changelog, setChangelog] = useState<Changelog | null>(null);
   const [open, setOpen] = useState(false);
@@ -96,6 +105,7 @@ export default function WhatsNew({ children, vertical = false }: { children: Rea
     <>
       <Flex vertical={vertical} align="center" gap={4} style={{ width: "100%" }}>
         <div style={{ flex: 1, minWidth: 0, width: vertical ? "100%" : undefined }}>{children}</div>
+        {tools}
         {bell}
       </Flex>
       <Modal

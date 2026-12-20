@@ -1,5 +1,6 @@
 "use client";
 
+import { COLORS } from "@/app/theme";
 import { App, Collapse, Flex, Typography, type CollapseProps } from "antd";
 import { useCallback, useEffect, useState } from "react";
 import { api, errorMessage, type LlmSettings } from "@/lib/api";
@@ -159,7 +160,7 @@ export default function AiAndSourcesPage() {
       />
       <Collapse
         data-testid="settings-groups"
-        style={{ background: "#fff" }}
+        style={{ background: COLORS.surface }}
         activeKey={open}
         onChange={(keys) => setOpen(keys as Group[])}
         items={items.map((item) => ({

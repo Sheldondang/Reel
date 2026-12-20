@@ -335,7 +335,7 @@ function Hub() {
         </aside>
       </Flex>
       <Flex justify="space-between" align="center" wrap gap={8} style={{ marginBottom: 12 }}>
-        <Typography.Title level={5} style={{ margin: 0 }}>
+        <Typography.Title level={5} className="section-title" style={{ margin: 0 }}>
           Video đã làm{selected?.kind === "template" && !showAll ? `: đang xem ${selected.template.name}` : ""}
         </Typography.Title>
         {selected?.kind === "template" && (
