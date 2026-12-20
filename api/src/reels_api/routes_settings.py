@@ -85,6 +85,8 @@ def _provider(db: DbSession, preset: llm.Preset, row: LlmProvider | None, active
         "id": preset.id,
         "name": preset.name,
         "kind": preset.kind,
+        # "Claude trên máy" / "Gemini trên máy": the program the machine runs ("claude" | "gemini"); empty otherwise.
+        "engine": preset.engine,
         "needs_key": preset.needs_key,
         "key_source": key_source,
         "key_tail": row.key_tail if saved_key else None,
@@ -97,8 +99,10 @@ def _provider(db: DbSession, preset: llm.Preset, row: LlmProvider | None, active
         "effective_base_url": target.base_url,
         "effective_model": target.model,
         "problem": llm.problem(target),
-        # "Claude trên máy": the machines listening now, by name.
-        "machines": [node.name for node in claude_local.listening(db)] if preset.kind == llm.LOCAL else [],
+        # "Claude trên máy", "Gemini trên máy": the machines listening for that program now, by name.
+        "machines": [node.name for node in claude_local.listening(db, preset.engine)]
+        if preset.kind == llm.LOCAL
+        else [],
         "active": preset.id == active,
         "updated_at": row.updated_at.isoformat() if row else None,
         "updated_by": updated_by.name if updated_by else None,
@@ -187,8 +191,8 @@ def list_models(provider_id: str, me: Session = Depends(current_member), db: DbS
     preset = _preset(provider_id)
     if preset.kind == llm.LOCAL:
         # Nothing to call: the check is whether a machine is listening.
-        if not claude_local.listening(db):
-            raise ApiError(422, "provider_refused", claude_local.NO_MACHINE)
+        if not claude_local.listening(db, preset.engine):
+            raise ApiError(422, "provider_refused", claude_local.no_machine(preset.engine))
         return {"models": list(preset.models)}
     try:
         models = llm.list_models(llm.target(db, preset.id))

@@ -7,8 +7,8 @@ connectors cover every provider: Anthropic's Messages API (Claude) and the OpenA
 With nothing set on /settings/ai the team uses Claude from the environment (ANTHROPIC_API_KEY, CLAUDE_MODEL), as
 before this page existed; ANTHROPIC_BASE_URL is also how tests reach a local fake Claude.
 
-"Claude trên máy (Claude Code)" has no API at all: a member's machine answers with its own Claude Code
-(claude_local.py).
+"Claude trên máy (Claude Code)" and "Gemini trên máy (Gemini CLI)" have no API at all: a member's machine answers
+with its own Claude Code or Gemini CLI (claude_local.py).
 """
 
 import base64
@@ -29,7 +29,7 @@ log = logging.getLogger(__name__)
 
 ANTHROPIC = "anthropic"
 OPENAI = "openai"
-LOCAL = "local"  # Claude Code on a member's machine (claude_local.py): no key, no base URL
+LOCAL = "local"  # Claude Code or Gemini CLI on a member's machine (claude_local.py): no key, no base URL
 ACTIVE_KEY = "llm_provider"
 KEY_TAIL = 4
 MAX_TOKENS = 16000
@@ -47,6 +47,7 @@ class Preset:
     base_url: str  # empty: the member must give one
     models: tuple[str, ...] = ()  # suggestions only; any model name is accepted
     needs_key: bool = True
+    engine: str = ""  # LOCAL only: which program on the machine answers, "claude" or "gemini"
 
 
 PRESETS = (
@@ -67,7 +68,25 @@ PRESETS = (
     Preset("ollama", "Ollama (máy chủ riêng)", OPENAI, "http://localhost:11434/v1", needs_key=False),
     Preset("custom", "Tùy chỉnh (chuẩn OpenAI)", OPENAI, ""),
     # The model is Claude Code's own name for it; empty: Claude Code's default.
-    Preset("claude_local", "Claude trên máy (Claude Code)", LOCAL, "", ("sonnet", "opus", "haiku"), needs_key=False),
+    Preset(
+        "claude_local",
+        "Claude trên máy (Claude Code)",
+        LOCAL,
+        "",
+        ("sonnet", "opus", "haiku"),
+        needs_key=False,
+        engine="claude",
+    ),
+    # Gemini CLI signed in to a Google account; its own model aliases ("auto" lets it choose).
+    Preset(
+        "gemini_local",
+        "Gemini trên máy (Gemini CLI)",
+        LOCAL,
+        "",
+        ("auto", "pro", "flash", "flash-lite"),
+        needs_key=False,
+        engine="gemini",
+    ),
 )
 BY_ID = {preset.id: preset for preset in PRESETS}
 
@@ -163,7 +182,7 @@ def complete(target: Target, prompt: str, label: str, images: Sequence[bytes] = 
     if target.kind == LOCAL:
         from . import claude_local
 
-        return claude_local.ask(prompt, label, target.model, images)
+        return claude_local.ask(prompt, label, target.model, images, BY_ID[target.provider].engine)
     try:
         if target.kind == ANTHROPIC:
             return _anthropic(target, prompt, label, images)

@@ -4,6 +4,7 @@ import { COLORS } from "@/app/theme";
 import { App, Collapse, Flex, Typography, type CollapseProps } from "antd";
 import { useCallback, useEffect, useState } from "react";
 import { api, errorMessage, type LlmSettings } from "@/lib/api";
+import GuideButton from "@/components/GuideButton";
 import { SettingsHeader } from "@/components/settings/SettingsBlocks";
 import { LastEdit, PageHistory, useLatestEdits } from "@/components/settings/SharedHistory";
 import ScriptAiSettings, { aiOwners } from "@/components/settings/ScriptAiSettings";
@@ -157,6 +158,7 @@ export default function AiAndSourcesPage() {
       <SettingsHeader
         title="AI và nguồn tư liệu"
         description="AI viết kịch bản, giọng đọc, ảnh AI và kho ảnh, video của cả nhóm. Bấm tên một nhóm để mở hoặc thu gọn. Key dán ở đây được mã hoá khi lưu, không bao giờ hiện lại, và được dùng thay key trong file .env của máy chủ."
+        actions={<GuideButton screen="settings-ai" />}
       />
       <Collapse
         data-testid="settings-groups"

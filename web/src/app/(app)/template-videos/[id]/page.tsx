@@ -190,7 +190,7 @@ function Issues({ checks, onSentence }: { checks: ScriptChecks | null | undefine
 function scriptCostText(cost: TemplateCost | null): string {
   if (!cost) return "Đang tính chi phí…";
   const paid = cost.script.local
-    ? "Claude Code trên máy thành viên, dùng gói Claude của máy đó"
+    ? "chạy trên máy thành viên, dùng tài khoản đã đăng nhập trên máy đó"
     : cost.script.free
       ? "máy chủ riêng, không tính phí"
       : "tính phí theo API key của nhóm";

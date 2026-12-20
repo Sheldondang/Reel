@@ -142,6 +142,7 @@ when set to an empty string. Containers use real environment variables only.
 | `TELEGRAM_API_URL` | api + worker, tests only: the Bot API's address; tests point it at the fake services |
 | `CHANGELOG_URL` | api, optional: where the MCP tool `get_whats_new` reads the web's `changelog.json`; empty: the origin of `MCP_PUBLIC_URL` + `/changelog.json`. Tests point it at the fake services |
 | `REELS_CLAUDE_BIN` | render machine only, optional: the `claude` program for `node --claude` when it is not on PATH. See [Claude on a machine](#claude-on-a-machine-claude-trên-máy) |
+| `REELS_GEMINI_BIN` | render machine only, optional: the `gemini` program for `node --gemini` when it is not on PATH. See [Gemini on a machine](#gemini-on-a-machine-gemini-trên-máy) |
 | `REELS_SERVER`, `REELS_NODE_TOKEN` | render machine only (`python -m reels_api node` on a member's computer), never the api or the worker: the web address and the machine's token from Cài đặt › Máy render. `api/scripts/render-node.ps1` sets both for its run. See [Render machine](#render-machine) |
 | `REELS_NODE_GPU` | render machine only: `0` has Chrome draw "Video mẫu" on the CPU instead of the graphics card (default `1`). `render-node.ps1 -NoGpu` sets it. See [Render machine](#render-machine) |
 | `COOKIE_SECURE` | api: `true` adds the Secure flag to the session cookie; set on the Coolify application, empty on localhost |
@@ -262,6 +263,28 @@ user settings or saved session, a writer's system prompt, and an environment wit
 token, secret or password (only `CLAUDE_CODE_OAUTH_TOKEN` is kept), so an `ANTHROPIC_API_KEY` on the computer is never
 billed instead of the plan. The job waits up to 10 minutes; with no machine listening it fails at once with how to
 start one. It uses that member's plan and its limits for the whole team's writing.
+
+### Gemini on a machine ("Gemini trên máy")
+
+The same way with Gemini CLI signed in to a Google account instead of Claude Code, no API key
+([decision](decisions/2026-12-20-gemini-on-machine.md)):
+
+1. Install Gemini CLI on the computer (`npm install -g @google/gemini-cli`, Node 20 or later) and sign in once with
+   **Login with Google** (run `gemini` and pick it). Do not choose a Gemini API key there.
+2. Start the machine program with `--gemini` added (`python -m reels_api node --gemini`), or `--gemini --no-render`
+   on a computer that should only write. One computer may run `--claude --gemini` (one loop each).
+   `REELS_GEMINI_BIN` names the `gemini` program when it is not on PATH.
+3. On **Cài đặt › AI và nguồn tư liệu** choose **Gemini trên máy (Gemini CLI)**; the model is one of Gemini CLI's own
+   names (`auto` by default, `pro`, `flash`, `flash-lite`). Cài đặt › Máy render marks the machine "Đang chạy Gemini".
+
+Each prompt is run as `gemini --output-format json --extensions none --allowed-mcp-server-names none --policy
+<deny-all.toml> --prompt <writer>` with the prompt on stdin, in an empty temporary folder. Gemini CLI has no switch for
+"no tools", so the policy file denies every tool (`toolName = "*"`, priority 999), which also leaves them out of what
+the model is offered; no extension and no MCP server of the computer is loaded. The environment drops every variable
+named like a key, token, secret or password, so a `GEMINI_API_KEY` or `GOOGLE_API_KEY` on the computer is not used,
+and the machine token never reaches Gemini. The same limits apply as for Claude: the job waits up to 10 minutes, fails
+at once with no Gemini machine listening, refuses images, and uses that Google account's free or paid quota for the
+whole team.
 
 ## Operations
 

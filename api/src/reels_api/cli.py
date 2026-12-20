@@ -55,7 +55,14 @@ def main(argv: list[str] | None = None, ask: Ask = input, ask_secret: Ask = getp
     node.add_argument(
         "--claude", action="store_true", help="viết bằng Claude Code của máy này khi nhóm chọn “Claude trên máy”"
     )
-    node.add_argument("--no-render", action="store_true", help="không nhận job render, chỉ viết (cùng --claude)")
+    node.add_argument(
+        "--gemini",
+        action="store_true",
+        help="viết bằng Gemini CLI (đăng nhập Google) của máy này khi nhóm chọn “Gemini trên máy”",
+    )
+    node.add_argument(
+        "--no-render", action="store_true", help="không nhận job render, chỉ viết (cùng --claude hoặc --gemini)"
+    )
     seed = commands.add_parser(
         "seed-media-tags",
         help="gắn thẻ một lần cho ảnh Già Mà Khỏe trong Kho tư liệu, theo tên file (chạy lại không nhân đôi)",
@@ -77,7 +84,7 @@ def main(argv: list[str] | None = None, ask: Ask = input, ask_secret: Ask = getp
     if args.command == "node":
         from .node import main as node_main
 
-        return node_main(args.server, args.token, args.once, args.claude, not args.no_render)
+        return node_main(args.server, args.token, args.once, args.claude, not args.no_render, args.gemini)
     if args.command == "worker":
         from .worker import main as worker_main
 

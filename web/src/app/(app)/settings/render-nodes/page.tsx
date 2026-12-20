@@ -21,6 +21,8 @@ type RenderNode = {
   online: boolean;
   /** Listening for "Claude trên máy" (started with --claude). */
   claude: boolean;
+  /** Listening for "Gemini trên máy" (started with --gemini). */
+  gemini: boolean;
 };
 type Overview = { enabled: boolean; waiting: number; nodes: RenderNode[] };
 
@@ -124,12 +126,13 @@ export default function RenderNodesPage() {
                   <DesktopOutlined />
                   <div>
                     <Typography.Text strong>{node.name}</Typography.Text>{" "}
-                    {(node.online || !node.claude) && (
+                    {(node.online || !(node.claude || node.gemini)) && (
                       <StatusText tone={node.online ? "success" : "idle"}>
                         {node.online ? "Đang render" : "Đang tắt"}
                       </StatusText>
                     )}{" "}
-                    {node.claude && <StatusText tone="success">Đang chạy Claude</StatusText>}
+                    {node.claude && <StatusText tone="success">Đang chạy Claude</StatusText>}{" "}
+                    {node.gemini && <StatusText tone="success">Đang chạy Gemini</StatusText>}
                     <Typography.Text type="secondary" style={{ display: "block", fontSize: 12 }}>
                       {node.last_seen_at ? `Lần cuối ${formatDateTime(node.last_seen_at)}` : "Chưa kết nối lần nào"},
                       thêm bởi {node.created_by}
@@ -193,6 +196,12 @@ export default function RenderNodesPage() {
             Máy có Claude Code (đã đăng nhập gói Claude) viết được cho nhóm khi chọn “Claude trên máy” trong Cài đặt ›
             AI và nguồn tư liệu: thêm <Typography.Text code>--claude</Typography.Text> vào cuối lệnh, hoặc{" "}
             <Typography.Text code>--claude --no-render</Typography.Text> nếu máy chỉ viết, không render.
+          </Typography.Text>
+          <Typography.Text type="secondary">
+            Máy có Gemini CLI (đã đăng nhập bằng tài khoản Google, không cần API key) viết được khi chọn “Gemini trên
+            máy”: thêm <Typography.Text code>--gemini</Typography.Text>, hoặc{" "}
+            <Typography.Text code>--gemini --no-render</Typography.Text>. Một máy có thể chạy cả{" "}
+            <Typography.Text code>--claude --gemini</Typography.Text>.
           </Typography.Text>
         </Flex>
       </Card>

@@ -1740,6 +1740,8 @@ export type LlmProvider = {
   id: string;
   name: string;
   kind: "anthropic" | "openai" | "local";
+  /** "local" only: the program on the machine, Claude Code or Gemini CLI. */
+  engine: "claude" | "gemini" | "";
   needs_key: boolean;
   key_source: "saved" | "env" | null;
   key_tail: string | null;
@@ -1751,7 +1753,7 @@ export type LlmProvider = {
   effective_base_url: string;
   effective_model: string;
   problem: string | null;
-  /** "Claude trên máy": the machines listening now. */
+  /** "Claude trên máy", "Gemini trên máy": the machines listening for that program now. */
   machines: string[];
   active: boolean;
   updated_at: string | null;

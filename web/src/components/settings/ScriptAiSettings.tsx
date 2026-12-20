@@ -23,6 +23,28 @@ import { COLORS } from "@/app/theme";
 import { LastEdit, useLatestEdits } from "@/components/settings/SharedHistory";
 import StatusText from "@/components/StatusText";
 
+/** "Claude trên máy" / "Gemini trên máy": what the machine must run, in members' words. */
+const MACHINE = {
+  claude: {
+    name: "Claude",
+    program: "Claude Code",
+    account: "gói Claude",
+    flag: "--claude",
+    models: "sonnet (hoặc opus, haiku, tên model của Claude Code)",
+  },
+  gemini: {
+    name: "Gemini",
+    program: "Gemini CLI",
+    account: "tài khoản Google",
+    flag: "--gemini",
+    models: "auto (hoặc pro, flash, flash-lite, tên model của Gemini CLI)",
+  },
+};
+
+function machineOf(provider: LlmProvider) {
+  return MACHINE[provider.engine === "gemini" ? "gemini" : "claude"];
+}
+
 function StatusTag({ provider }: { provider: LlmProvider }) {
   if (provider.active) {
     return <StatusText tone="success">Đang dùng</StatusText>;
@@ -88,7 +110,7 @@ function ProviderForm({ provider, onSaved }: { provider: LlmProvider; onSaved: (
       const found = (await api<{ models: string[] }>(`/settings/llm/${provider.id}/models`, "POST")).models;
       setModels(found);
       if (provider.kind === "local") {
-        message.success(`Có máy đang chạy Claude, sẵn sàng viết`);
+        message.success(`Có máy đang chạy ${machineOf(provider).name}, sẵn sàng viết`);
       } else if (found.length && !found.includes(provider.effective_model)) {
         message.warning(
           `Kết nối được (${found.length} model), nhưng không thấy model “${provider.effective_model || "(trống)"}” trong danh sách`,
@@ -171,15 +193,16 @@ function ProviderForm({ provider, onSaved }: { provider: LlmProvider; onSaved: (
           showIcon
           title={
             provider.machines.length
-              ? `Đang có máy chạy Claude: ${provider.machines.join(", ")}`
-              : "Chưa có máy nào đang chạy Claude"
+              ? `Đang có máy chạy ${machineOf(provider).name}: ${provider.machines.join(", ")}`
+              : `Chưa có máy nào đang chạy ${machineOf(provider).name}`
           }
           description={
             <>
-              Không cần API key: kịch bản do Claude Code trên máy một thành viên viết, bằng gói Claude của máy đó. Trên
-              máy có Claude Code đã đăng nhập, chạy lệnh máy render (Cài đặt › Máy render) với thêm{" "}
-              <Typography.Text code>--claude</Typography.Text>. Máy phải bật khi bấm AI viết; không có máy nào thì nút
-              báo lỗi ngay. Chưa xem được ảnh (chọn clip bằng AI cần nhà cung cấp khác).
+              Không cần API key: kịch bản do {machineOf(provider).program} trên máy một thành viên viết, bằng{" "}
+              {machineOf(provider).account} đã đăng nhập trên máy đó. Trên máy có {machineOf(provider).program} đã đăng
+              nhập, chạy lệnh máy render (Cài đặt › Máy render) với thêm{" "}
+              <Typography.Text code>{machineOf(provider).flag}</Typography.Text>. Máy phải bật khi bấm AI viết; không có
+              máy nào thì nút báo lỗi ngay. Chưa xem được ảnh (chọn clip bằng AI cần nhà cung cấp khác).
             </>
           }
         />
@@ -212,7 +235,7 @@ function ProviderForm({ provider, onSaved }: { provider: LlmProvider; onSaved: (
           options={modelOptions}
           placeholder={
             provider.kind === "local"
-              ? "Để trống: sonnet (hoặc opus, haiku, tên model của Claude Code)"
+              ? `Để trống: ${machineOf(provider).models}`
               : provider.effective_model || "Gõ tên model, hoặc bấm “Kiểm tra kết nối” để xem danh sách…"
           }
           onChange={setModel}

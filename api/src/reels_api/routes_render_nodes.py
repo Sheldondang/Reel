@@ -9,6 +9,7 @@ import math
 import tempfile
 import unicodedata
 from pathlib import Path
+from typing import Literal
 
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import FileResponse
@@ -73,8 +74,9 @@ def node_payload(node: RenderNode) -> dict:
         "created_at": node.created_at.isoformat(),
         "last_seen_at": seen.isoformat() if seen else None,
         "online": bool(seen and now() - seen < render_nodes.ONLINE),
-        # Listening for "Claude trên máy" (`node --claude`).
+        # Listening for "Claude trên máy" (`node --claude`) and "Gemini trên máy" (`node --gemini`).
         "claude": bool(node.claude_seen_at and now() - node.claude_seen_at < claude_local.ONLINE),
+        "gemini": bool(node.gemini_seen_at and now() - node.gemini_seen_at < claude_local.ONLINE),
     }
 
 
@@ -159,8 +161,8 @@ def current_node(request: Request, db: DbSession = Depends(get_db)) -> RenderNod
 
 
 def writing_node(request: Request, db: DbSession = Depends(get_db)) -> RenderNode:
-    """A machine asking for writing work: it counts as listening for Claude (claude_seen_at), not as rendering, so a
-    machine run with --no-render never holds back the render queue's "no machine" warning."""
+    """A machine asking for writing work: it counts as listening for Claude or Gemini (claude_seen_at, gemini_seen_at),
+    not as rendering, so a machine run with --no-render never holds back the render queue's "no machine" warning."""
     return _node_by_token(request, db)
 
 
@@ -317,14 +319,21 @@ def fail(
     return {"ok": True}
 
 
-# --- "Claude trên máy" (claude_local.py): a machine started with --claude writes the team's prompts ---
+# --- "Claude trên máy", "Gemini trên máy" (claude_local.py): a machine started with --claude or --gemini writes ---
 
 GONE = "Yêu cầu này không còn chờ máy này (đã quá giờ hoặc giao lại)"
 
 
+class WriteClaimBody(BaseModel):
+    # A machine from before "Gemini trên máy" sends no body: it writes with Claude.
+    engine: Literal["claude", "gemini"] = "claude"
+
+
 @router.post("/api/node/write/claim")
-def write_claim(node: RenderNode = Depends(writing_node), db: DbSession = Depends(get_db)) -> dict:
-    request = claude_local.claim(db, node)
+def write_claim(
+    body: WriteClaimBody | None = None, node: RenderNode = Depends(writing_node), db: DbSession = Depends(get_db)
+) -> dict:
+    request = claude_local.claim(db, node, (body or WriteClaimBody()).engine)
     if request is None:
         return {"id": None}
     return {"id": request.id, "label": request.label, "model": request.model, "prompt": request.prompt}
@@ -359,5 +368,6 @@ def write_fail(
     request_id: int, body: FailBody, node: RenderNode = Depends(writing_node), db: DbSession = Depends(get_db)
 ) -> dict:
     request = _write_taken(db, node, request_id)
-    claude_local.finish(db, request, None, body.error or "Claude trên máy không viết được", body.detail[-MAX_DETAIL:])
+    name = claude_local.ENGINES.get(request.engine, claude_local.CLAUDE).name
+    claude_local.finish(db, request, None, body.error or f"{name} trên máy không viết được", body.detail[-MAX_DETAIL:])
     return {"ok": True}

@@ -116,7 +116,7 @@ def test_the_llm_call_goes_to_the_machine_for_claude_on_a_machine(monkeypatch):
     asked = []
     monkeypatch.setattr(claude_local, "ask", lambda *args: asked.append(args) or "trả lời")
     assert llm.complete(target, "đề bài", "Viết") == "trả lời"
-    assert asked == [("đề bài", "Viết", "opus", ())]
+    assert asked == [("đề bài", "Viết", "opus", (), "claude")]
 
 
 # --- The machine's side: `claude -p` with every tool off ---

@@ -29,9 +29,11 @@ from reels_api.models import (
     Job,
     KnowledgeTopic,
     LlmProvider,
+    LlmRequest,
     McpClient,
     MediaItem,
     MusicTrack,
+    RenderNode,
     Scene,
     Session,
     Setting,
@@ -58,6 +60,9 @@ def main() -> int:
     with DbSession(create_engine(url)) as db:
         for model in (
             Job,
+            # A machine a test added (Máy render, Claude or Gemini on a machine) and any prompt left for one.
+            LlmRequest,
+            RenderNode,
             BuildpcConfig,  # its parts (cascade) point at products, videos and the group
             Article,
             Scene,

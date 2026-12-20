@@ -26,6 +26,7 @@ const SCREENS: Record<string, string> = {
   muse: "Muse",
   buildpc: "Cấu hình Build PC",
   "template-videos": "Video mẫu",
+  "settings-ai": "Cài đặt AI và nguồn tư liệu",
 };
 const OTHER = "Khác";
 
