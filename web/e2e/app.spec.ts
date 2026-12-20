@@ -119,6 +119,11 @@ test("the calendar opens on today in Vietnam whatever the browser time zone", as
   const context = await browser.newContext({ baseURL: "http://localhost:3100", timezoneId: "America/New_York" });
   const page = await context.newPage();
   await loginAsSeed(page);
+  // A changelog.json left by a local build lists changes after this fixed day, so "Có gì mới" would open by itself
+  // over the page; CI has none. Serve an empty one so the test reads the same everywhere.
+  await page.route(/\/changelog\.json/, (route) =>
+    route.fulfill({ json: { version: "test", generated_at: "2026-11-30T00:00:00Z", entries: [] } }),
+  );
   // 30 November in New York, already 1 December in Vietnam.
   await page.clock.setFixedTime(new Date("2026-11-30T20:00:00Z"));
   await page.goto("/calendar");
