@@ -124,12 +124,16 @@ prompt = sys.stdin.buffer.read().decode("utf-8")
 if prompt == "hỏng":
     print("not json")
     sys.exit(1)
+if prompt == "chưa đăng nhập":
+    # What Gemini CLI 0.74 does without a sign-in: the error JSON on stderr, nothing on stdout, exit code 41.
+    sys.stderr.write(json.dumps({"error": {"type": "Error", "message": "Please set an Auth method", "code": 41}}))
+    sys.exit(41)
 if prompt == "lỗi":
     sys.stdout.write(json.dumps({"error": {"type": "QuotaError", "message": "Hết hạn mức hôm nay"}}))
     sys.exit(1)
 policy = open(args[args.index("--policy") + 1], encoding="utf-8").read()
 leaked = [name for name in ("GEMINI_API_KEY", "GOOGLE_API_KEY", "REELS_NODE_TOKEN") if name in os.environ]
-answer = {"args": args, "policy": policy, "leaked": leaked, "prompt": prompt, "files": os.listdir(os.getcwd())}
+answer = {"args": args, "policy": policy, "leaked": leaked, "gca": os.environ.get("GOOGLE_GENAI_USE_GCA"), "prompt": prompt, "files": os.listdir(os.getcwd())}
 # A notice before the JSON, as Gemini CLI prints about cached credentials.
 sys.stdout.buffer.write(b"Loaded cached credentials.\\n")
 sys.stdout.buffer.write(json.dumps({"response": json.dumps(answer), "stats": {}}).encode())
@@ -161,10 +165,13 @@ def test_the_machine_writes_with_gemini_cli_without_tools_or_its_keys(fake_gemin
     assert args[args.index("--output-format") + 1] == "json"
     assert args[args.index("--extensions") + 1] == "none"
     assert args[args.index("--allowed-mcp-server-names") + 1] == "none"
+    # Headless Gemini CLI refuses a folder it does not trust (exit 55); this one is the empty folder made for the run.
+    assert "--skip-trust" in args
     assert args[args.index("--model") + 1] == "flash"
     assert args[args.index("--prompt") + 1] == node.WRITER_PROMPT
     assert 'toolName = "*"' in seen["policy"] and 'decision = "deny"' in seen["policy"]
     assert seen["leaked"] == []
+    assert seen["gca"] == "true"  # the Google sign-in, never an API key
     assert seen["files"] == []  # it runs in an empty folder
 
     without_model = json.loads(node.write_gemini("x", ""))
@@ -176,6 +183,8 @@ def test_gemini_cli_failures_are_said_in_the_members_words(fake_gemini):
         node.write_gemini("hỏng", "")
     with pytest.raises(node.WriteError, match="Gemini trên máy báo lỗi: Hết hạn mức hôm nay"):
         node.write_gemini("lỗi", "")
+    with pytest.raises(node.WriteError, match="Gemini CLI trên máy chưa đăng nhập"):
+        node.write_gemini("chưa đăng nhập", "")
 
 
 def test_a_machine_without_gemini_cli_says_so(monkeypatch):

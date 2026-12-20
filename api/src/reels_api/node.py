@@ -55,6 +55,7 @@ priority = 999
 denyMessage = "Reels Studio: no tools while writing"
 """
 NAMES = {"claude": "Claude", "gemini": "Gemini"}
+GEMINI_NOT_SIGNED_IN = 41  # Gemini CLI's exit and error code when it has no sign-in
 
 
 class Client:
@@ -236,9 +237,12 @@ def gemini_program() -> str | None:
 
 
 def gemini_env() -> dict:
-    """This computer's environment without its keys and tokens: a GEMINI_API_KEY or GOOGLE_API_KEY would make Gemini
-    CLI bill an API key instead of the member's Google sign-in, and the machine token never reaches it."""
-    return {name: value for name, value in os.environ.items() if not any(word in name.upper() for word in SECRET_WORDS)}
+    """This computer's environment without its keys and tokens (a GEMINI_API_KEY or GOOGLE_API_KEY would make Gemini
+    CLI bill an API key, and the machine token never reaches it), set to sign in with the member's Google account
+    (GOOGLE_GENAI_USE_GCA) whatever its own settings say."""
+    env = {name: value for name, value in os.environ.items() if not any(word in name.upper() for word in SECRET_WORDS)}
+    env["GOOGLE_GENAI_USE_GCA"] = "true"
+    return env
 
 
 def _json_object(text: str) -> dict | None:
@@ -274,6 +278,8 @@ def write_gemini(prompt: str, model: str) -> str:
             # No MCP server of this computer's settings is called "none": none is started.
             "--allowed-mcp-server-names",
             "none",
+            # Headless runs refuse an untrusted folder; this is the empty one made for this run alone.
+            "--skip-trust",
             "--policy",
             str(policy),
             *(["--model", model] if model else []),
@@ -296,14 +302,20 @@ def write_gemini(prompt: str, model: str) -> str:
             raise WriteError("Máy này không chạy được lệnh gemini", str(err)) from None
     out = done.stdout.decode("utf-8", "replace")
     err = done.stderr.decode("utf-8", "replace")
-    result = _json_object(out)
+    # On success the JSON is on stdout; on a failure Gemini CLI 0.74 prints it on stderr instead.
+    result = _json_object(out) or _json_object(err)
+    failure = result.get("error") if result else None
+    if isinstance(failure, dict) and failure.get("code") == GEMINI_NOT_SIGNED_IN:
+        raise WriteError(
+            "Gemini CLI trên máy chưa đăng nhập: chạy gemini trên máy đó và chọn Login with Google",
+            str(failure.get("message") or "")[-MAX_WRITE_DETAIL:],
+        )
     if result is None:
         raise WriteError(
             f"Gemini trên máy không trả lời đúng dạng (mã thoát {done.returncode}): kiểm tra đã đăng nhập Gemini CLI "
             "bằng tài khoản Google",
             (err or out)[-MAX_WRITE_DETAIL:],
         )
-    failure = result.get("error")
     if done.returncode != 0 or failure or not isinstance(result.get("response"), str):
         message = failure.get("message") if isinstance(failure, dict) else failure
         text = str(message or result.get("response") or err or out)

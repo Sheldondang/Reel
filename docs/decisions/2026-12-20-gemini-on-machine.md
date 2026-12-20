@@ -29,5 +29,8 @@ signed in to a Google account, so writing needs neither an API key nor a Claude 
   and per minute); whether that is acceptable is the team's call, as with Claude's plan.
 - A policy file at a higher tier on the computer (an administrator's) could allow tools again; a member's own computer
   has none by default.
-- No real script was written through it in development: a fake `gemini` program answered in the tests. The flags were
-  taken from Gemini CLI's current documentation, not run against a real signed-in `gemini`.
+- Run against the real Gemini CLI 0.74.1 (through npx, not signed in) on the development machine: the flags are
+  accepted, and that run showed two things the documentation does not stress, now handled: a failure's JSON comes on
+  stderr (exit 41 without a sign-in is told as "chưa đăng nhập"), and headless runs refuse an untrusted folder (exit 55),
+  so the empty run folder is passed with `--skip-trust`. `GOOGLE_GENAI_USE_GCA=true` makes it sign in with the Google
+  account whatever its settings say. No script was written through a signed-in `gemini` yet.

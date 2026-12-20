@@ -277,8 +277,10 @@ The same way with Gemini CLI signed in to a Google account instead of Claude Cod
 3. On **Cài đặt › AI và nguồn tư liệu** choose **Gemini trên máy (Gemini CLI)**; the model is one of Gemini CLI's own
    names (`auto` by default, `pro`, `flash`, `flash-lite`). Cài đặt › Máy render marks the machine "Đang chạy Gemini".
 
-Each prompt is run as `gemini --output-format json --extensions none --allowed-mcp-server-names none --policy
-<deny-all.toml> --prompt <writer>` with the prompt on stdin, in an empty temporary folder. Gemini CLI has no switch for
+Each prompt is run as `gemini --output-format json --extensions none --allowed-mcp-server-names none --skip-trust
+--policy <deny-all.toml> --prompt <writer>` with the prompt on stdin, in an empty temporary folder (trusted for that run
+only, since headless Gemini CLI refuses an untrusted folder), with `GOOGLE_GENAI_USE_GCA=true` so it always signs in with
+the Google account. Gemini CLI has no switch for
 "no tools", so the policy file denies every tool (`toolName = "*"`, priority 999), which also leaves them out of what
 the model is offered; no extension and no MCP server of the computer is loaded. The environment drops every variable
 named like a key, token, secret or password, so a `GEMINI_API_KEY` or `GOOGLE_API_KEY` on the computer is not used,
