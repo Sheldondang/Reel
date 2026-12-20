@@ -95,6 +95,49 @@ def test_an_effect_style_is_auto_or_one_choice_a_group_and_its_names_are_not_che
     assert huyen_thoai_3d.validate(data, ["auto", "shatter"])["errors"] == []
 
 
+PACKS = [
+    name for name in huyen_thoai_3d.schema()["properties"]["style_pack"]["enum"] if name not in ("classic", "auto")
+]
+
+
+@pytest.mark.parametrize("pack", ["classic", "auto", *PACKS])
+def test_a_style_pack_from_the_templates_list_passes_and_its_name_is_not_checked_for_banned_words(pack):
+    data = sample()
+    data["style_pack"] = pack
+    assert huyen_thoai_3d.validate(data, [pack])["errors"] == []
+
+
+def test_a_style_pack_outside_the_templates_list_is_refused_and_named_in_vietnamese():
+    data = sample()
+    data["style_pack"] = "xyz"
+    errors = huyen_thoai_3d.validate(data, [])["errors"]
+    assert [(i["keyword"], i["code"]) for i in errors] == [("style_pack", "enum")]
+    assert "Phong cách" in errors[0]["message"]
+
+
+@pytest.mark.parametrize("pack", PACKS)
+def test_every_style_pack_the_template_allows_exists_in_the_library_with_sounds_the_template_has(pack):
+    folder = huyen_thoai_3d.styles_dir() / "styles" / pack
+    assert (folder / "style.js").is_file()
+    cues = json.loads((folder / "sfx.json").read_text(encoding="utf-8"))
+    names = [cue["name"] for cue in cues.get("hook", [])] + ([cues["transition"]] if cues.get("transition") else [])
+    assert names
+    sounds = huyen_thoai_3d.tool_dir() / "sfx"
+    assert [n for n in names if not (sounds / f"{n}.wav").is_file()] == []
+
+
+def test_a_render_machine_gets_the_style_library_inside_the_tool_folder():
+    names = {name for name, _ in huyen_thoai_3d.tool_files()}
+    assert "video-styles/core/core.js" in names
+    assert {f"video-styles/styles/{pack}/style.js" for pack in PACKS} <= names
+    assert any(name.startswith("video-styles/fonts/") and name.endswith(".woff2") for name in names)
+
+
+def test_the_style_library_folder_can_be_moved_with_its_variable(monkeypatch, tmp_path):
+    monkeypatch.setenv("HT3D_STYLES_DIR", str(tmp_path))
+    assert huyen_thoai_3d.styles_dir() == tmp_path
+
+
 def test_every_colour_set_of_the_build_pc_templates_is_a_theme_of_this_one():
     themes = json.loads(
         (huyen_thoai_3d.tool_dir().parents[1] / "web/src/components/video/sansaleTemplates.json").read_text("utf-8")

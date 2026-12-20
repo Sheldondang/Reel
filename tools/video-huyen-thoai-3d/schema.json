@@ -11,6 +11,7 @@
       "hook": {"type": "string", "enum": ["scan", "holo", "sweep", "bounce", "shatter", "auto"]},
       "bg": {"type": "string", "enum": ["grid", "floor", "rays", "dust", "circuit", "auto"]},
       "transition": {"type": "string", "enum": ["scanT", "glitch", "pixel", "zoom", "auto"]}}},
+    "style_pack": {"type": "string", "default": "classic", "description": "Phong cách dùng chung (tools/video-styles): tên phong cách, \"auto\" (chọn theo tên sản phẩm trong các phong cách của khuôn) hoặc \"classic\" (vẽ như trước). Có phong cách thì theme và style không dùng", "enum": ["classic", "auto", "vhs", "tap_chi", "bios", "the_bai"]},
     "model": {"type": "object", "required": ["kind"], "properties": {
       "kind": {"type": "string", "enum": ["gpu"]},
       "fans": {"type": "integer", "enum": [2, 3]}}},

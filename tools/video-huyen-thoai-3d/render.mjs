@@ -8,6 +8,9 @@
 //           --music <file>: nhạc nền của tập (bài từ Thư viện nhạc); không có thì không có nhạc (chỉ tiếng động), trừ khi cues.json có music.file
 //           --fps 30 · --scale 2 (1080×1920) · --no-music
 //           --audio-only --out tieng.wav: chỉ trộn lại tiếng (đổi nhạc/giọng không dựng lại hình)
+//           --bench 120: dựng thử 120 khung rải đều (không ghi file), in "BENCH <giây/khung>" để đo tốc độ máy
+// Phong cách dùng chung (data.style_pack) nạp từ thư viện tools/video-styles: HT3D_STYLES_DIR, hoặc video-styles/ cạnh file
+// này (gói của máy render), hoặc ../video-styles (repo). Trang nhận nó ở /__styles/.
 // Ảnh thật trong dữ liệu (hero_image, spec_image.src) phải là PNG nền trong; sai thì in "LỖI ẢNH: ..." và thoát mã 2.
 // Dòng in ra cho máy đọc: "TIMELINE {json}", "LAYOUT [json]", "STILL <giây> <file>", "khung i/N".
 import http from 'node:http';
@@ -18,6 +21,8 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
+const STYLES_DIR = [process.env.HT3D_STYLES_DIR, path.join(ROOT, 'video-styles'), path.resolve(ROOT, '..', 'video-styles')]
+  .find(p => p && fs.existsSync(path.join(p, 'core', 'core.js'))) || null;
 const args = process.argv.slice(2);
 const opt = (k, d) => { const i = args.indexOf('--' + k); return i >= 0 ? args[i + 1] : d; };
 const flag = k => args.includes('--' + k);
@@ -96,8 +101,10 @@ const server = http.createServer((req, res) => {
   const img = /^\/__img\/(\w+)\.png$/.exec(u);
   if (img && IMAGES[img[1]]) { res.writeHead(200, { 'content-type': 'image/png' }); fs.createReadStream(IMAGES[img[1]]).pipe(res); return; }
   if (u === '/__data.json') { res.writeHead(200, { 'content-type': 'application/json' }); res.end(JSON.stringify(data)); return; }
-  const f = path.join(ROOT, path.normalize(u).replace(/^([/\\])+/, ''));
-  if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; }
+  const lib = u.startsWith('/__styles/') && STYLES_DIR;
+  const base = lib ? STYLES_DIR : ROOT;
+  const f = path.join(base, path.normalize(lib ? u.slice('/__styles'.length) : u).replace(/^([/\\])+/, ''));
+  if (!f.startsWith(base) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; }
   res.writeHead(200, { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res);
 });
 await new Promise(r => server.listen(0, '127.0.0.1', r));
@@ -123,9 +130,11 @@ const TOTAL = await page.evaluate('window.TOTAL');
 const pageImageIssues = await page.evaluate('window.IMAGE_ISSUES');
 if (pageImageIssues.length) { for (const e of pageImageIssues) console.error('LỖI ẢNH: ' + e); await browser.close(); server.close(); process.exit(2); }
 const STYLE = await page.evaluate('window.STYLE'); // kiểu mở đầu, nền, chuyển cảnh đã chọn (data.style hoặc "auto")
+const PACK = await page.evaluate('window.PACK'); // phong cách dùng chung đã chọn (data.style_pack), null = khuôn gốc
+if (data.style_pack && data.style_pack !== 'classic' && !STYLES_DIR) console.log('CẢNH BÁO: không thấy thư viện tools/video-styles, dựng kiểu gốc');
 console.log('TIMELINE ' + JSON.stringify({ total: TOTAL, scenes, voices, style: STYLE }));
 console.log(`Thời lượng: ${TOTAL.toFixed(1)}s · ` + scenes.map(s => `${s.key} ${s.dur.toFixed(1)}s`).join(' · '));
-console.log(`Kiểu: mở đầu ${STYLE.hook} · nền ${STYLE.bg} · chuyển cảnh ${STYLE.transition}`);
+console.log(PACK ? `Phong cách: ${PACK.label} (${PACK.name})` : `Kiểu: mở đầu ${STYLE.hook} · nền ${STYLE.bg} · chuyển cảnh ${STYLE.transition}`);
 
 async function finish(code = 0) { await browser.close(); server.close(); process.exit(code); }
 
@@ -150,6 +159,20 @@ if (STILLS) {
 }
 if (flag('check') || STILLS) await finish(0);
 
+// ---------- 4b. đo tốc độ: N khung rải đều, cùng cách chụp như khi render ----------
+const BENCH = +opt('bench', 0);
+if (BENCH > 0) {
+  const tb = fs.mkdtempSync(path.join(ROOT, '.bench-')); const b0 = Date.now();
+  for (let i = 0; i < BENCH; i++) {
+    await page.evaluate(`render(${((i + 0.5) * TOTAL / BENCH).toFixed(3)})`);
+    await page.screenshot({ path: path.join(tb, 'f.jpg'), type: 'jpeg', quality: 90 });
+  }
+  const per = (Date.now() - b0) / 1000 / BENCH;
+  fs.rmSync(tb, { recursive: true, force: true });
+  console.log(`BENCH ${per.toFixed(3)} giây/khung · ${BENCH} khung · 60 giây video ≈ ${(per * 60 * FPS / 60).toFixed(1)} phút`);
+  await finish(0);
+}
+
 // ---------- 5. render đủ ----------
 const OUT = opt('out', path.join(ROOT, 'out', path.basename(dataPath, '.json') + '.mp4'));
 fs.mkdirSync(path.dirname(path.resolve(OUT)), { recursive: true });
@@ -162,7 +185,7 @@ for (let i = 0; i < N; i++) {
   if (i % 15 === 0 || i === N - 1) console.log(`khung ${i + 1}/${N}`);
 }
 await browser.close(); server.close();
-if (!AUDIO_ONLY) console.log(`Đã dựng hình trong ${((Date.now() - t0) / 1000).toFixed(0)}s`);
+if (!AUDIO_ONLY) console.log(`Đã dựng hình trong ${((Date.now() - t0) / 1000).toFixed(0)}s (${((Date.now() - t0) / 1000 / Math.max(N, 1)).toFixed(3)} giây/khung)`);
 
 // ---------- 6. tiếng: cues.json + nhạc + giọng, −14 LUFS ----------
 const cues = JSON.parse(fs.readFileSync(path.join(ROOT, 'cues.json'), 'utf8'));
@@ -170,7 +193,9 @@ const durs = scenes.map(s => s.dur), starts = scenes.map(s => s.start);
 const rows = (data.today && data.today.rows) || [];
 const ev = [];
 // kiểu mở đầu khác "scan" thay tiếng quét ở giây 0 bằng tiếng của kiểu đó; chuyển cảnh khác "scanT" dùng một tiếng chung
-const hookCues = STYLE.hook === 'scan' ? cues.scenes.hook
+// Có phong cách dùng chung thì tiếng mở đầu và tiếng chuyển cảnh lấy từ sfx.json của phong cách đó.
+const hookCues = PACK ? [...cues.scenes.hook.filter(c => !(c.name === 'scan' && c.t === 0)), ...(PACK.sfx.hook || [])]
+  : STYLE.hook === 'scan' ? cues.scenes.hook
   : [...cues.scenes.hook.filter(c => !(c.name === 'scan' && c.t === 0)), ...(cues.hook_styles[STYLE.hook] || [])];
 KEYS.forEach((k, i) => {
   for (const c of (k === 'hook' ? hookCues : cues.scenes[k])) {
@@ -180,7 +205,7 @@ KEYS.forEach((k, i) => {
     ev.push([name, starts[i] + c.t, c.gain ?? -6]);
   }
 });
-cues.transition.forEach((name, i) => ev.push([cues.transition_styles[STYLE.transition] || name, starts[i + 1], cues.transition_gain]));
+cues.transition.forEach((name, i) => ev.push([(PACK && PACK.sfx.transition) || cues.transition_styles[STYLE.transition] || name, starts[i + 1], cues.transition_gain]));
 ev.sort((a, b) => a[1] - b[1]);
 const nImp = ev.filter(e => IMPACTS.has(e[0])).length;
 if (nImp > 3) console.log(`CẢNH BÁO: ${nImp} tiếng đập trầm, luật là tối đa 3`);

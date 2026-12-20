@@ -61,6 +61,20 @@ import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 
 const D=await (await fetch(new URLSearchParams(location.search).get('data')||'data/gtx1060.json')).json();
 const esc=x=>String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+// Phong cách dùng chung (tools/video-styles, docs/decisions/2026-12-20-html-engine-style-library.md): D.style_pack là tên,
+// "auto" (chọn trong danh sách phong cách khuôn cho phép, theo tên sản phẩm) hoặc trống/"classic" = khuôn vẽ như trước.
+// Danh sách cho phép là enum của style_pack trong schema.json, bỏ "classic" và "auto".
+const SB='/__styles';
+let PACK=null;
+if(D.style_pack&&D.style_pack!=='classic'){
+ const core=await import(SB+'/core/core.js');
+ const schema=await (await fetch('schema.json')).json();
+ const allowed=((schema.properties.style_pack||{}).enum||[]).filter(v=>v!=='classic'&&v!=='auto');
+ const name=core.resolvePack(D.style_pack,allowed,D.product);
+ if(name!=='classic'){core.installFonts(SB);PACK={name,style:await core.loadStyle(SB,name),core};
+  // font của phong cách nạp trước, để chữ và số đo cỡ chữ (core.fitSize) dùng đúng font ngay từ khung đầu
+  await Promise.all((PACK.style.fonts||[]).map(f=>document.fonts.load(f,'ĐÂY đây 0123')))}}
+window.PACK=PACK?{name:PACK.name,label:PACK.style.label,sfx:PACK.style.sfx}:null;
 // 10 bộ màu của engine (remotion/sansale/src/themes.ts) + font tiêu đề; mặc định Vàng Đen
 const THEMES={
  doNeon:{bg:'#050505',p:'#ff2a3d',s:'#3dff8a',h:'#ffb627',font:'TMontserrat'},
@@ -88,7 +102,7 @@ const rgb=h=>{const n=parseInt(h.slice(1),16);return [n>>16&255,n>>8&255,n&255].
 const recolor=html=>html.replace(/#d4a64a/gi,C.p).replace(/#fff3d1/gi,C.s).replace(/#ff5a3c/gi,C.h).replace(/#e9cf93/gi,C.s).replace(/#bba67a/gi,hex2(C.s,0.72)).replace(/#6b6455/gi,'#5a5a66').replace(/212,166,74/g,rgb(C.p));
 // cỡ chữ vẽ cho Oswald (hẹp): font tiêu đề rộng hơn thì thu lại, cùng hệ số với remotion/sansale/src/fontFiles.ts (k / k của Oswald)
 const FONT_K={Osw:1,TChakra:0.83,TBai:0.87,TBevn:0.83,TLexend:0.78,TBungee:0.64,TMontserrat:0.87}[C.font]??1;
-{const st=document.querySelector('style');st.textContent=recolor(st.textContent);
+if(!PACK){const st=document.querySelector('style');st.textContent=recolor(st.textContent);
  document.getElementById('bg').style.background=`radial-gradient(ellipse at 50% 40%,${hex2(C.p,0.26)} 0%,${hex2(C.p,0.08)} 50%,${C.bg} 100%)`;
  const TF=document.createElement('style');TF.textContent=`.gold,.chip{font-family:${C.font},Osw;zoom:${FONT_K}}`;document.head.appendChild(TF);
  const nat=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');const ovEl=document.getElementById('ov');
@@ -101,6 +115,7 @@ const hash=s=>{let h=2166136261;for(const c of String(s))h=Math.imul(h^c.codePoi
 const STYLE=window.STYLE=Object.fromEntries(Object.entries(LOOKS).map(([k,opts])=>{
  const v=D.style==='auto'?'auto':D.style&&typeof D.style==='object'?D.style[k]:undefined;
  return [k,opts.includes(v)?v:v==='auto'?opts[hash(`${D.product}|${k}`)%opts.length]:opts[0]]}));
+STYLE.pack=PACK?PACK.name:'classic';
 const rnd1=s=>{s=Math.sin(s*127.1)*43758.5453;return s-Math.floor(s)};
 const fmt=v=>Number(v).toLocaleString('vi-VN');
 // Ảnh thật (không bắt buộc): D.hero_image (cảnh mở đầu và cảnh kết), D.spec_image.src (mặt trước, cảnh thông số). render.mjs đã
@@ -403,7 +418,63 @@ const TRANS={
   for(let i=0;i<18;i++)for(let j=0;j<32;j++)if(rnd1(i*97+j*13+1)>=p)g.fillRect(i*s,j*s,s+1,s+1)},
  zoom(t,T,cv){if(t>=0.4)return;const p=eo(t/0.4),s=(1.6-0.6*p).toFixed(3);cv.style.transform=`scale(${s})`;ov.style.transform=`scale(${s})`;ov.style.opacity=p;
   const g=fxOn(),rg=g.createRadialGradient(540,860,0,540,860,1100);rg.addColorStop(0,`rgba(${rgb(C.p)},${(0.55*(1-p)).toFixed(3)})`);rg.addColorStop(1,`rgba(${rgb(C.p)},0)`);g.fillStyle=rg;g.fillRect(0,0,1080,1920)}};
-window.render=(T)=>{GRID.style.backgroundPosition=`0px ${(T*30)%64}px`;drawBG(T);let i=SC.length-1;for(let k=0;k<SC.length;k++){if(T<STARTS[k]+SC[k][1]){i=k;break}}
+// ---------- Phong cách dùng chung (PACK) ----------
+// Khuôn giữ thứ tự cảnh và dữ liệu; phong cách vẽ nền, chữ, lớp phủ và chuyển cảnh. Mỗi cảnh của khuôn là một loại cảnh
+// chung (hook, price, specs, compare, stat, list, outro) với dữ liệu đã chuẩn hoá (packData). Card 3D vẫn dựng bằng three.js,
+// nền trong suốt, rồi được đặt vào ô phong cách chọn (style.card) bằng transform của canvas. Nền của phong cách vẽ ở canvas
+// #pbg dưới card, chữ ở #ov, lớp phủ (nhiễu, sọc quét) ở FXC trên cùng. #stage (nền + card + chữ) là thứ chuyển cảnh di chuyển.
+const KIND={hook:'hook',launch:'price',specs:'specs',compare:'compare',big_stat:'stat',today:'list',poll:'outro'};
+const POSES=[t=>({rotY:-0.42+eio(pr(t,0,4))*0.4,ang:-0.12+eio(pr(t,0,4))*0.2}),t=>({y:1.55,rotY:-0.3+t*0.06,ang:0.05,look:0.6}),
+ t=>{const a=eio(pr(t,0,7));return{y:0.95,rotY:-0.25+a*0.45,ang:0.08-a*0.12}},t=>({y:1.7,rotY:0.1+t*0.05,ang:0,look:0.75,dist:14}),
+ t=>({y:0.95,rotY:-0.6+t*0.12,ang:0}),t=>({y:1.75,rotY:-0.2+t*0.05,ang:0.05,look:0.8,dist:14}),t=>({rotY:-0.3+eio(pr(t,0,4))*0.5,ang:0.1-eio(pr(t,0,4))*0.15})];
+const ANCHORS={fan_l:new THREE.Vector3(-FX,0,0.3),fan_r:new THREE.Vector3(FX,0,0.3),fan_m:new THREE.Vector3(0,0,0.3),pcie:new THREE.Vector3(-0.45,-Hh/2-0.05,-0.16),power:new THREE.Vector3(0.85,Hh/2+0.05,-0.08),rgb:new THREE.Vector3(0.2,Hh/2,0.24),io:new THREE.Vector3(-L/2-0.03,0,0.02)};
+const pad2=n=>String(n).padStart(2,'0');
+function packData(kind,at){
+ if(kind==='hook')return{kicker:`HUYỀN THOẠI #${pad2(D.episode)}`,title:D.product,sub:D.tagline};
+ if(kind==='price')return{kicker:'RA MẮT',year:D.launch.year,yearLabel:'Năm ra mắt',priceLabel:'Giá khởi điểm',price:D.launch.price,note:D.launch.source};
+ if(kind==='specs')return{kicker:'THÔNG SỐ',items:D.specs.slice(0,5).map(q=>({label:q.label,value:q.value,unit:q.unit||'',at:at?at(ANCHORS[q.anchor]?q.anchor:'fan_l'):null})),footer:D.spec_footer||''};
+ if(kind==='compare'){const c=D.compare;return{kicker:c.title||'VÌ SAO HUYỀN THOẠI',a:c.a,b:c.b,unit:c.unit,verdict:c.verdict,note:c.note||''}}
+ if(kind==='stat'){const b=D.big_stat;return{kicker:b.chip,value:b.value,label:b.label,from:b.from,to:b.to,note:b.note||''}}
+ if(kind==='list'){const d=D.today;return{kicker:d.chip||'GIỜ CÒN AI DÙNG?',stat:{value:d.stat_value,decimals:d.stat_decimals??2,unit:d.stat_unit??'%',note:d.stat_note},rows:d.rows.slice(0,3).map(r=>({label:r.label,ok:!!r.ok})),verdict:d.verdict}}
+ return{title:D.poll.title,question:D.poll.question,a:D.poll.a,b:D.poll.b,note:D.poll.note||''};}
+let packRender=null;
+if(PACK){const P=PACK.style,K=PACK.core,cv=R.domElement;
+ // sân khấu: nền phong cách + card + chữ; lớp phủ FXC ở ngoài, không bị chuyển cảnh kéo theo
+ const stage=document.createElement('div');stage.id='stage';stage.style.cssText='position:absolute;inset:0';
+ const PBG=document.createElement('canvas');PBG.id='pbg';PBG.width=1080;PBG.height=1920;PBG.style.cssText='position:absolute;inset:0;width:540px;height:960px';
+ document.body.insertBefore(stage,FXC);stage.append(PBG,cv,ov);document.getElementById('bg').style.display='none';document.getElementById('grid').style.display='none';
+ document.body.style.background=P.base||'#000';S.background=null;floor.visible=false;
+ const pg=PBG.getContext('2d');
+ const ctx={core:K,data:D,theme:C,W:540,H:960,
+  meta:{series:'HUYỀN THOẠI PC',episode:D.episode,year:D.launch.year,product:D.product,kind:'GPU',brand:'Săn Deal PC'},
+  marks:{ok:MARK_OK,no:MARK_NO},
+  logo:(st='')=>`<div class="logo" data-nocheck style="${st}">SĂN DEAL<br>PC</div>`};
+ P.setup&&P.setup(ctx);
+ // vị trí và cỡ card "gốc" của mỗi cảnh (theo tư thế giữa cảnh), để style.card đặt card vào ô của nó
+ const NOM=POSES.map((f,i)=>{pose(BASE[i]/2,f(BASE[i]/2));gpu.updateMatrixWorld(true);cam.updateMatrixWorld();const[x0,y0,x1,y1]=cardBox();return{cx:(x0+x1)/2,cy:(y0+y1)/2,w:x1-x0}});
+ // CSS transform "translate scale rotate" quanh điểm gốc O: p' = O + d + k·R·(p − O)
+ const place=(p,n,b)=>{const k=b.w/n.w,a=(b.rot||0)*Math.PI/180,dx=p[0]-n.cx,dy=p[1]-n.cy;
+  return[n.cx+(b.x-n.cx)+k*(dx*Math.cos(a)-dy*Math.sin(a)),n.cy+(b.y-n.cy)+k*(dx*Math.sin(a)+dy*Math.cos(a))]};
+ const photoOf=kind=>kind==='specs'?SPEC:(kind==='hook'||kind==='outro')?HERO:null;
+ packRender=(T,i)=>{const t=T-STARTS[i],key=KEYS[i],kind=KIND[key],s={kind,key,i,t,T,dur:SC[i][1],total:window.TOTAL};
+  stage.style.cssText='position:absolute;inset:0';fg.clearRect(0,0,1080,1920);FXC.style.display='block';
+  gpu.visible=true;gpu.scale.set(1,1,1);pose(t,POSES[i](t));
+  const b=P.card?P.card(s,ctx):null,photo=b&&photoOf(kind);let at=null,pic='';
+  if(b&&!photo){R.render(S,cam);const n=NOM[i];
+   cv.style.cssText=`position:absolute;inset:0;width:540px;height:960px;transform-origin:${n.cx}px ${n.cy}px;transform:translate(${b.x-n.cx}px,${b.y-n.cy}px) scale(${b.w/n.w}) rotate(${b.rot||0}deg);opacity:${b.opacity??1};filter:${b.filter||'none'}`;
+   if(kind==='specs')at=k=>place(proj(ANCHORS[k]),n,b)}
+  else{cv.style.opacity=0;
+   if(photo){const ph=b.w*(kind==='specs'?0.62:0.78),[ox,oy,dw,dh]=fit(photo,b.w,ph),L0=b.x-b.w/2+ox,T0=b.y-ph/2+oy;
+    pic=`<div data-nocheck style="position:absolute;left:${L0}px;top:${T0}px;width:${dw}px;height:${dh}px;opacity:${b.opacity??1};transform:rotate(${b.rot||0}deg);filter:${b.filter||'none'}"><img src="${photo.src}" style="width:100%;height:100%;filter:drop-shadow(0 12px 16px rgba(0,0,0,.5))"></div>`;
+    if(kind==='specs'){const own=(D.spec_image&&D.spec_image.anchors)||{};at=k=>{const a=Array.isArray(own[k])&&own[k].length===2?own[k]:SPEC_DEFAULT[k]||SPEC_DEFAULT.fan_l;return[L0+a[0]/100*dw,T0+a[1]/100*dh]}}}}
+  pg.setTransform(1,0,0,1,0,0);pg.globalAlpha=1;pg.globalCompositeOperation='source-over';P.backdrop(pg,T,s,ctx);
+  ov.innerHTML=pic+P.scene[kind](s,packData(kind,at),ctx);
+  P.overlay&&P.overlay(fg,T,s,ctx);
+  if(i>0&&P.transition){const r=P.transition(t,s,ctx,fg);if(r&&r.stage)Object.assign(stage.style,r.stage)}
+  if(P.enter){const r=P.enter(s,ctx);if(r&&r.stage)Object.assign(stage.style,r.stage)}};}
+window.render=(T)=>{if(packRender){let i=SC.length-1;for(let k=0;k<SC.length;k++){if(T<STARTS[k]+SC[k][1]){i=k;break}}
+  packRender(T,i);const f=Math.min(pr(T,0,0.15),1-pr(T,window.TOTAL-0.3,window.TOTAL));document.body.style.filter=`brightness(${f})`;return}
+ GRID.style.backgroundPosition=`0px ${(T*30)%64}px`;drawBG(T);let i=SC.length-1;for(let k=0;k<SC.length;k++){if(T<STARTS[k]+SC[k][1]){i=k;break}}
  const t=T-STARTS[i],cv=R.domElement;
  // mỗi khung bắt đầu từ trạng thái gốc: hiệu ứng của khung trước không được sót lại
  floor.visible=true;gpu.visible=true;gpu.scale.set(1,1,1);
