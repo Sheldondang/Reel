@@ -1443,7 +1443,7 @@ function IdeaCard({
           borderRadius: 8,
           padding: 8,
           cursor: "grab",
-          background: "#fff",
+          background: COLORS.surface,
         } satisfies CSSProperties
       }
     >

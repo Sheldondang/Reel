@@ -51,7 +51,7 @@ export default function PostToast({
         alignItems: "flex-start",
         gap: 10,
         padding: "12px 16px 12px 14px",
-        background: "#fff",
+        background: COLORS.surface,
         borderLeft: `4px solid ${out.length > 0 ? COLORS.success : COLORS.danger}`,
         borderRadius: 12,
         boxShadow: "0 4px 16px rgba(0,0,0,.08)",

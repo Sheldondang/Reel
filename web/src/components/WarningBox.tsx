@@ -123,7 +123,10 @@ function Line({ line }: { line: WarningLine }) {
     <Flex wrap gap={4} align="center" data-testid="warning-banned-words">
       <Typography.Text>{line.text}</Typography.Text>
       {line.words.map((word) => (
-        <Tag key={word} style={{ marginInlineEnd: 0, background: "#FFF1B8", borderColor: COLORS.warningBorder }}>
+        <Tag
+          key={word}
+          style={{ marginInlineEnd: 0, background: "light-dark(#FFF1B8, #3A2F10)", borderColor: COLORS.warningBorder }}
+        >
           {word}
         </Tag>
       ))}

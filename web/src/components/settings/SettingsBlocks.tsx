@@ -16,7 +16,7 @@ export function SettingsHeader({
   return (
     <Flex wrap gap={12} justify="space-between" align="flex-start" style={{ marginBottom: 20 }}>
       <Flex vertical gap={4} style={{ minWidth: 0, flex: "1 1 360px" }}>
-        <Typography.Title level={4} style={{ margin: 0 }}>
+        <Typography.Title level={4} className="section-title" style={{ margin: 0 }}>
           {title}
         </Typography.Title>
         <Typography.Text type="secondary" style={{ maxWidth: 760 }}>
@@ -44,7 +44,7 @@ export function SettingsSection({
 }) {
   return (
     <section>
-      <Typography.Title level={5} style={{ margin: 0 }}>
+      <Typography.Title level={5} className="section-title" style={{ margin: 0 }}>
         {title}
       </Typography.Title>
       {description && (

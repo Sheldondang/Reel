@@ -83,7 +83,7 @@ export default function VoiceWave({
       style={{
         position: "relative",
         height: HEIGHT,
-        background: "#f5f5f5",
+        background: "light-dark(#f5f5f5, #22221F)",
         borderRadius: 4,
         marginBottom: 12,
         touchAction: "none",
@@ -110,7 +110,7 @@ export default function VoiceWave({
               background: i % 2 ? "rgba(105,177,255,.25)" : "rgba(22,119,255,.25)",
             }}
           >
-            <span style={{ fontSize: 10, color: "#0958d9", marginLeft: 2 }}>{i + 1}</span>
+            <span style={{ fontSize: 10, color: "light-dark(#0958d9, #8DB4DD)", marginLeft: 2 }}>{i + 1}</span>
           </div>
           {([a, b] as const).map((t, side) => (
             <div

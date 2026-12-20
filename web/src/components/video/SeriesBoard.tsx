@@ -1,5 +1,6 @@
 "use client";
 
+import { COLORS } from "@/app/theme";
 import { CheckCircleFilled, LoadingOutlined, PictureOutlined, PlayCircleOutlined } from "@ant-design/icons";
 import { Button, Flex, Progress, Tag, Typography } from "antd";
 import { useState, type ReactNode } from "react";
@@ -94,10 +95,10 @@ export default function SeriesBoard({
               vertical
               gap={6}
               style={{
-                border: open === scene.id ? "2px solid #1677ff" : "1px solid #e5e7eb",
+                border: open === scene.id ? "2px solid #1677ff" : "1px solid light-dark(#e5e7eb, #2E2E2A)",
                 borderRadius: 12,
                 padding: 10,
-                background: "#fff",
+                background: COLORS.surface,
               }}
             >
               <div

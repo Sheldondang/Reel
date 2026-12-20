@@ -1,5 +1,6 @@
 "use client";
 
+import { COLORS } from "@/app/theme";
 import { formatTrimmed } from "@/lib/format";
 import { DeleteOutlined, FontSizeOutlined, PictureOutlined } from "@ant-design/icons";
 import { Button, Divider, Flex, Input, InputNumber, Popconfirm, Segmented, Select, Slider, Typography } from "antd";
@@ -230,7 +231,7 @@ function LayerRow({
       vertical
       gap={8}
       data-testid="layer-row"
-      style={{ border: `1px solid ${open ? "#c2410c" : "#e7e8ea"}`, borderRadius: 6, padding: "6px 8px" }}
+      style={{ border: `1px solid ${open ? COLORS.primary : COLORS.border}`, borderRadius: 6, padding: "6px 8px" }}
     >
       <Flex
         role="button"

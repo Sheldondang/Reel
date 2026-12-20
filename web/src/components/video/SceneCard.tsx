@@ -1080,7 +1080,7 @@ export function ScenePicture({
         boxSizing: "border-box",
         borderRadius: 8,
         border: `1px dashed ${dragging ? COLORS.primary : COLORS.border}`,
-        background: dragging ? COLORS.primaryBg : compact ? COLORS.muted : "#fff",
+        background: dragging ? COLORS.primaryBg : compact ? COLORS.muted : COLORS.surface,
         cursor: off ? "not-allowed" : "pointer",
         opacity: off && !uploading ? 0.6 : 1,
       }}
@@ -1384,8 +1384,8 @@ export function ScenePicture({
                     textAlign: "center",
                     boxSizing: "border-box",
                     borderRadius: 10,
-                    background: hasPicture ? "#FFF7E6" : "#FFF1F0",
-                    border: `1px solid ${hasPicture ? "#FFD591" : "#FFA39E"}`,
+                    background: hasPicture ? "light-dark(#FFF7E6, #2A2310)" : COLORS.dangerBg,
+                    border: `1px solid ${hasPicture ? "light-dark(#FFD591, #5C4A1A)" : COLORS.dangerBorder}`,
                   }}
                 >
                   <Typography.Text type="danger" style={{ fontSize: 12 }}>

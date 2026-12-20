@@ -64,7 +64,7 @@ function Field({
 }) {
   return (
     <Flex vertical gap={4} style={{ flex: "1 1 200px", minWidth: 0 }}>
-      <label htmlFor={id} style={{ fontSize: 13, color: bad ? "#B42318" : undefined }}>
+      <label htmlFor={id} style={{ fontSize: 13, color: bad ? "light-dark(#B42318, #FF6464)" : undefined }}>
         {label}
         {bad ? " · cần kiểm tra" : ""}
         {note && (

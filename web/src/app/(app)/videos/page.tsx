@@ -1,4 +1,5 @@
 "use client";
+import { COLORS } from "@/app/theme";
 import VideoActions from "@/components/actions/VideoActions";
 import VideoCard from "@/components/videoList/VideoCard";
 import VideoTable from "@/components/videoList/VideoTable";
@@ -415,10 +416,10 @@ function Videos() {
                 alignItems: "center",
                 height: 32,
                 padding: "0 15px",
-                border: "1px solid #d9d9d9",
+                border: "1px solid light-dark(#d9d9d9, #3A3A35)",
                 borderRadius: 6,
                 color: "inherit",
-                background: "#fff",
+                background: COLORS.surface,
               }}
             >
               Tạo tập Build PC

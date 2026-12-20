@@ -2,12 +2,20 @@
 
 import { App, ConfigProvider } from "antd";
 import viVN from "antd/locale/vi_VN";
-import { theme } from "./theme";
+import { antdTheme, type ThemeMode } from "./theme";
+import { ThemeModeProvider } from "./themeMode";
 
-export default function Providers({ children }: { children: React.ReactNode }) {
+// Built once: antd recomputes its styles whenever the theme object changes.
+const THEMES = { light: antdTheme("light"), dark: antdTheme("dark") };
+
+export default function Providers({ initialMode, children }: { initialMode: ThemeMode; children: React.ReactNode }) {
   return (
-    <ConfigProvider theme={theme} locale={viVN}>
-      <App>{children}</App>
-    </ConfigProvider>
+    <ThemeModeProvider initialMode={initialMode}>
+      {(mode) => (
+        <ConfigProvider theme={THEMES[mode]} locale={viVN}>
+          <App>{children}</App>
+        </ConfigProvider>
+      )}
+    </ThemeModeProvider>
   );
 }

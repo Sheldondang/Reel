@@ -39,6 +39,7 @@ import InstallAppModal, { useCanInstall } from "./InstallAppModal";
 import Logo from "./Logo";
 import { MeContext } from "./MeContext";
 import UserAvatar from "./UserAvatar";
+import ThemeToggle from "./ThemeToggle";
 import WhatsNew from "./WhatsNew";
 import { COLORS } from "@/app/theme";
 
@@ -360,7 +361,9 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
               )}
               <div style={{ flex: 1, minHeight: 0, overflowY: "auto" }}>{menu}</div>
               <div style={{ padding: 8, borderTop: `1px solid ${COLORS.border}` }}>
-                <WhatsNew vertical={rail}>{account}</WhatsNew>
+                <WhatsNew vertical={rail} tools={<ThemeToggle vertical={rail} />}>
+                  {account}
+                </WhatsNew>
               </div>
             </Flex>
           </Layout.Sider>
@@ -396,7 +399,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                 <Logo />
               </Flex>
               <div>
-                <WhatsNew>{account}</WhatsNew>
+                <WhatsNew tools={<ThemeToggle />}>{account}</WhatsNew>
               </div>
             </Layout.Header>
           )}

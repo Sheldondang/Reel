@@ -1,5 +1,6 @@
 "use client";
 
+import { COLORS } from "@/app/theme";
 import { SaveOutlined, ThunderboltOutlined } from "@ant-design/icons";
 import { App, Button, Flex, Input, Spin, Tag, Typography } from "antd";
 import { useEffect, useState } from "react";
@@ -66,7 +67,7 @@ export default function AutoEditPanel({
               gap={4}
               role="listitem"
               data-testid="template"
-              style={{ border: "1px solid #e7e8ea", borderRadius: 6, padding: "8px 10px" }}
+              style={{ border: `1px solid ${COLORS.border}`, borderRadius: 6, padding: "8px 10px" }}
             >
               <Flex align="center" gap={6} wrap>
                 <Typography.Text strong style={{ flex: 1, minWidth: 0 }}>

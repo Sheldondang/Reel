@@ -2,7 +2,7 @@ html,
 body {
   margin: 0;
   /* theme.ts COLORS.layout */
-  background: #f6f6f7;
+  background: var(--rs-layout);
 }
 
 body {
@@ -239,9 +239,9 @@ body {
   }
 
   .side-panel .setup-groups > .ant-collapse-item {
-    border: 1px solid #e7e8ea;
+    border: 1px solid var(--rs-border);
     border-radius: 8px;
-    background: #fff;
+    background: var(--rs-surface);
     overflow: hidden;
   }
 }
@@ -256,7 +256,7 @@ body {
   cursor: col-resize;
   touch-action: none;
   outline: none;
-  background: linear-gradient(#e7e8ea, #e7e8ea) center / 2px 100% no-repeat;
+  background: linear-gradient(var(--rs-border), var(--rs-border)) center / 2px 100% no-repeat;
 }
 
 .split-handle__grip {
@@ -267,20 +267,20 @@ body {
   height: 36px;
   border-radius: 6px;
   border: 1px solid #c9ccd1;
-  background: #fff;
+  background: var(--rs-surface);
 }
 
 .split-handle:hover,
 .split-handle--dragging,
 .split-handle:focus-visible {
-  background-image: linear-gradient(#c2410c, #c2410c);
+  background-image: linear-gradient(var(--rs-primary), var(--rs-primary));
   background-size: 3px 100%;
 }
 
 .split-handle:hover .split-handle__grip,
 .split-handle--dragging .split-handle__grip,
 .split-handle:focus-visible .split-handle__grip {
-  border-color: #c2410c;
+  border-color: var(--rs-primary);
 }
 
 /* The folded header's one word on what needs a look (FoldedStatus): a small pill that unfolds the header. */
@@ -299,9 +299,9 @@ body {
 
 /* theme.ts COLORS.info / infoBg / infoBorder */
 .folded-status--info {
-  color: #3b6a9a;
-  background: #f1f5f9;
-  border: 1px solid #cbd8e6;
+  color: var(--rs-info);
+  background: var(--rs-info-bg);
+  border: 1px solid var(--rs-info-border);
 }
 
 .folded-status--danger {
@@ -318,7 +318,7 @@ body {
   /* The gap under the tabs is theirs, so what scrolls beneath never shows against their card. */
   padding-bottom: 12px;
   /* theme.ts COLORS.layout */
-  background: #f6f6f7;
+  background: var(--rs-layout);
 }
 
 /* The tabs sit in a card of their own, its top level with the first card of the scenes' column. */
@@ -327,9 +327,9 @@ body {
 }
 
 .side-panel .side-tabs > .ant-tabs-nav .ant-tabs-nav-wrap {
-  border: 1px solid #e7e8ea;
+  border: 1px solid var(--rs-border);
   border-radius: 12px;
-  background: #fff;
+  background: var(--rs-surface);
 }
 
 /* Thiết lập › Logo: two rows, the channel's select taking the room left beside its label and "Quản lý kênh". */
@@ -490,7 +490,7 @@ body {
   padding: 0 10px;
   border: 1px solid #e7e5e4;
   border-radius: 10px;
-  background: #fff;
+  background: var(--rs-surface);
   font: inherit;
   font-size: 13px;
   text-align: left;
@@ -504,20 +504,20 @@ body {
 }
 
 .platform-option:hover {
-  border-color: #fdbb98;
+  border-color: var(--rs-primary-border);
 }
 
 .platform-option[data-checked="true"] {
-  border-color: #c2410c;
-  background: #fff2eb;
-  box-shadow: inset 0 0 0 1px #c2410c;
+  border-color: var(--rs-primary);
+  background: var(--rs-primary-bg);
+  box-shadow: inset 0 0 0 1px var(--rs-primary);
 }
 
 .platform-option[data-disabled="true"],
 .platform-option:disabled {
   opacity: 0.5;
   cursor: not-allowed;
-  background: #fff;
+  background: var(--rs-surface);
   border-color: #e7e5e4;
   box-shadow: none;
 }
@@ -525,7 +525,7 @@ body {
 .platform-option:focus-visible,
 .platform-option:has(.platform-option__check:focus-visible),
 .publish-card__play:focus-visible {
-  outline: 2px solid #c2410c;
+  outline: 2px solid var(--rs-primary);
   outline-offset: 2px;
 }
 
@@ -553,8 +553,8 @@ body {
 .platform-option[data-checked="true"]::after {
   content: "\2713";
   border: none;
-  background: #c2410c;
-  color: #fff;
+  background: var(--rs-primary);
+  color: var(--rs-brand-ink);
   font-size: 10px;
   font-weight: 700;
   line-height: 16px;
@@ -598,7 +598,7 @@ body {
   padding: 4px 12px;
   border-radius: 8px;
   border: 1px solid #e7e5e2;
-  background: #fff;
+  background: var(--rs-surface);
   font-size: 13px;
   min-width: 0;
 }
@@ -715,7 +715,7 @@ body {
 
 .timeline-playhead:focus-visible {
   /* theme.ts COLORS.primary */
-  outline: 2px solid #c2410c;
+  outline: 2px solid var(--rs-primary);
   outline-offset: 2px;
   border-radius: 4px;
 }
@@ -766,7 +766,7 @@ body {
 /* Stock picker: the tile under the pointer or keyboard focus is outlined in the brand colour. */
 .stock-tile:not(:disabled):hover,
 .stock-tile:focus-visible {
-  outline: 2px solid #c2410c;
+  outline: 2px solid var(--rs-primary);
   outline-offset: 1px;
 }
 
@@ -874,23 +874,23 @@ body {
   place-items: center;
   width: 36px;
   height: 36px;
-  border: 1px solid #e7e8ea;
+  border: 1px solid var(--rs-border);
   border-radius: 8px;
-  color: #1f2328;
+  color: var(--rs-text);
 }
 
 .status-pill {
   display: inline-flex;
   padding: 3px 12px;
   border-radius: 999px;
-  background: #f8f8f9;
+  background: var(--rs-muted);
 }
 
 /* antd's Flex sets `padding: 0` itself, which beats a single class: a padded Flex is styled through both classes. */
 .ant-flex.progress-pill {
   min-height: 28px;
   padding: 0 10px;
-  border: 1px solid #e7e8ea;
+  border: 1px solid var(--rs-border);
   border-radius: 999px;
 }
 
@@ -898,9 +898,9 @@ body {
 .video-about {
   overflow: hidden;
   margin-bottom: 12px;
-  border: 1px solid #e7e8ea;
+  border: 1px solid var(--rs-border);
   border-radius: 12px;
-  background: #fff;
+  background: var(--rs-surface);
 }
 
 .video-context__idea {
@@ -915,8 +915,8 @@ body {
 .video-context__day {
   padding: 2px 8px;
   border-radius: 6px;
-  background: #fff2eb;
-  color: #c2410c;
+  background: var(--rs-primary-bg);
+  color: var(--rs-primary);
   font-weight: 600;
   font-size: 12.5px;
 }
@@ -933,7 +933,7 @@ body {
   margin-left: auto;
   border: 0;
   background: transparent;
-  color: #5f6670;
+  color: var(--rs-text-secondary);
   font: inherit;
   cursor: pointer;
 }
@@ -943,28 +943,28 @@ body {
 }
 
 .video-context__idea + .video-context__details {
-  border-top: 1px solid #e7e8ea;
+  border-top: 1px solid var(--rs-border);
 }
 
 .ant-flex.panel-card {
   padding: 12px;
-  border: 1px solid #e7e8ea;
+  border: 1px solid var(--rs-border);
   border-radius: 12px;
-  background: #fff;
+  background: var(--rs-surface);
 }
 
 .soft-button.ant-btn:not(:disabled) {
   border-color: transparent;
-  background: #fff2eb;
-  color: #c2410c;
+  background: var(--rs-primary-bg);
+  color: var(--rs-primary);
 }
 
 /* The scenes as one list: a head, then a row per scene with a line between them. */
 .scene-list {
   overflow: clip;
-  border: 1px solid #e7e8ea;
+  border: 1px solid var(--rs-border);
   border-radius: 12px;
-  background: #fff;
+  background: var(--rs-surface);
 }
 
 .ant-flex.scene-list__head {
@@ -983,7 +983,7 @@ body {
   width: 30px;
   height: 40px;
   border-radius: 5px;
-  background: #eeeff1;
+  background: var(--rs-selected);
 }
 
 .scene-thumb img {
@@ -1018,15 +1018,15 @@ body {
 }
 
 .pill--success {
-  background: #f6ffed;
+  background: var(--rs-success-bg);
 }
 
 .pill--warning {
-  background: #fffbe6;
+  background: var(--rs-warning-bg);
 }
 
 .pill--danger {
-  background: #fff1f0;
+  background: var(--rs-danger-bg);
 }
 
 /* The side panel's three tabs share its width. */
@@ -1048,7 +1048,7 @@ body {
   height: 1px;
   margin: 8px 10px;
   padding: 0;
-  background: #e7e8ea;
+  background: var(--rs-border);
   font-size: 0;
 }
 
@@ -1232,7 +1232,7 @@ body {
     position: sticky;
     top: 0;
     z-index: 5;
-    background: #fff;
+    background: var(--rs-surface);
   }
   .sansale-left > .panel-card {
     order: 2;
@@ -1276,4 +1276,157 @@ body {
   background: #fa541c;
   box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.6);
   pointer-events: none;
+}
+
+/* Dark mode (docs/decisions/2026-12-20-dark-mode.md). Every colour above that has a role in theme.ts is a CSS
+ * variable and follows the mode by itself; what is below is the light tints with no role of their own, and the dark
+ * mode's own touches: page and section titles in condensed capitals with an orange mark, the menu's orange edge,
+ * pill tabs. Platform colours, the black behind a video and the shades over photos stay as they are. */
+[data-theme="dark"] .page-title.ant-typography,
+[data-theme="dark"] .section-title.ant-typography {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-display), var(--font-app), sans-serif;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  line-height: 1.1;
+}
+
+[data-theme="dark"] .page-title.ant-typography {
+  font-size: 30px;
+}
+
+[data-theme="dark"] .section-title.ant-typography {
+  font-weight: 700;
+  font-size: 20px;
+}
+
+[data-theme="dark"] .page-title.ant-typography::before,
+[data-theme="dark"] .section-title.ant-typography::before {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 22px;
+  border-radius: 2px;
+  background: var(--rs-brand);
+}
+
+[data-theme="dark"] .section-title.ant-typography::before {
+  height: 18px;
+}
+
+[data-theme="dark"] .logo-name {
+  font-family: var(--font-display), var(--font-app), sans-serif;
+  font-weight: 800 !important;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+[data-theme="dark"] .ant-menu-light .ant-menu-item-selected {
+  font-weight: 600;
+  box-shadow: inset 3px 0 0 var(--rs-brand);
+}
+
+[data-theme="dark"] .ant-tabs-card > .ant-tabs-nav .ant-tabs-tab,
+[data-theme="dark"] .ant-segmented {
+  border-radius: 999px;
+}
+
+[data-theme="dark"] .ant-table-wrapper .ant-table {
+  border-radius: 14px;
+}
+
+[data-theme="dark"] .ant-table-wrapper .ant-table-thead > tr > th {
+  font-size: 12px;
+}
+
+/* Round buttons over a photo or a video: the card's own dark surface with a border, like every other button. */
+[data-theme="dark"] .scene-media__quick .ant-btn,
+[data-theme="dark"] .publish-card__play {
+  background: var(--rs-surface);
+  color: var(--rs-text);
+  border: 1px solid var(--rs-border-strong);
+}
+
+[data-theme="dark"] .scene-media__tools {
+  background: var(--rs-muted);
+  border-color: var(--rs-border);
+}
+
+[data-theme="dark"] .scene-media__tools .group-label,
+[data-theme="dark"] .platform-option__end {
+  color: var(--rs-text-tertiary);
+}
+
+[data-theme="dark"] .scene-media__tools .ai .ant-btn {
+  background: var(--rs-primary-bg);
+  border-color: var(--rs-primary-border);
+  color: var(--rs-primary);
+}
+
+[data-theme="dark"] .split-handle__grip,
+[data-theme="dark"] .sansale-thumb-empty {
+  border-color: var(--rs-border-strong);
+}
+
+[data-theme="dark"] .platform-option,
+[data-theme="dark"] .platform-option:disabled,
+[data-theme="dark"] .post-row,
+[data-theme="dark"] .sansale-point {
+  border-color: var(--rs-border);
+}
+
+[data-theme="dark"] .folded-status--danger,
+[data-theme="dark"] .post-row--err,
+[data-theme="dark"] .post-row--blocked {
+  color: var(--rs-danger);
+  background: var(--rs-danger-bg);
+  border-color: var(--rs-danger-border);
+}
+
+[data-theme="dark"] .post-row--err,
+[data-theme="dark"] .post-row--blocked {
+  color: inherit;
+}
+
+[data-theme="dark"] .post-row--ok {
+  background: var(--rs-success-bg);
+  border-color: var(--rs-success-border);
+}
+
+[data-theme="dark"] .post-row--private {
+  background: var(--rs-warning-bg);
+  border-color: var(--rs-warning-border);
+}
+
+[data-theme="dark"] .platform-option:hover:not(:disabled) {
+  border-color: var(--rs-primary-border);
+}
+
+[data-theme="dark"] .platform-option[data-checked="true"] {
+  border-color: var(--rs-primary);
+}
+
+[data-theme="dark"] .platform-option[data-checked]:not([data-checked="true"])::after {
+  border-color: var(--rs-border-strong);
+}
+
+[data-theme="dark"] .platform-option--manual,
+[data-theme="dark"] .sansale-thumb-empty {
+  background: var(--rs-muted);
+}
+
+[data-theme="dark"] .platform-option--manual .platform-option__name,
+[data-theme="dark"] .post-row__hint {
+  color: var(--rs-text-secondary);
+}
+
+[data-theme="dark"] .sansale-row {
+  border-bottom-color: var(--rs-border);
+}
+
+[data-theme="dark"] .sansale-open {
+  background: var(--rs-primary-bg);
 }

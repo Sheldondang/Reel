@@ -253,7 +253,7 @@ export default function ArticleComposite({
             <img
               src={shown.url}
               alt="Xem trước ảnh ghép"
-              style={{ width: 300, borderRadius: 6, border: "1px solid #ddd" }}
+              style={{ width: 300, borderRadius: 6, border: "1px solid light-dark(#ddd, #3A3A35)" }}
             />
           ) : (
             <Typography.Text type="secondary">
