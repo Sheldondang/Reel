@@ -57,6 +57,7 @@ const LABELS: Record<string, string> = {
   hook: "Mở đầu",
   bg: "Nền",
   transition: "Chuyển cảnh",
+  style_pack: "Phong cách (khác Gốc thì bỏ qua Bộ màu và Kiểu hiệu ứng)",
 };
 const OPTIONS: Record<string, string> = {
   gpu: "Card đồ họa",
@@ -90,6 +91,12 @@ const OPTIONS: Record<string, string> = {
   glitch: "Nhiễu RGB",
   pixel: "Vỡ điểm ảnh",
   zoom: "Xuyên vào",
+  // the shared style library (tools/video-styles, docs/decisions/2026-12-20-html-engine-style-library.md)
+  classic: "Gốc (như hiện nay)",
+  vhs: "VHS hoài niệm",
+  tap_chi: "Tạp chí công nghệ",
+  bios: "BIOS khởi động",
+  the_bai: "Thẻ bài sưu tầm",
   // the colour sets, shared with Build PC
   ...Object.fromEntries(Object.entries(SANSALE_THEMES).map(([code, theme]) => [code, `${theme.name} · ${theme.font}`])),
 };
