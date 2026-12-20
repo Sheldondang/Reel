@@ -202,6 +202,8 @@ def set_music(
         raise ApiError(
             409, "template_video_published", "Video đã gửi duyệt: đổi nhạc ở màn Video, hoặc sửa dữ liệu rồi dựng lại"
         )
+    # A worker still on the code before music would fail the remix and render the template's own music.
+    mat_cat.ensure_worker_runs(db, tv, "music")
     track = None
     if track_id is not None:
         track = db.get(MusicTrack, track_id)

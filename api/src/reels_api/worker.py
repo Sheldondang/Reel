@@ -25,6 +25,7 @@ from . import (
     comments_inbox,
     config,
     fanpages,
+    mat_cat,
     media_cleanup,
     meta_sync,
     metrics,
@@ -93,6 +94,7 @@ def main() -> int:
         with acquire_worker_lock(engine) as lock:
             factory = sessionmaker(engine)
             recover_interrupted(factory)
+            announce_steps(factory)
             serve(factory, lock)
     except Stop:
         log.info("Worker stopping")
@@ -118,6 +120,21 @@ def acquire_worker_lock(engine: Engine) -> Connection:
         connection.execute(text("SELECT pg_advisory_lock(:key)"), {"key": ADVISORY_LOCK_KEY})
     log.info("Worker lock acquired")
     return connection
+
+
+def announce_steps(factory: sessionmaker) -> None:
+    """Tell the api which "Video mẫu" steps this worker's code runs (mat_cat.WORKER_STEPS). The api deploys first, so
+    until this worker is up the api must not queue a step only newer code knows (mat_cat.ensure_worker_runs)."""
+    from .models import AppSetting
+
+    with factory() as db:
+        row = db.get(AppSetting, mat_cat.WORKER_STEPS)
+        if row is None:
+            row = AppSetting(key=mat_cat.WORKER_STEPS)
+            db.add(row)
+        row.value = mat_cat.worker_steps_value()
+        db.commit()
+    log.info("Worker runs the template video steps %s", ", ".join(mat_cat.worker_steps_value()["steps"]))
 
 
 def recover_interrupted(factory: sessionmaker) -> None:

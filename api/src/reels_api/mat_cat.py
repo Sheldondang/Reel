@@ -29,7 +29,7 @@ from reels_render.ffmpeg import find_tools
 from . import config, render_nodes, service_usage, source_keys, tts
 from .claude import ClaudeError, ScriptOutputError, json_object
 from .errors import ApiError
-from .models import Job, KnowledgeTopic, TemplateVideoJob, TemplateVideoRender
+from .models import AppSetting, Job, KnowledgeTopic, TemplateVideoJob, TemplateVideoRender
 from .script_rules import DEFAULT_BANNED_WORDS, banned_hits
 from .storage import DirectoryStorage
 
@@ -56,6 +56,36 @@ STEPS = {
     "final": "Bản cuối mặt cắt 2D",
     "music": "Trộn lại tiếng với nhạc nền mới",  # Huyền thoại 3D only (huyen_thoai_3d.MUSIC)
 }
+# The steps the running worker said it runs (worker.announce_steps), kept in app_settings under this key.
+WORKER_STEPS = "worker_template_steps"
+
+
+# Every worker since "Video mẫu" began runs these; a step added later waits until the worker has said it runs it.
+BASE_STEPS = ("script", "stills", "draft", "voice", "timing", "final")
+UPDATING = "Máy chủ đang cập nhật phần dựng video (worker chưa chạy bản mới), hãy thử lại sau vài phút"
+
+
+def worker_steps_value() -> dict:
+    return {"steps": sorted(STEPS)}
+
+
+def worker_runs(db: DbSession, step: str) -> bool:
+    if step in BASE_STEPS:
+        return True
+    row = db.get(AppSetting, WORKER_STEPS)
+    return bool(row and isinstance(row.value, dict) and step in (row.value.get("steps") or []))
+
+
+def ensure_worker_runs(db: DbSession, tv: TemplateVideoJob, step: str) -> None:
+    """The api deploys before the worker: refuse (409) a step the running worker has not said it runs, and a draft or
+    final with the episode's music on a worker that does not know music (it would render the template's own)."""
+    needs = [step]
+    if step in ("draft", "final") and tv.music_key:
+        needs.append("music")
+    if not all(worker_runs(db, need) for need in needs):
+        raise ApiError(409, "worker_updating", UPDATING)
+
+
 BUSY = (
     "stills_running",
     "rendering",
@@ -406,6 +436,7 @@ def enqueue(db: DbSession, tv: TemplateVideoJob, user_id: int, step: str, **para
     """One job at a time per video: a second request while one is queued or running is refused (409)."""
     if step not in STEPS:
         raise ApiError(422, "bad_step", "Bước dựng không hợp lệ")
+    ensure_worker_runs(db, tv, step)
     if active_job(db, tv.id) is not None:
         raise ApiError(409, "template_video_busy", "Video này đang được dựng, hãy đợi xong rồi thử lại")
     running = {
