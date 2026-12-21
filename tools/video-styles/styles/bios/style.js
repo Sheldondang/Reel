@@ -75,7 +75,7 @@ export default {
       d.items.forEach((q, i) => {
         const a = 0.3 + i * 0.6, shown = K.typed(q.label, t, a, 40);
         if (!shown) return;
-        const v = typeof q.value === 'number' ? K.fmt(q.value) : q.value, ok = K.prog(t, a + 0.45, a + 0.5) >= 1;
+        const v = typeof q.value === 'number' ? K.fmt(q.value, 0, K.isYear(q.value, q.unit)) : q.value, ok = K.prog(t, a + 0.45, a + 0.5) >= 1;
         rows += row(`<span style="white-space:nowrap;font-size:${K.fitSize(q.label, 'SMono', 700, 22, 250, 12)}px">${K.esc(shown)}</span>`, ok ? `${K.esc(v)}${K.esc(q.unit)} <span style="color:${OK}">OK</span>` : '');
       });
       return post(s, ctx) + line(400, rows, 22) + line(860, K.esc(K.typed(d.footer, t, 4.6, 30)), 16, DIM);
@@ -85,7 +85,7 @@ export default {
       const bar = (side, st) => {
         const p = K.easeOut(K.prog(t, st, st + 0.9)), n = Math.round(W * (side.value / mx) * p);
         return `<div style="margin-bottom:16px;opacity:${K.prog(t, st, st + 0.1)}"><div>${K.esc(side.name)}</div>
-          <div style="color:${BRIGHT}">[${'#'.repeat(n)}${'.'.repeat(W - n)}] ${K.fmt(Math.round(side.value * p))} ${K.esc(d.unit)}</div></div>`;
+          <div style="color:${BRIGHT}">[${'#'.repeat(n)}${'.'.repeat(W - n)}] ${K.fmt(Math.round(side.value * p), 0, K.isYear(side.value, d.unit))} ${K.esc(d.unit)}</div></div>`;
       };
       return post(s, ctx) + line(400, `So sánh: ${K.esc(d.kicker)}`, 22, YELLOW) +
         line(450, bar(d.a, 0.6) + bar(d.b, 1.1), 22) +
@@ -104,7 +104,7 @@ export default {
     },
     list(s, d, ctx) {
       const K = ctx.core, t = s.t;
-      const pct = K.fmt(K.countUp(d.stat.value, t, 0.3, 1.3, 0, d.stat.decimals), d.stat.decimals);
+      const pct = K.fmt(K.countUp(d.stat.value, t, 0.3, 1.3, 0, d.stat.decimals), d.stat.decimals, K.isYear(d.stat.value, d.stat.unit));
       let rows = '';
       d.rows.forEach((r, i) => {
         const a = 1.6 + i * 0.6, shown = K.typed(r.label, t, a, 40);

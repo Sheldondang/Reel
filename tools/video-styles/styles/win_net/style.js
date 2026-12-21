@@ -69,7 +69,7 @@ export default {
       const K = ctx.core, t = s.t;
       let rows = '';
       d.items.forEach((q, i) => {
-        const a = 0.4 + i * 0.55, v = typeof q.value === 'number' ? K.fmt(q.value) : q.value;
+        const a = 0.4 + i * 0.55, v = typeof q.value === 'number' ? K.fmt(q.value, 0, K.isYear(q.value, q.unit)) : q.value;
         rows += `<div style="display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:4px;background:${i % 2 ? '#f2f6fc' : 'transparent'};opacity:${K.prog(t, a, a + 0.2)}">
           <span data-nocheck style="display:inline-block;width:22px;height:22px;flex:none">${ctx.marks.ok}</span>
           <span style="${UI};font-size:${K.fitSize(`${q.label}: ${v}${q.unit}`, 'BVP', 700, 18, 400, 12)}px;color:${TXT};white-space:nowrap">${K.esc(q.label)}: <span style="color:${BLUE}">${K.esc(v)}${K.esc(q.unit)}</span></span></div>`;
@@ -82,7 +82,7 @@ export default {
       const K = ctx.core, t = s.t, mx = Math.max(d.a.value, d.b.value) || 1;
       const side = (q, st, c) => {
         const p = K.easeOut(K.prog(t, st, st + 0.9));
-        return `<div style="margin-bottom:14px;opacity:${K.prog(t, st, st + 0.2)}"><div style="display:flex;justify-content:space-between;${UI};font-size:17px;color:${TXT}"><span style="white-space:nowrap">${K.esc(q.name)}</span><span style="white-space:nowrap">${K.fmt(q.value)} ${K.esc(d.unit)}</span></div>
+        return `<div style="margin-bottom:14px;opacity:${K.prog(t, st, st + 0.2)}"><div style="display:flex;justify-content:space-between;${UI};font-size:17px;color:${TXT}"><span style="white-space:nowrap">${K.esc(q.name)}</span><span style="white-space:nowrap">${K.fmt(q.value, 0, K.isYear(q.value, q.unit))} ${K.esc(d.unit)}</span></div>
           <div style="height:18px;margin-top:5px;border:1px solid #8a96a8;background:#eef1f5"><div style="height:100%;width:${(q.value / mx) * 100 * p}%;background:${c}"></div></div></div>`;
       };
       return frame(s, ctx, `So sánh: ${d.kicker}`) + at(450, side(d.a, 0.4, '#3bbf4a') + side(d.b, 0.9, '#9aa6b8')) +
@@ -99,7 +99,7 @@ export default {
     },
     list(s, d, ctx) {
       const K = ctx.core, t = s.t;
-      const pct = K.fmt(K.countUp(d.stat.value, t, 0.3, 1.3, 0, d.stat.decimals), d.stat.decimals);
+      const pct = K.fmt(K.countUp(d.stat.value, t, 0.3, 1.3, 0, d.stat.decimals), d.stat.decimals, K.isYear(d.stat.value, d.stat.unit));
       let rows = '';
       d.rows.forEach((r, i) => {
         const a = 1.6 + i * 0.6;

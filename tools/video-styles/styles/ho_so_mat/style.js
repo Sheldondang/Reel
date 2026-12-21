@@ -63,7 +63,7 @@ export default {
       const K = ctx.core, t = s.t;
       let rows = '';
       d.items.forEach((q, i) => {
-        const a = 0.4 + i * 0.6, v = typeof q.value === 'number' ? K.fmt(q.value) : q.value;
+        const a = 0.4 + i * 0.6, v = typeof q.value === 'number' ? K.fmt(q.value, 0, K.isYear(q.value, q.unit)) : q.value;
         rows += `<div style="display:flex;align-items:baseline;gap:10px;margin-bottom:14px;opacity:${K.prog(t, a - 0.2, a)}">
           <span style="font-size:${K.fitSize(q.label, 'SMono', 700, 17, 230, 12)}px;white-space:nowrap;overflow:hidden;width:230px">${K.esc(q.label)}</span>
           <span style="flex:1;text-align:right;font-size:20px">${redact(`${K.esc(v)}${K.esc(q.unit)}`, t, a + 0.2, K)}</span></div>`;
@@ -75,7 +75,7 @@ export default {
       const K = ctx.core, t = s.t, mx = Math.max(d.a.value, d.b.value) || 1;
       const side = (q, st) => {
         const p = K.easeOut(K.prog(t, st, st + 0.8));
-        return `<div style="margin-bottom:16px"><div style="display:flex;justify-content:space-between;${MONO};font-size:17px;color:${INK}"><span style="white-space:nowrap">${K.esc(q.name)}</span><span style="white-space:nowrap">${redact(`${K.fmt(q.value)} ${K.esc(d.unit)}`, t, st + 0.3, K)}</span></div>
+        return `<div style="margin-bottom:16px"><div style="display:flex;justify-content:space-between;${MONO};font-size:17px;color:${INK}"><span style="white-space:nowrap">${K.esc(q.name)}</span><span style="white-space:nowrap">${redact(`${K.fmt(q.value, 0, K.isYear(q.value, q.unit))} ${K.esc(d.unit)}`, t, st + 0.3, K)}</span></div>
           <div style="height:12px;margin-top:6px;border:2px solid ${INK}"><div style="height:100%;width:${(q.value / mx) * 100 * p}%;background:${INK}"></div></div></div>`;
       };
       return file(s, ctx, d.kicker) + at(420, side(d.a, 0.4) + side(d.b, 0.9)) +
@@ -93,7 +93,7 @@ export default {
     },
     list(s, d, ctx) {
       const K = ctx.core, t = s.t;
-      const pct = K.fmt(d.stat.value, d.stat.decimals);
+      const pct = K.fmt(d.stat.value, d.stat.decimals, K.isYear(d.stat.value, d.stat.unit));
       let rows = '';
       d.rows.forEach((r, i) => {
         const a = 1.6 + i * 0.6;

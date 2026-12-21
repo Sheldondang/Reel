@@ -67,7 +67,7 @@ export default {
       const K = ctx.core, t = s.t;
       let rows = '';
       d.items.forEach((q, i) => {
-        const v = typeof q.value === 'number' ? K.fmt(q.value) : q.value;
+        const v = typeof q.value === 'number' ? K.fmt(q.value, 0, K.isYear(q.value, q.unit)) : q.value;
         rows += `<div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.08);opacity:${K.prog(t, 0.3 + i * 0.5, 0.6 + i * 0.5)}">
           <span style="${BODY};font-size:${K.fitSize(q.label, 'BVP', 700, 19, 270, 12)}px;color:${DIM};white-space:nowrap;overflow:hidden">${K.esc(q.label)}</span>
           <span style="${HEAD};font-size:28px;color:${TXT};white-space:nowrap">${K.esc(v)}${K.esc(q.unit)}</span></div>`;
@@ -79,7 +79,7 @@ export default {
       const K = ctx.core, t = s.t, mx = Math.max(d.a.value, d.b.value) || 1;
       const side = (q, st, c) => {
         const p = K.easeOut(K.prog(t, st, st + 0.8));
-        return `<div style="margin-bottom:16px;opacity:${K.prog(t, st, st + 0.2)}"><div style="display:flex;justify-content:space-between;${HEAD};font-size:22px;color:${TXT}"><span style="white-space:nowrap;font-size:${K.fitSize(q.name.toUpperCase(), 'Osw', 700, 22, 260, 12)}px">${K.esc(q.name)}</span><span style="white-space:nowrap">${K.fmt(q.value)} ${K.esc(d.unit)}</span></div>
+        return `<div style="margin-bottom:16px;opacity:${K.prog(t, st, st + 0.2)}"><div style="display:flex;justify-content:space-between;${HEAD};font-size:22px;color:${TXT}"><span style="white-space:nowrap;font-size:${K.fitSize(q.name.toUpperCase(), 'Osw', 700, 22, 260, 12)}px">${K.esc(q.name)}</span><span style="white-space:nowrap">${K.fmt(q.value, 0, K.isYear(q.value, q.unit))} ${K.esc(d.unit)}</span></div>
           <div style="height:12px;margin-top:6px;border-radius:6px;background:rgba(255,255,255,.1)"><div style="height:12px;border-radius:6px;width:${(q.value / mx) * 100 * p}%;background:${c}"></div></div></div>`;
       };
       return board(s, ctx) + panel(`<div style="${HEAD};font-size:${K.fitSize(d.kicker.toUpperCase(), 'Osw', 700, 18, 440, 12)}px;color:${DIM};white-space:nowrap;margin-bottom:12px">${K.esc(d.kicker)}</div>` +
@@ -99,7 +99,7 @@ export default {
     },
     list(s, d, ctx) {
       const K = ctx.core, t = s.t;
-      const pct = K.fmt(K.countUp(d.stat.value, t, 0.3, 1.3, 0, d.stat.decimals), d.stat.decimals);
+      const pct = K.fmt(K.countUp(d.stat.value, t, 0.3, 1.3, 0, d.stat.decimals), d.stat.decimals, K.isYear(d.stat.value, d.stat.unit));
       let rows = '';
       d.rows.forEach((r, i) => {
         const a = 1.6 + i * 0.6;

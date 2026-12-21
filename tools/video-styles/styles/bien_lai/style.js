@@ -14,7 +14,7 @@ const pair = (K, label, value, size = 20) => `<div style="display:flex;justify-c
 // dấu đỏ đóng ở cuối tờ biên lai (dòng cuối cùng được in): phóng to rồi đập xuống
 const stamp = (txt, K, t, a) => {
   const p = K.prog(t, a, a + 0.18), k = p < 1 ? 2 - K.easeOut(p) : 1;
-  return `<div style="height:64px;display:flex;align-items:center;justify-content:center">${K.prog(t, a, a + 0.01) ? `<span data-nocheck style="display:inline-block;transform:rotate(-8deg) scale(${k.toFixed(3)});border:3px solid ${RED};border-radius:6px;padding:4px 18px;font-family:Osw;font-weight:700;font-size:30px;letter-spacing:2px;color:${RED};white-space:nowrap;opacity:${0.85 * K.prog(t, a, a + 0.05)}">${txt}</span>` : ''}</div>`;
+  return `<div style="height:64px;display:flex;align-items:center;justify-content:center">${K.prog(t, a, a + 0.01) ? `<span data-nocheck style="display:inline-block;transform:rotate(-8deg) scale(${+k.toFixed(3)});border:3px solid ${RED};border-radius:6px;padding:4px 18px;font-family:Osw;font-weight:700;font-size:30px;letter-spacing:2px;color:${RED};white-space:nowrap;opacity:${0.85 * K.prog(t, a, a + 0.05)}">${txt}</span>` : ''}</div>`;
 };
 
 export default {
@@ -66,7 +66,7 @@ export default {
       const K = ctx.core;
       return receipt(s, ctx, [
         line(K.esc(d.kicker), 'font-size:18px;color:' + DIM),
-        ...d.items.map(q => pair(K, q.label, `${K.esc(typeof q.value === 'number' ? K.fmt(q.value) : q.value)}${K.esc(q.unit)}`)),
+        ...d.items.map(q => pair(K, q.label, `${K.esc(typeof q.value === 'number' ? K.fmt(q.value, 0, K.isYear(q.value, q.unit)) : q.value)}${K.esc(q.unit)}`)),
         line(DASH, `color:${DIM}`),
         line(K.esc(d.footer), `font-size:${K.fitSize(d.footer, 'SMono', 700, 16, 420, 12)}px;color:${DIM}`),
       ]);
@@ -75,8 +75,8 @@ export default {
       const K = ctx.core;
       return receipt(s, ctx, [
         line(K.esc(d.kicker), `font-size:${K.fitSize(d.kicker, 'SMono', 700, 18, 420, 12)}px;color:${DIM}`),
-        pair(K, d.a.name, `${K.fmt(d.a.value)} ${K.esc(d.unit)}`),
-        pair(K, d.b.name, `${K.fmt(d.b.value)} ${K.esc(d.unit)}`),
+        pair(K, d.a.name, `${K.fmt(d.a.value, 0, K.isYear(d.a.value, d.unit))} ${K.esc(d.unit)}`),
+        pair(K, d.b.name, `${K.fmt(d.b.value, 0, K.isYear(d.b.value, d.unit))} ${K.esc(d.unit)}`),
         line(DASH, `color:${DIM}`),
         line(K.esc(d.verdict), `font-size:${K.fitSize(d.verdict, 'SMono', 700, 24, 420, 12)}px`),
         `<div style="font-size:14px;line-height:1.4;color:${DIM};white-space:normal;max-height:${LH * 2}px;overflow:hidden">${K.esc(d.note)}</div>`,
@@ -96,7 +96,7 @@ export default {
       ]);
     },
     list(s, d, ctx) {
-      const K = ctx.core, t = s.t, pct = `${K.fmt(d.stat.value, d.stat.decimals)}${d.stat.unit}`;
+      const K = ctx.core, t = s.t, pct = `${K.fmt(d.stat.value, d.stat.decimals, K.isYear(d.stat.value, d.stat.unit))}${d.stat.unit}`;
       return receipt(s, ctx, [
         pair(K, d.kicker, K.esc(pct), 18),
         `<div style="font-size:14px;line-height:1.4;color:${DIM};white-space:normal;max-height:${LH * 2}px;overflow:hidden">${K.esc(d.stat.note)}</div>`,

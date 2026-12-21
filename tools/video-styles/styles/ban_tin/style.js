@@ -56,7 +56,7 @@ export default {
     specs(s, d, ctx) {
       const K = ctx.core, t = s.t;
       const rows = d.items.map((q, i) => {
-        const v = typeof q.value === 'number' ? K.fmt(q.value) : q.value;
+        const v = typeof q.value === 'number' ? K.fmt(q.value, 0, K.isYear(q.value, q.unit)) : q.value;
         return `<div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:3px 0;border-bottom:1px solid #e3e7ef;opacity:${K.prog(t, 0.6 + i * 0.5, 0.9 + i * 0.5)}"><span style="${BODY};font-size:${K.fitSize(q.label, 'BVP', 700, 17, 290, 12)}px;color:#3a4a6a;white-space:nowrap;overflow:hidden">${K.esc(q.label)}</span><span style="${HEAD};font-size:24px;color:${INK};white-space:nowrap">${K.esc(v)}${K.esc(q.unit)}</span></div>`;
       }).join('');
       return chrome(s, ctx, d) + lower(K, t, d.kicker, rows + `<div style="${BODY};font-size:12px;color:#5a6a8a;margin-top:6px;opacity:${K.prog(t, 4.0, 4.4)}">${K.esc(d.footer)}</div>`, 505);
@@ -65,7 +65,7 @@ export default {
       const K = ctx.core, t = s.t, mx = Math.max(d.a.value, d.b.value) || 1;
       const side = (q, st, c) => {
         const p = K.easeOut(K.prog(t, st, st + 0.8));
-        return `<div style="margin-bottom:10px;opacity:${K.prog(t, st, st + 0.2)}"><div style="display:flex;justify-content:space-between;${BODY};font-size:17px;color:${INK}"><span style="white-space:nowrap">${K.esc(q.name)}</span><span style="white-space:nowrap">${K.fmt(q.value)} ${K.esc(d.unit)}</span></div>
+        return `<div style="margin-bottom:10px;opacity:${K.prog(t, st, st + 0.2)}"><div style="display:flex;justify-content:space-between;${BODY};font-size:17px;color:${INK}"><span style="white-space:nowrap">${K.esc(q.name)}</span><span style="white-space:nowrap">${K.fmt(q.value, 0, K.isYear(q.value, q.unit))} ${K.esc(d.unit)}</span></div>
           <div style="height:10px;margin-top:4px;background:#e3e7ef"><div style="height:10px;width:${(q.value / mx) * 100 * p}%;background:${c}"></div></div></div>`;
       };
       return chrome(s, ctx, d) + lower(K, t, d.kicker, side(d.a, 0.6, RED) + side(d.b, 1.0, '#8a96ad') +
@@ -81,7 +81,7 @@ export default {
     },
     list(s, d, ctx) {
       const K = ctx.core, t = s.t;
-      const pct = K.fmt(K.countUp(d.stat.value, t, 0.3, 1.3, 0, d.stat.decimals), d.stat.decimals);
+      const pct = K.fmt(K.countUp(d.stat.value, t, 0.3, 1.3, 0, d.stat.decimals), d.stat.decimals, K.isYear(d.stat.value, d.stat.unit));
       const rows = d.rows.map((r, i) => `<div style="display:flex;justify-content:space-between;align-items:center;padding:2px 0;opacity:${K.prog(t, 1.6 + i * 0.6, 1.9 + i * 0.6)}"><span style="${BODY};font-size:${K.fitSize(r.label, 'BVP', 700, 19, 380, 12)}px;color:${INK};white-space:nowrap">${K.esc(r.label)}</span><span data-nocheck style="display:inline-block;width:28px;height:28px">${r.ok ? ctx.marks.ok : ctx.marks.no}</span></div>`).join('');
       return chrome(s, ctx, d) + lower(K, t, d.kicker,
         `<div style="${HEAD};font-size:${K.fitSize(pct + d.stat.unit, 'Osw', 700, 48, 480, 18)}px;line-height:1.1;color:${RED};white-space:nowrap">${pct}${K.esc(d.stat.unit)}</div>

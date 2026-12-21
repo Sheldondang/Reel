@@ -58,7 +58,7 @@ export default {
       const K = ctx.core, t = s.t;
       let rows = '';
       d.items.forEach((q, i) => {
-        const a = 0.3 + i * 0.6, v = typeof q.value === 'number' ? K.fmt(q.value) : q.value;
+        const a = 0.3 + i * 0.6, v = typeof q.value === 'number' ? K.fmt(q.value, 0, K.isYear(q.value, q.unit)) : q.value;
         rows += field(`<span style="font-size:${K.fitSize(q.label, 'TChakra', 700, 12, 460, 12)}px">${K.esc(q.label)}</span>`, K.esc(K.typed(`${v}${q.unit}`, t, a, 18)));
       });
       return chrome(s, ctx) + at(425, rows) +
@@ -66,7 +66,7 @@ export default {
     },
     compare(s, d, ctx) {
       const K = ctx.core, t = s.t, mx = Math.max(d.a.value, d.b.value) || 1;
-      const g = (q, st) => gauge(K.easeOut(K.prog(t, st, st + 1.0)) * (q.value / mx), `${K.fmt(Math.round(q.value * K.easeOut(K.prog(t, st, st + 1.0))))}`, K.esc(d.unit), 160);
+      const g = (q, st) => gauge(K.easeOut(K.prog(t, st, st + 1.0)) * (q.value / mx), `${K.fmt(Math.round(q.value * K.easeOut(K.prog(t, st, st + 1.0))), 0, K.isYear(q.value, d.unit))}`, K.esc(d.unit), 160);
       return chrome(s, ctx) +
         at(425, `<div style="${UI};font-size:${K.fitSize(d.kicker, 'TChakra', 700, 18, 468, 12)}px;color:${TXT};white-space:nowrap">${K.esc(d.kicker)}</div>`) +
         at(460, `<div style="display:flex;justify-content:space-around"><div style="text-align:center">${g(d.a, 0.4)}<div style="${UI};font-size:${K.fitSize(d.a.name, 'TChakra', 700, 16, 200, 12)}px;color:${TXT};white-space:nowrap">${K.esc(d.a.name)}</div></div><div style="text-align:center">${g(d.b, 0.9)}<div style="${UI};font-size:${K.fitSize(d.b.name, 'TChakra', 700, 16, 200, 12)}px;color:${DIM};white-space:nowrap">${K.esc(d.b.name)}</div></div></div>`) +
@@ -82,7 +82,7 @@ export default {
     },
     list(s, d, ctx) {
       const K = ctx.core, t = s.t;
-      const pct = K.fmt(K.countUp(d.stat.value, t, 0.3, 1.3, 0, d.stat.decimals), d.stat.decimals);
+      const pct = K.fmt(K.countUp(d.stat.value, t, 0.3, 1.3, 0, d.stat.decimals), d.stat.decimals, K.isYear(d.stat.value, d.stat.unit));
       let rows = '';
       d.rows.forEach((r, i) => {
         const a = 1.6 + i * 0.6, done = K.prog(t, a + 0.3, a + 0.35) >= 1;

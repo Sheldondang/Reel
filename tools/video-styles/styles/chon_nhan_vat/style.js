@@ -52,7 +52,7 @@ export default {
       const K = ctx.core, t = s.t;
       let rows = '';
       d.items.forEach((q, i) => {
-        const a = 0.3 + i * 0.5, v = typeof q.value === 'number' ? K.fmt(q.value) : q.value;
+        const a = 0.3 + i * 0.5, v = typeof q.value === 'number' ? K.fmt(q.value, 0, K.isYear(q.value, q.unit)) : q.value;
         rows += `<div style="display:flex;align-items:center;gap:10px;margin-bottom:9px;opacity:${K.prog(t, a, a + 0.2)}">
           <span style="${BODY};font-size:${K.fitSize(q.label.toUpperCase(), 'TChakra', 700, 15, 150, 12)}px;color:${DIM};width:150px;white-space:nowrap;overflow:hidden">${K.esc(q.label)}</span>${bar(K.easeOut(K.prog(t, a, a + 0.7)), BARS[i % 5])}
           <span style="${TITLE};font-size:${K.fitSize(`${v}${q.unit}`, 'TBungee', 700, 18, 130, 12)}px;color:${WHITE};flex:1;text-align:right;white-space:nowrap">${K.esc(v)}${K.esc(q.unit)}</span></div>`;
@@ -63,7 +63,7 @@ export default {
     compare(s, d, ctx) {
       const K = ctx.core, t = s.t, mx = Math.max(d.a.value, d.b.value) || 1;
       const side = (q, st, c, al) => `<div style="flex:1;text-align:${al};opacity:${K.prog(t, st, st + 0.2)}"><div style="${BODY};font-size:${K.fitSize(q.name.toUpperCase(), 'TChakra', 700, 18, 200, 12)}px;color:${WHITE};white-space:nowrap">${K.esc(q.name)}</div>
-        <div style="${TITLE};font-size:${K.fitSize(`${K.fmt(q.value)} ${d.unit}`, 'TBungee', 700, 30, 200, 12)}px;color:${c};white-space:nowrap">${K.fmt(q.value)} ${K.esc(d.unit)}</div>
+        <div style="${TITLE};font-size:${K.fitSize(`${K.fmt(q.value, 0, K.isYear(q.value, q.unit))} ${d.unit}`, 'TBungee', 700, 30, 200, 12)}px;color:${c};white-space:nowrap">${K.fmt(q.value, 0, K.isYear(q.value, q.unit))} ${K.esc(d.unit)}</div>
         <div style="height:12px;margin-top:6px;background:rgba(255,255,255,.12);border-radius:2px;direction:${al === 'right' ? 'rtl' : 'ltr'}"><div style="height:100%;width:${(q.value / mx) * 100 * K.easeOut(K.prog(t, st, st + 0.8))}%;background:${c}"></div></div></div>`;
       return head(ctx, d.kicker) +
         at(445, `<div style="display:flex;gap:16px;align-items:flex-end">${side(d.a, 0.4, YEL, 'left')}<div style="${TITLE};font-size:28px;color:#ff5a8a">VS</div>${side(d.b, 0.8, '#4ad8ff', 'right')}</div>`) +
@@ -80,7 +80,7 @@ export default {
     },
     list(s, d, ctx) {
       const K = ctx.core, t = s.t;
-      const pct = K.fmt(K.countUp(d.stat.value, t, 0.3, 1.3, 0, d.stat.decimals), d.stat.decimals);
+      const pct = K.fmt(K.countUp(d.stat.value, t, 0.3, 1.3, 0, d.stat.decimals), d.stat.decimals, K.isYear(d.stat.value, d.stat.unit));
       let rows = '';
       d.rows.forEach((r, i) => {
         const a = 1.6 + i * 0.6;
