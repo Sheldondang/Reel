@@ -117,7 +117,9 @@ const STYLE=window.STYLE=Object.fromEntries(Object.entries(LOOKS).map(([k,opts])
  return [k,opts.includes(v)?v:v==='auto'?opts[hash(`${D.product}|${k}`)%opts.length]:opts[0]]}));
 STYLE.pack=PACK?PACK.name:'classic';
 const rnd1=s=>{s=Math.sin(s*127.1)*43758.5453;return s-Math.floor(s)};
-const fmt=v=>Number(v).toLocaleString('vi-VN');
+// Năm (số nguyên 1900–2100, không đơn vị) viết liền, không dấu chấm hàng nghìn; xét theo giá trị đích, kể cả lúc đếm lên.
+const isYear=(v,u='')=>Number.isInteger(Number(v))&&v>=1900&&v<=2100&&!String(u??'').trim();
+const fmt=(v,year=false)=>year?String(Math.round(Number(v))):Number(v).toLocaleString('vi-VN');
 // Ảnh thật (không bắt buộc): D.hero_image (cảnh mở đầu và cảnh kết), D.spec_image.src (mặt trước, cảnh thông số). render.mjs đã
 // kiểm file là PNG có kênh alpha và đổi đường dẫn sang địa chỉ nó phục vụ; ở đây nạp trước để biết cỡ ảnh và kiểm nền có trong
 // thật không (có điểm ảnh trong suốt). Ảnh lỗi ghi vào IMAGE_ISSUES và bị bỏ qua: cảnh giữ card 3D.
@@ -341,7 +343,7 @@ function s3(t){const a=eio(pr(t,0,7));pose(t,{y:0.95,rotY:-0.25+a*0.45,ang:0.08-
  let svg='';for(const q of pts){const o=eo(pr(t,q.st,q.st+0.4));if(o<=0)continue;const[sx,sy]=at?at(q.k):proj(ANC[q.k]);const bx=q.x+89,by=q.y+(q.y<400?66:0);
   const n=(typeof q.v==='number')?Math.round(q.v*eo(pr(t,q.st+0.2,q.st+1.0))):q.v;
   svg+=`<line x1="${sx}" y1="${sy}" x2="${sx+(bx-sx)*o}" y2="${sy+(by-sy)*o}" stroke="#d4a64a" stroke-width="2"/><circle cx="${sx}" cy="${sy}" r="5" fill="#ff5a3c"/>`;
-  h+=`<div class="lab" style="left:${q.x}px;top:${q.y}px;opacity:${pr(t,q.st+0.3,q.st+0.5)}"><small>${esc(q.l)}</small><b>${typeof n==='number'?fmt(n):esc(n)}<i>${esc(q.u)}</i></b></div>`}
+  h+=`<div class="lab" style="left:${q.x}px;top:${q.y}px;opacity:${pr(t,q.st+0.3,q.st+0.5)}"><small>${esc(q.l)}</small><b>${typeof n==='number'?fmt(n,isYear(q.v,q.u)):esc(n)}<i>${esc(q.u)}</i></b></div>`}
  h+=`<svg style="position:absolute;left:0;top:0" width="540" height="960">${svg}</svg>`;
  h+=`<div style="position:absolute;left:0;right:0;top:850px;text-align:center;opacity:${pr(t,4.6,5.0)}"><span class="box" style="font-size:20px;color:#d4a64a">${esc(D.spec_footer||"")}</span></div>`;
  ov.innerHTML=h;}
@@ -352,7 +354,7 @@ function s4(t){pose(t,{y:1.7,rotY:0.1+t*0.05,ang:0,look:0.75,dist:14});comp.rend
  let h=LOGO+top(`<span class="chip">${esc(C.title||"VÌ SAO HUYỀN THOẠI")}</span>`)+`<div style="position:absolute;left:44px;right:44px;top:560px">`;
  for(const b of bars){const p=eo(pr(t,b.st,b.st+0.9));const w=Math.round(290*(b.v/MX)*p);
   h+=`<div style="margin-bottom:26px;opacity:${pr(t,b.st,b.st+0.2)}"><div style="font-size:26px;margin-bottom:6px">${b.n}</div>
-   <div style="display:flex;align-items:center;gap:12px"><div style="height:42px;width:${w}px;background:${b.c};border-radius:6px;box-shadow:0 0 18px ${b.c}88"></div><div style="font-size:30px;color:${b.c==='#d4a64a'?'#d4a64a':'#bba67a'}">${fmt(Math.round(b.v*p))} ${esc(C.unit)}</div></div></div>`}
+   <div style="display:flex;align-items:center;gap:12px"><div style="height:42px;width:${w}px;background:${b.c};border-radius:6px;box-shadow:0 0 18px ${b.c}88"></div><div style="font-size:30px;color:${b.c==='#d4a64a'?'#d4a64a':'#bba67a'}">${fmt(Math.round(b.v*p),isYear(b.v,C.unit))} ${esc(C.unit)}</div></div></div>`}
  const st=back(pr(t,2.4,2.8));
  h+=`</div><div style="position:absolute;left:0;right:0;top:800px;text-align:center;transform:scale(${st});opacity:${pr(t,2.4,2.5)}"><span class="box gold" style="font-size:34px">${esc(C.verdict)}</span></div>
  <div style="position:absolute;left:0;right:0;top:880px;text-align:center;opacity:${pr(t,3.0,3.3)}" class="src">${esc(C.note||"")}</div>`;
