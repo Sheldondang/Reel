@@ -97,12 +97,29 @@ SEPARATED = re.compile(r"\d\.\d{3}(?!\d)")  # "2.028", "1.941": a thousands sepa
 
 
 def test_the_cores_number_format_leaves_a_year_without_a_separator(tmp_path):
+    # A year: an integer of 1900–2100 with no unit, so "2048 MB" or "1950 MHz" keep their separator.
     shown = core(
-        "[K.isYear(2028), K.isYear(1941, ''), K.isYear(1900), K.isYear(2100), K.isYear(2101, '%'), K.isYear(1280, 'MB'),"
-        " K.isYear(1280, ''), K.isYear(12800, ''), K.isYear(2028.5), K.fmt(2028, 0, true), K.fmt(1280), K.fmt(1.5, 1)]",
+        "[K.isYear(2028), K.isYear(1941, ''), K.isYear(1900), K.isYear(2100), K.isYear(2101), K.isYear(1899),"
+        " K.isYear(2048, 'MB'), K.isYear(1950, 'MHz'), K.isYear(1280), K.isYear(2028.5),"
+        " K.fmt(2028, 0, true), K.fmt(1280), K.fmt(1.5, 1)]",
         tmp_path,
     )
-    assert shown == [True, True, True, True, False, False, True, False, False, "2028", "1.280", "1,5"]
+    assert shown == [True, True, True, True, False, False, False, False, False, False, "2028", "1.280", "1,5"]
+
+
+def test_the_classic_look_writes_a_year_the_same_way(tmp_path):
+    """Huyền thoại 3D's own look (no style pack) has its own number helpers: a year on a spec label or a compare bar."""
+    page = (STYLES_DIR.parent / "video-huyen-thoai-3d" / "huyen_thoai.html").read_text(encoding="utf-8")
+    helpers = [line for line in page.splitlines() if line.startswith(("const isYear=", "const fmt="))]
+    assert len(helpers) == 2
+    script = tmp_path / "classic.mjs"
+    script.write_text(
+        "\n".join(helpers) + "\nprocess.stdout.write(JSON.stringify("
+        "[fmt(1941, isYear(2028, '')), fmt(2028, isYear(2028)), fmt(4096, isYear(4096, 'MB')), fmt(2048, isYear(2048, 'MB'))]));",
+        encoding="utf-8",
+    )
+    done = subprocess.run([node(), str(script)], capture_output=True, text=True, encoding="utf-8", check=True)
+    assert json.loads(done.stdout) == ["1941", "2028", "4.096", "2.048"]
 
 
 @pytest.mark.parametrize("style", STYLES)

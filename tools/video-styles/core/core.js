@@ -41,11 +41,11 @@ export const countUp = (to, t, a, b, from = 0, decimals = 0) => {
   const v = lerp(from, to, easeOut(prog(t, a, b)));
   return decimals ? Number(v.toFixed(decimals)) : Math.round(v);
 };
-/** Năm: số nguyên 1900–2100, hoặc 4 chữ số khi không có đơn vị. Viết liền (2028), không dấu chấm hàng nghìn. Xét theo
+/** Năm: số nguyên 4 chữ số trong 1900–2100 và không có đơn vị. Viết liền (2028), không dấu chấm hàng nghìn. Xét theo
  * giá trị đích, không phải số đang đếm, để lúc đếm lên (1941) cũng không có dấu chấm. */
 export const isYear = (v, unit = '') => {
   const n = Number(v);
-  return Number.isInteger(n) && ((n >= 1900 && n <= 2100) || (!String(unit ?? '').trim() && n >= 1000 && n <= 9999));
+  return Number.isInteger(n) && n >= 1900 && n <= 2100 && !String(unit ?? '').trim();
 };
 /** Số viết kiểu Việt Nam: 1.280 · 1,5; `year` (xem isYear): viết liền, 2028 */
 export const fmt = (v, decimals = 0, year = false) => (year ? String(Math.round(Number(v)))
