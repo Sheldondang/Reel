@@ -38,7 +38,7 @@ html,body{margin:0;width:540px;height:960px;overflow:hidden;background:#070605}
 #grid{position:absolute;inset:0;background-image:linear-gradient(#d4a64a3a 2px,transparent 2px),linear-gradient(90deg,#d4a64a3a 2px,transparent 2px);background-size:64px 64px;mask-image:radial-gradient(ellipse 90% 75% at 50% 58%,#000 40%,transparent 92%)}
 canvas{position:absolute;inset:0}
 #ov{position:absolute;inset:0;font-family:Osw;font-weight:700;color:#fff3d1;text-transform:uppercase}
-.logo{position:absolute;right:22px;top:28px;width:58px;height:58px;border-radius:50%;background:#FFD60A;color:#111;font:700 9px BVP;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.1;box-shadow:0 0 0 3px #111}
+.logo{position:absolute;right:22px;top:28px;width:58px;height:58px;object-fit:contain}
 .chip{display:inline-block;background:#111;border:2px solid #d4a64a;border-radius:8px;padding:4px 14px;color:#d4a64a;font-size:20px;letter-spacing:1px}
 .box{display:inline-block;background:#111;border-radius:8px;padding:5px 16px}
 .gold{color:#d4a64a;text-shadow:0 0 14px #d4a64a99,0 0 34px #ff5a3c55,0 3px 0 #000}
@@ -256,7 +256,9 @@ function pose(t,{y=0.95,rotY=-0.2,rotX=0.05,ang=0,dist=12.5,look=0.55,camY=1.9})
 function sweepAt(t,a,b,k=28){const sp=pr(t,a,b);sweep.intensity=sp>0&&sp<1?k*Math.sin(sp*Math.PI):0;sweep.position.set(-5+sp*10,3,6);sweep.target.position.set(-2+sp*4,1,0);}
 const MARK_OK='<svg viewBox="0 0 44 44" width="44" height="44"><path d="M8 23 L18 33 L37 11" fill="none" stroke="#22C55E" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const MARK_NO='<svg viewBox="0 0 44 44" width="44" height="44"><path d="M11 11 L33 33 M33 11 L11 33" fill="none" stroke="#FF2D55" stroke-width="7" stroke-linecap="round"/></svg>';
-const LOGO='<div class="logo" data-nocheck>SĂN DEAL<br>PC</div>';
+// logo thương hiệu thật của series (D.brand_logo, từ Cài đặt › Kênh); không có thì không vẽ gì
+const logoTag=(st='')=>D.brand_logo?`<img class="logo" data-nocheck src="${D.brand_logo}" style="${st}">`:'';
+const LOGO=logoTag();
 const top=(h)=>`<div style="position:absolute;left:0;right:0;top:112px;text-align:center">${h}</div>`;
 
 // 1. Hook
@@ -448,7 +450,7 @@ if(PACK){const P=PACK.style,K=PACK.core,cv=R.domElement;
  const ctx={core:K,data:D,theme:C,W:540,H:960,
   meta:{series:'HUYỀN THOẠI PC',episode:D.episode,year:D.launch.year,product:D.product,kind:'GPU',brand:'Săn Deal PC'},
   marks:{ok:MARK_OK,no:MARK_NO},
-  logo:(st='')=>`<div class="logo" data-nocheck style="${st}">SĂN DEAL<br>PC</div>`};
+  logo:logoTag};
  P.setup&&P.setup(ctx);
  // vị trí và cỡ card "gốc" của mỗi cảnh (theo tư thế giữa cảnh), để style.card đặt card vào ô của nó
  const NOM=POSES.map((f,i)=>{pose(BASE[i]/2,f(BASE[i]/2));gpu.updateMatrixWorld(true);cam.updateMatrixWorld();const[x0,y0,x1,y1]=cardBox();return{cx:(x0+x1)/2,cy:(y0+y1)/2,w:x1-x0}});
