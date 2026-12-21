@@ -39,6 +39,8 @@ Trạng thái **Lỗi** kèm lý do, và log của lần dựng mở được ng
 ## Huyền thoại phần cứng 3D
 Mẫu làm video dọc 1080×1920 dài khoảng 35–45 giây cho series "Huyền thoại phần cứng": một card đồ họa 3D xoay, **18 bộ màu** (mặc định Vàng Đen), **7 cảnh cố định** (mở đầu, ra mắt, thông số, so sánh, số liệu lớn, giờ còn ai dùng, điểm danh) và tiếng động riêng. Hình 3D và 7 cảnh là cố định; AI (hoặc bạn) chỉ điền **dữ liệu của tập**: tên sản phẩm, năm và giá ra mắt, 3–5 thông số gắn vào một điểm trên card, so sánh hai giá trị, một số liệu lớn, các dòng ✓/✗ "giờ còn ai dùng", câu điểm danh, lời đọc từng cảnh và nguồn.
 
+Logo ở góc phải trên mỗi cảnh là logo của Kênh trong **Cài đặt**. Kênh chưa có logo thì video không có logo, Studio không vẽ logo thay thế.
+
 Các bước giống Mặt cắt 2D, khác ở những chỗ sau:
 
 - **Tạo mới:** nhập ý tưởng là tên card (ví dụ "GTX 1060"), chọn nhóm, giọng và chế độ Từng bước hoặc Tự động như trên.

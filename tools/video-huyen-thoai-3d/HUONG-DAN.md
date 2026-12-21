@@ -60,6 +60,11 @@ Danh sách phong cách khuôn này nhận là enum `style_pack` trong `schema.js
   `LỖI ẢNH: ...` (mã 2) khi không thấy file, file không phải PNG, PNG không có kênh alpha, hoặc ảnh không có điểm nào trong.
 - Tập mẫu dùng `data/gtx1060_hop.png` và `data/gtx1060_mat_truoc.png`. Trên Studio, ảnh được chọn từ Kho tư liệu.
 
+## Logo góc
+- `brand_logo` (do Studio điền, không nằm trong schema): huy hiệu tròn của Kênh của series (Cài đặt › Kênh), hiện ở góc phải
+  trên mọi cảnh, kiểu gốc và mọi phong cách. Không có logo thì không vẽ gì, không có logo tạm. Tự dựng bằng tay thì thêm
+  `"brand_logo": "<file PNG>"` vào file dữ liệu.
+
 ## Luật tiếng (`cues.json`)
 Mốc tiếng = mốc chuyển động thật; tối đa 3 tiếng đập trầm; tiếng lặp nhỏ hơn tiếng chốt. Dòng ✓/✗ cảnh 6 dùng tên
 `ROW`, tự thành chuông đúng hoặc còi sai theo dữ liệu. `hook_styles` thay tiếng quét ở giây 0 theo kiểu mở đầu,
