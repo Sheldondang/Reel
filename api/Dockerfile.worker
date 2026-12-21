@@ -89,6 +89,8 @@ COPY --chown=app:app tools/video-huyen-thoai-3d/render.mjs tools/video-huyen-tho
 COPY --chown=app:app tools/video-huyen-thoai-3d/fonts tools/video-huyen-thoai-3d/fonts
 COPY --chown=app:app tools/video-huyen-thoai-3d/sfx tools/video-huyen-thoai-3d/sfx
 COPY --chown=app:app tools/video-huyen-thoai-3d/data tools/video-huyen-thoai-3d/data
+# The shared style library (data.style_pack): render.mjs finds it beside the tool folder.
+COPY --chown=app:app tools/video-styles tools/video-styles
 ENV HT3D_DIR=/app/tools/video-huyen-thoai-3d
 
 COPY worker/pyproject.toml worker/
