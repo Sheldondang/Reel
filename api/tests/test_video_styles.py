@@ -141,3 +141,12 @@ def test_a_year_among_the_specs_has_no_separator(style, tmp_path):
     frames = run(style, [["specs", specs(2016), t] for t in (1.0, 1.2, 8.0)], tmp_path)
     assert all(not SEPARATED.search(html) for html in frames), [SEPARATED.findall(html) for html in frames]
     assert "2016" in frames[-1]
+
+
+@pytest.mark.parametrize("style", STYLES)
+def test_a_style_shows_the_channels_logo_through_the_page_and_not_a_stand_in(style):
+    # The corner logo is the series' brand badge (`ctx.logo`, nothing when it has none): every style asks the page for
+    # it, and none draws its own disc. A style that forgot it would show no logo on the Page's videos.
+    source = (STYLES_DIR / "styles" / style / "style.js").read_text(encoding="utf-8")
+    assert "ctx.logo(" in source, f"{style} never draws ctx.logo()"
+    assert "SĂN DEAL<br>" not in source
