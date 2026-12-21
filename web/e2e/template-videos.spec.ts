@@ -158,7 +158,8 @@ test("Huyền thoại 3D: product photos come from Kho tư liệu and a click on
   await library.getByRole("button", { name: "Dùng" }).first().click();
   await expect(photos.getByRole("img", { name: "Ảnh mở đầu" })).toBeVisible();
 
-  await photos.getByRole("button", { name: "Chọn từ Kho tư liệu" }).click();
+  // the front photo's button comes before the four scenes' own (scene_images)
+  await photos.getByRole("button", { name: "Chọn từ Kho tư liệu" }).first().click();
   await library.getByRole("button", { name: "Dùng" }).first().click();
   const front = photos.getByRole("img", { name: "Ảnh mặt trước" });
   await expect(front).toBeVisible();
@@ -169,13 +170,23 @@ test("Huyền thoại 3D: product photos come from Kho tư liệu and a click on
   expect(Math.abs((await near("Quạt trái ngang (%)")) - 50)).toBeLessThan(1);
   expect(Math.abs((await near("Quạt trái dọc (%)")) - 25)).toBeLessThan(1);
 
+  // a photo in place of the 3D card in the "Giờ còn ai dùng" scene only; the other scenes keep the card
+  const today = page.getByTestId("scene-photo-today");
+  await today.getByRole("button", { name: "Chọn từ Kho tư liệu" }).click();
+  await library.getByRole("button", { name: "Dùng" }).first().click();
+  await expect(today.getByRole("img", { name: "Cảnh Giờ còn ai dùng" })).toBeVisible();
+  await expect(page.getByTestId("scene-photo-launch").getByRole("img")).toHaveCount(0);
+
   await page.getByRole("button", { name: "Lưu kịch bản" }).click();
   await expect
     .poll(async () => (await (await page.request.get(`/api/template-videos/${tvId}`)).json()).script_json)
     .toMatchObject({
       hero_image: expect.stringMatching(/^storage:/),
       spec_image: { anchors: { fan_l: [expect.any(Number), expect.any(Number)] } },
+      scene_images: { today: expect.stringMatching(/^storage:/) },
     });
+  const saved = (await (await page.request.get(`/api/template-videos/${tvId}`)).json()).script_json;
+  expect(Object.keys(saved.scene_images)).toEqual(["today"]);
 });
 
 test("Huyền thoại 3D: an episode's background music is picked from Thư viện nhạc and taken off again", async ({

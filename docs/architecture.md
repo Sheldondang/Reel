@@ -1700,7 +1700,9 @@ value draws as before. The page loads the library from `/__styles/` (render.mjs 
 in the tool folder, or `../video-styles`); the worker image copies it beside the tool and a render machine's bundle carries
 it as `tool/video-styles/` (`tool_files`, so it is part of the tool's hash). Optional product photos ([decision](decisions/2026-12-20-huyen-thoai-3d-product-photos.md)):
 `hero_image` (the opening, small again in the poll) and `spec_image` (`src`, `anchors` in percent of the photo; the specs
-scene shows it instead of the 3D card). A photo is a cut-out PNG kept for the video (`POST /api/template-videos/{id}/images`
+scene shows it instead of the 3D card), and `scene_images` (`launch`, `compare`, `big_stat`, `today`, each optional: that
+scene shows the photo in the 3D card's place, in the classic look and in every style pack; [decision](decisions/2026-12-21-huyen-thoai-3d-scene-images.md)).
+A photo is a cut-out PNG kept for the video (`POST /api/template-videos/{id}/images`
 copies a Kho tư liệu photo to `template-videos/<id>/image-<media>.png` and answers `storage:<key>`, which the page puts in
 the data; `GET .../image?ref=` shows it) or a sample of the tool (`data/<name>.png`, beside the sample episode, which both images copy). `run_step` copies kept photos into
 the step's folder and gives render.mjs their paths; render.mjs refuses a missing file or a PNG without alpha

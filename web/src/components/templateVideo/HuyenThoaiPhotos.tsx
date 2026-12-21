@@ -17,6 +17,14 @@ const ANCHORS: [string, string][] = [
   ["io", "Cổng xuất hình"],
 ];
 
+/** The other scenes whose 3D card a photo may replace (scene_images), as the page names them. */
+export const SCENE_PHOTOS: [string, string, string][] = [
+  ["launch", "Cảnh Ra mắt", "ảnh cảnh ra mắt"],
+  ["compare", "Cảnh So sánh", "ảnh cảnh so sánh"],
+  ["big_stat", "Cảnh Số liệu lớn", "ảnh cảnh số liệu lớn"],
+  ["today", "Cảnh Giờ còn ai dùng", "ảnh cảnh giờ còn ai dùng"],
+];
+
 type Point = [number, number];
 type SpecImage = { src?: string; anchors?: Record<string, Point> };
 
@@ -24,8 +32,8 @@ const preview = (tvId: number, ref: string) => `/api/template-videos/${tvId}/ima
 
 /**
  * "Ảnh thật sản phẩm" of Huyền thoại 3D (optional): the opening photo (hero_image, also shown small in the poll) and
- * the front photo (spec_image) that replaces the 3D card in the specs scene. Both are cut-out PNGs picked from Kho tư
- * liệu; the api copies the photo for the video and gives back its `ref`. A click on the front photo puts the chosen
+ * the front photo (spec_image) that replaces the 3D card in the specs scene, and one photo for each other scene
+ * (scene_images) that replaces its 3D card. All are cut-out PNGs picked from Kho tư liệu; the api copies the photo for the video and gives back its `ref`. A click on the front photo puts the chosen
  * anchor there, in percent of the photo.
  */
 export default function HuyenThoaiPhotos({
@@ -39,18 +47,30 @@ export default function HuyenThoaiPhotos({
   disabled: boolean;
   onChange: (next: TemplateScript) => void;
 }) {
-  const [picking, setPicking] = useState<"hero" | "spec" | null>(null);
+  // "hero", "spec" or a scene_images key
+  const [picking, setPicking] = useState<string | null>(null);
   const [anchor, setAnchor] = useState("fan_l");
   const hero = typeof data.hero_image === "string" ? data.hero_image : "";
   const spec = (data.spec_image && typeof data.spec_image === "object" ? data.spec_image : {}) as SpecImage;
   const anchors = spec.anchors ?? {};
   const product = typeof data.product === "string" ? data.product : "";
+  const scenes = (data.scene_images && typeof data.scene_images === "object" ? data.scene_images : {}) as Record<
+    string,
+    string
+  >;
 
-  const set = (field: "hero_image" | "spec_image", value: unknown) => {
+  const set = (field: "hero_image" | "spec_image" | "scene_images", value: unknown) => {
     const next = { ...data } as Record<string, unknown>;
     if (value === undefined) delete next[field];
     else next[field] = value;
     onChange(next as TemplateScript);
+  };
+  // A scene without a photo keeps its 3D card; no photo at all drops the field.
+  const setScene = (key: string, ref: string | undefined) => {
+    const next = { ...scenes };
+    if (ref === undefined) delete next[key];
+    else next[key] = ref;
+    set("scene_images", Object.keys(next).length ? next : undefined);
   };
   const setAnchors = (next: Record<string, Point>) =>
     set("spec_image", { ...spec, anchors: Object.keys(next).length ? next : undefined });
@@ -70,7 +90,8 @@ export default function HuyenThoaiPhotos({
   async function use(mediaId: number) {
     const { ref } = await api<{ ref: string }>(`/template-videos/${tvId}/images`, "POST", { media_id: mediaId });
     if (picking === "hero") set("hero_image", ref);
-    else set("spec_image", { ...spec, src: ref });
+    else if (picking === "spec") set("spec_image", { ...spec, src: ref });
+    else if (picking) setScene(picking, ref);
   }
 
   return (
@@ -206,11 +227,45 @@ export default function HuyenThoaiPhotos({
         </>
       )}
 
+      <Typography.Text strong style={{ display: "block", marginTop: 12 }}>
+        Ảnh thay card 3D ở từng cảnh
+      </Typography.Text>
+      <Typography.Text type="secondary" style={{ fontSize: 12, display: "block" }}>
+        Cảnh nào có ảnh thì ảnh đứng ở chỗ card 3D; cảnh không chọn ảnh giữ card 3D.
+      </Typography.Text>
+      {SCENE_PHOTOS.map(([key, label]) => (
+        <Flex key={key} gap={12} align="center" style={{ margin: "6px 0" }} data-testid={`scene-photo-${key}`}>
+          <Typography.Text style={{ width: 150, flex: "none" }}>{label}</Typography.Text>
+          {scenes[key] && (
+            // eslint-disable-next-line @next/next/no-img-element -- a private api file, not an optimisable static image
+            <img
+              alt={label}
+              src={preview(tvId, scenes[key])}
+              style={{ height: 60, background: "#111", borderRadius: 6 }}
+            />
+          )}
+          <Button size="small" disabled={disabled} onClick={() => setPicking(key)}>
+            {scenes[key] ? "Đổi ảnh" : "Chọn từ Kho tư liệu"}
+          </Button>
+          {scenes[key] && (
+            <Button size="small" type="text" danger disabled={disabled} onClick={() => setScene(key, undefined)}>
+              Bỏ ảnh
+            </Button>
+          )}
+        </Flex>
+      ))}
+
       {picking && (
         <MediaLibraryPicker
           topic={product}
           hasPicture={false}
-          usedFor={picking === "hero" ? "ảnh mở đầu" : "ảnh mặt trước"}
+          usedFor={
+            picking === "hero"
+              ? "ảnh mở đầu"
+              : picking === "spec"
+                ? "ảnh mặt trước"
+                : (SCENE_PHOTOS.find(([key]) => key === picking)?.[2] ?? "ảnh của cảnh")
+          }
           onUse={use}
           onClose={() => setPicking(null)}
         />

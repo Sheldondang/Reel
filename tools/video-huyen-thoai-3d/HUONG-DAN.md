@@ -56,6 +56,10 @@ Danh sách phong cách khuôn này nhận là enum `style_pack` trong `schema.js
   nhường card 3D lúc 3,3–4,5 giây; cảnh điểm danh: ảnh nhỏ thay card 3D. Quầng sáng sau ảnh lấy màu chính của bộ màu.
 - `spec_image`: `{"src": PNG mặt trước, "anchors": {"fan_l": [x%, y%], ...}}`. Cảnh thông số: ảnh thay card 3D, đường chỉ
   trỏ vào điểm neo (% rộng × cao của ảnh); điểm neo thiếu thì lấy chỗ đó trên card 2 quạt.
+- `scene_images`: `{"launch", "compare", "big_stat", "today"}`, mỗi ô một PNG nền trong, đều không bắt buộc. Cảnh có
+  ảnh thì card 3D ẩn và ảnh đứng đúng khung bao card của cảnh đó (kiểu gốc: cùng tâm, cùng bề rộng, cao 0,7 bề rộng;
+  cảnh Số liệu lớn mờ 0,35 như card). Có phong cách thì ảnh vào ô `card()` của phong cách, như `hero_image` ở cảnh mở
+  đầu; phong cách không đặt card ở cảnh đó (BIOS, cảnh Số liệu lớn) thì ảnh cũng không hiện. Ô thiếu thì giữ card 3D.
 - Đường dẫn: tuyệt đối, hoặc tính từ thư mục file dữ liệu, rồi từ thư mục này (ảnh mẫu ở `data/`). `render.mjs` dừng với
   `LỖI ẢNH: ...` (mã 2) khi không thấy file, file không phải PNG, PNG không có kênh alpha, hoặc ảnh không có điểm nào trong.
 - Tập mẫu dùng `data/gtx1060_hop.png` và `data/gtx1060_mat_truoc.png`. Trên Studio, ảnh được chọn từ Kho tư liệu.
