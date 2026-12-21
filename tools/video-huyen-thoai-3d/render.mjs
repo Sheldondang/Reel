@@ -81,12 +81,6 @@ function useImage(value, slot, what) {
 }
 data.hero_image = useImage(data.hero_image, 'hero', 'Ảnh mở đầu (hero_image)');
 if (data.spec_image) data.spec_image = { ...data.spec_image, src: useImage(data.spec_image.src, 'spec', 'Ảnh mặt trước (spec_image)') };
-// logo thương hiệu của series (brand_logo, huy hiệu tròn của Kênh): có file thì hiện ở góc, không có thì video không có logo
-if (data.brand_logo) {
-  const dir = path.dirname(path.resolve(dataPath)), v = data.brand_logo;
-  const f = (path.isAbsolute(v) ? [v] : [path.resolve(dir, v)]).find(p => fs.existsSync(p) && fs.statSync(p).isFile());
-  if (f) { IMAGES.brand = f; data.brand_logo = '/__img/brand.png'; } else delete data.brand_logo;
-}
 // ảnh thay card 3D ở cảnh Ra mắt, So sánh, Số liệu lớn, Giờ còn ai dùng (scene_images); ô thiếu thì cảnh giữ card 3D
 const SCENE_IMAGE_NAMES = { launch: 'Ảnh cảnh Ra mắt', compare: 'Ảnh cảnh So sánh', big_stat: 'Ảnh cảnh Số liệu lớn', today: 'Ảnh cảnh Giờ còn ai dùng' };
 if (data.scene_images && typeof data.scene_images === 'object') {
