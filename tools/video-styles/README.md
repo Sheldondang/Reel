@@ -2,11 +2,17 @@
 
 Shared looks for the HTML templates of "Video mẫu" ([decision](../../docs/decisions/2026-12-20-html-engine-style-library.md)).
 A template picks one with its data's `style_pack`; the template's `schema.json` enum is the list it allows, and `auto`
-hashes the product's name among that list (`core.resolvePack`). Only Huyền thoại 3D uses the library so far.
+hashes the product's name among that list (`core.resolvePack`). `templates.json` holds the approved list of every
+template (Huyền thoại 3D, Build PC, Review đơn), and an api test keeps a template's enum equal to its list. Only
+Huyền thoại 3D uses the library so far; Build PC and Review đơn come with PR 3 and 4 of the plan.
+
+To look at any style, even one a template does not offer: `node render.mjs <data> --preview-style <name> --stills auto`
+(Huyền thoại 3D); the Studio never passes it.
 
 ```text
 core/core.js          helpers every style uses (timing, easing, seeded noise, baked layers, text fitting, fonts, loading)
-fonts/jetbrains-mono/ JetBrains Mono (OFL), family `SMono`, latin + latin-ext + vietnamese, 400 and 700
+fonts/                JetBrains Mono `SMono` (400, 700), Lora `SSerif` (400, 700), Tiny5 `SPixel` (400); OFL, with Vietnamese
+templates.json        the styles each template may offer (the approved lists) and their Vietnamese labels
 styles/<name>/        style.js (the style) and sfx.json (its opening and transition sounds)
 ```
 
@@ -41,9 +47,14 @@ the video's time, the scene's length and the video's length. `ctx = {core, data,
 - Draw from time alone: no state between frames, no `Math.random` (use `core.seeded`), so any frame renders the same.
 - Grain and flicker change about 12 times a second, not every frame: every changed pixel costs bitrate.
 - Bake what does not move (paper, scanlines, frames) once in `setup`; a frame only copies it.
+- Numbers on screen go through `core.fmt` (Vietnamese separators: 1.280, 1,5). A year is written as a year: pass
+  `core.isYear(target, unit)` as its third argument (an integer 1900–2100 with no unit), judged on the value
+  it counts up to, so "2028" never shows as "2.028" or "1.941" on the way.
 - Keep every text inside x 10..530 of the page, and size long text with `core.fitSize` (one line, shrunk to a width).
 - Use only glyphs the fonts have (no ●, █, ▶, →): draw dots, bars and arrows with CSS or SVG. Shapes that are not text
   carry `data-nocheck` so the template's layout check skips them.
-- Fonts: `SMono` from here, and the template's own (`Osw`, `BVP`, `TBungee`, `TChakra`).
-- Adding a style: a folder here, then its name in the template's `schema.json` enum, a label in the web editor's
-  `OPTIONS`, and stills of the sample episodes checked by a person.
+- Fonts: `SMono`, `SSerif`, `SPixel` from here, and the template's own (`Osw`, `BVP`, `TBai`, `TBevn`, `TBungee`,
+  `TChakra`, `TLexend`, `TMontserrat`). Text never goes under 12 px (the layout check warns below that).
+- Adding a style: a folder here, its label in `templates.json`, its name in a template's list there and in that
+  template's `schema.json` enum, a label in the web editor's `OPTIONS`, and stills of the sample episodes checked by a
+  person.

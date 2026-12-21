@@ -83,7 +83,7 @@ export default {
       const K = ctx.core, t = s.t, small = d.items.length > 4;
       let rows = '';
       d.items.forEach((q, i) => {
-        const k = K.prog(t, 0.4 + i * 0.4, 0.6 + i * 0.4), v = typeof q.value === 'number' ? K.fmt(K.countUp(q.value, t, 0.5 + i * 0.4, 1.2 + i * 0.4)) : q.value;
+        const k = K.prog(t, 0.4 + i * 0.4, 0.6 + i * 0.4), v = typeof q.value === 'number' ? K.fmt(K.countUp(q.value, t, 0.5 + i * 0.4, 1.2 + i * 0.4), 0, K.isYear(q.value, q.unit)) : q.value;
         rows += `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:${small ? 6 : 12}px;opacity:${k}">
           <span style="${LABEL};font-size:${small ? 17 : 20}px;line-height:1.15;color:${LAV}">${K.esc(q.label)}</span>
           <span style="${LABEL};font-size:${small ? 22 : 26}px;color:#fff;white-space:nowrap">${K.esc(v)}${K.esc(q.unit)}</span></div>`;
@@ -95,7 +95,7 @@ export default {
       const K = ctx.core, t = s.t, mx = Math.max(d.a.value, d.b.value);
       const bar = (side, st, color) => {
         const p = K.easeOut(K.prog(t, st, st + 0.9));
-        return `<div style="margin-bottom:12px;opacity:${K.prog(t, st, st + 0.2)}"><div style="display:flex;justify-content:space-between;${LABEL};font-size:20px;color:${LAV}"><span>${K.esc(side.name)}</span><span style="color:#fff">${K.fmt(Math.round(side.value * p))} ${K.esc(d.unit)}</span></div>
+        return `<div style="margin-bottom:12px;opacity:${K.prog(t, st, st + 0.2)}"><div style="display:flex;justify-content:space-between;${LABEL};font-size:20px;color:${LAV}"><span>${K.esc(side.name)}</span><span style="color:#fff">${K.fmt(Math.round(side.value * p), 0, K.isYear(side.value, d.unit))} ${K.esc(d.unit)}</span></div>
           <div style="height:14px;border-radius:7px;background:#2c2348;margin-top:4px"><div style="height:100%;width:${(100 * side.value / mx * p).toFixed(1)}%;border-radius:7px;background:${color}"></div></div></div>`;
       };
       return frame(s, d, ctx, LABELS.compare) + inBody(BODYTOP, `<div style="${LABEL};font-size:20px;color:${GOLD};margin-bottom:8px">${K.esc(d.kicker)}</div>` + bar(d.a, 0.6, GOLD) + bar(d.b, 1.1, '#7d6fb0')) +
@@ -113,7 +113,7 @@ export default {
     },
     list(s, d, ctx) {
       const K = ctx.core, t = s.t;
-      const pct = K.fmt(K.countUp(d.stat.value, t, 0.3, 1.3, 0, d.stat.decimals), d.stat.decimals);
+      const pct = K.fmt(K.countUp(d.stat.value, t, 0.3, 1.3, 0, d.stat.decimals), d.stat.decimals, K.isYear(d.stat.value, d.stat.unit));
       let rows = '';
       d.rows.forEach((r, i) => {
         const a = 1.6 + i * 0.6, sp = K.prog(t, a + 0.25, a + 0.45);
@@ -122,7 +122,7 @@ export default {
           <span data-nocheck style="display:inline-block;width:44px;height:44px;transform:scale(${sp > 0 ? (2.2 - 1.2 * K.easeOut(sp)) * 0.8 : 0})">${r.ok ? ctx.marks.ok : ctx.marks.no}</span></div>`;
       });
       return frame(s, d, ctx, LABELS.list) +
-        inBody(BODYTOP - 4, `<div style="display:flex;justify-content:space-between;align-items:baseline"><span style="${LABEL};font-size:${K.fitSize(d.kicker.toUpperCase(), 'TChakra', 700, 20, 170, 12)}px;color:${GOLD};white-space:nowrap">${K.esc(d.kicker)}</span><span style="${TITLE};font-size:${K.fitSize(K.fmt(d.stat.value, d.stat.decimals) + d.stat.unit, 'TBungee', 700, 34, 130, 16)}px;color:#fff;white-space:nowrap">${pct}${K.esc(d.stat.unit)}</span></div>`) +
+        inBody(BODYTOP - 4, `<div style="display:flex;justify-content:space-between;align-items:baseline"><span style="${LABEL};font-size:${K.fitSize(d.kicker.toUpperCase(), 'TChakra', 700, 20, 170, 12)}px;color:${GOLD};white-space:nowrap">${K.esc(d.kicker)}</span><span style="${TITLE};font-size:${K.fitSize(K.fmt(d.stat.value, d.stat.decimals, K.isYear(d.stat.value, d.stat.unit)) + d.stat.unit, 'TBungee', 700, 34, 130, 16)}px;color:#fff;white-space:nowrap">${pct}${K.esc(d.stat.unit)}</span></div>`) +
         inBody(BODYTOP + 44, `<div style="${BODY};font-size:13px;color:${LAV}">${K.esc(d.stat.note)}</div>`) +
         inBody(BODYTOP + 86, rows) +
         `<div style="position:absolute;left:0;right:0;top:876px;text-align:center;${TITLE};font-size:26px;color:${GOLD};transform:scale(${K.backOut(K.prog(t, 3.5, 3.9))});opacity:${K.prog(t, 3.5, 3.6)}">${K.esc(d.verdict)}</div>`;

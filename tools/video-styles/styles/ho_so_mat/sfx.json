@@ -1,0 +1,15 @@
+{
+  "hook": [
+    {
+      "t": 0.3,
+      "name": "ticks",
+      "gain": -12
+    },
+    {
+      "t": 2.2,
+      "name": "stamp",
+      "gain": -8
+    }
+  ],
+  "transition": "swoosh_down"
+}

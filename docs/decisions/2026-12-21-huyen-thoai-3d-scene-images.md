@@ -16,6 +16,8 @@ ai dùng), as the specs scene already can ([product photos](2026-12-20-huyen-tho
   there (0.35). A style pack: the box its `card()` gives, exactly as `hero_image` in the opening. A style that hides the
   card in a scene (BIOS in Số liệu lớn) hides the photo too.
 - **Form:** "Ảnh thay card 3D ở từng cảnh" under the front photo, one row per scene with its Vietnamese name.
+- **Eight styles.** With the eight styles of the library (#40), photos go where each style's `card()` puts the card; a test
+  (`test_video_styles.py`) checks that only BIOS leaves a scene (Số liệu lớn) without it, as the guide says.
 
 ## Not done
 

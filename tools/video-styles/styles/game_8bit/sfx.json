@@ -1,0 +1,15 @@
+{
+  "hook": [
+    {
+      "t": 0,
+      "name": "blip0",
+      "gain": -10
+    },
+    {
+      "t": 0.4,
+      "name": "pop_hi",
+      "gain": -10
+    }
+  ],
+  "transition": "blip3"
+}

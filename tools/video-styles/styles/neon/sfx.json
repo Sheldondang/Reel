@@ -1,0 +1,15 @@
+{
+  "hook": [
+    {
+      "t": 0,
+      "name": "riser",
+      "gain": -12
+    },
+    {
+      "t": 0.4,
+      "name": "shimmer",
+      "gain": -10
+    }
+  ],
+  "transition": "glitch"
+}

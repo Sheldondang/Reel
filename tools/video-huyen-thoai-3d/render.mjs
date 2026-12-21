@@ -9,6 +9,8 @@
 //           --fps 30 · --scale 2 (1080×1920) · --no-music
 //           --audio-only --out tieng.wav: chỉ trộn lại tiếng (đổi nhạc/giọng không dựng lại hình)
 //           --bench 120: dựng thử 120 khung rải đều (không ghi file), in "BENCH <giây/khung>" để đo tốc độ máy
+//           --preview-style <tên>: xem thử một phong cách bất kỳ của thư viện, kể cả phong cách khuôn này không cho chọn
+//             (bảng ảnh khung của thư viện); Studio không dùng.
 // Phong cách dùng chung (data.style_pack) nạp từ thư viện tools/video-styles: HT3D_STYLES_DIR, hoặc video-styles/ cạnh file
 // này (gói của máy render), hoặc ../video-styles (repo). Trang nhận nó ở /__styles/.
 // Ảnh thật trong dữ liệu (hero_image, spec_image.src, scene_images.*) phải là PNG nền trong; sai thì in "LỖI ẢNH: ..." và thoát mã 2.
@@ -90,6 +92,12 @@ if (data.scene_images && typeof data.scene_images === 'object') {
   }
   data.scene_images = own;
 }
+// logo thương hiệu của series (brand_logo, huy hiệu tròn của Kênh): có file thì hiện ở góc, không có thì video không có logo
+if (data.brand_logo) {
+  const dir = path.dirname(path.resolve(dataPath)), v = data.brand_logo;
+  const f = (path.isAbsolute(v) ? [v] : [path.resolve(dir, v)]).find(p => fs.existsSync(p) && fs.statSync(p).isFile());
+  if (f) { IMAGES.brand = f; data.brand_logo = '/__img/brand.png'; } else delete data.brand_logo;
+}
 if (imageErrors.length) { for (const e of imageErrors) console.error('LỖI ẢNH: ' + e); process.exit(2); }
 
 // ---------- 1c. nhạc nền của tập (--music): tuyệt đối, hoặc tính từ thư mục file dữ liệu ----------
@@ -127,7 +135,8 @@ const browser = await chromium.launch({ executablePath: exe, args: [...GL, '--fo
 const page = await browser.newPage({ viewport: { width: 540, height: 960 }, deviceScaleFactor: SCALE });
 page.on('pageerror', e => console.log('[lỗi trang]', e.message));
 page.on('console', m => { if (m.type() === 'error') console.log('[trang]', m.text()); });
-await page.goto(`http://127.0.0.1:${port}/huyen_thoai.html?data=__data.json`);
+const PREVIEW = opt('preview-style', '');
+await page.goto(`http://127.0.0.1:${port}/huyen_thoai.html?data=__data.json${PREVIEW ? `&preview_style=${encodeURIComponent(PREVIEW)}` : ''}`);
 await page.waitForFunction('window.ready===true', null, { timeout: 120000 });
 await page.evaluate('document.fonts.ready');
 // Card đồ họa Chrome đang dùng (SwiftShader = CPU), để log máy render cho biết có chạy bằng GPU thật không.

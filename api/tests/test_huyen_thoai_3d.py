@@ -15,7 +15,8 @@ from test_mcp import call, grant, mcp_client, payload  # noqa: F401  (mcp_client
 from test_upload_mp4 import make_mp4
 
 from reels_api import huyen_thoai_3d, mat_cat, template_kinds
-from reels_api.models import Job, TemplateVideoJob, Video
+from reels_api.models import Brand, Job, TemplateVideoJob, Video
+from reels_api.series import PC_NEON
 
 KEY = huyen_thoai_3d.TEMPLATE_KEY
 
@@ -124,6 +125,35 @@ def test_every_style_pack_the_template_allows_exists_in_the_library_with_sounds_
     assert names
     sounds = huyen_thoai_3d.tool_dir() / "sfx"
     assert [n for n in names if not (sounds / f"{n}.wav").is_file()] == []
+
+
+def _library() -> dict:
+    return json.loads((huyen_thoai_3d.styles_dir() / "templates.json").read_text(encoding="utf-8"))
+
+
+def test_the_template_offers_exactly_the_styles_approved_for_it():
+    assert PACKS == _library()["templates"]["huyen-thoai-3d"]
+
+
+def test_every_approved_style_of_every_template_is_in_the_library_with_a_label_and_known_sounds():
+    library = _library()
+    sounds = huyen_thoai_3d.tool_dir() / "sfx"
+    approved = {name for names in library["templates"].values() for name in names}
+    assert len(approved) == 18
+    for name in sorted(approved):
+        folder = huyen_thoai_3d.styles_dir() / "styles" / name
+        assert (folder / "style.js").is_file(), name
+        assert library["labels"].get(name), name
+        cues = json.loads((folder / "sfx.json").read_text(encoding="utf-8"))
+        names = [cue["name"] for cue in cues.get("hook", [])] + [cues["transition"]]
+        assert [n for n in names if not (sounds / f"{n}.wav").is_file()] == [], name
+
+
+def test_the_library_ships_each_font_family_it_declares_with_its_licence():
+    fonts = huyen_thoai_3d.styles_dir() / "fonts"
+    for folder in ("jetbrains-mono", "lora", "tiny5"):
+        assert (fonts / folder / "OFL.txt").is_file(), folder
+        assert any((fonts / folder).glob("*-vietnamese-*.woff2")), folder
 
 
 def test_a_render_machine_gets_the_style_library_inside_the_tool_folder():
@@ -346,7 +376,7 @@ def fake_render(monkeypatch, tmp_path, layout="[]", given: list[dict] | None = N
         calls.append(list(args))
         if given is not None:  # the data, and the photo files it names while they still exist
             data = json.loads(Path(args[0]).read_text(encoding="utf-8"))
-            photos = [data.get("hero_image"), (data.get("spec_image") or {}).get("src")]
+            photos = [data.get("hero_image"), (data.get("spec_image") or {}).get("src"), data.get("brand_logo")]
             photos += list((data.get("scene_images") or {}).values())
             data["_files"] = {p: Path(p).read_bytes() for p in photos if p and Path(p).is_absolute()}
             given.append(data)
@@ -681,3 +711,32 @@ def test_the_render_gets_each_scene_photo_as_a_file_and_names_the_scene_when_one
     assert an.post(f"/api/template-videos/{tv_id}/stills").status_code == 202
     failed = run_queued(db, "stills")
     assert failed.status == "failed" and "Ảnh cảnh Số liệu lớn" in failed.error
+
+
+# --- the corner logo is the series' real brand logo, never a stand-in ---
+
+
+def test_the_render_gets_the_series_brand_badge_and_none_when_it_has_no_logo(
+    an, db, me, storage, topic, monkeypatch, tmp_path
+):  # noqa: F811
+    seen: list[dict] = []
+    fake_render(monkeypatch, tmp_path, given=seen)
+    tv_id = made(an, topic, script_json=sample())["id"]
+    assert an.post(f"/api/template-videos/{tv_id}/stills").status_code == 202
+    assert run_queued(db, "stills").status == "done"
+    assert "brand_logo" not in seen[0]  # no brand, no logo: nothing is drawn in its place
+
+    brand = Brand(id=PC_NEON["brand_id"], name="Kênh thật", slug="kenh-that", owner_id=me.id)
+    db.add(brand)
+    db.commit()
+    assert an.post(f"/api/template-videos/{tv_id}/stills").status_code == 202
+    assert run_queued(db, "stills").status == "done"
+    assert "brand_logo" not in seen[1]  # a brand without a logo file is the same
+
+    brand.logo_badge_path = "brands/9/badge-x.png"
+    storage.save_bytes(brand.logo_badge_path, cutout_png((58, 58)))
+    db.commit()
+    assert an.post(f"/api/template-videos/{tv_id}/stills").status_code == 202
+    assert run_queued(db, "stills").status == "done"
+    given = seen[2]["brand_logo"]
+    assert Path(given).is_absolute() and seen[2]["_files"][given] == cutout_png((58, 58))
