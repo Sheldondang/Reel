@@ -1692,7 +1692,13 @@ A 1080×1920 video of about 35–45 s drawn by code: a three.js graphics card in
 sounds ([decision](decisions/2026-12-19-template-video-huyen-thoai-3d.md)), in one of 18 colour sets (`theme`, shared with
 Build PC) and with effect styles for the opening, the background and the cuts (`style`, a fixed choice or `"auto"` picked
 from the product's name; [decision](decisions/2026-12-19-huyen-thoai-3d-themes-effects.md)). `render.mjs` prints the
-styles it used in its `TIMELINE` line (`style`). Optional product photos ([decision](decisions/2026-12-20-huyen-thoai-3d-product-photos.md)):
+styles it used in its `TIMELINE` line (`style`). A shared style (`style_pack`, [decision](decisions/2026-12-20-html-engine-style-library.md)):
+one of the library `tools/video-styles` (`vhs`, `tap_chi`, `bios`, `the_bai`; the schema's enum is the template's allowed list,
+`auto` hashes the product's name among them) redraws the backdrop, each scene's text, the overlay and the cuts around the
+3D card, which then renders with a clear background and no bloom; `theme` and `style` are then unused, and `classic` or no
+value draws as before. The page loads the library from `/__styles/` (render.mjs serves `HT3D_STYLES_DIR`, `video-styles/`
+in the tool folder, or `../video-styles`); the worker image copies it beside the tool and a render machine's bundle carries
+it as `tool/video-styles/` (`tool_files`, so it is part of the tool's hash). Optional product photos ([decision](decisions/2026-12-20-huyen-thoai-3d-product-photos.md)):
 `hero_image` (the opening, small again in the poll) and `spec_image` (`src`, `anchors` in percent of the photo; the specs
 scene shows it instead of the 3D card). A photo is a cut-out PNG kept for the video (`POST /api/template-videos/{id}/images`
 copies a Kho tư liệu photo to `template-videos/<id>/image-<media>.png` and answers `storage:<key>`, which the page puts in

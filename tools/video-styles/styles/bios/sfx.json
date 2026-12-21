@@ -1,0 +1,4 @@
+{
+  "hook": [{"t": 0.0, "name": "blip0", "gain": -8}, {"t": 0.4, "name": "blip2", "gain": -12}],
+  "transition": "blip3"
+}

@@ -26,5 +26,6 @@
 !tools/video-huyen-thoai-3d/sfx
 !tools/video-huyen-thoai-3d/data
 !tools/video-huyen-thoai-3d/media
+!tools/video-styles
 **/__pycache__
 **/*.egg-info

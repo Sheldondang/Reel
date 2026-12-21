@@ -53,6 +53,12 @@ def tool_dir() -> Path:
     return Path(raw) if raw else Path(__file__).resolve().parents[3] / "tools" / "video-huyen-thoai-3d"
 
 
+def styles_dir() -> Path:
+    """The shared style library (style_pack) render.mjs loads: HT3D_STYLES_DIR, or video-styles beside the tool."""
+    raw = config.read_env("HT3D_STYLES_DIR")
+    return Path(raw) if raw else tool_dir().parent / "video-styles"
+
+
 @cache
 def _schema(folder: Path) -> dict:
     return json.loads((folder / "schema.json").read_text(encoding="utf-8"))
@@ -179,6 +185,7 @@ LABELS = {
     "poll": "Điểm danh",
     "voice": "Lời đọc",
     "sources": "Nguồn",
+    "style_pack": "Phong cách",
 }
 
 
@@ -261,6 +268,7 @@ def _texts(script: dict) -> list[tuple[str, str]]:
                     "series",
                     "theme",
                     "style",
+                    "style_pack",
                     "file",
                     "scene",
                     "kind",
@@ -623,6 +631,7 @@ NODE_STEPS = ("draft", "final")
 TOOL_FILES = ("render.mjs", "huyen_thoai.html", "cues.json", "schema.json", "package.json", "package-lock.json")
 TOOL_FOLDERS = ("fonts", "sfx")
 TOOL_SAMPLES = "data/*.png"  # the sample photos a data file may name (data/<name>.png)
+STYLES_FOLDER = "video-styles"  # the style library, carried inside tool/ where render.mjs looks first
 
 
 def tool_files() -> list[tuple[str, Path]]:
@@ -632,6 +641,10 @@ def tool_files() -> list[tuple[str, Path]]:
     for folder in TOOL_FOLDERS:
         found += [(p.relative_to(tool).as_posix(), p) for p in sorted((tool / folder).rglob("*")) if p.is_file()]
     found += [(p.relative_to(tool).as_posix(), p) for p in sorted(tool.glob(TOOL_SAMPLES))]
+    styles = styles_dir()
+    if styles.is_dir():
+        files = sorted(p for p in styles.rglob("*") if p.is_file() and p.name != "README.md")
+        found += [(f"{STYLES_FOLDER}/{p.relative_to(styles).as_posix()}", p) for p in files]
     return found
 
 

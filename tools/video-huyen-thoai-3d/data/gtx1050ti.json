@@ -1,0 +1,135 @@
+{
+  "series": "huyen_thoai",
+  "episode": 2,
+  "theme": "vangDen",
+  "style_pack": "auto",
+  "model": {
+    "kind": "gpu",
+    "fans": 2
+  },
+  "product": "GTX 1050 TI",
+  "tagline": "KHÔNG DÂY NGUỒN",
+  "launch": {
+    "year": 2016,
+    "price": "139 USD",
+    "source": "Giá đề xuất của NVIDIA · tháng 10/2016"
+  },
+  "specs": [
+    {
+      "label": "Nhân CUDA",
+      "value": 768,
+      "unit": "",
+      "anchor": "fan_l"
+    },
+    {
+      "label": "Bộ nhớ GDDR5",
+      "value": 4,
+      "unit": "GB",
+      "anchor": "fan_r"
+    },
+    {
+      "label": "Bus bộ nhớ",
+      "value": 128,
+      "unit": "-BIT",
+      "anchor": "pcie"
+    },
+    {
+      "label": "Điện năng · không cần dây phụ",
+      "value": 75,
+      "unit": "W",
+      "anchor": "power"
+    },
+    {
+      "label": "Xung Boost",
+      "value": 1392,
+      "unit": "MHZ",
+      "anchor": "rgb"
+    }
+  ],
+  "spec_footer": "KIẾN TRÚC PASCAL · 14NM",
+  "compare": {
+    "title": "ĂN ĐIỆN BAO NHIÊU",
+    "a": {
+      "name": "GTX 1050 TI",
+      "value": 75
+    },
+    "b": {
+      "name": "GTX 960",
+      "value": 120
+    },
+    "unit": "W",
+    "verdict": "KHÔNG CẦN DÂY NGUỒN",
+    "note": "Công suất thiết kế theo NVIDIA · bản gốc"
+  },
+  "big_stat": {
+    "chip": "ĂN ĐIỆN SIÊU ÍT",
+    "value": 75,
+    "label": "OÁT TỐI ĐA",
+    "from": "KHE PCIE",
+    "to": "0 DÂY",
+    "note": "Lấy điện thẳng từ khe PCIe, máy đồng bộ cũ cắm là chạy"
+  },
+  "today": {
+    "chip": "GIỜ CÒN DÙNG ĐƯỢC?",
+    "stat_value": 4,
+    "stat_decimals": 0,
+    "stat_unit": "GB",
+    "stat_note": "bộ nhớ, đủ cho game esport ở 1080p",
+    "rows": [
+      {
+        "label": "GAME ESPORT",
+        "ok": true
+      },
+      {
+        "label": "GAME AAA MỚI",
+        "ok": false
+      },
+      {
+        "label": "MÁY VĂN PHÒNG",
+        "ok": true
+      }
+    ],
+    "verdict": "HỢP MÁY CŨ NÂNG CẤP"
+  },
+  "poll": {
+    "title": "ANH EM\nĐIỂM DANH",
+    "question": "TỪNG DÙNG CHƯA?",
+    "a": "ĐÃ DÙNG",
+    "b": "CHƯA",
+    "note": "Bình luận ngay bên dưới nhé"
+  },
+  "sources": [
+    "NVIDIA, thông số GeForce GTX 1050 Ti (ra mắt 10/2016, 139 USD, 768 CUDA, 4GB GDDR5, 128-bit, 75W, 1392 MHz)",
+    "NVIDIA, thông số GeForce GTX 960 (120W)"
+  ],
+  "voice": [
+    {
+      "scene": "hook",
+      "text": "Có một chiếc card chơi game mà không cần cắm dây nguồn phụ nào cả."
+    },
+    {
+      "scene": "launch",
+      "text": "Ra mắt tháng mười năm hai không mười sáu, giá chỉ từ một trăm ba mươi chín đô."
+    },
+    {
+      "scene": "specs",
+      "text": "Bảy trăm sáu mươi tám nhân cu đa, bốn ghi bộ nhớ, mà chỉ ăn bảy mươi lăm oát."
+    },
+    {
+      "scene": "compare",
+      "text": "Đời trước là ghê tê ích chín sáu mươi ăn tới một trăm hai mươi oát."
+    },
+    {
+      "scene": "big_stat",
+      "text": "Bảy mươi lăm oát lấy thẳng từ khe cắm, nên máy đồng bộ cũ cắm vào là chạy."
+    },
+    {
+      "scene": "today",
+      "text": "Giờ chơi game e sport vẫn ổn, game ba A mới thì không kham nổi nữa."
+    },
+    {
+      "scene": "poll",
+      "text": "Anh em nào từng dùng con này, điểm danh ở bình luận nhé."
+    }
+  ]
+}

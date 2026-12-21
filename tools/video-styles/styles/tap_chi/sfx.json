@@ -1,0 +1,4 @@
+{
+  "hook": [{"t": 0.1, "name": "swoosh_down", "gain": -8}],
+  "transition": "swoosh_up"
+}
