@@ -13,7 +13,7 @@
 //             (bảng ảnh khung của thư viện); Studio không dùng.
 // Phong cách dùng chung (data.style_pack) nạp từ thư viện tools/video-styles: HT3D_STYLES_DIR, hoặc video-styles/ cạnh file
 // này (gói của máy render), hoặc ../video-styles (repo). Trang nhận nó ở /__styles/.
-// Ảnh thật trong dữ liệu (hero_image, spec_image.src) phải là PNG nền trong; sai thì in "LỖI ẢNH: ..." và thoát mã 2.
+// Ảnh thật trong dữ liệu (hero_image, spec_image.src, scene_images.*) phải là PNG nền trong; sai thì in "LỖI ẢNH: ..." và thoát mã 2.
 // Dòng in ra cho máy đọc: "TIMELINE {json}", "LAYOUT [json]", "STILL <giây> <file>", "khung i/N".
 import http from 'node:http';
 import fs from 'node:fs';
@@ -83,6 +83,15 @@ function useImage(value, slot, what) {
 }
 data.hero_image = useImage(data.hero_image, 'hero', 'Ảnh mở đầu (hero_image)');
 if (data.spec_image) data.spec_image = { ...data.spec_image, src: useImage(data.spec_image.src, 'spec', 'Ảnh mặt trước (spec_image)') };
+// ảnh thay card 3D ở cảnh Ra mắt, So sánh, Số liệu lớn, Giờ còn ai dùng (scene_images); ô thiếu thì cảnh giữ card 3D
+const SCENE_IMAGE_NAMES = { launch: 'Ảnh cảnh Ra mắt', compare: 'Ảnh cảnh So sánh', big_stat: 'Ảnh cảnh Số liệu lớn', today: 'Ảnh cảnh Giờ còn ai dùng' };
+if (data.scene_images && typeof data.scene_images === 'object') {
+  const own = {};
+  for (const [key, name] of Object.entries(SCENE_IMAGE_NAMES)) {
+    if (data.scene_images[key]) own[key] = useImage(data.scene_images[key], `scene_${key}`, `${name} (scene_images.${key})`);
+  }
+  data.scene_images = own;
+}
 // logo thương hiệu của series (brand_logo, huy hiệu tròn của Kênh): có file thì hiện ở góc, không có thì video không có logo
 if (data.brand_logo) {
   const dir = path.dirname(path.resolve(dataPath)), v = data.brand_logo;

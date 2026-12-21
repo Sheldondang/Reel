@@ -168,3 +168,56 @@ def test_a_compare_bar_with_a_unit_keeps_its_thousands_separator(style, tmp_path
     # A compare side has no unit of its own: the scene's unit decides, so "2000 MHz" is not taken for a year.
     end = run(style, [["compare", compare(2000, 1900, "MHz"), 8.0]], tmp_path)[0]
     assert "2.000" in end and "1.900" in end
+
+
+# Huyền thoại 3D puts a scene's own photo (scene_images) where the style places the 3D card: `card(s, ctx)` of that
+# scene. A style that returns no box there shows no photo, so the in-app guide names each such case.
+CARD_SCRIPT = r"""
+import { pathToFileURL } from 'node:url';
+const [coreFile, styleFile] = process.argv.slice(2);
+globalThis.document = {
+  createElement: () => ({ getContext: () => ({ font: '', measureText: (s) => ({ width: String(s).length * 10 }) }) }),
+  fonts: { check: () => false },
+};
+const core = await import(pathToFileURL(coreFile).href);
+const style = (await import(pathToFileURL(styleFile).href)).default;
+const meta = { series: 'Huyền thoại', episode: 10, year: 2016, product: 'GTX 1050 Ti', kind: 'GPU', brand: 'NVIDIA' };
+const ctx = { core, data: {}, theme: {}, W: 540, H: 960, meta, marks: { ok: '', no: '' }, logo: () => '' };
+const KIND = { launch: 'price', compare: 'compare', big_stat: 'stat', today: 'list' };
+const out = {};
+for (const [key, kind] of Object.entries(KIND)) {
+  out[key] = [0.5, 2, 5].map((t) => {
+    const box = style.card ? style.card({ kind, key, i: 2, t, T: 20 + t, dur: 6, total: 40 }, ctx) : null;
+    return box && box.w > 0 && Number.isFinite(box.x) && Number.isFinite(box.y);
+  });
+}
+process.stdout.write(JSON.stringify(out));
+"""
+
+# The approved styles of Huyền thoại 3D that leave a scene without the card, and so without its photo.
+NO_CARD = {"bios": ["big_stat"]}
+
+
+def test_every_huyen_thoai_style_places_each_scenes_photo_except_where_the_guide_says(tmp_path):
+    approved = json.loads((STYLES_DIR / "templates.json").read_text(encoding="utf-8"))["templates"]["huyen-thoai-3d"]
+    script = tmp_path / "card.mjs"
+    script.write_text(CARD_SCRIPT, encoding="utf-8")
+    hidden = {}
+    for style in approved:
+        done = subprocess.run(
+            [
+                node(),
+                str(script),
+                str(STYLES_DIR / "core" / "core.js"),
+                str(STYLES_DIR / "styles" / style / "style.js"),
+            ],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            check=True,
+        )
+        shown = json.loads(done.stdout)
+        missing = [key for key, frames in shown.items() if not all(frames)]
+        if missing:
+            hidden[style] = missing
+    assert hidden == NO_CARD

@@ -74,13 +74,24 @@ def sample_file(name: str) -> Path | None:
     return file if file.is_file() else None
 
 
-# ---------- the episode's own product photos (hero_image, spec_image.src) ----------
+# ---------- the episode's own product photos (hero_image, spec_image.src, scene_images.*) ----------
 # A photo is one kept for the video ("storage:<key>", copied from Kho tư liệu by keep_image, so deleting the library's item
 # never changes the video) or a sample photo of the tool (data/<name>.png,
 # beside the sample episode). render.mjs checks the same file again.
 
 STORED = "storage:"
-IMAGE_FIELDS = (("hero_image", "Ảnh mở đầu"), ("spec_image.src", "Ảnh mặt trước"))
+# scene_images: a photo in place of the 3D card in one of the other scenes; a scene without one keeps the card.
+SCENE_IMAGES = (
+    ("launch", "Ảnh cảnh Ra mắt"),
+    ("compare", "Ảnh cảnh So sánh"),
+    ("big_stat", "Ảnh cảnh Số liệu lớn"),
+    ("today", "Ảnh cảnh Giờ còn ai dùng"),
+)
+IMAGE_FIELDS = (
+    ("hero_image", "Ảnh mở đầu"),
+    ("spec_image.src", "Ảnh mặt trước"),
+    *((f"scene_images.{key}", name) for key, name in SCENE_IMAGES),
+)
 _SAMPLE_PHOTO = re.compile(r"^data/[\w.-]+\.png$")
 
 
@@ -181,10 +192,11 @@ def _with_image_files(
         target.parent.mkdir(exist_ok=True)
         target.write_bytes(source.read_bytes())
         named = f"images/{source.name}" if relative else str(target.resolve())
-        if field == "hero_image":
-            out["hero_image"] = named
-        else:
-            out["spec_image"]["src"] = named
+        *parents, last = field.split(".")
+        node = out
+        for part in parents:
+            node = node[part]
+        node[last] = named
     return out
 
 
@@ -209,6 +221,7 @@ LABELS = {
     "voice": "Lời đọc",
     "sources": "Nguồn",
     "style_pack": "Phong cách",
+    "scene_images": "Ảnh từng cảnh",
 }
 
 
@@ -297,6 +310,7 @@ def _texts(script: dict) -> list[tuple[str, str]]:
                     "kind",
                     "hero_image",
                     "spec_image",
+                    "scene_images",
                 ):
                     walk(value, f"{path}.{key}" if path else key)
         elif isinstance(node, list):
@@ -400,7 +414,8 @@ def item_count(script: dict) -> int:
 
 def prompt(topic: KnowledgeTopic, idea: str) -> str:
     sample = json.loads((tool_dir() / "data" / EXAMPLE).read_text(encoding="utf-8"))
-    for field in ("hero_image", "spec_image"):  # the sample's own photos would show the GTX 1060 in another episode
+    # the sample's own photos would show the GTX 1060 in another episode
+    for field in ("hero_image", "spec_image", "scene_images"):
         sample.pop(field, None)
     example = json.dumps(sample, ensure_ascii=False, indent=2)
     banned = ", ".join(topic.banned_words or DEFAULT_BANNED_WORDS)
@@ -424,7 +439,7 @@ LUẬT:
   ("ghê tê ích mười không sáu mươi", "hai trăm bốn mươi chín đô"). Chữ trên màn hình vẫn viết chuẩn.
 - Không phóng đại (số 1, mạnh nhất, thần thánh...), không hứa hẹn, không chê thương hiệu khác.
 - Tuyệt đối không dùng các từ cấm: {banned}.
-- Không điền "hero_image" và "spec_image": ảnh thật của sản phẩm do người làm video chọn từ Kho tư liệu.
+- Không điền "hero_image", "spec_image" và "scene_images": ảnh thật của sản phẩm do người làm video chọn từ Kho tư liệu.
 
 Schema (giới hạn từng trường): {rules}
 

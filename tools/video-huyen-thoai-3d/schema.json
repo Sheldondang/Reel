@@ -28,6 +28,7 @@
       "anchor": {"type": "string", "enum": ["fan_l", "fan_r", "fan_m", "pcie", "power", "rgb", "io"]}}}},
     "spec_footer": {"type": "string", "maxLength": 26},
     "hero_image": {"type": "string", "minLength": 5, "maxLength": 300, "description": "Ảnh thật (PNG nền trong) cho cảnh mở đầu và cảnh kết; không có thì giữ card 3D"},
+    "scene_images": {"type": "object", "description": "Ảnh thật (PNG nền trong) thay card 3D ở từng cảnh; ô nào thiếu thì cảnh đó giữ card 3D", "properties": {"launch": {"type": "string", "minLength": 5, "maxLength": 300, "description": "Ảnh cảnh Ra mắt (PNG nền trong)"}, "compare": {"type": "string", "minLength": 5, "maxLength": 300, "description": "Ảnh cảnh So sánh (PNG nền trong)"}, "big_stat": {"type": "string", "minLength": 5, "maxLength": 300, "description": "Ảnh cảnh Số liệu lớn (PNG nền trong)"}, "today": {"type": "string", "minLength": 5, "maxLength": 300, "description": "Ảnh cảnh Giờ còn ai dùng (PNG nền trong)"}}},
     "spec_image": {"type": "object", "required": ["src"], "description": "Ảnh mặt trước (PNG nền trong) thay card 3D ở cảnh thông số; anchors: điểm neo [x%, y%] trên ảnh, thiếu thì lấy chỗ đó trên card 2 quạt", "properties": {
       "src": {"type": "string", "minLength": 5, "maxLength": 300},
       "anchors": {"type": "object", "properties": {

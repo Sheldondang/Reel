@@ -134,6 +134,9 @@ function loadImg(src,what){if(!src)return Promise.resolve(null);return new Promi
  im.onerror=()=>{IMAGE_ISSUES.push(`${what}: không mở được ảnh`);ok(null)};im.src=src})}
 const HERO=await loadImg(D.hero_image,'Ảnh mở đầu (hero_image)');
 const SPEC=await loadImg(D.spec_image&&D.spec_image.src,'Ảnh mặt trước (spec_image)');
+// Ảnh thay card 3D ở các cảnh còn lại (scene_images, không bắt buộc): ô nào có ảnh thì cảnh đó dùng ảnh, thiếu thì giữ card 3D.
+const SCENE_IMAGE_NAMES={launch:'Ảnh cảnh Ra mắt',compare:'Ảnh cảnh So sánh',big_stat:'Ảnh cảnh Số liệu lớn',today:'Ảnh cảnh Giờ còn ai dùng'};
+const SCENE_IMG={};for(const[k,n]of Object.entries(SCENE_IMAGE_NAMES)){const im=await loadImg(D.scene_images&&D.scene_images[k],`${n} (scene_images.${k})`);if(im)SCENE_IMG[k]=im}
 const SPEC_DEFAULT={fan_l:[25,50],fan_r:[75,50],fan_m:[50,50],pcie:[32,100],power:[84,0],rgb:[58,0],io:[0,50]}; // card 2 quạt, % rộng×cao
 // khung chứa ảnh vừa khít (contain) trong ô w×h: [trái, trên, rộng, cao] tính từ góc ô
 const fit=(im,w,h)=>{const k=Math.min(w/im.naturalWidth,h/im.naturalHeight),dw=im.naturalWidth*k,dh=im.naturalHeight*k;return[(w-dw)/2,(h-dh)/2,dw,dh]};
@@ -253,6 +256,14 @@ const MAT=new Map();gpu.traverse(o=>{if(o.isMesh)MAT.set(o,o.material)});
 function cardBox(){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const a of[-1,1])for(const b of[-1,1])for(const z of[-0.25,0.3]){
  const[x,y]=proj(new THREE.Vector3(a*(L/2+0.05),b*(Hh/2+0.08),z));x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}return[x0,y0,x1,y1]}
 
+// Ảnh của cảnh (scene_images) ở chỗ card 3D của tư thế này: cùng tâm và bề rộng khung bao card, cao 0,7 bề rộng, ảnh vừa
+// khít (contain); `op` là độ đậm của card ở cảnh đó. Gọi sau pose() của khung; card đã ẩn (gpu.visible=false).
+function scenePhoto(im,t,op=1){gpu.updateMatrixWorld(true);cam.updateMatrixWorld();const[x0,y0,x1,y1]=cardBox();
+ const bw=Math.min(x1-x0,480),bh=bw*0.7,cx=(x0+x1)/2,cy=(y0+y1)/2,[ox,oy,dw,dh]=fit(im,bw,bh),e=eo(pr(t,0,0.5)),fy=Math.sin(t*1.3)*3;
+ return`<div data-nocheck style="position:absolute;left:${cx-bw/2+ox}px;top:${cy-bh/2+oy+fy}px;width:${dw}px;height:${dh}px;opacity:${e*op};transform:scale(${0.94+0.06*e})">
+  <div style="position:absolute;inset:-50px;background:radial-gradient(closest-side,rgba(212,166,74,.30),transparent);filter:blur(10px)"></div>
+  <img src="${im.src}" style="position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 18px 24px rgba(0,0,0,.6))"></div>`}
+
 // đặt card: y = độ cao, ang = góc nhìn ngang, rotY = xoay card, dist = khoảng cách camera, look = điểm nhìn
 function pose(t,{y=0.95,rotY=-0.2,rotX=0.05,ang=0,dist=12.5,look=0.55,camY=1.9}){
  gpu.position.set(0,y+Math.sin(t*1.3)*0.025,0);gpu.rotation.set(rotX,rotY,0);
@@ -318,9 +329,9 @@ function s1(t){const hk=HERO?'none':STYLE.hook,cv=R.domElement;pose(t,{rotY:-0.4
    <div class="box" style="font-size:30px;margin-top:14px;transform:scale(${c});opacity:${pr(t,1.5,1.6)}">${esc(D.tagline)}</div></div>`;}
 
 // 2. Ra mắt: năm đếm lên, giá đập
-function s2(t){pose(t,{y:1.55,rotY:-0.3+t*0.06,ang:0.05,look:0.6});sweepAt(t,2.2,3.6,22);comp.render();R.domElement.style.clipPath='none';
+function s2(t){const IM=SCENE_IMG.launch;pose(t,{y:1.55,rotY:-0.3+t*0.06,ang:0.05,look:0.6});if(IM)gpu.visible=false;else sweepAt(t,2.2,3.6,22);comp.render();R.domElement.style.clipPath='none';
  const yr=Math.round(D.launch.year-10+10*eo(pr(t,0.5,1.6)));const sl=pr(t,2.0,2.25),sc=sl<=0?0:3-2*eo(sl);const sx=shake(t,2.25);
- ov.innerHTML=LOGO+top(`<span class="chip">RA MẮT</span>`)+
+ ov.innerHTML=LOGO+(IM?scenePhoto(IM,t):'')+top(`<span class="chip">RA MẮT</span>`)+
  `<div style="position:absolute;left:0;right:0;top:470px;text-align:center;transform:translateX(${sx}px)">
    <div class="src" style="font-size:16px;opacity:${pr(t,0.3,0.6)}">Năm ra mắt</div>
    <div class="gold" style="font-size:110px;line-height:1.05;opacity:${pr(t,0.3,0.6)}">${yr}</div>
@@ -354,9 +365,9 @@ function s3(t){const a=eio(pr(t,0,7));pose(t,{y:0.95,rotY:-0.25+a*0.45,ang:0.08-
  ov.innerHTML=h;}
 
 // 4. Vì sao huyền thoại: thanh giá so sánh
-function s4(t){pose(t,{y:1.7,rotY:0.1+t*0.05,ang:0,look:0.75,dist:14});comp.render();R.domElement.style.clipPath='none';
+function s4(t){const IM=SCENE_IMG.compare;pose(t,{y:1.7,rotY:0.1+t*0.05,ang:0,look:0.75,dist:14});if(IM)gpu.visible=false;comp.render();R.domElement.style.clipPath='none';
  const C=D.compare;const MX=Math.max(C.a.value,C.b.value);const bars=[{n:C.a.name,v:C.a.value,c:'#d4a64a',st:0.6},{n:C.b.name,v:C.b.value,c:'#6b6455',st:1.1}];
- let h=LOGO+top(`<span class="chip">${esc(C.title||"VÌ SAO HUYỀN THOẠI")}</span>`)+`<div style="position:absolute;left:44px;right:44px;top:560px">`;
+ let h=LOGO+(IM?scenePhoto(IM,t):'')+top(`<span class="chip">${esc(C.title||"VÌ SAO HUYỀN THOẠI")}</span>`)+`<div style="position:absolute;left:44px;right:44px;top:560px">`;
  for(const b of bars){const p=eo(pr(t,b.st,b.st+0.9));const w=Math.round(290*(b.v/MX)*p);
   h+=`<div style="margin-bottom:26px;opacity:${pr(t,b.st,b.st+0.2)}"><div style="font-size:26px;margin-bottom:6px">${b.n}</div>
    <div style="display:flex;align-items:center;gap:12px"><div style="height:42px;width:${w}px;background:${b.c};border-radius:6px;box-shadow:0 0 18px ${b.c}88"></div><div style="font-size:30px;color:${b.c==='#d4a64a'?'#d4a64a':'#bba67a'}">${fmt(Math.round(b.v*p),isYear(b.v,C.unit))} ${esc(C.unit)}</div></div></div>`}
@@ -366,9 +377,9 @@ function s4(t){pose(t,{y:1.7,rotY:0.1+t*0.05,ang:0,look:0.75,dist:14});comp.rend
  ov.innerHTML=h;}
 
 // 5. Top 1 Steam
-function s5(t){pose(t,{y:0.95,rotY:-0.6+t*0.12,ang:0});comp.render();R.domElement.style.clipPath='none';R.domElement.style.opacity=0.35;
+function s5(t){const IM=SCENE_IMG.big_stat;pose(t,{y:0.95,rotY:-0.6+t*0.12,ang:0});if(IM)gpu.visible=false;comp.render();R.domElement.style.clipPath='none';R.domElement.style.opacity=0.35;
  const B=D.big_stat;const n=Math.round(B.value*eo(pr(t,0.4,2.0)));const bar=eo(pr(t,0.4,2.0));const sx=shake(t,2.0,0.35,6);
- ov.innerHTML=LOGO+top(`<span class="chip">${esc(B.chip)}</span>`)+
+ ov.innerHTML=LOGO+(IM?scenePhoto(IM,t,0.35):'')+top(`<span class="chip">${esc(B.chip)}</span>`)+
  `<div style="position:absolute;left:0;right:0;top:330px;text-align:center;transform:translateX(${sx}px)">
    <div class="gold" style="font-size:220px;line-height:1">${n}</div>
    <div style="font-size:44px;margin-top:4px">${esc(B.label)}</div></div>
@@ -378,10 +389,10 @@ function s5(t){pose(t,{y:0.95,rotY:-0.6+t*0.12,ang:0});comp.render();R.domElemen
   <div class="src" style="position:absolute;left:0;right:0;top:830px;text-align:center;opacity:${pr(t,2.4,2.7)}">${esc(B.note||"")}</div>`;}
 
 // 6. Giờ còn ai dùng
-function s6(t){pose(t,{y:1.75,rotY:-0.2+t*0.05,ang:0.05,look:0.8,dist:14});comp.render();R.domElement.style.clipPath='none';R.domElement.style.opacity=1;
+function s6(t){const IM=SCENE_IMG.today;pose(t,{y:1.75,rotY:-0.2+t*0.05,ang:0.05,look:0.8,dist:14});if(IM)gpu.visible=false;comp.render();R.domElement.style.clipPath='none';R.domElement.style.opacity=1;
  const T6=D.today;const pct=(T6.stat_value*eo(pr(t,0.3,1.3))).toFixed(T6.stat_decimals??2).replace('.',',');
  const rows=T6.rows.slice(0,3).map((r,i)=>({l:r.label,ok:!!r.ok,st:1.6+i*0.6}));
- let h=LOGO+top(`<span class="chip">${esc(T6.chip||"GIỜ CÒN AI DÙNG?")}</span>`)+
+ let h=LOGO+(IM?scenePhoto(IM,t):'')+top(`<span class="chip">${esc(T6.chip||"GIỜ CÒN AI DÙNG?")}</span>`)+
  `<div style="position:absolute;left:0;right:0;top:440px;text-align:center;opacity:${pr(t,0.2,0.4)}"><span class="gold" style="font-size:64px">${pct}${esc(T6.stat_unit??"%")}</span>
   <div class="src" style="font-size:15px">${esc(T6.stat_note)}</div></div>
   <div style="position:absolute;left:70px;right:70px;top:580px">`;
@@ -462,11 +473,11 @@ if(PACK){const P=PACK.style,K=PACK.core,cv=R.domElement;
  // CSS transform "translate scale rotate" quanh điểm gốc O: p' = O + d + k·R·(p − O)
  const place=(p,n,b)=>{const k=b.w/n.w,a=(b.rot||0)*Math.PI/180,dx=p[0]-n.cx,dy=p[1]-n.cy;
   return[n.cx+(b.x-n.cx)+k*(dx*Math.cos(a)-dy*Math.sin(a)),n.cy+(b.y-n.cy)+k*(dx*Math.sin(a)+dy*Math.cos(a))]};
- const photoOf=kind=>kind==='specs'?SPEC:(kind==='hook'||kind==='outro')?HERO:null;
+ const photoOf=key=>key==='specs'?SPEC:(key==='hook'||key==='poll')?HERO:SCENE_IMG[key]||null;
  packRender=(T,i)=>{const t=T-STARTS[i],key=KEYS[i],kind=KIND[key],s={kind,key,i,t,T,dur:SC[i][1],total:window.TOTAL};
   stage.style.cssText='position:absolute;inset:0';fg.clearRect(0,0,1080,1920);FXC.style.display='block';
   gpu.visible=true;gpu.scale.set(1,1,1);pose(t,POSES[i](t));
-  const b=P.card?P.card(s,ctx):null,photo=b&&photoOf(kind);let at=null,pic='';
+  const b=P.card?P.card(s,ctx):null,photo=b&&photoOf(key);let at=null,pic='';
   if(b&&!photo){R.render(S,cam);const n=NOM[i];
    cv.style.cssText=`position:absolute;inset:0;width:540px;height:960px;transform-origin:${n.cx}px ${n.cy}px;transform:translate(${b.x-n.cx}px,${b.y-n.cy}px) scale(${b.w/n.w}) rotate(${b.rot||0}deg);opacity:${b.opacity??1};filter:${b.filter||'none'}`;
    if(kind==='specs')at=k=>place(proj(ANCHORS[k]),n,b)}
