@@ -14,7 +14,7 @@ const pair = (K, label, value, size = 20) => `<div style="display:flex;justify-c
 // dấu đỏ đóng ở cuối tờ biên lai (dòng cuối cùng được in): phóng to rồi đập xuống
 const stamp = (txt, K, t, a) => {
   const p = K.prog(t, a, a + 0.18), k = p < 1 ? 2 - K.easeOut(p) : 1;
-  return `<div style="height:64px;display:flex;align-items:center;justify-content:center">${K.prog(t, a, a + 0.01) ? `<span data-nocheck style="display:inline-block;transform:rotate(-8deg) scale(${k.toFixed(4)});border:3px solid ${RED};border-radius:6px;padding:4px 18px;font-family:Osw;font-weight:700;font-size:30px;letter-spacing:2px;color:${RED};white-space:nowrap;opacity:${0.85 * K.prog(t, a, a + 0.05)}">${txt}</span>` : ''}</div>`;
+  return `<div style="height:64px;display:flex;align-items:center;justify-content:center">${K.prog(t, a, a + 0.01) ? `<span data-nocheck style="display:inline-block;transform:rotate(-8deg) scale(${+k.toFixed(3)});border:3px solid ${RED};border-radius:6px;padding:4px 18px;font-family:Osw;font-weight:700;font-size:30px;letter-spacing:2px;color:${RED};white-space:nowrap;opacity:${0.85 * K.prog(t, a, a + 0.05)}">${txt}</span>` : ''}</div>`;
 };
 
 export default {

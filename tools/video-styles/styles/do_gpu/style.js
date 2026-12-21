@@ -109,7 +109,7 @@ export default {
   transition(t, s, ctx) {
     if (t >= 0.2) return null;
     const p = ctx.core.easeOut(t / 0.2);
-    return { stage: { transform: `translateX(${(30 * (1 - p)).toFixed(1)}px)`, opacity: p.toFixed(4) } };
+    return { stage: { transform: `translateX(${(30 * (1 - p)).toFixed(1)}px)`, opacity: p.toFixed(3) } };
   },
 };
 

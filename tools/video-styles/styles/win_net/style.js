@@ -126,7 +126,7 @@ export default {
   transition(t, s, ctx) {
     if (t >= 0.2) return null;
     const p = ctx.core.easeOut(t / 0.2);
-    return { stage: { transform: `scale(${(0.9 + 0.1 * p).toFixed(4)})`, opacity: String(p.toFixed(4)) } };
+    return { stage: { transform: `scale(${(0.9 + 0.1 * p).toFixed(3)})`, opacity: String(p.toFixed(3)) } };
   },
 };
 

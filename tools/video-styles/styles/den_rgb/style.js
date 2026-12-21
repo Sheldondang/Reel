@@ -107,7 +107,7 @@ export default {
   // chuyển cảnh: chớp trắng rồi tắt dần trong 0,2 giây, như đèn đổi chế độ
   transition(t, s, ctx, g) {
     if (t >= 0.2) return null;
-    g.fillStyle = `rgba(255,255,255,${(0.7 * (1 - t / 0.2)).toFixed(4)})`; g.fillRect(0, 0, 1080, 1920);
+    g.fillStyle = `rgba(255,255,255,${(0.7 * (1 - t / 0.2)).toFixed(3)})`; g.fillRect(0, 0, 1080, 1920);
     return null;
   },
 };

@@ -8,7 +8,7 @@ let L = null;
 
 const at = (top, html, css = '') => `<div style="position:absolute;left:30px;right:30px;top:${top}px;${css}">${html}</div>`;
 // nhãn dán trắng hơi nghiêng, bật lên khi xuất hiện
-const sticker = (html, rot, k, css = '') => `<div style="display:inline-block;background:${CARD};border-radius:6px;padding:10px 14px;box-shadow:0 6px 12px rgba(0,0,0,.35);transform:rotate(${rot}deg) scale(${k.toFixed(4)});${css}">${html}</div>`;
+const sticker = (html, rot, k, css = '') => `<div style="display:inline-block;background:${CARD};border-radius:6px;padding:10px 14px;box-shadow:0 6px 12px rgba(0,0,0,.35);transform:rotate(${rot}deg) scale(${+k.toFixed(3)});${css}">${html}</div>`;
 
 export default {
   label: 'Đập hộp',
@@ -47,7 +47,7 @@ export default {
       // băng keo dọc giữa nắp: dao rạch từ trên xuống, hai mép tách ra
       const tape = open < 1 ? `<div data-nocheck style="position:absolute;left:${246 - 30 * open}px;width:24px;top:130px;height:280px;background:${TAPE}"></div><div data-nocheck style="position:absolute;left:${270 + 30 * open}px;width:24px;top:130px;height:280px;background:${TAPE}"></div>
         <div data-nocheck style="position:absolute;left:268px;width:4px;top:130px;height:${280 * cut}px;background:rgba(60,35,10,.7)"></div>` : '';
-      const flaps = open < 1 ? `<div data-nocheck style="position:absolute;left:45px;width:225px;top:130px;height:280px;background:#b98a55;transform-origin:left;transform:scaleX(${(1 - open).toFixed(4)})"></div><div data-nocheck style="position:absolute;left:270px;width:225px;top:130px;height:280px;background:#b98a55;transform-origin:right;transform:scaleX(${(1 - open).toFixed(4)})"></div>` : '';
+      const flaps = open < 1 ? `<div data-nocheck style="position:absolute;left:45px;width:225px;top:130px;height:280px;background:#b98a55;transform-origin:left;transform:scaleX(${+(1 - open).toFixed(3)})"></div><div data-nocheck style="position:absolute;left:270px;width:225px;top:130px;height:280px;background:#b98a55;transform-origin:right;transform:scaleX(${(1 - open).toFixed(3)})"></div>` : '';
       return ctx.logo() + top(ctx) + flaps + tape +
         at(470, `<div style="${HEAD};font-size:${K.fitSize(d.title.toUpperCase(), 'TBevn', 700, 62, 480)}px;line-height:1.05;color:${CARD};text-align:center;white-space:nowrap;text-shadow:0 4px 10px rgba(0,0,0,.5);opacity:${K.prog(t, 2.0, 2.4)}">${K.esc(d.title)}</div>`) +
         at(550, `<div style="text-align:center">${sticker(`<span style="${BODY};font-size:${K.fitSize(d.sub, 'BVP', 700, 22, 380, 12)}px;color:${INK};white-space:nowrap">${K.esc(d.sub)}</span>`, -2, K.backOut(K.prog(t, 2.4, 2.8)))}</div>`);
@@ -57,7 +57,7 @@ export default {
       // nhãn giá treo bằng dây, lắc nhẹ rồi đứng yên
       return ctx.logo() + top(ctx) +
         `<svg data-nocheck style="position:absolute;left:0;top:0" width="540" height="960"><line x1="270" y1="400" x2="270" y2="470" stroke="${CARD}" stroke-width="2" opacity="${K.prog(t, 0.3, 0.5)}"/></svg>` +
-        `<div style="position:absolute;left:105px;width:330px;top:470px;transform-origin:50% 0;transform:rotate(${sw.toFixed(2)}deg) scale(${K.backOut(K.prog(t, 0.3, 0.7)).toFixed(4)});background:${CARD};border-radius:10px;padding:18px 20px;box-shadow:0 10px 20px rgba(0,0,0,.4);text-align:center">
+        `<div style="position:absolute;left:105px;width:330px;top:470px;transform-origin:50% 0;transform:rotate(${sw.toFixed(2)}deg) scale(${+K.backOut(K.prog(t, 0.3, 0.7)).toFixed(3)});background:${CARD};border-radius:10px;padding:18px 20px;box-shadow:0 10px 20px rgba(0,0,0,.4);text-align:center">
            <div style="width:14px;height:14px;border-radius:50%;border:3px solid #a77a48;margin:-6px auto 8px"></div>
            <div style="${BODY};font-size:16px;color:#7a6a58">${K.esc(d.yearLabel)} ${K.countUp(d.year, t, 0.5, 1.2, d.year - 10)}</div>
            <div style="${BODY};font-size:16px;color:#7a6a58;margin-top:6px">${K.esc(d.priceLabel)}</div>
@@ -110,7 +110,7 @@ export default {
     },
     outro(s, d, ctx) {
       const K = ctx.core, t = s.t;
-      const opt = (x, c, st) => `<span style="display:inline-block;background:${c};color:${CARD};${HEAD};font-size:${K.fitSize(x.toUpperCase(), 'TBevn', 700, 24, 150, 12)}px;padding:8px 20px;border-radius:8px;margin:0 8px;white-space:nowrap;transform:scale(${K.backOut(K.prog(t, st, st + 0.35)).toFixed(4)})">${K.esc(x)}</span>`;
+      const opt = (x, c, st) => `<span style="display:inline-block;background:${c};color:${CARD};${HEAD};font-size:${K.fitSize(x.toUpperCase(), 'TBevn', 700, 24, 150, 12)}px;padding:8px 20px;border-radius:8px;margin:0 8px;white-space:nowrap;transform:scale(${+K.backOut(K.prog(t, st, st + 0.35)).toFixed(3)})">${K.esc(x)}</span>`;
       return ctx.logo() + top(ctx) +
         at(440, `<div style="${HEAD};font-size:42px;line-height:1.1;color:${CARD};text-align:center;text-shadow:0 4px 10px rgba(0,0,0,.5);opacity:${K.prog(t, 0.2, 0.5)}">${K.esc(d.title).replace(/\n/g, '<br>')}</div>`) +
         at(555, `<div style="${BODY};font-size:${K.fitSize(d.question, 'BVP', 700, 22, 480, 12)}px;color:${CARD};text-align:center;white-space:nowrap;text-shadow:0 1px 3px rgba(0,0,0,.6)">${K.esc(d.question)}</div>`) +
@@ -123,7 +123,7 @@ export default {
   transition(t, s, ctx) {
     if (t >= 0.25) return null;
     const p = 1 - t / 0.25;
-    return { stage: { transform: `scale(${(1 + 0.06 * p).toFixed(4)}) rotate(${(Math.sin(t * 90) * 1.5 * p).toFixed(2)}deg)` } };
+    return { stage: { transform: `scale(${(1 + 0.06 * p).toFixed(3)}) rotate(${(Math.sin(t * 90) * 1.5 * p).toFixed(2)}deg)` } };
   },
 };
 

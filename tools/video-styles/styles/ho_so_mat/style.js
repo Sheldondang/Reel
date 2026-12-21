@@ -14,7 +14,7 @@ const redact = (html, t, a, K) => {
 // dấu đóng: phóng to rồi đập xuống, xoay nghiêng
 const stamp = (text, t, a, K, top, left, rot = -12) => {
   const p = K.prog(t, a, a + 0.18), k = p < 1 ? 2.2 - 1.2 * K.easeOut(p) : 1;
-  return K.prog(t, a, a + 0.01) ? `<div data-nocheck style="position:absolute;top:${top}px;left:${left}px;transform:rotate(${rot}deg) scale(${k.toFixed(4)});transform-origin:center;border:4px solid ${RED};padding:4px 14px;font-family:Osw;font-weight:700;font-size:34px;letter-spacing:3px;color:${RED};opacity:${0.85 * K.prog(t, a, a + 0.06)}">${text}</div>` : '';
+  return K.prog(t, a, a + 0.01) ? `<div data-nocheck style="position:absolute;top:${top}px;left:${left}px;transform:rotate(${rot}deg) scale(${k.toFixed(3)});transform-origin:center;border:4px solid ${RED};padding:4px 14px;font-family:Osw;font-weight:700;font-size:34px;letter-spacing:3px;color:${RED};opacity:${0.85 * K.prog(t, a, a + 0.06)}">${text}</div>` : '';
 };
 
 export default {

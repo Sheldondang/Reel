@@ -37,7 +37,7 @@ export default {
     hook(s, d, ctx) {
       const K = ctx.core, t = s.t;
       return head(ctx, 'CHỌN CARD ĐỒ HỌA') +
-        at(450, `<div style="${TITLE};font-size:${K.fitSize(d.title.toUpperCase(), 'TBungee', 700, 58, 480)}px;line-height:1.05;color:${WHITE};text-align:center;white-space:nowrap;text-shadow:0 4px 0 #000;transform:scale(${K.backOut(K.prog(t, 0.3, 0.7)).toFixed(4)})">${K.esc(d.title)}</div>`) +
+        at(450, `<div style="${TITLE};font-size:${K.fitSize(d.title.toUpperCase(), 'TBungee', 700, 58, 480)}px;line-height:1.05;color:${WHITE};text-align:center;white-space:nowrap;text-shadow:0 4px 0 #000;transform:scale(${K.backOut(K.prog(t, 0.3, 0.7)).toFixed(3)})">${K.esc(d.title)}</div>`) +
         at(530, `<div style="${BODY};font-size:${K.fitSize(d.sub.toUpperCase(), 'TChakra', 700, 24, 480, 12)}px;color:${YEL};text-align:center;white-space:nowrap;opacity:${K.prog(t, 0.9, 1.2)}">${K.esc(d.sub)}</div>`) +
         roster(s, ctx, false);
     },
@@ -94,7 +94,7 @@ export default {
     },
     outro(s, d, ctx) {
       const K = ctx.core, t = s.t, chosen = K.prog(t, 1.6, 1.8);
-      const opt = (x, c, st) => `<span style="display:inline-block;background:${c};color:#1a0838;${BODY};font-size:${K.fitSize(x.toUpperCase(), 'TChakra', 700, 22, 150, 12)}px;padding:6px 18px;border-radius:6px;margin:0 8px;white-space:nowrap;transform:scale(${K.backOut(K.prog(t, st, st + 0.3)).toFixed(4)})">${K.esc(x)}</span>`;
+      const opt = (x, c, st) => `<span style="display:inline-block;background:${c};color:#1a0838;${BODY};font-size:${K.fitSize(x.toUpperCase(), 'TChakra', 700, 22, 150, 12)}px;padding:6px 18px;border-radius:6px;margin:0 8px;white-space:nowrap;transform:scale(${K.backOut(K.prog(t, st, st + 0.3)).toFixed(3)})">${K.esc(x)}</span>`;
       return head(ctx, 'ĐÃ CHỌN!') +
         at(445, `<div style="${TITLE};font-size:38px;line-height:1.1;color:${WHITE};text-align:center;text-shadow:0 4px 0 #000;opacity:${K.prog(t, 0.2, 0.5)}">${K.esc(d.title).replace(/\n/g, '<br>')}</div>`) +
         at(545, `<div style="${BODY};font-size:${K.fitSize(d.question.toUpperCase(), 'TChakra', 700, 22, 480, 12)}px;color:${YEL};text-align:center;white-space:nowrap">${K.esc(d.question)}</div>`) +

@@ -117,7 +117,7 @@ export default {
   // mờ qua đen: cảnh mới hiện dần từ màn đen trong 0,5 giây
   transition(t, s, ctx, g) {
     if (t >= 0.5) return null;
-    g.fillStyle = `rgba(0,0,0,${(1 - ctx.core.easeInOut(t / 0.5)).toFixed(4)})`; g.fillRect(0, BAR * 2, 1080, 1920 - BAR * 4);
+    g.fillStyle = `rgba(0,0,0,${(1 - ctx.core.easeInOut(t / 0.5)).toFixed(3)})`; g.fillRect(0, BAR * 2, 1080, 1920 - BAR * 4);
     return null;
   },
 };
