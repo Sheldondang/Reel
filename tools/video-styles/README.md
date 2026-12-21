@@ -41,6 +41,9 @@ the video's time, the scene's length and the video's length. `ctx = {core, data,
 - Draw from time alone: no state between frames, no `Math.random` (use `core.seeded`), so any frame renders the same.
 - Grain and flicker change about 12 times a second, not every frame: every changed pixel costs bitrate.
 - Bake what does not move (paper, scanlines, frames) once in `setup`; a frame only copies it.
+- Numbers on screen go through `core.fmt` (Vietnamese separators: 1.280, 1,5). A year is written as a year: pass
+  `core.isYear(target, unit)` as its third argument (an integer 1900–2100, or 4 digits with no unit), judged on the value
+  it counts up to, so "2028" never shows as "2.028" or "1.941" on the way.
 - Keep every text inside x 10..530 of the page, and size long text with `core.fitSize` (one line, shrunk to a width).
 - Use only glyphs the fonts have (no ●, █, ▶, →): draw dots, bars and arrows with CSS or SVG. Shapes that are not text
   carry `data-nocheck` so the template's layout check skips them.

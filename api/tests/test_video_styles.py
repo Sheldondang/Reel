@@ -1,0 +1,126 @@
+"""The style library of the HTML templates (tools/video-styles): numbers on screen. A year is written as a year ("2028"),
+never with the Vietnamese thousands separator ("2.028"), while it counts up and when it stops; other numbers keep it."""
+
+import json
+import re
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+
+STYLES_DIR = Path(__file__).resolve().parents[2] / "tools" / "video-styles"
+STYLES = sorted(path.name for path in (STYLES_DIR / "styles").iterdir() if (path / "style.js").is_file())
+
+# Runs a style's scene in Node with the little of a page it needs (text measuring), and prints the HTML of each call.
+SCRIPT = r"""
+import { pathToFileURL } from 'node:url';
+const [coreFile, styleFile, callsJson] = process.argv.slice(2);
+globalThis.document = {
+  createElement: () => ({ getContext: () => ({ font: '', measureText: (s) => ({ width: String(s).length * 10 }) }) }),
+  fonts: { check: () => false },
+};
+const core = await import(pathToFileURL(coreFile).href);
+const style = (await import(pathToFileURL(styleFile).href)).default;
+const meta = { series: 'Huyền thoại', episode: 10, year: 2016, product: 'GTX 1050 Ti', kind: 'GPU', brand: 'NVIDIA' };
+const ctx = { core, data: {}, theme: {}, W: 1080, H: 1920, meta, marks: { ok: '', no: '' }, logo: () => '' };
+const out = [];
+for (const [kind, data, t] of JSON.parse(callsJson)) {
+  const s = { kind, key: kind, i: 0, t, T: 20 + t, dur: 6, total: 40 };
+  out.push(style.scene[kind](s, data, ctx));
+}
+process.stdout.write(JSON.stringify(out));
+"""
+
+
+def node() -> str:
+    found = shutil.which("node")
+    assert found, "Node is needed to run the style library's code"
+    return found
+
+
+def run(style: str, calls: list, tmp_path: Path) -> list[str]:
+    script = tmp_path / "scene.mjs"
+    script.write_text(SCRIPT, encoding="utf-8")
+    done = subprocess.run(
+        [
+            node(),
+            str(script),
+            str(STYLES_DIR / "core" / "core.js"),
+            str(STYLES_DIR / "styles" / style / "style.js"),
+            json.dumps(calls),
+        ],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        check=True,
+    )
+    return json.loads(done.stdout)
+
+
+def core(expression: str, tmp_path: Path):
+    script = tmp_path / "core.mjs"
+    script.write_text(
+        "import { pathToFileURL } from 'node:url';\n"
+        "const K = await import(pathToFileURL(process.argv[2]).href);\n"
+        f"process.stdout.write(JSON.stringify({expression}));\n",
+        encoding="utf-8",
+    )
+    done = subprocess.run(
+        [node(), str(script), str(STYLES_DIR / "core" / "core.js")],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        check=True,
+    )
+    return json.loads(done.stdout)
+
+
+def stat(value, unit="", decimals=0) -> dict:
+    return {
+        "kicker": "GIỜ CÒN AI DÙNG?",
+        "stat": {"value": value, "decimals": decimals, "unit": unit, "note": "ghi chú"},
+        "rows": [{"label": "Esport", "ok": True}, {"label": "AAA", "ok": False}],
+        "verdict": "Vẫn chiến",
+    }
+
+
+def specs(value, unit="") -> dict:
+    return {
+        "kicker": "THÔNG SỐ",
+        "items": [{"label": "Ra mắt", "value": value, "unit": unit, "at": None}],
+        "footer": "",
+    }
+
+
+SEPARATED = re.compile(r"\d\.\d{3}(?!\d)")  # "2.028", "1.941": a thousands separator
+
+
+def test_the_cores_number_format_leaves_a_year_without_a_separator(tmp_path):
+    shown = core(
+        "[K.isYear(2028), K.isYear(1941, ''), K.isYear(1900), K.isYear(2100), K.isYear(2101, '%'), K.isYear(1280, 'MB'),"
+        " K.isYear(1280, ''), K.isYear(12800, ''), K.isYear(2028.5), K.fmt(2028, 0, true), K.fmt(1280), K.fmt(1.5, 1)]",
+        tmp_path,
+    )
+    assert shown == [True, True, True, True, False, False, True, False, False, "2028", "1.280", "1,5"]
+
+
+@pytest.mark.parametrize("style", STYLES)
+def test_a_year_in_the_today_scene_has_no_separator_while_it_counts_and_when_it_stops(style, tmp_path):
+    # GTX 1050 Ti, Video mẫu #10: today.stat_value 2028 showed "1.941" while counting and stopped at "2.028".
+    frames = run(style, [["list", stat(2028), t] for t in (0.6, 0.8, 1.0, 5.0)], tmp_path)
+    assert all(not SEPARATED.search(html) for html in frames), [SEPARATED.findall(html) for html in frames]
+    assert "2028" in frames[-1]
+
+
+@pytest.mark.parametrize("style", STYLES)
+def test_a_number_that_is_not_a_year_keeps_its_thousands_separator(style, tmp_path):
+    end = run(style, [["list", stat(1280, "MB"), 5.0], ["list", stat(1.43, "%", 2), 5.0]], tmp_path)
+    assert "1.280" in end[0] and "1,43" in end[1]
+
+
+@pytest.mark.parametrize("style", STYLES)
+def test_a_year_among_the_specs_has_no_separator(style, tmp_path):
+    frames = run(style, [["specs", specs(2016), t] for t in (1.0, 1.2, 8.0)], tmp_path)
+    assert all(not SEPARATED.search(html) for html in frames), [SEPARATED.findall(html) for html in frames]
+    assert "2016" in frames[-1]
