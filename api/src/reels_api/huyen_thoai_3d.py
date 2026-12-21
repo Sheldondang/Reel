@@ -26,7 +26,7 @@ from reels_render.ffmpeg import find_tools
 
 from . import config, render_nodes, tts
 from .claude import ClaudeError, ScriptOutputError, json_object
-from .models import Job, KnowledgeTopic, MediaItem, MusicTrack, TemplateVideoJob
+from .models import Brand, Job, KnowledgeTopic, MediaItem, MusicTrack, TemplateVideoJob
 from .script_rules import DEFAULT_BANNED_WORDS, banned_hits
 from .storage import DirectoryStorage
 
@@ -74,13 +74,24 @@ def sample_file(name: str) -> Path | None:
     return file if file.is_file() else None
 
 
-# ---------- the episode's own product photos (hero_image, spec_image.src) ----------
+# ---------- the episode's own product photos (hero_image, spec_image.src, scene_images.*) ----------
 # A photo is one kept for the video ("storage:<key>", copied from Kho tư liệu by keep_image, so deleting the library's item
 # never changes the video) or a sample photo of the tool (data/<name>.png,
 # beside the sample episode). render.mjs checks the same file again.
 
 STORED = "storage:"
-IMAGE_FIELDS = (("hero_image", "Ảnh mở đầu"), ("spec_image.src", "Ảnh mặt trước"))
+# scene_images: a photo in place of the 3D card in one of the other scenes; a scene without one keeps the card.
+SCENE_IMAGES = (
+    ("launch", "Ảnh cảnh Ra mắt"),
+    ("compare", "Ảnh cảnh So sánh"),
+    ("big_stat", "Ảnh cảnh Số liệu lớn"),
+    ("today", "Ảnh cảnh Giờ còn ai dùng"),
+)
+IMAGE_FIELDS = (
+    ("hero_image", "Ảnh mở đầu"),
+    ("spec_image.src", "Ảnh mặt trước"),
+    *((f"scene_images.{key}", name) for key, name in SCENE_IMAGES),
+)
 _SAMPLE_PHOTO = re.compile(r"^data/[\w.-]+\.png$")
 
 
@@ -139,14 +150,37 @@ def keep_image(db: DbSession, storage: DirectoryStorage, tv: TemplateVideoJob, m
     return STORED + key
 
 
+def series_brand_logo(db: DbSession, storage: DirectoryStorage) -> Path | None:
+    """The round badge of the series' brand (Cài đặt › Kênh; the brand the Huyền thoại series is made for), or None when
+    the brand or its logo is gone: the video then shows no logo at all, never a stand-in."""
+    from .series import PC_NEON
+
+    brand = db.get(Brand, PC_NEON["brand_id"])
+    if brand is None or not brand.logo_badge_path or not storage.exists(brand.logo_badge_path):
+        return None
+    return storage.path(brand.logo_badge_path)
+
+
 def _with_image_files(
-    storage: DirectoryStorage, tv: TemplateVideoJob, script: dict, folder: Path, relative: bool = False
+    storage: DirectoryStorage,
+    tv: TemplateVideoJob,
+    script: dict,
+    folder: Path,
+    relative: bool = False,
+    logo: Path | None = None,
 ) -> dict:
     """The data for render.mjs: each photo kept for the video as a file in the step's folder (a sample stays as it is),
-    named by its absolute path, or `images/<name>` (beside the data file) for a render machine's bundle."""
+    named by its absolute path, or `images/<name>` (beside the data file) for a render machine's bundle. `logo` (the
+    brand's badge) becomes `brand_logo` the same way; without it the key is absent and the video has no logo."""
     from .mat_cat import MatCatError
 
     out = json.loads(json.dumps(script))
+    out.pop("brand_logo", None)
+    if logo is not None:
+        target = folder / "images" / "brand_logo.png"
+        target.parent.mkdir(exist_ok=True)
+        target.write_bytes(logo.read_bytes())
+        out["brand_logo"] = "images/brand_logo.png" if relative else str(target.resolve())
     for field, name in IMAGE_FIELDS:
         ref = _image_ref(out, field)
         if not ref or not ref.startswith(STORED):
@@ -158,10 +192,11 @@ def _with_image_files(
         target.parent.mkdir(exist_ok=True)
         target.write_bytes(source.read_bytes())
         named = f"images/{source.name}" if relative else str(target.resolve())
-        if field == "hero_image":
-            out["hero_image"] = named
-        else:
-            out["spec_image"]["src"] = named
+        *parents, last = field.split(".")
+        node = out
+        for part in parents:
+            node = node[part]
+        node[last] = named
     return out
 
 
@@ -186,6 +221,7 @@ LABELS = {
     "voice": "Lời đọc",
     "sources": "Nguồn",
     "style_pack": "Phong cách",
+    "scene_images": "Ảnh từng cảnh",
 }
 
 
@@ -274,6 +310,7 @@ def _texts(script: dict) -> list[tuple[str, str]]:
                     "kind",
                     "hero_image",
                     "spec_image",
+                    "scene_images",
                 ):
                     walk(value, f"{path}.{key}" if path else key)
         elif isinstance(node, list):
@@ -377,7 +414,8 @@ def item_count(script: dict) -> int:
 
 def prompt(topic: KnowledgeTopic, idea: str) -> str:
     sample = json.loads((tool_dir() / "data" / EXAMPLE).read_text(encoding="utf-8"))
-    for field in ("hero_image", "spec_image"):  # the sample's own photos would show the GTX 1060 in another episode
+    # the sample's own photos would show the GTX 1060 in another episode
+    for field in ("hero_image", "spec_image", "scene_images"):
         sample.pop(field, None)
     example = json.dumps(sample, ensure_ascii=False, indent=2)
     banned = ", ".join(topic.banned_words or DEFAULT_BANNED_WORDS)
@@ -401,7 +439,7 @@ LUẬT:
   ("ghê tê ích mười không sáu mươi", "hai trăm bốn mươi chín đô"). Chữ trên màn hình vẫn viết chuẩn.
 - Không phóng đại (số 1, mạnh nhất, thần thánh...), không hứa hẹn, không chê thương hiệu khác.
 - Tuyệt đối không dùng các từ cấm: {banned}.
-- Không điền "hero_image" và "spec_image": ảnh thật của sản phẩm do người làm video chọn từ Kho tư liệu.
+- Không điền "hero_image", "spec_image" và "scene_images": ảnh thật của sản phẩm do người làm video chọn từ Kho tư liệu.
 
 Schema (giới hạn từng trường): {rules}
 
@@ -543,7 +581,11 @@ def run_step(
     if report["errors"]:
         raise MatCatError("Dữ liệu chưa qua kiểm tra: " + check_message(report))
     data = folder / f"{name}.json"
-    rendered = _with_image_files(storage, tv, script, folder) if step != "voice" else script
+    rendered = (
+        _with_image_files(storage, tv, script, folder, logo=series_brand_logo(db, storage))
+        if step != "voice"
+        else script
+    )
     data.write_text(json.dumps(rendered, ensure_ascii=False), encoding="utf-8")
     base = f"template-videos/{tv.id}"
     tool = tool_dir()
@@ -673,7 +715,7 @@ def _hand_off(
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(file, target)
         read.append((name, file.read_bytes()))
-    data = _with_image_files(storage, tv, script, bundle, relative=True)
+    data = _with_image_files(storage, tv, script, bundle, relative=True, logo=series_brand_logo(db, storage))
     (bundle / "data.json").write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
     if voices:
         shutil.copytree(voices, bundle / "voice")

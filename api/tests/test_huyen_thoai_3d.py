@@ -15,7 +15,8 @@ from test_mcp import call, grant, mcp_client, payload  # noqa: F401  (mcp_client
 from test_upload_mp4 import make_mp4
 
 from reels_api import huyen_thoai_3d, mat_cat, template_kinds
-from reels_api.models import Job, TemplateVideoJob, Video
+from reels_api.models import Brand, Job, TemplateVideoJob, Video
+from reels_api.series import PC_NEON
 
 KEY = huyen_thoai_3d.TEMPLATE_KEY
 
@@ -346,7 +347,8 @@ def fake_render(monkeypatch, tmp_path, layout="[]", given: list[dict] | None = N
         calls.append(list(args))
         if given is not None:  # the data, and the photo files it names while they still exist
             data = json.loads(Path(args[0]).read_text(encoding="utf-8"))
-            photos = [data.get("hero_image"), (data.get("spec_image") or {}).get("src")]
+            photos = [data.get("hero_image"), (data.get("spec_image") or {}).get("src"), data.get("brand_logo")]
+            photos += list((data.get("scene_images") or {}).values())
             data["_files"] = {p: Path(p).read_bytes() for p in photos if p and Path(p).is_absolute()}
             given.append(data)
         assert folder == huyen_thoai_3d.tool_dir()  # this template's folder, not Mặt cắt 2D's
@@ -564,6 +566,8 @@ def test_the_sample_shows_its_own_photos_and_the_ai_is_never_given_them(topic): 
         (lambda d: d["spec_image"]["anchors"].update(fan_l=[120, 40]), "spec_image.anchors.fan_l[0]", "range"),
         (lambda d: d["spec_image"]["anchors"].update(pcie=[40]), "spec_image.anchors.pcie", "too_few"),
         (lambda d: d["spec_image"].pop("src"), "spec_image.src", "missing"),
+        (lambda d: d.update(scene_images={"launch": "C:/anh/hop.png"}), "scene_images.launch", "image"),
+        (lambda d: d.update(scene_images={"today": 5}), "scene_images.today", "type"),
     ],
 )
 def test_a_photo_is_one_kept_for_the_video_or_a_sample_and_its_anchors_are_percents(change, field, code):
@@ -623,3 +627,87 @@ def test_the_render_gets_the_videos_own_photo_as_a_file_and_stops_when_it_is_gon
     assert an.post(f"/api/template-videos/{tv_id}/stills").status_code == 202
     failed = run_queued(db, "stills")
     assert failed.status == "failed" and "Ảnh mặt trước" in failed.error
+
+
+# --- a photo in place of the 3D card in the other scenes (scene_images) ---
+
+
+def test_each_other_scene_may_have_its_own_photo_and_the_ai_leaves_them_to_the_member(topic):  # noqa: F811
+    data = sample()
+    data["scene_images"] = {"launch": "data/gtx1060_hop.png", "today": "data/gtx1060_mat_truoc.png"}
+    assert huyen_thoai_3d.validate(data, [])["errors"] == []
+    data["scene_images"] = {}  # none: every scene keeps the 3D card
+    assert huyen_thoai_3d.validate(data, [])["errors"] == []
+    written = huyen_thoai_3d.prompt(topic, "GTX 970")
+    assert '"scene_images"' in written and "Kho tư liệu" in written
+    assert set(huyen_thoai_3d.schema()["properties"]["scene_images"]["properties"]) == {
+        "launch",
+        "compare",
+        "big_stat",
+        "today",
+    }
+
+
+def test_a_scene_photo_is_not_checked_for_banned_words():
+    data = sample()
+    data["scene_images"] = {"compare": "data/gtx1060_hop.png"}
+    assert huyen_thoai_3d.validate(data, ["hop"])["errors"] == []
+
+
+def test_the_render_gets_each_scene_photo_as_a_file_and_names_the_scene_when_one_is_gone(
+    an, db, me, storage, topic, monkeypatch, tmp_path
+):  # noqa: F811
+    seen: list[dict] = []
+    fake_render(monkeypatch, tmp_path, given=seen)
+    tv_id = made(an, topic, script_json=sample())["id"]
+    box = an.post(
+        f"/api/template-videos/{tv_id}/images", json={"media_id": library_photo(db, me, storage, cutout_png())}
+    ).json()["ref"]
+    front = an.post(
+        f"/api/template-videos/{tv_id}/images",
+        json={"media_id": library_photo(db, me, storage, cutout_png((60, 90)), "front.png")},
+    ).json()["ref"]
+    data = sample()
+    data["scene_images"] = {"compare": box, "big_stat": front, "today": "data/gtx1060_mat_truoc.png"}
+    assert an.put(f"/api/template-videos/{tv_id}/script", json={"script_json": data}).status_code == 200
+    assert an.post(f"/api/template-videos/{tv_id}/stills").status_code == 202
+    assert run_queued(db, "stills").status == "done"
+    given = seen[0]["scene_images"]
+    assert set(given) == {"compare", "big_stat", "today"}  # launch has none: it keeps the 3D card
+    assert seen[0]["_files"][given["compare"]] == cutout_png()
+    assert seen[0]["_files"][given["big_stat"]] == cutout_png((60, 90))
+    assert given["today"] == "data/gtx1060_mat_truoc.png"  # the tool's own sample photo is found by the tool
+
+    storage.delete(front.removeprefix("storage:"))
+    assert an.post(f"/api/template-videos/{tv_id}/stills").status_code == 202
+    failed = run_queued(db, "stills")
+    assert failed.status == "failed" and "Ảnh cảnh Số liệu lớn" in failed.error
+
+
+# --- the corner logo is the series' real brand logo, never a stand-in ---
+
+
+def test_the_render_gets_the_series_brand_badge_and_none_when_it_has_no_logo(
+    an, db, me, storage, topic, monkeypatch, tmp_path
+):  # noqa: F811
+    seen: list[dict] = []
+    fake_render(monkeypatch, tmp_path, given=seen)
+    tv_id = made(an, topic, script_json=sample())["id"]
+    assert an.post(f"/api/template-videos/{tv_id}/stills").status_code == 202
+    assert run_queued(db, "stills").status == "done"
+    assert "brand_logo" not in seen[0]  # no brand, no logo: nothing is drawn in its place
+
+    brand = Brand(id=PC_NEON["brand_id"], name="Kênh thật", slug="kenh-that", owner_id=me.id)
+    db.add(brand)
+    db.commit()
+    assert an.post(f"/api/template-videos/{tv_id}/stills").status_code == 202
+    assert run_queued(db, "stills").status == "done"
+    assert "brand_logo" not in seen[1]  # a brand without a logo file is the same
+
+    brand.logo_badge_path = "brands/9/badge-x.png"
+    storage.save_bytes(brand.logo_badge_path, cutout_png((58, 58)))
+    db.commit()
+    assert an.post(f"/api/template-videos/{tv_id}/stills").status_code == 202
+    assert run_queued(db, "stills").status == "done"
+    given = seen[2]["brand_logo"]
+    assert Path(given).is_absolute() and seen[2]["_files"][given] == cutout_png((58, 58))
