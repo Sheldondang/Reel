@@ -1,0 +1,15 @@
+{
+  "hook": [
+    {
+      "t": 0,
+      "name": "whoosh",
+      "gain": -10
+    },
+    {
+      "t": 1.8,
+      "name": "pop",
+      "gain": -10
+    }
+  ],
+  "transition": "swoosh_up"
+}

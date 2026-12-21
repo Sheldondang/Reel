@@ -66,10 +66,13 @@ const esc=x=>String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 // Danh sách cho phép là enum của style_pack trong schema.json, bỏ "classic" và "auto".
 const SB='/__styles';
 let PACK=null;
+// ?preview_style=<tên> (render.mjs --preview-style): xem thử một phong cách bất kỳ của thư viện, ngoài danh sách của khuôn.
+const PREVIEW=new URLSearchParams(location.search).get('preview_style');
+if(PREVIEW)D.style_pack=PREVIEW;
 if(D.style_pack&&D.style_pack!=='classic'){
  const core=await import(SB+'/core/core.js');
  const schema=await (await fetch('schema.json')).json();
- const allowed=((schema.properties.style_pack||{}).enum||[]).filter(v=>v!=='classic'&&v!=='auto');
+ const allowed=PREVIEW?[PREVIEW]:((schema.properties.style_pack||{}).enum||[]).filter(v=>v!=='classic'&&v!=='auto');
  const name=core.resolvePack(D.style_pack,allowed,D.product);
  if(name!=='classic'){core.installFonts(SB);PACK={name,style:await core.loadStyle(SB,name),core};
   // font của phong cách nạp trước, để chữ và số đo cỡ chữ (core.fitSize) dùng đúng font ngay từ khung đầu
@@ -451,7 +454,7 @@ if(PACK){const P=PACK.style,K=PACK.core,cv=R.domElement;
  const pg=PBG.getContext('2d');
  const ctx={core:K,data:D,theme:C,W:540,H:960,
   meta:{series:'HUYỀN THOẠI PC',episode:D.episode,year:D.launch.year,product:D.product,kind:'GPU',brand:'Săn Deal PC'},
-  marks:{ok:MARK_OK,no:MARK_NO},
+ marks:{ok:MARK_OK.replace('width="44" height="44"','width="100%" height="100%"'),no:MARK_NO.replace('width="44" height="44"','width="100%" height="100%"')}, // dấu ✓/✗ co theo ô chứa
   logo:logoTag};
  P.setup&&P.setup(ctx);
  // vị trí và cỡ card "gốc" của mỗi cảnh (theo tư thế giữa cảnh), để style.card đặt card vào ô của nó

@@ -1693,7 +1693,8 @@ sounds ([decision](decisions/2026-12-19-template-video-huyen-thoai-3d.md)), in o
 Build PC) and with effect styles for the opening, the background and the cuts (`style`, a fixed choice or `"auto"` picked
 from the product's name; [decision](decisions/2026-12-19-huyen-thoai-3d-themes-effects.md)). `render.mjs` prints the
 styles it used in its `TIMELINE` line (`style`). A shared style (`style_pack`, [decision](decisions/2026-12-20-html-engine-style-library.md)):
-one of the library `tools/video-styles` (`vhs`, `tap_chi`, `bios`, `the_bai`; the schema's enum is the template's allowed list,
+one of the library `tools/video-styles` (18 styles; the schema's enum is the template's approved list from the library's
+`templates.json`: `vhs`, `tap_chi`, `phim_tai_lieu`, `the_bai`, `game_8bit`, `ho_so_mat`, `bios`, `tier`;
 `auto` hashes the product's name among them) redraws the backdrop, each scene's text, the overlay and the cuts around the
 3D card, which then renders with a clear background and no bloom; `theme` and `style` are then unused, and `classic` or no
 value draws as before. The page loads the library from `/__styles/` (render.mjs serves `HT3D_STYLES_DIR`, `video-styles/`

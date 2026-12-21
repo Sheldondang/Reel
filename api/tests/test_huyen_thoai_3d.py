@@ -127,6 +127,35 @@ def test_every_style_pack_the_template_allows_exists_in_the_library_with_sounds_
     assert [n for n in names if not (sounds / f"{n}.wav").is_file()] == []
 
 
+def _library() -> dict:
+    return json.loads((huyen_thoai_3d.styles_dir() / "templates.json").read_text(encoding="utf-8"))
+
+
+def test_the_template_offers_exactly_the_styles_approved_for_it():
+    assert PACKS == _library()["templates"]["huyen-thoai-3d"]
+
+
+def test_every_approved_style_of_every_template_is_in_the_library_with_a_label_and_known_sounds():
+    library = _library()
+    sounds = huyen_thoai_3d.tool_dir() / "sfx"
+    approved = {name for names in library["templates"].values() for name in names}
+    assert len(approved) == 18
+    for name in sorted(approved):
+        folder = huyen_thoai_3d.styles_dir() / "styles" / name
+        assert (folder / "style.js").is_file(), name
+        assert library["labels"].get(name), name
+        cues = json.loads((folder / "sfx.json").read_text(encoding="utf-8"))
+        names = [cue["name"] for cue in cues.get("hook", [])] + [cues["transition"]]
+        assert [n for n in names if not (sounds / f"{n}.wav").is_file()] == [], name
+
+
+def test_the_library_ships_each_font_family_it_declares_with_its_licence():
+    fonts = huyen_thoai_3d.styles_dir() / "fonts"
+    for folder in ("jetbrains-mono", "lora", "tiny5"):
+        assert (fonts / folder / "OFL.txt").is_file(), folder
+        assert any((fonts / folder).glob("*-vietnamese-*.woff2")), folder
+
+
 def test_a_render_machine_gets_the_style_library_inside_the_tool_folder():
     names = {name for name, _ in huyen_thoai_3d.tool_files()}
     assert "video-styles/core/core.js" in names

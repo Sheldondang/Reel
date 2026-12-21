@@ -76,7 +76,7 @@ export default {
         const a = 0.3 + i * 0.6, shown = K.typed(q.label, t, a, 40);
         if (!shown) return;
         const v = typeof q.value === 'number' ? K.fmt(q.value, 0, K.isYear(q.value, q.unit)) : q.value, ok = K.prog(t, a + 0.45, a + 0.5) >= 1;
-        rows += row(K.esc(shown), ok ? `${K.esc(v)}${K.esc(q.unit)} <span style="color:${OK}">OK</span>` : '');
+        rows += row(`<span style="white-space:nowrap;font-size:${K.fitSize(q.label, 'SMono', 700, 22, 250, 12)}px">${K.esc(shown)}</span>`, ok ? `${K.esc(v)}${K.esc(q.unit)} <span style="color:${OK}">OK</span>` : '');
       });
       return post(s, ctx) + line(400, rows, 22) + line(860, K.esc(K.typed(d.footer, t, 4.6, 30)), 16, DIM);
     },

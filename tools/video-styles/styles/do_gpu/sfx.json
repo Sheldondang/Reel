@@ -1,0 +1,15 @@
+{
+  "hook": [
+    {
+      "t": 0.3,
+      "name": "ticks",
+      "gain": -14
+    },
+    {
+      "t": 1.8,
+      "name": "blip2",
+      "gain": -10
+    }
+  ],
+  "transition": "click"
+}
