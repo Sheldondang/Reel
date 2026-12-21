@@ -52,7 +52,7 @@ export default {
       const K = ctx.core, t = s.t;
       let rows = '';
       d.items.forEach((q, i) => {
-        const v = typeof q.value === 'number' ? K.fmt(q.value) : q.value;
+        const v = typeof q.value === 'number' ? K.fmt(q.value, 0, K.isYear(q.value, q.unit)) : q.value;
         rows += `<div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:8px;opacity:${K.prog(t, 0.3 + i * 0.5, 0.5 + i * 0.5)}">
           <span style="${BODY};font-size:${K.fitSize(q.label, 'TLexend', 700, 18, 260, 12)}px;color:${DIM};white-space:nowrap;overflow:hidden">${K.esc(q.label)}</span>
           <span style="${TITLE};font-size:${K.fitSize(`${v}${q.unit}`, 'TBungee', 700, 28, 200, 13)}px;white-space:nowrap;${rainbow(s.T + i * 0.4)}">${K.esc(v)}${K.esc(q.unit)}</span></div>`;
@@ -64,7 +64,7 @@ export default {
       const K = ctx.core, t = s.t, mx = Math.max(d.a.value, d.b.value) || 1, h = hueAt(s.T);
       const side = (q, st, hue) => {
         const p = K.easeOut(K.prog(t, st, st + 0.8));
-        return `<div style="margin-bottom:16px;opacity:${K.prog(t, st, st + 0.2)}"><div style="display:flex;justify-content:space-between;${BODY};font-size:19px;color:${WHITE}"><span style="white-space:nowrap;font-size:${K.fitSize(q.name, 'TLexend', 700, 19, 270, 12)}px">${K.esc(q.name)}</span><span style="white-space:nowrap">${K.fmt(q.value)} ${K.esc(d.unit)}</span></div>
+        return `<div style="margin-bottom:16px;opacity:${K.prog(t, st, st + 0.2)}"><div style="display:flex;justify-content:space-between;${BODY};font-size:19px;color:${WHITE}"><span style="white-space:nowrap;font-size:${K.fitSize(q.name, 'TLexend', 700, 19, 270, 12)}px">${K.esc(q.name)}</span><span style="white-space:nowrap">${K.fmt(q.value, 0, K.isYear(q.value, d.unit))} ${K.esc(d.unit)}</span></div>
           <div style="height:10px;margin-top:6px;border-radius:5px;background:rgba(255,255,255,.1)"><div style="height:10px;border-radius:5px;width:${(q.value / mx) * 100 * p}%;background:linear-gradient(90deg,hsl(${hue},100%,60%),hsl(${(hue + 120) % 360},100%,60%))"></div></div></div>`;
       };
       return top(ctx) + at(490, `<div style="${BODY};font-size:${K.fitSize(d.kicker, 'TLexend', 700, 20, 480, 12)}px;color:${WHITE};text-align:center;white-space:nowrap;margin-bottom:12px">${K.esc(d.kicker)}</div>` + side(d.a, 0.4, h) + side(d.b, 0.9, (h + 180) % 360)) +
@@ -81,7 +81,7 @@ export default {
     },
     list(s, d, ctx) {
       const K = ctx.core, t = s.t;
-      const pct = K.fmt(K.countUp(d.stat.value, t, 0.3, 1.3, 0, d.stat.decimals), d.stat.decimals);
+      const pct = K.fmt(K.countUp(d.stat.value, t, 0.3, 1.3, 0, d.stat.decimals), d.stat.decimals, K.isYear(d.stat.value, d.stat.unit));
       let rows = '';
       d.rows.forEach((r, i) => {
         const a = 1.6 + i * 0.6;
@@ -107,7 +107,7 @@ export default {
   // chuyển cảnh: chớp trắng rồi tắt dần trong 0,2 giây, như đèn đổi chế độ
   transition(t, s, ctx, g) {
     if (t >= 0.2) return null;
-    g.fillStyle = `rgba(255,255,255,${(0.7 * (1 - t / 0.2)).toFixed(3)})`; g.fillRect(0, 0, 1080, 1920);
+    g.fillStyle = `rgba(255,255,255,${(0.7 * (1 - t / 0.2)).toFixed(4)})`; g.fillRect(0, 0, 1080, 1920);
     return null;
   },
 };

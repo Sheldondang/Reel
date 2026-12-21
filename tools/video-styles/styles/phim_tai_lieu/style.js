@@ -53,7 +53,7 @@ export default {
       const K = ctx.core, t = s.t;
       let rows = '';
       d.items.forEach((q, i) => {
-        const o = K.prog(t, 0.5 + i * 0.6, 1.0 + i * 0.6), v = typeof q.value === 'number' ? K.fmt(q.value) : q.value;
+        const o = K.prog(t, 0.5 + i * 0.6, 1.0 + i * 0.6), v = typeof q.value === 'number' ? K.fmt(q.value, 0, K.isYear(q.value, q.unit)) : q.value;
         rows += `<div style="display:flex;align-items:baseline;gap:12px;padding:7px 0;border-bottom:1px solid rgba(201,164,92,.35);opacity:${o}">
           <span style="${SERIF};font-weight:400;font-style:italic;font-size:${K.fitSize(q.label, 'SSerif', 400, 20, 290, 12)}px;color:${CREAM};flex:1;white-space:nowrap;overflow:hidden">${K.esc(q.label)}</span>
           <span style="${SERIF};font-weight:700;font-size:24px;color:${GOLD};white-space:nowrap">${K.esc(v)}${K.esc(q.unit)}</span></div>`;
@@ -66,7 +66,7 @@ export default {
       const side = (q, st, color) => {
         const p = K.easeOut(K.prog(t, st, st + 1.0));
         return `<div style="margin-bottom:18px;opacity:${K.prog(t, st, st + 0.3)}">
-          <div style="display:flex;justify-content:space-between;${SERIF};font-size:20px;color:${CREAM}"><span style="font-style:italic;white-space:nowrap">${K.esc(q.name)}</span><span style="font-weight:700;white-space:nowrap">${K.fmt(Math.round(q.value * p))} ${K.esc(d.unit)}</span></div>
+          <div style="display:flex;justify-content:space-between;${SERIF};font-size:20px;color:${CREAM}"><span style="font-style:italic;white-space:nowrap">${K.esc(q.name)}</span><span style="font-weight:700;white-space:nowrap">${K.fmt(Math.round(q.value * p), 0, K.isYear(q.value, d.unit))} ${K.esc(d.unit)}</span></div>
           <div style="height:3px;margin-top:8px;background:rgba(255,255,255,.12)"><div style="height:3px;width:${(q.value / mx) * 100 * p}%;background:${color}"></div></div></div>`;
       };
       return ctx.logo(`top:${BAR + 12}px`) + chapter(s, K, d.kicker) +
@@ -85,7 +85,7 @@ export default {
     },
     list(s, d, ctx) {
       const K = ctx.core, t = s.t;
-      const pct = K.fmt(K.countUp(d.stat.value, t, 0.3, 1.3, 0, d.stat.decimals), d.stat.decimals);
+      const pct = K.fmt(K.countUp(d.stat.value, t, 0.3, 1.3, 0, d.stat.decimals), d.stat.decimals, K.isYear(d.stat.value, d.stat.unit));
       let rows = '';
       d.rows.forEach((r, i) => {
         const a = 1.6 + i * 0.6;
@@ -117,7 +117,7 @@ export default {
   // mờ qua đen: cảnh mới hiện dần từ màn đen trong 0,5 giây
   transition(t, s, ctx, g) {
     if (t >= 0.5) return null;
-    g.fillStyle = `rgba(0,0,0,${(1 - ctx.core.easeInOut(t / 0.5)).toFixed(3)})`; g.fillRect(0, BAR * 2, 1080, 1920 - BAR * 4);
+    g.fillStyle = `rgba(0,0,0,${(1 - ctx.core.easeInOut(t / 0.5)).toFixed(4)})`; g.fillRect(0, BAR * 2, 1080, 1920 - BAR * 4);
     return null;
   },
 };

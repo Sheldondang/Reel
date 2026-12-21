@@ -95,7 +95,7 @@ export default {
         const k = K.backOut(K.prog(t, 0.4 + i * 0.5, 0.7 + i * 0.5)), o = K.clamp(k);
         if (k <= 0) return;
         if (q.at) marks += `<div data-nocheck style="position:absolute;left:${q.at[0] - 15}px;top:${q.at[1] - 15}px;transform:scale(${k})">${dot(i + 1, 30)}</div>`;
-        const v = typeof q.value === 'number' ? K.fmt(q.value) : q.value;
+        const v = typeof q.value === 'number' ? K.fmt(q.value, 0, K.isYear(q.value, q.unit)) : q.value;
         rows += `<div style="display:flex;align-items:center;gap:12px;padding:7px 0;border-bottom:1px solid rgba(0,0,0,.15);opacity:${o}">${dot(i + 1)}
           <span style="${BODY};font-size:${K.fitSize(q.label, 'BVP', 700, 22, 290, 13)}px;color:${INK};flex:1;white-space:nowrap;overflow:hidden">${K.esc(q.label)}</span><span style="${HEAD};font-size:28px;color:${RED};white-space:nowrap">${K.esc(v)}${K.esc(q.unit)}</span></div>`;
       });
@@ -108,7 +108,7 @@ export default {
         const p = K.easeOut(K.prog(t, st, st + 0.9));
         return `<div style="margin-bottom:22px;opacity:${K.prog(t, st, st + 0.2)}"><div style="${HEAD};font-size:28px;color:${INK}">${K.esc(side.name)}</div>
           <div style="display:flex;align-items:center;gap:12px;margin-top:4px"><div style="height:34px;width:${Math.round(300 * (side.value / mx) * p)}px;background:${color}"></div>
-          <span style="${HEAD};font-size:30px;color:${color}">${K.fmt(Math.round(side.value * p))} ${K.esc(d.unit)}</span></div></div>`;
+          <span style="${HEAD};font-size:30px;color:${color}">${K.fmt(Math.round(side.value * p), 0, K.isYear(side.value, d.unit))} ${K.esc(d.unit)}</span></div></div>`;
       };
       const st = K.backOut(K.prog(t, 2.4, 2.8));
       return page(s, ctx) + at(500, `<div style="${HEAD};font-size:34px;color:${RED}">${K.esc(d.kicker)}</div>`) +
@@ -129,7 +129,7 @@ export default {
     },
     list(s, d, ctx) {
       const K = ctx.core, t = s.t;
-      const pct = K.fmt(K.countUp(d.stat.value, t, 0.3, 1.3, 0, d.stat.decimals), d.stat.decimals);
+      const pct = K.fmt(K.countUp(d.stat.value, t, 0.3, 1.3, 0, d.stat.decimals), d.stat.decimals, K.isYear(d.stat.value, d.stat.unit));
       let rows = '';
       d.rows.forEach((r, i) => {
         const a = 1.6 + i * 0.6, o = K.prog(t, a, a + 0.25), sc = K.prog(t, a + 0.25, a + 0.45);

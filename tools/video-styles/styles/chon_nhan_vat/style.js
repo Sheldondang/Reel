@@ -37,7 +37,7 @@ export default {
     hook(s, d, ctx) {
       const K = ctx.core, t = s.t;
       return head(ctx, 'CHỌN CARD ĐỒ HỌA') +
-        at(450, `<div style="${TITLE};font-size:${K.fitSize(d.title.toUpperCase(), 'TBungee', 700, 58, 480)}px;line-height:1.05;color:${WHITE};text-align:center;white-space:nowrap;text-shadow:0 4px 0 #000;transform:scale(${K.backOut(K.prog(t, 0.3, 0.7)).toFixed(3)})">${K.esc(d.title)}</div>`) +
+        at(450, `<div style="${TITLE};font-size:${K.fitSize(d.title.toUpperCase(), 'TBungee', 700, 58, 480)}px;line-height:1.05;color:${WHITE};text-align:center;white-space:nowrap;text-shadow:0 4px 0 #000;transform:scale(${K.backOut(K.prog(t, 0.3, 0.7)).toFixed(4)})">${K.esc(d.title)}</div>`) +
         at(530, `<div style="${BODY};font-size:${K.fitSize(d.sub.toUpperCase(), 'TChakra', 700, 24, 480, 12)}px;color:${YEL};text-align:center;white-space:nowrap;opacity:${K.prog(t, 0.9, 1.2)}">${K.esc(d.sub)}</div>`) +
         roster(s, ctx, false);
     },
@@ -52,7 +52,7 @@ export default {
       const K = ctx.core, t = s.t;
       let rows = '';
       d.items.forEach((q, i) => {
-        const a = 0.3 + i * 0.5, v = typeof q.value === 'number' ? K.fmt(q.value) : q.value;
+        const a = 0.3 + i * 0.5, v = typeof q.value === 'number' ? K.fmt(q.value, 0, K.isYear(q.value, q.unit)) : q.value;
         rows += `<div style="display:flex;align-items:center;gap:10px;margin-bottom:9px;opacity:${K.prog(t, a, a + 0.2)}">
           <span style="${BODY};font-size:${K.fitSize(q.label.toUpperCase(), 'TChakra', 700, 15, 150, 12)}px;color:${DIM};width:150px;white-space:nowrap;overflow:hidden">${K.esc(q.label)}</span>${bar(K.easeOut(K.prog(t, a, a + 0.7)), BARS[i % 5])}
           <span style="${TITLE};font-size:${K.fitSize(`${v}${q.unit}`, 'TBungee', 700, 18, 130, 12)}px;color:${WHITE};flex:1;text-align:right;white-space:nowrap">${K.esc(v)}${K.esc(q.unit)}</span></div>`;
@@ -63,7 +63,7 @@ export default {
     compare(s, d, ctx) {
       const K = ctx.core, t = s.t, mx = Math.max(d.a.value, d.b.value) || 1;
       const side = (q, st, c, al) => `<div style="flex:1;text-align:${al};opacity:${K.prog(t, st, st + 0.2)}"><div style="${BODY};font-size:${K.fitSize(q.name.toUpperCase(), 'TChakra', 700, 18, 200, 12)}px;color:${WHITE};white-space:nowrap">${K.esc(q.name)}</div>
-        <div style="${TITLE};font-size:${K.fitSize(`${K.fmt(q.value)} ${d.unit}`, 'TBungee', 700, 30, 200, 12)}px;color:${c};white-space:nowrap">${K.fmt(q.value)} ${K.esc(d.unit)}</div>
+        <div style="${TITLE};font-size:${K.fitSize(`${K.fmt(q.value, 0, K.isYear(q.value, d.unit))} ${d.unit}`, 'TBungee', 700, 30, 200, 12)}px;color:${c};white-space:nowrap">${K.fmt(q.value, 0, K.isYear(q.value, d.unit))} ${K.esc(d.unit)}</div>
         <div style="height:12px;margin-top:6px;background:rgba(255,255,255,.12);border-radius:2px;direction:${al === 'right' ? 'rtl' : 'ltr'}"><div style="height:100%;width:${(q.value / mx) * 100 * K.easeOut(K.prog(t, st, st + 0.8))}%;background:${c}"></div></div></div>`;
       return head(ctx, d.kicker) +
         at(445, `<div style="display:flex;gap:16px;align-items:flex-end">${side(d.a, 0.4, YEL, 'left')}<div style="${TITLE};font-size:28px;color:#ff5a8a">VS</div>${side(d.b, 0.8, '#4ad8ff', 'right')}</div>`) +
@@ -80,7 +80,7 @@ export default {
     },
     list(s, d, ctx) {
       const K = ctx.core, t = s.t;
-      const pct = K.fmt(K.countUp(d.stat.value, t, 0.3, 1.3, 0, d.stat.decimals), d.stat.decimals);
+      const pct = K.fmt(K.countUp(d.stat.value, t, 0.3, 1.3, 0, d.stat.decimals), d.stat.decimals, K.isYear(d.stat.value, d.stat.unit));
       let rows = '';
       d.rows.forEach((r, i) => {
         const a = 1.6 + i * 0.6;
@@ -94,7 +94,7 @@ export default {
     },
     outro(s, d, ctx) {
       const K = ctx.core, t = s.t, chosen = K.prog(t, 1.6, 1.8);
-      const opt = (x, c, st) => `<span style="display:inline-block;background:${c};color:#1a0838;${BODY};font-size:${K.fitSize(x.toUpperCase(), 'TChakra', 700, 22, 150, 12)}px;padding:6px 18px;border-radius:6px;margin:0 8px;white-space:nowrap;transform:scale(${K.backOut(K.prog(t, st, st + 0.3)).toFixed(3)})">${K.esc(x)}</span>`;
+      const opt = (x, c, st) => `<span style="display:inline-block;background:${c};color:#1a0838;${BODY};font-size:${K.fitSize(x.toUpperCase(), 'TChakra', 700, 22, 150, 12)}px;padding:6px 18px;border-radius:6px;margin:0 8px;white-space:nowrap;transform:scale(${K.backOut(K.prog(t, st, st + 0.3)).toFixed(4)})">${K.esc(x)}</span>`;
       return head(ctx, 'ĐÃ CHỌN!') +
         at(445, `<div style="${TITLE};font-size:38px;line-height:1.1;color:${WHITE};text-align:center;text-shadow:0 4px 0 #000;opacity:${K.prog(t, 0.2, 0.5)}">${K.esc(d.title).replace(/\n/g, '<br>')}</div>`) +
         at(545, `<div style="${BODY};font-size:${K.fitSize(d.question.toUpperCase(), 'TChakra', 700, 22, 480, 12)}px;color:${YEL};text-align:center;white-space:nowrap">${K.esc(d.question)}</div>`) +

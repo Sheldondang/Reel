@@ -57,7 +57,7 @@ export default {
       const K = ctx.core, t = stepT(s.t);
       let rows = '';
       d.items.forEach((q, i) => {
-        const a = 0.4 + i * 0.5, v = typeof q.value === 'number' ? K.fmt(q.value) : q.value, k = Math.round(8 * K.prog(t, a, a + 0.6));
+        const a = 0.4 + i * 0.5, v = typeof q.value === 'number' ? K.fmt(q.value, 0, K.isYear(q.value, q.unit)) : q.value, k = Math.round(8 * K.prog(t, a, a + 0.6));
         rows += `<div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;opacity:${K.prog(t, a, a + 0.1)}">
           <span style="${PX};font-size:${K.fitSize(q.label.toUpperCase(), 'SPixel', 400, 18, 150, 12)}px;color:${WHITE};width:150px;white-space:nowrap;overflow:hidden">${K.esc(q.label)}</span>
           <span style="white-space:nowrap">${blocks(k, 8, [RED, CYAN, YEL, GRN, '#c56bff'][i % 5])}</span>
@@ -70,7 +70,7 @@ export default {
       const K = ctx.core, t = stepT(s.t), mx = Math.max(d.a.value, d.b.value) || 1;
       const hp = (q, st, color) => {
         const n = Math.round(12 * (q.value / mx) * K.easeOut(K.prog(t, st, st + 0.8)));
-        return `<div style="margin-bottom:16px;opacity:${K.prog(t, st, st + 0.1)}"><div style="display:flex;justify-content:space-between;${PX};font-size:20px;color:${WHITE}"><span style="white-space:nowrap;font-size:${K.fitSize(q.name.toUpperCase(), 'SPixel', 400, 20, 250, 12)}px">${K.esc(q.name)}</span><span style="color:${YEL};white-space:nowrap">${K.fmt(q.value)} ${K.esc(d.unit)}</span></div>
+        return `<div style="margin-bottom:16px;opacity:${K.prog(t, st, st + 0.1)}"><div style="display:flex;justify-content:space-between;${PX};font-size:20px;color:${WHITE}"><span style="white-space:nowrap;font-size:${K.fitSize(q.name.toUpperCase(), 'SPixel', 400, 20, 250, 12)}px">${K.esc(q.name)}</span><span style="color:${YEL};white-space:nowrap">${K.fmt(q.value, 0, K.isYear(q.value, d.unit))} ${K.esc(d.unit)}</span></div>
           <div style="margin-top:6px;white-space:nowrap">${Array.from({ length: 12 }, (_, i) => `<span style="display:inline-block;width:29px;height:18px;margin-right:4px;background:${i < n ? color : 'rgba(255,255,255,.15)'}"></span>`).join('')}</div></div>`;
       };
       return hud(s, ctx) + at(410, `<div style="${PX};font-size:${K.fitSize(`ĐỐI ĐẦU: ${d.kicker}`, 'SPixel', 400, 22, 470, 12)}px;color:${CYAN};text-align:center;white-space:nowrap">ĐỐI ĐẦU: ${K.esc(d.kicker)}</div>`) +
@@ -90,7 +90,7 @@ export default {
     },
     list(s, d, ctx) {
       const K = ctx.core, t = stepT(s.t);
-      const pct = K.fmt(K.countUp(d.stat.value, t, 0.3, 1.3, 0, d.stat.decimals), d.stat.decimals);
+      const pct = K.fmt(K.countUp(d.stat.value, t, 0.3, 1.3, 0, d.stat.decimals), d.stat.decimals, K.isYear(d.stat.value, d.stat.unit));
       let rows = '';
       d.rows.forEach((r, i) => {
         const a = 1.6 + i * 0.6;

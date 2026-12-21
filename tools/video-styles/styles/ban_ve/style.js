@@ -60,7 +60,7 @@ export default {
       const K = ctx.core, t = s.t;
       let marks = '', rows = '', lines = '';
       d.items.forEach((q, i) => {
-        const a = 0.4 + i * 0.6, o = K.prog(t, a, a + 0.3), v = typeof q.value === 'number' ? K.fmt(q.value) : q.value, ry = 448 + i * 46;
+        const a = 0.4 + i * 0.6, o = K.prog(t, a, a + 0.3), v = typeof q.value === 'number' ? K.fmt(q.value, 0, K.isYear(q.value, q.unit)) : q.value, ry = 448 + i * 46;
         if (q.at && o > 0) {
           marks += `<div data-nocheck style="position:absolute;left:${q.at[0] - 12}px;top:${q.at[1] - 12}px;opacity:${o}">${num(i + 1)}</div>`;
           lines += `<line x1="${q.at[0]}" y1="${q.at[1] + 12}" x2="${K.lerp(q.at[0], 48, o)}" y2="${K.lerp(q.at[1] + 12, ry + 12, o)}" stroke="${LINE}" stroke-width="1" stroke-dasharray="4 4" opacity=".6"/>`;
@@ -75,8 +75,8 @@ export default {
       const len = (q) => 60 + 400 * (q.value / mx);
       return sheet(s, ctx) +
         at(410, `<div style="${MONO};font-size:${K.fitSize(d.kicker, 'SMono', 700, 16, 468, 12)}px;color:${DIM};white-space:nowrap">${K.esc(d.kicker)}</div>`) +
-        dim(40, len(d.a), 470, `${d.a.name} · ${K.fmt(d.a.value)} ${d.unit}`, K.prog(t, 0.4, 1.3), K) +
-        dim(40, len(d.b), 545, `${d.b.name} · ${K.fmt(d.b.value)} ${d.unit}`, K.prog(t, 0.9, 1.8), K) +
+        dim(40, len(d.a), 470, `${d.a.name} · ${K.fmt(d.a.value, 0, K.isYear(d.a.value, d.unit))} ${d.unit}`, K.prog(t, 0.4, 1.3), K) +
+        dim(40, len(d.b), 545, `${d.b.name} · ${K.fmt(d.b.value, 0, K.isYear(d.b.value, d.unit))} ${d.unit}`, K.prog(t, 0.9, 1.8), K) +
         at(620, `<div style="${UI};font-size:${K.fitSize(d.verdict.toUpperCase(), 'TChakra', 700, 28, 468, 12)}px;color:${LINE};white-space:nowrap;opacity:${K.prog(t, 2.0, 2.4)}">${K.esc(d.verdict)}</div>`) +
         at(665, `<div style="${MONO};font-size:12px;line-height:1.45;color:${DIM};opacity:${K.prog(t, 2.6, 3.0)}">${K.esc(d.note)}</div>`);
     },
@@ -91,7 +91,7 @@ export default {
     },
     list(s, d, ctx) {
       const K = ctx.core, t = s.t;
-      const pct = K.fmt(K.countUp(d.stat.value, t, 0.3, 1.3, 0, d.stat.decimals), d.stat.decimals);
+      const pct = K.fmt(K.countUp(d.stat.value, t, 0.3, 1.3, 0, d.stat.decimals), d.stat.decimals, K.isYear(d.stat.value, d.stat.unit));
       let rows = '';
       d.rows.forEach((r, i) => {
         const a = 1.6 + i * 0.6;
