@@ -26,6 +26,16 @@
 !tools/video-huyen-thoai-3d/sfx
 !tools/video-huyen-thoai-3d/data
 !tools/video-huyen-thoai-3d/media
+!tools/video-tier-list/package.json
+!tools/video-tier-list/package-lock.json
+!tools/video-tier-list/render.mjs
+!tools/video-tier-list/tier_list.html
+!tools/video-tier-list/schema.json
+!tools/video-tier-list/cues.json
+!tools/video-tier-list/fonts
+!tools/video-tier-list/sfx
+!tools/video-tier-list/data
+!tools/video-tier-list/media
 !tools/video-styles
 **/__pycache__
 **/*.egg-info

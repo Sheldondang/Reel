@@ -1,0 +1,256 @@
+{
+  "series": "TIER LIST",
+  "episode": 1,
+  "style_pack": "judge",
+  "category": "VGA",
+  "price_range": "15–20 triệu",
+  "question": "Đáng tiền nhất để chơi game 1080p",
+  "hook_text": "RTX 5060 đang đắt hơn cả 5060 Ti?",
+  "rubric": [
+    {
+      "name": "Hiệu năng/giá",
+      "weight": 40
+    },
+    {
+      "name": "VRAM",
+      "weight": 20
+    },
+    {
+      "name": "Công nghệ",
+      "weight": 15
+    },
+    {
+      "name": "Bảo hành",
+      "weight": 15
+    },
+    {
+      "name": "Điện & nhiệt",
+      "weight": 10
+    }
+  ],
+  "tiers": [
+    {
+      "key": "S",
+      "label": "Đáng mua nhất"
+    },
+    {
+      "key": "A",
+      "label": "Ổn trong tầm giá"
+    },
+    {
+      "key": "B",
+      "label": "Tạm được"
+    },
+    {
+      "key": "C",
+      "label": "Phí tiền"
+    },
+    {
+      "key": "D",
+      "label": "Không nên mua"
+    }
+  ],
+  "items": [
+    {
+      "name": "RTX 5060 8GB",
+      "tier": "D",
+      "price": "14,99 triệu",
+      "brand": "nvidia",
+      "reason": "Chậm hơn 5060 Ti 15–25% mà còn đắt hơn",
+      "criteria": [
+        {
+          "level": "bad",
+          "fact": "5060 Ti nhanh hơn 15–25%, rẻ hơn"
+        },
+        {
+          "level": "bad",
+          "fact": "8GB, game nặng đã chật"
+        },
+        {
+          "level": "good",
+          "fact": "DLSS 4, tạo khung hình"
+        },
+        {
+          "level": "ok",
+          "fact": "Ngang các card khác"
+        },
+        {
+          "level": "ok",
+          "fact": "Cần nguồn 550W"
+        }
+      ],
+      "source": "Gamers Nexus, GearVN",
+      "image": null,
+      "product_ref": null
+    },
+    {
+      "name": "RTX 5060 Ti 16GB",
+      "tier": "C",
+      "price": "19,99 triệu",
+      "brand": "nvidia",
+      "reason": "Thêm 5,1 triệu, 1080p chỉ nhanh hơn 2%",
+      "criteria": [
+        {
+          "level": "bad",
+          "fact": "+5,1 triệu, 1080p chỉ nhanh hơn 2%"
+        },
+        {
+          "level": "good",
+          "fact": "16GB, dùng lâu dài"
+        },
+        {
+          "level": "good",
+          "fact": "DLSS 4, ray tracing tốt"
+        },
+        {
+          "level": "ok",
+          "fact": "Ngang các card khác"
+        },
+        {
+          "level": "ok",
+          "fact": "Cần nguồn 600W"
+        }
+      ],
+      "source": "PC Gamer, GearVN",
+      "image": null,
+      "product_ref": null
+    },
+    {
+      "name": "RTX 5060 Ti 8GB",
+      "tier": "A",
+      "price": "14,89 triệu",
+      "brand": "nvidia",
+      "reason": "Rẻ nhất bảng, nhanh nhất nhóm 8GB",
+      "criteria": [
+        {
+          "level": "good",
+          "fact": "Rẻ nhất bảng, nhanh nhất nhóm 8GB"
+        },
+        {
+          "level": "bad",
+          "fact": "8GB, game nặng tụt FPS"
+        },
+        {
+          "level": "good",
+          "fact": "DLSS 4, tạo khung hình"
+        },
+        {
+          "level": "ok",
+          "fact": "Ngang các card khác"
+        },
+        {
+          "level": "ok",
+          "fact": "Cần nguồn 600W"
+        }
+      ],
+      "source": "PC Gamer, GearVN",
+      "image": null,
+      "product_ref": null
+    },
+    {
+      "name": "RX 9060 XT 8GB",
+      "tier": "C",
+      "price": "15,29 triệu",
+      "brand": "amd",
+      "reason": "Đắt hơn 5060 Ti 8GB mà chậm hơn",
+      "criteria": [
+        {
+          "level": "ok",
+          "fact": "Chậm hơn 5060 Ti 8GB, đắt hơn 400k"
+        },
+        {
+          "level": "bad",
+          "fact": "Cyberpunk 1080p: 41 so với 52 FPS"
+        },
+        {
+          "level": "ok",
+          "fact": "FSR 4, ray tracing yếu hơn"
+        },
+        {
+          "level": "ok",
+          "fact": "Ngang các card khác"
+        },
+        {
+          "level": "good",
+          "fact": "Mát, chỉ 51°C, nguồn 450W"
+        }
+      ],
+      "source": "PC Gamer, GearVN",
+      "image": null,
+      "product_ref": null
+    },
+    {
+      "name": "RX 9070 16GB",
+      "tier": "S",
+      "price": "20,49 triệu",
+      "brand": "amd",
+      "reason": "Mạnh hơn RTX 5070, hơn 5060 Ti 500 nghìn",
+      "criteria": [
+        {
+          "level": "good",
+          "fact": "Mạnh hơn RTX 5070, giá chỉ +500k"
+        },
+        {
+          "level": "good",
+          "fact": "16GB, bus 256-bit"
+        },
+        {
+          "level": "ok",
+          "fact": "FSR 4, ray tracing nặng thua"
+        },
+        {
+          "level": "ok",
+          "fact": "Ngang các card khác"
+        },
+        {
+          "level": "ok",
+          "fact": "Cần nguồn 650W"
+        }
+      ],
+      "source": "PCWorld, GearVN",
+      "image": null,
+      "product_ref": null
+    }
+  ],
+  "board": {
+    "top_pick": "Dư tiền: RX 9070 16GB",
+    "budget_pick": "Sát ví: RTX 5060 Ti 8GB"
+  },
+  "poll": {
+    "question": "Mình xếp đúng không?",
+    "a": "XẾP CHUẨN",
+    "b": "SAI RỒI"
+  },
+  "sources": [
+    {
+      "title": "GearVN: chọn VGA theo độ phân giải (giá 11/2026)",
+      "url": "https://gearvn.com/blogs/danh-gia-tu-van/chon-vga-theo-do-phan-giai",
+      "date": "2026-11"
+    },
+    {
+      "title": "Gamers Nexus: RTX 5060 review",
+      "url": "https://gamersnexus.net/gpus/forbidden-review-nvidia-rtx-5060-gpu-benchmarks",
+      "date": "2025"
+    },
+    {
+      "title": "PC Gamer: RX 9060 XT 8 GB review",
+      "url": "https://www.pcgamer.com/hardware/graphics-cards/amd-radeon-rx-9060-xt-8-gb-review-asus-prime/",
+      "date": "2026"
+    },
+    {
+      "title": "PCWorld: RX 9070 and 9070 XT review",
+      "url": "https://www.pcworld.com/article/2627008/amd-radeon-rx-9070-and-9070-xt-review.html",
+      "date": "2025"
+    }
+  ],
+  "voice": [
+    "Rờ tê ích năm không sáu không đang đắt hơn cả bản ti ai… Tia lít vê gờ a tầm mười lăm đến hai mươi triệu, chấm năm tiêu chí, anh em ngồi vững nhé.",
+    "Rờ tê ích năm không sáu không, hạng đê. Bản ti ai nhanh hơn mười lăm đến hai mươi lăm phần trăm mà còn rẻ hơn.",
+    "Năm không sáu không ti ai mười sáu ghi ga bai, hạng xê. Thêm năm triệu mốt mà một nghìn tám chỉ nhanh hơn hai phần trăm.",
+    "Năm không sáu không ti ai tám ghi ga bai, hạng a. Rẻ nhất bảng, nhanh nhất nhóm tám ghi ga bai. Trừ điểm vì vê ram chật.",
+    "Rờ ích chín không sáu không ích tê tám ghi ga bai, hạng xê. Đắt hơn mà chậm hơn, Xai bơ pắn chỉ bốn mốt ép pi ét.",
+    "Và hạng ét… rờ ích chín không bảy không. Mạnh hơn cả rờ tê ích năm không bảy không, mà chỉ đắt hơn năm trăm nghìn.",
+    "Tóm lại tầm mười lăm đến hai mươi triệu, dư tiền thì rờ ích chín không bảy không, sát ví thì năm không sáu không ti ai tám ghi ga bai.",
+    "Anh em thấy mình xếp đúng không? Xếp lại giúp mình ở bình luận, bảng điểm đầy đủ và link con hạng ét mình để ở bình luận ghim."
+  ]
+}

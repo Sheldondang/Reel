@@ -61,5 +61,13 @@ Các bước giống Mặt cắt 2D, khác ở những chỗ sau:
 
 Nên xem MP4 bản cuối một lượt trước khi duyệt, nhất là chữ có nằm trong khung và tiếng động có khớp hình.
 
+## Tier list
+Mẫu **Tier list** dựng video xếp hạng 5–6 món, tối đa 7 (ví dụ VGA 15–20 triệu) lên bảng S/A/B/C/D: mở đầu, mỗi món một cảnh rồi rơi vào đúng hàng, cả bảng chốt, và câu hỏi bình chọn ở cuối.
+- **Nhập dữ liệu:** điền tên, giá, hãng, lý do, nguồn của từng món; chấm 5 tiêu chí **Tốt / Được / Kém** và ghi một dữ kiện ngắn cho mỗi tiêu chí. Mỗi món có thể chọn ảnh từ Thư viện; món không có ảnh thì video vẽ thẻ chữ, không báo lỗi.
+- **Điểm và hạng do máy tính, không gõ tay:** điểm = tổng (trọng số × Tốt 1, Được 0,5, Kém 0). Hạng: S từ 75, A 60–74, B 50–59, C 35–49, D dưới 35. Bảng trong form hiện điểm và **Hạng tính sẵn** cạnh **Hạng đang ghi**; lệch nhau thì báo lỗi, bấm **Dùng X** để sửa theo điểm. App không tự sửa hạng.
+- **Luật của bảng:** món cuối phải là hạng S, có ít nhất một món hạng C hoặc D (và món C/D phải có ít nhất một tiêu chí Kém), mỗi hàng tối đa 3 món, món nào cũng có nguồn, danh sách nguồn không để trống. Lời đọc gồm 1 câu mở đầu, mỗi món 1 câu (100–150 ký tự; dưới 80 thì có cảnh báo), 1 câu chốt bảng và 1 câu kết; chữ trên màn thì ngắn (lý do tối đa 40 ký tự). Video dài khoảng 50–65 giây, 7 món khoảng 80 giây; ước tính quá 80 giây thì có cảnh báo (không chặn).
+- **Hai phong cách:** **Bảng xếp hạng Tier** (thẻ lớn ở dưới, đóng dấu rồi bay lên hàng) và **Giám khảo chấm điểm** (bảng 5 tiêu chí, điểm đếm lên, thẻ trên bảng có điểm). **Tự động** chọn Giám khảo khi có từ 2 món hạng C/D, còn lại chọn Tier.
+- Các bước (ảnh xem thử, giọng đọc, bản nháp, bản cuối, gửi duyệt) giống mẫu Huyền thoại. Series Tier list cũ không còn thẻ ở đây nhưng video và dữ liệu cũ vẫn giữ nguyên.
+
 ## Trợ lý (Claude, Muse)
-Qua kết nối MCP có các công cụ `template_video_create` (có `template_key` để chọn mẫu: `mat-cat-2d` hoặc `huyen-thoai-3d`; `auto` cho chế độ Tự động, chọn được giọng và tốc độ), `template_video_update_script`, `template_video_stills`, `template_video_render`, `template_video_generate_voice` (chọn được giọng và tốc độ), `template_video_attach_voice` (chỉ Mặt cắt 2D), `template_video_render_final`, `template_video_publish` và `template_video_get` để theo dõi.
+Qua kết nối MCP có các công cụ `template_video_create` (có `template_key` để chọn mẫu: `mat-cat-2d`, `huyen-thoai-3d` hoặc `tier-list`; `auto` cho chế độ Tự động, chọn được giọng và tốc độ), `template_video_update_script`, `template_video_stills`, `template_video_render`, `template_video_generate_voice` (chọn được giọng và tốc độ), `template_video_attach_voice` (chỉ Mặt cắt 2D), `template_video_render_final`, `template_video_publish` và `template_video_get` để theo dõi.

@@ -139,7 +139,7 @@ def test_every_approved_style_of_every_template_is_in_the_library_with_a_label_a
     library = _library()
     sounds = huyen_thoai_3d.tool_dir() / "sfx"
     approved = {name for names in library["templates"].values() for name in names}
-    assert len(approved) == 18
+    assert len(approved) == 19  # the 18 of the spec and the Tier list's `judge`
     for name in sorted(approved):
         folder = huyen_thoai_3d.styles_dir() / "styles" / name
         assert (folder / "style.js").is_file(), name
@@ -237,7 +237,7 @@ def test_the_title_and_caption_come_from_the_episode():
 def test_the_picker_lists_every_template_with_its_samples_only_when_they_exist(an, monkeypatch, tmp_path):  # noqa: F811
     monkeypatch.setattr(huyen_thoai_3d, "sample_file", lambda name: None)  # the repository's own samples aside
     items = an.get("/api/template-videos/templates").json()["items"]
-    assert [i["key"] for i in items] == [mat_cat.TEMPLATE_KEY, KEY]
+    assert [i["key"] for i in items] == [mat_cat.TEMPLATE_KEY, KEY, "tier-list"]
     by_key = {i["key"]: i for i in items}
     assert by_key[KEY]["name"] == huyen_thoai_3d.TEMPLATE_NAME and by_key[KEY]["upload_voice"] is False
     assert by_key[mat_cat.TEMPLATE_KEY]["upload_voice"] is True
