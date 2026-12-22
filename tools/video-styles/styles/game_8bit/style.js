@@ -1,5 +1,5 @@
 // Phong cách · Game 8-bit: trời sao xanh đêm, nền cỏ khối, thanh HP, chữ điểm ảnh (Tiny5), chỉ số dạng thanh khối,
-// KỶ LỤC MỚI, chuyển cảnh vỡ ô vuông. Ý tưởng theo demo đã duyệt (demo_8_kieu_a.html?style=pixel), viết lại.
+// cảnh con số ghi THÀNH TÍCH, chuyển cảnh vỡ ô vuông. Ý tưởng theo demo đã duyệt (demo_8_kieu_a.html?style=pixel), viết lại.
 
 const PX = 'font-family:SPixel,monospace;font-weight:400';
 const WHITE = '#ffffff', YEL = '#ffd84a', RED = '#ff4a4a', CYAN = '#4ad8ff', GRN = '#4aff6a', NAVY = '#0b0c3a';
@@ -81,7 +81,7 @@ export default {
     stat(s, d, ctx) {
       const K = ctx.core, t = stepT(s.t), blink = Math.floor(s.T * 4) % 2 === 0;
       return hud(s, ctx) +
-        at(390, `<div style="${PX};font-size:34px;color:${blink ? YEL : RED};text-align:center;text-shadow:3px 3px 0 #000;opacity:${K.prog(t, 1.4, 1.5)}">KỶ LỤC MỚI!</div>`) +
+        at(390, `<div style="${PX};font-size:34px;color:${blink ? YEL : RED};text-align:center;text-shadow:3px 3px 0 #000;opacity:${K.prog(t, 1.4, 1.5)}">THÀNH TÍCH</div>`) +
         at(440, `<div style="${PX};font-size:120px;line-height:1;color:${WHITE};text-align:center;text-shadow:6px 6px 0 #000">${K.countUp(d.value, t, 0.2, 1.3)}</div>`) +
         at(570, `<div style="${PX};font-size:${K.fitSize(d.label.toUpperCase(), 'SPixel', 400, 28, 470, 12)}px;color:${CYAN};text-align:center;white-space:nowrap">${K.esc(d.label)}</div>`) +
         at(615, `<div style="${PX};font-size:20px;color:${WHITE};text-align:center">${K.esc(d.from)} &gt;&gt; ${K.esc(d.to)}</div>`) +
