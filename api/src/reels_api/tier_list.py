@@ -493,31 +493,79 @@ Trả về ĐÚNG MỘT object JSON theo đúng cấu trúc của tập mẫu �
 HÀNG CỦA BẢNG (mặc định, đổi được nếu chủ đề cần): S = Đáng mua nhất · A = Ổn trong tầm giá · B = Tạm được · C = Phí tiền ·
 D = Không nên mua.
 
-CẤU TRÚC (lời đọc "voice" là mảng chữ, đúng thứ tự: mở đầu, từng món, cả bảng, kết):
-1. Mở đầu (tối đa 180 ký tự): nêu hạng mục và tầm giá, kèm MỘT câu gây tranh cãi ngay câu đầu. "hook_text" tối đa 40 ký tự.
-2. 5–6 món, tối đa 7 (mỗi đoạn 100–150 ký tự, dưới 80 là quá ngắn): đọc tên, hạng, MỘT lý do có số liệu hoặc chi tiết thật và thêm một chi tiết đáng nghe. Chữ trên màn thì ngắn: "reason" tối đa 40 ký tự, "fact" tối đa 34; phần chi tiết để ở lời đọc.
-   - Món đầu tiên là món gây tranh cãi nhất (nổi tiếng hoặc bán chạy mà hạng thấp, hoặc rẻ bất ngờ mà hạng cao).
-   - Các món giữa xen kẽ hạng cao và thấp. Món cuối cùng là món hạng S. Mỗi hàng tối đa 3 món. Có ít nhất một món hạng C hoặc D.
-3. Cả bảng (tối đa 180 ký tự): tóm lại trong tầm giá này nên mua gì, gọi tên món hạng S.
-4. Kết (tối đa 180 ký tự): rủ anh em cãi, nhắc link món hạng S ở bình luận ghim.
+HÀNG CỦA BẢNG (mặc định, đổi được nếu chủ đề cần): S = Đáng mua nhất · A = Ổn trong tầm giá · B = Tạm được · C = Phí tiền ·
+D = Không nên mua. Lời đọc "voice" là mảng chữ đúng thứ tự: mở đầu, từng món, cả bảng, kết. Chọn 5–6 món, tối đa 7.
 
-CÁCH XẾP HẠNG: "rubric" là 5 tiêu chí của loại sản phẩm, trọng số cộng đúng 100. Mỗi món chấm 5 tiêu chí theo đúng thứ tự đó, mỗi
-tiêu chí "good" (đủ điểm), "ok" (nửa điểm) hoặc "bad" (0 điểm), dựa trên một dữ kiện có nguồn ("fact"). Điểm = tổng trọng số
-(good đủ, ok một nửa, bad 0). Hạng PHẢI khớp điểm: S từ 75, A 60–74, B 50–59, C 35–49, D dưới 35, nếu không dữ liệu bị từ
-chối. Hiệu năng trên giá chấm so với các món khác trong bảng. Món hạng C, D có ít nhất một tiêu chí "bad" ngoài giá. Tối đa 2 món
-dùng lý do giá thuần. "reason" luôn có một con số hoặc một phép so sánh. "style_pack": "auto".
+BƯỚC 1. GOM DỮ KIỆN TRƯỚC, VIẾT SAU
+Với từng món, ghi ra trước khi viết lời:
+- Giá đang bán (cửa hàng, tháng năm).
+- 1–2 số đo chính từ cùng một bài test cho cả bảng (FPS trung bình ở độ phân giải nào, game nào; hoặc chỉ số chính của loại sản phẩm).
+- Một điểm mạnh và một điểm yếu cụ thể, mỗi điểm có nguồn.
+Món nào không đủ dữ kiện có nguồn thì bỏ món đó, chọn món khác. Không đoán số.
 
-GIỌNG VĂN: một người anh em rành đồ, phán thẳng như đang cà phê: dứt khoát, vui, hơi gắt. Xưng "mình", gọi "anh em". Câu ngắn,
-nhịp nhanh. Được chê mạnh về giá trị ("phí tiền", "mua con kia lợi hơn") nhưng không xúc phạm hãng hay người mua, không nói "lừa đảo",
-"hàng dỏm" khi không có nguồn. Không sáo rỗng, không câu chốt lặp ý.
+BƯỚC 2. CHẤM ĐIỂM
+Chấm 5 tiêu chí của loại sản phẩm (bảng trong brief), mỗi tiêu chí Tốt / Được / Kém theo một dữ kiện ở bước 1. Hiệu năng trên giá chấm so với các món khác trong bảng: chậm hơn mà đắt hơn món khác thì Kém. Cộng điểm theo trọng số: S từ 75, A 60–74, B 50–59, C 35–49, D dưới 35. Hạng là kết quả của điểm, không chọn hạng trước rồi tìm lý do.
+
+BƯỚC 3. VIẾT LỜI ĐỌC
+Cấu trúc:
+1. hook (tối đa 180 ký tự): hạng mục, tầm giá, câu hỏi xếp hạng, và MỘT dữ kiện gây bất ngờ có thật trong bảng (ví dụ con phổ biến lại đắt hơn bản cao hơn).
+2. items (5–7 cảnh, mỗi cảnh 100–150 ký tự): món đầu là món gây tranh cãi nhất; giữa xen kẽ hạng cao và thấp; món cuối là hạng S.
+3. board (tối đa 180 ký tự): chốt theo nhu cầu, gọi tên món hạng S và món đáng mua nhất khi ít tiền, kèm lý do bằng một con số.
+4. poll (tối đa 180 ký tự): hỏi đúng chỗ dễ cãi nhất của bảng (món nào bị xếp oan), nhắc bảng điểm và link món hạng S ở bình luận ghim.
+
+CÔNG THỨC MỖI MÓN (theo thứ tự):
+- Tên + hạng.
+- Lý do chính = tiêu chí kéo điểm nhiều nhất, nói bằng MỘT con số hoặc MỘT phép so sánh với món khác trong bảng ("đắt hơn A bốn trăm nghìn mà chậm hơn", "Cyberpunk mười tám tám mươi pê bốn mốt ép pi ét, con kia năm hai").
+- Một câu bù trừ: điểm cộng của món hạng thấp, hoặc điểm trừ của món hạng cao (để nghe công bằng).
+- Kết bằng lời khuyên ngắn cho ai nên hoặc không nên mua.
+
+VÍ DỤ ĐÚNG:
+"Rờ ích chín không sáu không ích tê tám ghi ga bai, hạng xê. Đắt hơn năm không sáu không ti ai bốn trăm nghìn mà chậm hơn, game nặng tụt rõ. Bù lại mát nhất bảng, năm mốt độ. Có tiền thì lên bản mười sáu ghi ga bai."
+VÍ DỤ SAI (không được viết):
+"Rờ ích chín không sáu không ích tê, hạng xê. Hiệu năng ổn nhưng giá chưa thực sự hợp lý, chưa phải lựa chọn tối ưu." (không có số, không so với ai, không ai cãi được)
+
+CẤM (sáo rỗng):
+- Tính từ không kèm số: "hiệu năng ấn tượng", "mạnh mẽ", "đáng gờm", "ổn định", "tuyệt vời", "đáng đồng tiền bát gạo".
+- Câu lửng: "chưa phải lựa chọn tối ưu", "còn tùy nhu cầu", "mỗi người một ý", "phù hợp với nhiều người".
+- Câu mở/khóa rỗng: "cùng tìm hiểu nhé", "không làm anh em thất vọng", "xứng đáng có mặt trong danh sách".
+- Lặp lại cùng một kiểu lý do cho nhiều món; tối đa 2 món dùng lý do giá thuần.
+- Câu tuyệt đối không có nguồn: "tốt nhất thị trường", "ai cũng chê", "hàng triệu người".
+- Xúc phạm hãng hay người mua, "lừa đảo", "hàng dỏm".
+
+GIỌNG VĂN: một người anh em rành đồ, phán thẳng như đang cà phê: dứt khoát, vui, hơi gắt. Xưng "mình", gọi "anh em". Câu ngắn, mỗi câu một dữ kiện.
+
+CHỮ TRÊN MÀN: tên món ≤ 24 ký tự; reason ≤ 40 ký tự (rút từ lý do chính, giữ con số); 5 dòng tiêu chí, mỗi fact ≤ 34 ký tự, có số khi có thể; hook_text ≤ 40. Viết bình thường: RTX 5060, 8GB, card.
+
+LỜI ĐỌC VIẾT ĐÚNG NHƯ CẦN ĐỌC:
+- Số viết thành chữ: "tám triệu rưỡi", "hai mươi phần trăm", "một trăm bốn mươi bốn héc".
+- Số hiệu đọc từng chữ số: RTX 5060 = "rờ tê ích năm không sáu không", RX 9060 XT = "rờ ích chín không sáu không ích tê"; 1080p = "mười tám tám mươi pê".
+- Hạng: "hạng ét", "hạng a", "hạng bê", "hạng xê", "hạng đê".
+- Phiên âm: GTX=gờ tê ích, RTX=rờ tê ích, RX=rờ ích, card=cạc, PC=pi xi, NVIDIA=en vi đi a, AMD=a em đê, Intel=in teo, Ryzen=rai dần, Core i5=co i năm, CPU=xi pi u, VGA=vê gờ a, GB=ghi ga bai, TB=tê bê, VRAM=vê ram, RAM=ram, SSD=ét ét đê, NVMe=en vi em i, FPS=ép pi ét, Hz=héc, DPI=đê pi ai, W=oát, PSU=pi ét du, game=gêm, gaming=ghêm minh, gear=gia, wireless=oai lét, Logitech=lô gi tếch, Razer=rây dơ, Shopee=sốp pi, laptop=láp tốp, iPhone=ai phôn, AAA=tríp bồ ây, DLSS=đê e lờ ét ét, FSR=ép ét a, Cyberpunk=xai bơ pắn, tier list=tia lít, Ti=ti ai. Từ mới: phiên âm theo cách anh em Việt hay nói.
+
+CHỮ TRÊN MÀN: tên món ≤ 24 ký tự; "reason" ≤ 40 ký tự (rút từ lý do chính, giữ con số); 5 dòng tiêu chí, mỗi "fact" ≤ 34 ký tự, có số
+khi có thể; "hook_text" ≤ 40. Viết bình thường: RTX 5060, 8GB, card. Mỗi hàng tối đa 3 món. "rubric" là 5 tiêu chí, trọng số cộng đúng
+100; mỗi món chấm đúng thứ tự tiêu chí đó bằng "good" (đủ điểm), "ok" (nửa điểm), "bad" (0). Hạng PHẢI khớp điểm, nếu không dữ liệu
+bị từ chối; món hạng C, D có ít nhất một tiêu chí "bad" ngoài giá. "style_pack": "auto".
+
+GIỌNG VĂN: một người anh em rành đồ, phán thẳng như đang cà phê: dứt khoát, vui, hơi gắt. Xưng "mình", gọi "anh em". Câu ngắn, mỗi
+câu một dữ kiện.
 
 LỜI ĐỌC VIẾT ĐÚNG NHƯ CẦN ĐỌC: số viết thành chữ ("tám triệu rưỡi"); số hiệu đọc từng chữ số (RTX 5060 = "rờ tê ích năm không sáu
-không"); hạng đọc là "hạng ét", "hạng a", "hạng bê", "hạng xê", "hạng đê"; tên tiếng Anh phiên âm theo cách anh em Việt hay nói
-(GB = ghi ga bai, FPS = ép pi ét, VRAM = vê ram, game = gêm). Chữ trên màn hình vẫn viết bình thường (RTX 5060, 8GB).
+không", 1080p = "mười tám tám mươi pê"); hạng đọc là "hạng ét", "hạng a", "hạng bê", "hạng xê", "hạng đê"; tên tiếng Anh phiên âm
+theo cách anh em Việt hay nói (GB = ghi ga bai, FPS = ép pi ét, VRAM = vê ram, game = gêm, DLSS = đê e lờ ét ét, FSR = ép ét a).
 
-SỐ LIỆU: thứ hạng là ý kiến của kênh, nhưng mọi con số làm lý do phải có nguồn kiểm chứng (trang hãng, Shopee Mall hoặc cửa
-hàng lớn cho giá; Tom's Hardware, TechPowerUp, Gamers Nexus, RTINGS, PC Gamer cho hiệu năng), ghi vào "sources" kèm tháng năm.
-Giá ghi "giá tham khảo tháng MM/YYYY". Không bịa số kiểu "ai cũng chê", "hàng triệu người". Không chắc thì bỏ.
+SỐ LIỆU VÀ NGUỒN: giá từ GearVN, Phong Vũ, An Phát, Shopee Mall chính hãng (ghi tháng năm); hiệu năng từ Tom's Hardware, TechPowerUp, TechSpot, Gamers Nexus, PC Gamer, PCWorld; màn hình, tai nghe từ RTINGS; thông số từ trang hãng. Ghi từng nguồn vào sources (tên bài, link, tháng năm) và nguồn ngắn của từng món vào source. Không dùng diễn đàn hay bình luận lẻ.
+
+TỰ RÀ TRƯỚC KHI TRẢ KẾT QUẢ (sửa đến khi đúng hết):
+1. Mỗi món có ít nhất một con số hoặc một phép so sánh với món khác trong bảng, và con số đó có trong sources.
+2. Hạng khớp tổng điểm; món cuối hạng S; có ít nhất một món C hoặc D, và món đó có một tiêu chí Kém ngoài giá.
+3. Không câu nào chứa cụm trong danh sách CẤM; không hai món nào dùng cùng một kiểu lý do.
+4. Mỗi lời đọc món 100–150 ký tự, mở/chốt/kết ≤ 180; chữ trên màn đúng giới hạn.
+5. Không còn từ tiếng Anh hay số hiệu chưa phiên âm trong lời đọc.
+
+TỰ RÀ TRƯỚC KHI TRẢ KẾT QUẢ (sửa đến khi đúng hết): mỗi món có một con số hoặc một phép so sánh có trong sources; hạng khớp tổng điểm,
+món cuối hạng S, có ít nhất một món C hoặc D; không câu nào chứa cụm trong danh sách CẤM; mỗi lời đọc món 100–150 ký tự, mở/chốt/kết ≤ 180;
+không còn từ tiếng Anh hay số hiệu chưa phiên âm trong lời đọc.
 - Không điền "image" và "product_ref": ảnh và sản phẩm affiliate do người làm video chọn.
 - Tuyệt đối không dùng các từ cấm: {banned}.
 
