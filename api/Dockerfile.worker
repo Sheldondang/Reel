@@ -93,6 +93,17 @@ COPY --chown=app:app tools/video-huyen-thoai-3d/data tools/video-huyen-thoai-3d/
 COPY --chown=app:app tools/video-styles tools/video-styles
 ENV HT3D_DIR=/app/tools/video-huyen-thoai-3d
 
+# "Video mẫu" › Tier list (api/src/reels_api/tier_list.py): the same without three.js (the page draws on a 2D canvas).
+COPY --chown=app:app tools/video-tier-list/package.json tools/video-tier-list/package-lock.json tools/video-tier-list/
+USER app
+RUN cd tools/video-tier-list && npm_config_cache=/tmp/npm npm ci --no-fund --no-audit && rm -rf /tmp/npm
+USER root
+COPY --chown=app:app tools/video-tier-list/render.mjs tools/video-tier-list/tier_list.html tools/video-tier-list/schema.json tools/video-tier-list/cues.json tools/video-tier-list/
+COPY --chown=app:app tools/video-tier-list/fonts tools/video-tier-list/fonts
+COPY --chown=app:app tools/video-tier-list/sfx tools/video-tier-list/sfx
+COPY --chown=app:app tools/video-tier-list/data tools/video-tier-list/data
+ENV TIERLIST_DIR=/app/tools/video-tier-list
+
 COPY worker/pyproject.toml worker/
 COPY worker/src worker/src
 COPY api/pyproject.toml api/
@@ -112,6 +123,10 @@ RUN cd tools/video-mat-cat-2d && HOME=/tmp node render.mjs kich-ban-mau/vuon-ao-
     && test -s out/vuon-ao-chuong_5s.jpg && rm -rf out tmp
 # The sample episode's layout check through the 3D tool's own render.mjs (three.js in headless Chrome with software WebGL).
 RUN cd tools/video-huyen-thoai-3d && HOME=/tmp node render.mjs data/gtx1060.json --check | grep -q '^LAYOUT ' && rm -rf out tmp
+# The Tier list's sample and its longest episode (6 items, 24-character names), each in both styles: no blocking layout issue.
+RUN cd tools/video-tier-list && for data in vga-15-20tr vga-dai-nhat; do for style in tier judge; do \
+      HOME=/tmp node render.mjs data/$data.json --check --preview-style $style | grep '^LAYOUT ' | grep -qv '"blocking"' || exit 1; \
+    done; done; rm -rf out tmp
 
 # Only one worker takes jobs (Postgres advisory lock): during a deploy the new container waits until
 # the old one has stopped. SIGTERM kills the running job; the next worker marks it failed.

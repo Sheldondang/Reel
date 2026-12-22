@@ -10,7 +10,7 @@ from fastapi.responses import FileResponse, PlainTextResponse
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session as DbSession
 
-from . import huyen_thoai_3d, mat_cat, mat_cat_ops, template_kinds
+from . import huyen_thoai_3d, mat_cat, mat_cat_ops, template_kinds, tier_list
 from .db import get_db
 from .errors import ApiError
 from .models import Session
@@ -265,10 +265,10 @@ def keep_image(
     db: DbSession = Depends(get_db),
     storage: DirectoryStorage = Depends(get_storage),
 ) -> dict:
-    """Huyền thoại 3D: a cut-out photo of Kho tư liệu copied for the video; the page puts the returned `ref` in the data
-    (hero_image or spec_image.src) and saves it with the rest."""
+    """Huyền thoại 3D and Tier list: a cut-out photo of Kho tư liệu copied for the video; the page puts the returned `ref`
+    in the data (hero_image, spec_image.src, an item's image) and saves it with the rest."""
     tv = mat_cat_ops.get(db, tv_id)
-    if tv.template_key != huyen_thoai_3d.TEMPLATE_KEY:
+    if tv.template_key not in (huyen_thoai_3d.TEMPLATE_KEY, tier_list.TEMPLATE_KEY):
         raise ApiError(400, "no_images", "Mẫu này không dùng ảnh sản phẩm")
     try:
         return {"ref": huyen_thoai_3d.keep_image(db, storage, tv, body.media_id)}

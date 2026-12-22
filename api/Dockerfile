@@ -30,6 +30,12 @@ COPY tools/video-huyen-thoai-3d/data tools/video-huyen-thoai-3d/data
 COPY tools/video-huyen-thoai-3d/media tools/video-huyen-thoai-3d/media
 ENV HT3D_DIR=/app/tools/video-huyen-thoai-3d
 
+# "Tier list" (tier_list.py): the same three things (schema, sample episodes, picker media); TIERLIST_DIR as HT3D_DIR.
+COPY tools/video-tier-list/schema.json tools/video-tier-list/schema.json
+COPY tools/video-tier-list/data tools/video-tier-list/data
+COPY tools/video-tier-list/media tools/video-tier-list/media
+ENV TIERLIST_DIR=/app/tools/video-tier-list
+
 COPY api/alembic.ini ./
 COPY api/migrations ./migrations
 

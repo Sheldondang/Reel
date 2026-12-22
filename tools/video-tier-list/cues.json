@@ -1,0 +1,9 @@
+{
+ "_doc": "Tiếng động của khuôn do phong cách tính (tier_board.cues, theo mốc chuyển động) và trang đưa cho render.mjs. File này chỉ giữ cách trộn nhạc nền. Tối đa 3 tiếng impact/impact_big mỗi video (chỉ món hạng S, tối đa 3 món một hàng).",
+ "music": {
+  "_doc": "Khuôn không có nhạc nền riêng: chỉ có nhạc khi tập chọn bài từ Thư viện nhạc (--music); tiếng động vẫn giữ.",
+  "gain": -12,
+  "gain_with_voice": -12,
+  "library_lufs": -19
+ }
+}

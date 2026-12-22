@@ -4,6 +4,7 @@ import GuideButton from "@/components/GuideButton";
 import PageHeader from "@/components/PageHeader";
 import StatusText from "@/components/StatusText";
 import HuyenThoaiEditor from "@/components/templateVideo/HuyenThoaiEditor";
+import TierListEditor from "@/components/templateVideo/TierListEditor";
 import HuyenThoaiMusic from "@/components/templateVideo/HuyenThoaiMusic";
 import VoiceWave from "@/components/templateVideo/VoiceWave";
 import { VoicePicker } from "@/components/video/VideoSettings";
@@ -54,6 +55,13 @@ const SCENE_NAMES: Record<string, string> = {
   today: "6 · Giờ còn ai dùng",
   poll: "7 · Điểm danh",
 };
+// Tier list: the scenes are the opening, one per item (item1…), the whole board and the closing question.
+function sceneName(templateKey: string, scene: string): string {
+  if (templateKey !== "tier-list") return SCENE_NAMES[scene] ?? scene;
+  const item = /^item(\d+)$/.exec(scene);
+  if (item) return `Món ${item[1]}`;
+  return { hook: "Mở đầu", board: "Cả bảng", poll: "Kết" }[scene] ?? scene;
+}
 const BUSY_LABEL: Record<string, string> = {
   script: "AI đang viết kịch bản",
   stills: "Đang dựng ảnh tĩnh (khoảng 10 giây)",
@@ -293,16 +301,23 @@ export default function TemplateVideoPage() {
       : null;
   const fields =
     scenes && parsed ? (
-      <HuyenThoaiEditor
-        tvId={tv.id}
-        data={parsed}
-        checks={jsonEdit === null ? tv.checks : checks}
-        disabled={!editable}
-        onChange={(next) => {
-          setJsonEdit(JSON.stringify(next, null, 2));
-          setChecks(null);
-        }}
-      />
+      (() => {
+        const editorProps = {
+          tvId: tv.id,
+          data: parsed,
+          checks: jsonEdit === null ? tv.checks : checks,
+          disabled: !editable,
+          onChange: (next: TemplateScript) => {
+            setJsonEdit(JSON.stringify(next, null, 2));
+            setChecks(null);
+          },
+        };
+        return tv.template_key === "tier-list" ? (
+          <TierListEditor {...editorProps} />
+        ) : (
+          <HuyenThoaiEditor {...editorProps} />
+        );
+      })()
     ) : (
       <Typography.Text type="secondary">Sửa JSON cho đúng rồi các ô sẽ hiện.</Typography.Text>
     );
@@ -642,7 +657,7 @@ export default function TemplateVideoPage() {
           pagination={false}
           rowKey="scene"
           columns={[
-            { title: "Cảnh", dataIndex: "scene", render: (scene: string) => SCENE_NAMES[scene] ?? scene },
+            { title: "Cảnh", dataIndex: "scene", render: (scene: string) => sceneName(tv.template_key, scene) },
             { title: "Giọng đọc (giây)", dataIndex: "seconds", width: 180 },
           ]}
           dataSource={tv.scene_voice}

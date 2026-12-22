@@ -168,7 +168,7 @@ CẤU TRÚC:
 3. board (tối đa 160 ký tự): tóm lại trong tầm giá này nên mua gì, gọi tên món hạng S.
 4. poll (tối đa 160 ký tự): rủ anh em cãi: con nào bị xếp oan, anh em sẽ xếp lại thế nào; nhắc link món hạng S ở bình luận ghim.
 
-CHỮ TRÊN MÀN: tên món tối đa 24 ký tự, lý do tối đa 40 ký tự, câu gây tranh cãi ở mở đầu tối đa 40 ký tự. Viết bình thường: RTX 5060, 8GB.
+CHỮ TRÊN MÀN: tên món tối đa 24 ký tự, lý do tối đa 60 ký tự, giá tối đa 14 ký tự, tên tiêu chí tối đa 16 ký tự, câu gây tranh cãi ở mở đầu tối đa 40 ký tự. Viết bình thường: RTX 5060, 8GB.
 
 GIỌNG VĂN: một người anh em rành đồ, phán thẳng như đang cà phê: dứt khoát, vui, hơi gắt. Xưng "mình", gọi "anh em". Câu ngắn, nhịp nhanh. Được chê mạnh về giá trị ("phí tiền", "mua con kia lợi hơn") nhưng không xúc phạm hãng hay người mua, không nói "lừa đảo", "hàng dỏm" khi không có nguồn. Không sáo rỗng, không câu chốt lặp ý.
 
@@ -230,3 +230,11 @@ Các câu dưới là mẫu giọng, chỗ trong ngoặc nhọn điền số li�
 | item (hạng S, cuối) | Và hạng ét… {tên món}. Rẻ hơn {số tiền}, mạnh ngang con đắt nhất bảng. Đáng tiền nhất lúc này. |
 | board | Tóm lại tầm mười lăm đến hai mươi triệu, có tiền thì về {tên món hạng S}, ngân sách sát thì {tên món hạng A}. |
 | poll | Bảng này anh em thấy có con nào bị xếp oan không? Xếp lại giúp mình ở bình luận, link con hạng ét mình để ở bình luận ghim. |
+
+
+## Khác với bản gốc khi làm khuôn (PR #44)
+- `reason` tối đa **60** ký tự (bản gốc 40: không đủ cho câu lý do tự nhiên); `price` ≤ 14, tên tiêu chí (`rubric[].name`) ≤ 16, `source` ≤ 40.
+- Lời đọc là mảng `voice` đúng 1 + số món + 2 câu (8–9 câu), kiểm tra độ dài theo vị trí: mở đầu ≤ 160, mỗi món ≤ 120, chốt bảng ≤ 160, kết ≤ 160.
+- Cảnh cuối (câu hỏi bình chọn) vẽ bằng loại cảnh `tier_board` trên chính bảng đã xếp, không dùng cảnh kết chung.
+- Ảnh món không có thì vẽ thẻ chữ; logo góc là logo thương hiệu của series (ẩn khi series không có logo).
+- `style_pack`: `tier`, `judge` hoặc `auto` (judge khi có từ 2 món C/D, ngược lại tier). Gacha và Phòng xử án chưa làm.

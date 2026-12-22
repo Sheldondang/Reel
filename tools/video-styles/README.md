@@ -3,8 +3,8 @@
 Shared looks for the HTML templates of "Video mẫu" ([decision](../../docs/decisions/2026-12-20-html-engine-style-library.md)).
 A template picks one with its data's `style_pack`; the template's `schema.json` enum is the list it allows, and `auto`
 hashes the product's name among that list (`core.resolvePack`). `templates.json` holds the approved list of every
-template (Huyền thoại 3D, Build PC, Review đơn), and an api test keeps a template's enum equal to its list. Only
-Huyền thoại 3D uses the library so far; Build PC and Review đơn come with PR 3 and 4 of the plan.
+template (Huyền thoại 3D, Build PC, Review đơn), and an api test keeps a template's enum equal to its list. Huyền thoại 3D and Tier list use
+the library so far; Build PC and Review đơn come with PR 3 and 4 of the plan.
 
 To look at any style, even one a template does not offer: `node render.mjs <data> --preview-style <name> --stills auto`
 (Huyền thoại 3D); the Studio never passes it.
@@ -12,6 +12,7 @@ To look at any style, even one a template does not offer: `node render.mjs <data
 ```text
 core/core.js          helpers every style uses (timing, easing, seeded noise, baked layers, text fitting, fonts, loading)
 fonts/                JetBrains Mono `SMono` (400, 700), Lora `SSerif` (400, 700), Tiny5 `SPixel` (400); OFL, with Vietnamese
+core/tier_board.js    the Tier list board scene kind `tier_board` (rows, cards, item drop, board and poll) shared by `tier` and `judge`
 templates.json        the styles each template may offer (the approved lists) and their Vietnamese labels
 styles/<name>/        style.js (the style) and sfx.json (its opening and transition sounds)
 ```
@@ -58,3 +59,13 @@ the video's time, the scene's length and the video's length. `ctx = {core, data,
 - Adding a style: a folder here, its label in `templates.json`, its name in a template's list there and in that
   template's `schema.json` enum, a label in the web editor's `OPTIONS`, and stills of the sample episodes checked by a
   person.
+
+## Tier list board (`tier_board`)
+
+The Tier list template ([decision](../../docs/decisions/2026-12-22-tier-list-template.md)) draws its scenes with one
+extra scene kind, `tier_board` (`core/tier_board.js`, `makeTierBoard(P)`): an S/A/B/C/D board, an item dropping into its
+row with the earlier items staying, the whole board and the poll. A style that offers Tier list exports
+`tierBoard: { base, board }` (its scene lengths and the board built from its own palette and item panel) and a
+`scene.tier_board`. Two styles do: `tier` (the classic board, big card stamped then flown to its row) and `judge` (a
+5-criteria panel with TỐT / ĐƯỢC / KÉM, the score counting up; board cards show the score). `judge` takes every other
+scene kind from `tier`. The template's `auto` picks `judge` with two or more C/D items, else `tier`.

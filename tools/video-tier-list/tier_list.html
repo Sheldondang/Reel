@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>
+@font-face{font-family:Osw;font-weight:700;src:url(fonts/oswald-latin-700-normal.woff2)}
+@font-face{font-family:Osw;font-weight:700;src:url(fonts/oswald-latin-ext-700-normal.woff2);unicode-range:U+0100-02AF,U+1E00-1EFF}
+@font-face{font-family:Osw;font-weight:700;src:url(fonts/oswald-vietnamese-700-normal.woff2);unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:BVP;font-weight:700;src:url(fonts/bevn/be-vietnam-pro-latin-700-normal.woff2)}
+@font-face{font-family:BVP;font-weight:700;src:url(fonts/bevn/be-vietnam-pro-latin-ext-700-normal.woff2);unicode-range:U+0100-02AF,U+1E00-1EFF}
+@font-face{font-family:BVP;font-weight:700;src:url(fonts/bevn/be-vietnam-pro-vietnamese-700-normal.woff2);unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:BVP;font-weight:900;src:url(fonts/bevn/be-vietnam-pro-latin-900-normal.woff2)}
+@font-face{font-family:BVP;font-weight:900;src:url(fonts/bevn/be-vietnam-pro-latin-ext-900-normal.woff2);unicode-range:U+0100-02AF,U+1E00-1EFF}
+@font-face{font-family:BVP;font-weight:900;src:url(fonts/bevn/be-vietnam-pro-vietnamese-900-normal.woff2);unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:TBungee;font-weight:400;src:url(fonts/bungee/bungee-latin-400-normal.woff2)}
+@font-face{font-family:TBungee;font-weight:400;src:url(fonts/bungee/bungee-latin-ext-400-normal.woff2);unicode-range:U+0100-02AF,U+1E00-1EFF}
+@font-face{font-family:TBungee;font-weight:400;src:url(fonts/bungee/bungee-vietnamese-400-normal.woff2);unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+html,body{margin:0;width:540px;height:960px;overflow:hidden;background:#000}
+#pbg{position:absolute;left:0;top:0;width:540px;height:960px}
+#ov{position:absolute;inset:0;font-family:BVP;font-weight:700;color:#fff}
+.logo{position:absolute;right:22px;top:28px;width:58px;height:58px;object-fit:contain}
+</style></head><body><canvas id="pbg" width="1080" height="1920"></canvas><div id="ov"></div>
+<script type="module">
+// Dựng một tập "Tier list" từ file dữ liệu (schema.json). Hình (bảng, thẻ, hàng) vẽ ở canvas, chữ ở DOM để kiểm tràn chữ.
+// Phong cách (data.style_pack: tier | judge | auto) nạp từ thư viện tools/video-styles ở /__styles/; loại cảnh dùng là tier_board.
+const Q=new URLSearchParams(location.search);
+const D=await (await fetch(Q.get('data')||'data/vga-15-20tr.json')).json();
+const SB='/__styles',LEAD=0.25,TAIL=0.35;
+const core=await import(SB+'/core/core.js');core.installFonts(SB);
+const K=core,pr=K.prog;
+const TIERKEYS=['S','A','B','C','D'],GRADE={good:1,ok:0.5,bad:0};
+// Chọn phong cách: auto = judge khi có từ 2 món hạng C hoặc D, còn lại tier (docs/briefs/tier-list.md)
+const lowCount=D.items.filter(i=>i.tier==='C'||i.tier==='D').length;
+window.AUTO_STYLE=lowCount>=2?'judge':'tier';
+let packName=Q.get('preview_style')||D.style_pack;
+if(!packName||packName==='auto'||packName==='classic')packName=window.AUTO_STYLE;
+const style=await K.loadStyle(SB,packName);
+if(!style.tierBoard)throw new Error('Phong cách «'+packName+'» không có loại cảnh tier_board');
+await Promise.all([...(style.fonts||[]),'700 20px BVP','900 20px BVP','400 20px TBungee'].map(f=>document.fonts.load(f,'ĐÂY đây 0123')));
+window.PACK={name:packName,label:style.label,sfx:style.sfx,encode:style.encode||null};
+// ---------- dữ liệu chuẩn hoá: điểm do code tính, ảnh, thời lượng từng cảnh ----------
+window.IMAGE_ISSUES=[];
+const loadImg=(src,what)=>new Promise(ok=>{if(!src)return ok(null);const im=new Image();im.onload=()=>ok(im);
+ im.onerror=()=>{IMAGE_ISSUES.push(`${what}: không mở được ảnh`);ok(null)};im.src=src});
+const items=D.items.map((it,i)=>{
+ const score=it.criteria.reduce((s,c,k)=>s+D.rubric[k].weight*GRADE[c.level],0);
+ return{...it,score,tierIndex:TIERKEYS.indexOf(it.tier),slot:D.items.slice(0,i).filter(o=>o.tier===it.tier).length}});
+for(const it of items)it.img=await loadImg(it.image,'Ảnh món «'+it.name+'»');
+const KEYS=['hook',...items.map((_,i)=>'item'+(i+1)),'board','poll'];
+const BASE=[style.tierBoard.base.hook,...items.map(()=>style.tierBoard.base.item),style.tierBoard.base.board,style.tierBoard.base.poll];
+const VS=D.voice_seconds||{};
+const DUR=KEYS.map((k,i)=>VS[k]?Math.round(Math.max(BASE[i],LEAD+VS[k]+TAIL)*100)/100:BASE[i]);
+const STARTS=[];{let a=0;for(const d of DUR){STARTS.push(a);a+=d}window.TOTAL=a}
+window.SCENES=KEYS.map((k,i)=>({key:k,start:STARTS[i],dur:DUR[i],base:BASE[i]}));
+items.forEach((it,i)=>{it.start=STARTS[i+1];it.dur=DUR[i+1]});
+const n=items.length;
+const tiers=TIERKEYS.map(k=>D.tiers.find(t=>t.key===k));
+const board={series:D.series,episode:D.episode,category:D.category,price_range:D.price_range,question:D.question,hook_text:D.hook_text,
+ rubric:D.rubric,tiers,items,board:D.board,poll:D.poll,sources:D.sources,
+ hookStart:0,hookDur:DUR[0],boardStart:STARTS[n+1],boardDur:DUR[n+1],pollStart:STARTS[n+2],pollDur:DUR[n+2]};
+// logo thương hiệu của series (D.brand_logo, từ Cài đặt › Kênh); không có thì không vẽ gì
+const logoTag=(st='')=>D.brand_logo?`<img class="logo" data-nocheck src="${D.brand_logo}" style="${st}">`:'';
+const ctx={core:K,data:D,theme:null,W:540,H:960,meta:{series:D.series,episode:D.episode,product:D.category,kind:'TIER',brand:'Săn Deal PC'},marks:{},logo:logoTag,board};
+style.setup&&style.setup(ctx);
+const tb=style.tierBoard.board;
+window.CUES=tb.cues(board,ctx);
+const pg=document.getElementById('pbg').getContext('2d'),ov=document.getElementById('ov');
+const partOf=i=>i===0?'open':i<=n?'item':i===n+1?'board':'poll';
+window.render=(T)=>{
+ let i=KEYS.length-1;for(let k=0;k<KEYS.length;k++){if(T<STARTS[k]+DUR[k]){i=k;break}}
+ const s={kind:'tier_board',key:KEYS[i],part:partOf(i),item:i-1,i,t:T-STARTS[i],T,dur:DUR[i],total:window.TOTAL};
+ pg.setTransform(1,0,0,1,0,0);pg.globalAlpha=1;pg.globalCompositeOperation='source-over';
+ style.backdrop(pg,T,s,ctx);
+ ov.innerHTML=style.scene.tier_board(s,board,ctx);
+ const f=Math.min(pr(T,0,0.15),1-pr(T,window.TOTAL-0.35,window.TOTAL));document.body.style.filter=`brightness(${f})`;};
+// Kiểm bố cục trước khi render: chữ tràn vùng an toàn, font thiếu dấu, chữ nhỏ quá. Trả danh sách lỗi.
+window.checkLayout=async()=>{await document.fonts.ready;const out=[];const SAFE=[10,530];
+ const rng=document.createRange();
+ // mỗi cảnh xem ở vài mốc: lúc chữ đã hiện đủ và lúc cuối cảnh (chữ của bảng chi tiết hiện ở giữa cảnh, mất đi ở cuối)
+ for(const sc of window.SCENES){for(const at of [sc.start+Math.min(sc.dur-0.05,sc.base*0.6),sc.start+sc.dur-0.25]){window.render(at);
+  for(const el of ov.querySelectorAll('*')){if(el.closest('[data-nocheck]'))continue;
+   const nodes=[...el.childNodes].filter(n=>n.nodeType===3&&n.textContent.trim());if(!nodes.length)continue;
+   const own=nodes.map(n=>n.textContent).join('').trim();
+   let L=1e9,Rr=-1e9;for(const n of nodes){rng.selectNodeContents(n);for(const r of rng.getClientRects()){if(r.width){L=Math.min(L,r.left);Rr=Math.max(Rr,r.right)}}}
+   if(L===1e9)continue;
+   if(L<SAFE[0]-0.5||Rr>SAFE[1]+0.5)out.push({scene:sc.key,level:'blocking',issue:'Chữ tràn khung',text:own,left:Math.round(L),right:Math.round(Rr)});
+   const cs=getComputedStyle(el);const fam=cs.fontFamily.split(',')[0].replace(/["']/g,'').trim();const fs=parseFloat(cs.fontSize);const spec=`${cs.fontWeight} ${fs}px ${fam}`;
+   await document.fonts.load(spec,own);
+   const cv=window.__mc||(window.__mc=document.createElement('canvas').getContext('2d'));
+   const wOf=(ch,fb)=>{cv.font=`${cs.fontWeight} 40px "${fam}", ${fb}`;return cv.measureText(ch).width};
+   const miss=[...new Set([...own.normalize('NFC')])].filter(ch=>ch.trim()&&Math.abs(wOf(ch,'monospace')-wOf(ch,'serif'))>0.01);
+   if(miss.length)out.push({scene:sc.key,level:'blocking',issue:'Font thiếu ký tự '+miss.join(''),text:own,font:fam});
+   if(fs<12)out.push({scene:sc.key,level:'warning',issue:'Chữ quá nhỏ',text:own,size:fs});}}}
+ return out;};
+window.ready=true;
+</script></body></html>

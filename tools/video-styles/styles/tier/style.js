@@ -1,6 +1,8 @@
 // Phong cách · Bảng xếp hạng Tier: bảng S/A/B/C, card rơi vào hạng S, các ô "?" chờ tập sau, bảng chữ ở dưới.
 // Ý tưởng theo demo đã duyệt (demo_8_kieu_b.html?style=tier), viết lại.
 
+import { board as tierListBoard, params as tierListParams } from './tier_list.js';
+
 const HEAD = 'font-family:Osw;font-weight:700';
 const BODY = 'font-family:BVP;font-weight:700;text-transform:none';
 const TIERS = [['S', '#ff5a5a'], ['A', '#ffb84a'], ['B', '#ffe14a'], ['C', '#7ee06a']];
@@ -17,7 +19,7 @@ export default {
   label: 'Bảng xếp hạng Tier',
   palette: 'own',
   base: BG,
-  fonts: ['700 40px Osw', '700 40px BVP'],
+  fonts: ['700 40px Osw', '700 40px BVP', '900 40px BVP', '400 40px TBungee'],
   setup(ctx) {
     const K = ctx.core;
     L = {
@@ -31,7 +33,10 @@ export default {
       }),
     };
   },
-  backdrop(g, T, s) {
+  // Khuôn Tier list: bảng S/A/B/C/D dùng lõi chung (loại cảnh tier_board), xem tier_list.js
+  tierBoard: { base: tierListParams.base, board: tierListBoard },
+  backdrop(g, T, s, ctx) {
+    if (s.kind === 'tier_board') { tierListBoard.backdrop(g, T, s, ctx); return; }
     if (s.kind === 'hook') { g.fillStyle = BG; g.fillRect(0, 0, 1080, 1920); return; }
     g.drawImage(L.board, 0, 0);
   },
@@ -46,6 +51,7 @@ export default {
     return { x: S_CELL.x, y: S_CELL.y, w: 96 };
   },
   scene: {
+    tier_board: (s, d, ctx) => ctx.logo() + tierListBoard.scene(s, d, ctx),
     hook(s, d, ctx) {
       const K = ctx.core, t = s.t;
       return ctx.logo() + at(60, `<div style="${HEAD};font-size:24px;color:${TXT};text-align:center;letter-spacing:1px">BẢNG XẾP HẠNG ${K.esc(ctx.meta.series)}</div>`) +

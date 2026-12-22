@@ -13,11 +13,13 @@ import json
 import re
 import shutil
 import subprocess
+import sys
 import time
 import uuid
 from collections.abc import Callable
 from functools import cache
 from pathlib import Path
+from types import ModuleType
 
 from sqlalchemy import update
 from sqlalchemy.orm import Session as DbSession
@@ -230,7 +232,8 @@ def _where(path: str) -> str:
     return f"{LABELS.get(head, head)} ({path})"
 
 
-def _walk(value: object, rule: dict, path: str, errors: list[dict]) -> None:
+def _walk(value: object, rule: dict, path: str, errors: list[dict], where: Callable[[str], str] | None = None) -> None:
+    where = where or _where  # a template with its own field names (tier_list.py) passes its own
     kinds = rule.get("type")
     kinds = kinds if isinstance(kinds, list) else [kinds] if kinds else []
     if kinds and not any(
@@ -244,49 +247,49 @@ def _walk(value: object, rule: dict, path: str, errors: list[dict]) -> None:
             "object": "nhóm",
             "array": "danh sách",
         }
-        errors.append(issue("type", f"{_where(path)}: phải là {' hoặc '.join(names[k] for k in kinds)}", path))
+        errors.append(issue("type", f"{where(path)}: phải là {' hoặc '.join(names[k] for k in kinds)}", path))
         return
     if "enum" in rule and value not in rule["enum"]:
-        errors.append(issue("enum", f"{_where(path)}: chỉ nhận {', '.join(map(str, rule['enum']))}", path))
+        errors.append(issue("enum", f"{where(path)}: chỉ nhận {', '.join(map(str, rule['enum']))}", path))
     if isinstance(value, str):
         if len(value) > rule.get("maxLength", 10**9):
             errors.append(
                 issue(
-                    "too_long", f"{_where(path)}: dài {len(value)} ký tự, tối đa {rule['maxLength']} («{value}»)", path
+                    "too_long", f"{where(path)}: dài {len(value)} ký tự, tối đa {rule['maxLength']} («{value}»)", path
                 )
             )
         if len(value.strip()) < rule.get("minLength", 0):
-            errors.append(issue("too_short", f"{_where(path)}: còn trống hoặc quá ngắn", path))
+            errors.append(issue("too_short", f"{where(path)}: còn trống hoặc quá ngắn", path))
     if isinstance(value, int | float) and not isinstance(value, bool):
         if "minimum" in rule and value < rule["minimum"]:
-            errors.append(issue("range", f"{_where(path)}: nhỏ nhất là {rule['minimum']}", path))
+            errors.append(issue("range", f"{where(path)}: nhỏ nhất là {rule['minimum']}", path))
         if "maximum" in rule and value > rule["maximum"]:
-            errors.append(issue("range", f"{_where(path)}: lớn nhất là {rule['maximum']}", path))
+            errors.append(issue("range", f"{where(path)}: lớn nhất là {rule['maximum']}", path))
         if "exclusiveMinimum" in rule and value <= rule["exclusiveMinimum"]:
-            errors.append(issue("range", f"{_where(path)}: phải lớn hơn {rule['exclusiveMinimum']}", path))
+            errors.append(issue("range", f"{where(path)}: phải lớn hơn {rule['exclusiveMinimum']}", path))
     if isinstance(value, dict):
         for key in rule.get("required", []):
             if key not in value:
                 errors.append(
                     issue(
                         "missing",
-                        f"{_where(f'{path}.{key}' if path else key)}: còn thiếu",
+                        f"{where(f'{path}.{key}' if path else key)}: còn thiếu",
                         f"{path}.{key}" if path else key,
                     )
                 )
         for key, sub in rule.get("properties", {}).items():
             if key in value:
-                _walk(value[key], sub, f"{path}.{key}" if path else key, errors)
+                _walk(value[key], sub, f"{path}.{key}" if path else key, errors, where)
     if isinstance(value, list):
         if len(value) > rule.get("maxItems", 10**9):
             errors.append(
-                issue("too_many", f"{_where(path)}: tối đa {rule['maxItems']} mục, đang có {len(value)}", path)
+                issue("too_many", f"{where(path)}: tối đa {rule['maxItems']} mục, đang có {len(value)}", path)
             )
         if len(value) < rule.get("minItems", 0):
-            errors.append(issue("too_few", f"{_where(path)}: cần ít nhất {rule['minItems']} mục", path))
+            errors.append(issue("too_few", f"{where(path)}: cần ít nhất {rule['minItems']} mục", path))
         for n, item in enumerate(value):
             if "items" in rule:
-                _walk(item, rule["items"], f"{path}[{n}]", errors)
+                _walk(item, rule["items"], f"{path}[{n}]", errors, where)
 
 
 def _texts(script: dict) -> list[tuple[str, str]]:
@@ -394,6 +397,14 @@ def voice_lines(script: dict) -> list[str]:
     return [by_scene[key] for key in SCENES if by_scene.get(key)]
 
 
+def voice_pairs(script: dict) -> list[tuple[str, str]]:
+    """(scene key, line) of each scene that has a line, in scene order: what the voice step reads."""
+    by_scene = {
+        v.get("scene"): str(v.get("text") or "").strip() for v in script.get("voice") or [] if isinstance(v, dict)
+    }
+    return [(key, by_scene[key]) for key in SCENES if by_scene.get(key)]
+
+
 def title_of(script: dict) -> str:
     episode = script.get("episode")
     number = f" #{int(episode):02d}" if isinstance(episode, int) else ""
@@ -486,7 +497,14 @@ def _voice_folder(storage: DirectoryStorage, tv: TemplateVideoJob, folder: Path)
     return target
 
 
-def _make_voice(db: DbSession, storage: DirectoryStorage, tv: TemplateVideoJob, script: dict, folder: Path) -> None:
+def _make_voice(
+    db: DbSession,
+    storage: DirectoryStorage,
+    tv: TemplateVideoJob,
+    script: dict,
+    folder: Path,
+    pairs: list[tuple[str, str]] | None = None,
+) -> None:
     """One line per scene read by the video's voice (mat_cat.job_voice, its backup when every key is spent); a line read
     before with the same voice, speed and words is taken from storage. Real API calls, once per line, never looped.
     Keeps the lines as tv.timing_json and the whole voice (lines back to back) as tv.voice_key to listen to."""
@@ -494,13 +512,14 @@ def _make_voice(db: DbSession, storage: DirectoryStorage, tv: TemplateVideoJob, 
 
     voice, backup, speed = job_voice(db, tv)
     ffmpeg = find_tools().ffmpeg
-    by_scene = {
-        v.get("scene"): str(v.get("text") or "").strip() for v in script.get("voice") or [] if isinstance(v, dict)
-    }
+    if pairs is None:  # (scene key, line) in order; a template whose scenes are not fixed gives its own
+        by_scene = {
+            v.get("scene"): str(v.get("text") or "").strip() for v in script.get("voice") or [] if isinstance(v, dict)
+        }
+        pairs = [(key, by_scene.get(key) or "") for key in SCENES]
     failed: set[str] = set()
     lines, parts = [], []
-    for key in SCENES:
-        text = by_scene.get(key)
+    for key, text in pairs:
         if not text:
             continue
         stored = line_key(tv.id, voice or config.voice_id(), text, speed)
@@ -569,26 +588,37 @@ def _make_voice(db: DbSession, storage: DirectoryStorage, tv: TemplateVideoJob, 
 
 
 def run_step(
-    db: DbSession, job: Job, tv: TemplateVideoJob, step: str, storage: DirectoryStorage, folder: Path, name: str
+    db: DbSession,
+    job: Job,
+    tv: TemplateVideoJob,
+    step: str,
+    storage: DirectoryStorage,
+    folder: Path,
+    name: str,
+    kind: ModuleType | None = None,
 ) -> str:
-    """One step for mat_cat.run (which logs it and marks the video failed on error)."""
+    """One step for mat_cat.run (which logs it and marks the video failed on error). `kind` is the template's module
+    (default: this one); tier_list.py runs the same steps with its own tool, data and voice lines."""
     from .mat_cat import MatCatError, banned_of, check_message, run_render, settled
+
+    kind = kind or sys.modules[__name__]
+    timeouts = kind.TIMEOUTS
 
     script = tv.script_json
     if not script:
         raise MatCatError("Video chưa có dữ liệu")
-    report = validate(script, banned_of(db, tv))
+    report = kind.validate(script, banned_of(db, tv))
     if report["errors"]:
         raise MatCatError("Dữ liệu chưa qua kiểm tra: " + check_message(report))
     data = folder / f"{name}.json"
     rendered = (
-        _with_image_files(storage, tv, script, folder, logo=series_brand_logo(db, storage))
+        kind._with_image_files(storage, tv, script, folder, logo=series_brand_logo(db, storage))
         if step != "voice"
         else script
     )
     data.write_text(json.dumps(rendered, ensure_ascii=False), encoding="utf-8")
     base = f"template-videos/{tv.id}"
-    tool = tool_dir()
+    tool = kind.tool_dir()
     last = {"at": 0.0}
 
     def progress(fraction: float) -> None:
@@ -599,7 +629,7 @@ def run_step(
         db.commit()
 
     if step == "voice":
-        _make_voice(db, storage, tv, script, folder)
+        _make_voice(db, storage, tv, script, folder, kind.voice_pairs(script))
         tv.status, tv.error = settled(tv), None
         db.commit()
         return "Đã tạo giọng: " + ", ".join(f"{line['scene']} {line['seconds']:g}s" for line in tv.timing_json)
@@ -610,12 +640,12 @@ def run_step(
     music_args = ["--music", str(music)] if music else []
 
     if step == "music":
-        return _remix(db, storage, tv, data, voice_args, music_args, folder)
+        return _remix(db, storage, tv, data, voice_args, music_args, folder, kind)
 
     if step == "stills":
         out = folder / "stills"
         output, code = run_render(
-            [str(data), "--stills", "auto", "--out-dir", str(out), *voice_args], TIMEOUTS["stills"], folder=tool
+            [str(data), "--stills", "auto", "--out-dir", str(out), *voice_args], timeouts["stills"], folder=tool
         )
         files = STILL.findall(output)
         if code != 0 or not files:
@@ -633,10 +663,10 @@ def run_step(
     if step == "final" and not voices:
         raise MatCatError("Video chưa có giọng đọc, hãy tạo giọng trước")
     if step in NODE_STEPS and render_nodes.enabled(db):
-        _hand_off(db, storage, job, tv, step, script, voices, music, folder)
+        _hand_off(db, storage, job, tv, step, script, voices, music, folder, kind)
 
     if step == "final":
-        output, code = run_render([str(data), "--check", *voice_args], TIMEOUTS["stills"], folder=tool)
+        output, code = run_render([str(data), "--check", *voice_args], timeouts["stills"], folder=tool)
         blocking = [i for i in _read(LAYOUT, output, []) if i.get("level") == "blocking"]
         if code != 0 or blocking:
             detail = "\n".join(f"{i['scene']}: {i['issue']} «{i['text']}»" for i in blocking)
@@ -648,7 +678,7 @@ def run_step(
     else:  # draft: 540×960 without the voice, to watch the motion quickly
         args = [str(data), "--out", str(folder / "draft.mp4"), "--scale", "1", *music_args]
     out = folder / f"{step}.mp4"
-    output, code = run_render(args, TIMEOUTS[step], progress, folder=tool)
+    output, code = run_render(args, timeouts[step], progress, folder=tool)
     if code != 0 or not out.is_file():
         raise MatCatError("Dựng video không thành công", output[-3000:])
     timeline = _read(TIMELINE, output, None)
@@ -700,22 +730,25 @@ def _hand_off(
     voices: Path | None,
     music: Path | None,
     folder: Path,
+    kind: ModuleType | None = None,
 ) -> None:
     """Pack the step for a render machine and stop: the job stays running until the machine sends the MP4
     (routes_render_nodes.done → attach)."""
     from .mat_cat import MatCatError
 
+    kind = kind or sys.modules[__name__]
+
     bundle = folder / "bundle"
     (bundle / "tool").mkdir(parents=True)
     read = []
-    for name, file in tool_files():
+    for name, file in kind.tool_files():
         if not file.is_file():
-            raise MatCatError(f"Máy dựng thiếu tools/{tool_dir().name}/{name}")
+            raise MatCatError(f"Máy dựng thiếu tools/{kind.tool_dir().name}/{name}")
         target = bundle / "tool" / name
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(file, target)
         read.append((name, file.read_bytes()))
-    data = _with_image_files(storage, tv, script, bundle, relative=True, logo=series_brand_logo(db, storage))
+    data = kind._with_image_files(storage, tv, script, bundle, relative=True, logo=series_brand_logo(db, storage))
     (bundle / "data.json").write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
     if voices:
         shutil.copytree(voices, bundle / "voice")
@@ -726,7 +759,7 @@ def _hand_off(
         music_args = ["--music", f"music{music.suffix}"]
     manifest = {
         "kind": "template",
-        "template": TEMPLATE_KEY,
+        "template": kind.TEMPLATE_KEY,
         "step": step,
         "tv": tv.id,
         "version": tv.script_version,
@@ -735,8 +768,8 @@ def _hand_off(
         "voice_dir": "voice" if voices else None,
         "check": step == "final",
         "args": (["--scale", "1"] if step == "draft" else []) + music_args,
-        "timeout": TIMEOUTS[step],
-        "check_timeout": TIMEOUTS["stills"],
+        "timeout": kind.TIMEOUTS[step],
+        "check_timeout": kind.TIMEOUTS["stills"],
     }
     render_nodes.pack(db, storage, job, manifest, bundle)
     raise render_nodes.HandedOff
@@ -786,11 +819,13 @@ def _remix(
     voice_args: list[str],
     music_args: list[str],
     folder: Path,
+    kind: ModuleType | None = None,
 ) -> str:
     """The draft and the final keep their frames and get the sound mixed again with the music now chosen: render.mjs
     --audio-only (the same sounds, voice ducking and −14 LUFS as a render), then FFmpeg copies the video stream."""
     from .mat_cat import MatCatError, run_render, settled
 
+    kind = kind or sys.modules[__name__]
     done, logs = [], []
     for step, field in (("draft", "draft_key"), ("final", "final_key")):
         old = getattr(tv, field)
@@ -800,7 +835,7 @@ def _remix(
             raise MatCatError("Video chưa có giọng đọc, hãy tạo giọng trước")
         audio = folder / f"{step}-audio.wav"
         args = [str(data), "--audio-only", "--out", str(audio), *(voice_args if step == "final" else []), *music_args]
-        output, code = run_render(args, TIMEOUTS["stills"], folder=tool_dir())
+        output, code = run_render(args, kind.TIMEOUTS["stills"], folder=kind.tool_dir())
         logs.append(output[-1500:])
         if code != 0 or not audio.is_file():
             raise MatCatError("Không trộn lại được tiếng", output[-3000:])

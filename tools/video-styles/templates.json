@@ -18,11 +18,42 @@
     "chon_nhan_vat": "Màn chọn nhân vật",
     "bang_fps": "Bảng đo FPS",
     "den_rgb": "Đèn RGB",
-    "ban_tin": "Bản tin thời sự"
+    "ban_tin": "Bản tin thời sự",
+    "judge": "Giám khảo chấm điểm"
   },
   "templates": {
-    "huyen-thoai-3d": ["vhs", "tap_chi", "phim_tai_lieu", "the_bai", "game_8bit", "ho_so_mat", "bios", "tier"],
-    "build-pc": ["bios", "win_net", "chon_nhan_vat", "bien_lai", "den_rgb", "ban_ve", "neon", "do_gpu"],
-    "review-don": ["tap_chi", "phim_tai_lieu", "dap_hop", "bang_fps", "do_gpu", "ban_ve", "ban_tin"]
+    "huyen-thoai-3d": [
+      "vhs",
+      "tap_chi",
+      "phim_tai_lieu",
+      "the_bai",
+      "game_8bit",
+      "ho_so_mat",
+      "bios",
+      "tier"
+    ],
+    "build-pc": [
+      "bios",
+      "win_net",
+      "chon_nhan_vat",
+      "bien_lai",
+      "den_rgb",
+      "ban_ve",
+      "neon",
+      "do_gpu"
+    ],
+    "review-don": [
+      "tap_chi",
+      "phim_tai_lieu",
+      "dap_hop",
+      "bang_fps",
+      "do_gpu",
+      "ban_ve",
+      "ban_tin"
+    ],
+    "tier-list": [
+      "tier",
+      "judge"
+    ]
   }
 }

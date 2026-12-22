@@ -37,7 +37,7 @@ const EXTERNAL_FLOWS: Record<string, SeriesFlow> = {
   review: "review",
 };
 /** Series without a card: Huyền thoại 3D covers the Remotion "Huyền thoại" (docs/decisions/2026-12-19-video-mau-hub.md). */
-const HIDDEN_SERIES = new Set(["huyen_thoai"]);
+const HIDDEN_SERIES = new Set(["huyen_thoai", "tier_list"]);
 
 function seriesCards(overview: SeriesOverview | null): HubCard[] {
   const rows = (overview?.series ?? []).filter((row) => !HIDDEN_SERIES.has(row.code));

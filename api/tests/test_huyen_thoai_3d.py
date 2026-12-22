@@ -139,7 +139,7 @@ def test_every_approved_style_of_every_template_is_in_the_library_with_a_label_a
     library = _library()
     sounds = huyen_thoai_3d.tool_dir() / "sfx"
     approved = {name for names in library["templates"].values() for name in names}
-    assert len(approved) == 18
+    assert len(approved) == 19  # the 18 of the spec and the Tier list's `judge`
     for name in sorted(approved):
         folder = huyen_thoai_3d.styles_dir() / "styles" / name
         assert (folder / "style.js").is_file(), name
