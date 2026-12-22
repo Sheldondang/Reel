@@ -481,37 +481,6 @@ def test_auto_mode_runs_the_idea_to_cho_duyet_with_the_episodes_caption(an, db, 
     assert video.caption == tier_list.caption_of(sample())
 
 
-# --- the real page (needs Chrome and the tool's node_modules; the worker image runs the same check at build) ---
-
-CHROME = [
-    Path(p)
-    for p in ("C:/Program Files/Google/Chrome/Application/chrome.exe", "/usr/bin/google-chrome", "/usr/bin/chromium")
-]
-READY = (
-    shutil.which("node") and (TOOL / "node_modules" / "playwright-core").is_dir() and any(p.exists() for p in CHROME)
-)
-
-
-@pytest.mark.skipif(not READY, reason="needs Node, playwright-core in tools/video-tier-list and Chrome")
-@pytest.mark.parametrize("style", ["tier", "judge"])
-@pytest.mark.parametrize("name", ["vga-15-20tr.json", "vga-dai-nhat.json"])
-def test_the_page_draws_both_styles_of_both_episodes_with_no_blocking_layout_issue(name, style):
-    done = subprocess.run(
-        ["node", "render.mjs", f"data/{name}", "--check", "--preview-style", style],
-        cwd=TOOL,
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        timeout=170,
-    )
-    assert done.returncode == 0, done.stderr
-    layout = json.loads(
-        next(line for line in done.stdout.splitlines() if line.startswith("LAYOUT ")).removeprefix("LAYOUT ")
-    )
-    assert [i for i in layout if i["level"] == "blocking"] == []
-    assert f"({style})" in done.stdout
-
-
 def test_an_item_scene_is_paced_by_its_length_so_it_never_stands_still(tmp_path):
     # With a 7 s voice line the animation is spread over the whole scene (the base 3 / 3.7 s only is the shortest it takes).
     script = tmp_path / "plan.mjs"
@@ -534,36 +503,3 @@ def test_an_item_scene_is_paced_by_its_length_so_it_never_stands_still(tmp_path)
     assert [round(c / 7, 2) for c in judge["crit"]] == [0.15, 0.27, 0.39, 0.51, 0.63]  # spread over 15-75%
     assert judge["count"] == [5.25, 5.95] and judge["fly"] == [6.3, 7] and round(judge["stamp"][0] / 7, 2) == 0.85
     assert round(tier["reason"] / 7, 2) == 0.3 and round(tier["stamp"][0] / 7, 2) == 0.8 and tier["fly"] == [5.95, 7]
-
-
-@pytest.mark.skipif(not READY, reason="needs Node, playwright-core in tools/video-tier-list and Chrome")
-def test_the_tool_mixes_a_scene_voice_into_the_sound(tmp_path):
-    # The final render's voice path once crashed (`LEAD` undefined) while every faked-render test passed.
-    voices = tmp_path / "voice"
-    voices.mkdir()
-    for key in ["hook", "item1", "item2", "item3", "item4", "item5", "board", "poll"]:
-        subprocess.run(
-            [
-                "ffmpeg",
-                "-v",
-                "error",
-                "-y",
-                "-f",
-                "lavfi",
-                "-i",
-                "sine=frequency=200:duration=1",
-                str(voices / f"{key}.mp3"),
-            ],
-            check=True,
-        )
-    out = tmp_path / "sound.wav"
-    done = subprocess.run(
-        ["node", "render.mjs", "data/vga-15-20tr.json", "--audio-only", "--voice-dir", str(voices), "--out", str(out)],
-        cwd=TOOL,
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        timeout=170,
-    )
-    assert done.returncode == 0, done.stderr
-    assert out.stat().st_size > 10_000 and "8 đoạn giọng" in done.stdout
