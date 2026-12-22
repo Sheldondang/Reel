@@ -1,0 +1,26 @@
+{
+ "kind": "cooler",
+ "name": "SE-214-XT ARGB",
+ "sub": "ID-COOLING · 4 ống dẫn nhiệt",
+ "images": [
+  "cs",
+  "cooltop",
+  "coolfan"
+ ],
+ "specs": {
+  "sockets": [
+   "LGA1851",
+   "LGA1700",
+   "LGA1200",
+   "AM5",
+   "AM4"
+  ],
+  "height_mm": 150
+ },
+ "sources": [
+  "https://www.idcooling.com/product/detail?id=276&name=SE-214-XT+ARGB"
+ ],
+ "geo": {
+  "px_per_cm": 52.4
+ }
+}

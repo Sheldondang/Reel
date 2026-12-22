@@ -104,6 +104,18 @@ COPY --chown=app:app tools/video-tier-list/sfx tools/video-tier-list/sfx
 COPY --chown=app:app tools/video-tier-list/data tools/video-tier-list/data
 ENV TIERLIST_DIR=/app/tools/video-tier-list
 
+# "Video mẫu" › Ráp PC (api/src/reels_api/rap_pc.py): three.js again, with the parts library (photos and measurements).
+COPY --chown=app:app tools/video-rap-pc/package.json tools/video-rap-pc/package-lock.json tools/video-rap-pc/
+USER app
+RUN cd tools/video-rap-pc && npm_config_cache=/tmp/npm npm ci --no-fund --no-audit && rm -rf /tmp/npm
+USER root
+COPY --chown=app:app tools/video-rap-pc/render.mjs tools/video-rap-pc/rap_pc.html tools/video-rap-pc/scene.js tools/video-rap-pc/config.js tools/video-rap-pc/schema.json tools/video-rap-pc/cues.json tools/video-rap-pc/
+COPY --chown=app:app tools/video-rap-pc/fonts tools/video-rap-pc/fonts
+COPY --chown=app:app tools/video-rap-pc/sfx tools/video-rap-pc/sfx
+COPY --chown=app:app tools/video-rap-pc/parts tools/video-rap-pc/parts
+COPY --chown=app:app tools/video-rap-pc/data tools/video-rap-pc/data
+ENV RAPPC_DIR=/app/tools/video-rap-pc
+
 COPY worker/pyproject.toml worker/
 COPY worker/src worker/src
 COPY api/pyproject.toml api/
@@ -127,6 +139,8 @@ RUN cd tools/video-huyen-thoai-3d && HOME=/tmp node render.mjs data/gtx1060.json
 RUN cd tools/video-tier-list && for data in vga-15-20tr vga-dai-nhat; do for style in tier judge; do \
       HOME=/tmp node render.mjs data/$data.json --check --preview-style $style | grep '^LAYOUT ' | grep -qv '"blocking"' || exit 1; \
     done; done; rm -rf out tmp
+# Ráp PC's sample episode: every part loads and no text leaves the frame.
+RUN cd tools/video-rap-pc && HOME=/tmp node render.mjs data/phantom-blade-zero.json --check | grep '^LAYOUT ' | grep -qv '"blocking"'
 
 # Only one worker takes jobs (Postgres advisory lock): during a deploy the new container waits until
 # the old one has stopped. SIGTERM kills the running job; the next worker marks it failed.

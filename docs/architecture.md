@@ -1753,6 +1753,18 @@ each at most 200 characters, a limit kept only in `tools/video-tier-list/schema.
 The old `tier_list` series (the app's own scene format) only has its card hidden in the Video mẫu page; its data, videos and
 MCP tools stay.
 
+### "Video mẫu" › Ráp PC
+
+A 1080×1920 video of about 50–65 s for "Cấu hình cho game mới" ([decision](decisions/2026-12-23-rap-pc-template.md),
+[brief](briefs/rap-pc.md)): the game's official requirements, then eight real parts built into a PC in 3D. `rap_pc.py` is
+the template's module (`template_key = "rap-pc"`); the render core is `tools/video-rap-pc` (`scene.js` with three.js,
+`config.js`, `schema.json`, `render.mjs`). Twelve fixed scenes (`hook`, `req`, one per part, `done`, `poll`), one voice line
+each. The parts are the makers' photos on 3D blocks, measured in centimetres, in `tools/video-rap-pc/parts/<id>/`
+(`part.json` and WebP); an episode names their ids, the served schema lists those that exist, and `rap_pc.validate` refuses
+eight that do not go together. Motion is written in base seconds: a scene longer than its base slows to 80 % at most, then
+holds. `config.js` and `rap_pc.py` hold the same scene lengths (a test compares them). The steps run through
+`huyen_thoai_3d.run_step(kind=rap_pc)`; without a graphics card `render.mjs` films with two Chromes in parallel.
+
 ### ChatGPT and Claude MCP connection
 
 The optional private MCP endpoint uses member-authorized OAuth delegation, stateless Streamable

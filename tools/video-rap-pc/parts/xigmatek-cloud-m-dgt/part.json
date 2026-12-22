@@ -1,0 +1,54 @@
+{
+ "kind": "case",
+ "name": "CLOUD M DGT",
+ "sub": "XIGMATEK · mATX",
+ "images": [
+  "cL",
+  "cB",
+  "cR",
+  "cF"
+ ],
+ "specs": {
+  "boards": [
+   "mATX",
+   "ITX"
+  ],
+  "max_cooler_mm": 175,
+  "max_gpu_mm": 400
+ },
+ "sources": [
+  "https://www.xigmatek.com/product/cloud-m-dgt-3af/"
+ ],
+ "geo": {
+  "x": [
+   -13.9,
+   30.3
+  ],
+  "z": [
+   -19.5,
+   20.5
+  ],
+  "tray": -0.95,
+  "back": -11.2,
+  "front": 18.8,
+  "left": [
+   730,
+   661,
+   26,
+   29,
+   690,
+   561
+  ],
+  "rear_tray": [
+   34,
+   29,
+   701,
+   561
+  ],
+  "display": [
+   525,
+   699,
+   623
+  ]
+ }
+}

@@ -1,0 +1,190 @@
+""" "Video mẫu" › "Ráp PC": the data's checks (the parts exist and fit together, the captions, the sources), the picker,
+the steps through a faked render.mjs; the image build checks the real page's layout
+(docs/decisions/2026-12-23-rap-pc-template.md)."""
+
+import json
+import re
+from pathlib import Path
+
+import pytest
+from test_mat_cat import an, me, run_queued, topic  # noqa: F401  (fixtures)
+from test_upload_mp4 import make_mp4
+
+from reels_api import mat_cat, rap_pc, template_kinds
+from reels_api.models import Video
+
+KEY = rap_pc.TEMPLATE_KEY
+TOOL = rap_pc.tool_dir()
+
+
+def sample() -> dict:
+    return json.loads((TOOL / "data" / rap_pc.EXAMPLE).read_text(encoding="utf-8"))
+
+
+def codes(report: dict, level: str = "errors") -> list[tuple[str | None, str]]:
+    return [(i["keyword"], i["code"]) for i in report[level]]
+
+
+def made(an, topic, **body) -> dict:  # noqa: F811
+    response = an.post("/api/template-videos", json={"template_key": KEY, "topic_id": topic.id, **body})
+    assert response.status_code == 201, response.text
+    return response.json()
+
+
+# --- the parts library ---
+
+
+def test_every_kind_has_a_part_and_every_part_its_photos_and_sources():
+    assert {p["kind"] for p in rap_pc.parts().values()} == set(rap_pc.KINDS)
+    for id, part in rap_pc.parts().items():
+        assert part["name"] and part["sub"] and part["sources"], id
+        for image in part["images"]:
+            assert (TOOL / "parts" / id / f"{image}.webp").is_file(), f"{id}/{image}"
+
+
+def test_the_page_and_the_api_agree_on_the_scenes_and_their_lengths():
+    text = (TOOL / "config.js").read_text(encoding="utf-8")
+    kinds = re.search(r"KINDS=\[([^\]]+)\]", text).group(1).replace("'", "").split(",")
+    base = [float(x) for x in re.search(r"BASE=\[([^\]]+)\]", text).group(1).split(",")]
+    lead, tail = re.search(r"LEAD=([\d.]+),TAIL=([\d.]+)", text).groups()
+    palettes = re.findall(r"^ (\w+):\{bg", text, re.M)
+    assert tuple(kinds) == rap_pc.KINDS and base == [float(b) for b in rap_pc.BASE_SECONDS]
+    assert (float(lead), float(tail)) == (rap_pc.LEAD, rap_pc.TAIL)
+    assert sorted(palettes) == sorted(rap_pc.schema()["properties"]["palette"]["enum"])
+    keys = re.search(r"const KEYS = \[([^\]]+)\]", (TOOL / "render.mjs").read_text(encoding="utf-8")).group(1)
+    assert tuple(keys.replace("'", "").split(", ")) == rap_pc.SCENES
+
+
+def test_the_form_offers_only_parts_the_template_has():
+    offered = rap_pc.schema()["properties"]["parts"]["properties"]
+    for kind in rap_pc.KINDS:
+        assert offered[kind]["enum"] and all(rap_pc.parts()[id]["kind"] == kind for id in offered[kind]["enum"])
+
+
+# --- the data's checks ---
+
+
+def test_the_sample_episode_passes_the_checks():
+    report = rap_pc.validate(sample(), [])
+    assert report["errors"] == [] and report["warnings"] == []
+    assert 49 <= report["seconds"] <= 65
+
+
+def test_a_part_the_template_does_not_have_is_refused():
+    script = sample()
+    script["parts"]["gpu"] = "rtx-9999"
+    assert [path for path, _ in codes(rap_pc.validate(script, []))] == ["parts.gpu"]
+
+
+@pytest.mark.parametrize(
+    ("part", "specs", "field"),
+    [
+        ("intel-i5-14400f", {"socket": "AM5"}, "parts.cpu"),
+        ("corsair-lpx-16gb-ddr4", {"ram_type": "DDR5"}, "parts.ram"),
+        ("idcooling-se-214-xt-argb", {"sockets": ["AM5"], "height_mm": 150}, "parts.cooler"),
+        ("idcooling-se-214-xt-argb", {"sockets": ["LGA1700"], "height_mm": 190}, "parts.cooler"),
+        ("asus-tuf-b760m-plus-d4", {"socket": "LGA1700", "ram_type": "DDR4", "board_size": "ATX"}, "parts.case"),
+        ("asus-dual-rx9060xt-16g", {"length_mm": 420}, "parts.gpu"),
+    ],
+)
+def test_parts_that_do_not_go_together_are_refused(monkeypatch, part, specs, field):
+    changed = {**rap_pc.parts(), part: {**rap_pc.parts()[part], "specs": specs}}
+    monkeypatch.setattr(rap_pc, "parts", lambda: changed)
+    assert codes(rap_pc.validate(sample(), [])) == [(field, "does_not_fit")]
+
+
+def test_a_caption_phrase_must_fit_on_one_line():
+    script = sample()
+    script["captions"][2] = "RAM 16GB cắm khe 2 và khe 4 cho chạy kênh đôi"
+    script["captions"][3] = "Game nặng | | lắp 1TB"
+    assert codes(rap_pc.validate(script, [])) == [
+        ("captions[2]", "caption_phrase"),
+        ("captions[3]", "caption_phrase"),
+    ]
+
+
+def test_the_requirements_need_an_official_https_source():
+    script = sample()
+    script["sources"] = [{"title": "Blog", "url": "https://example.com/a"}]
+    assert codes(rap_pc.validate(script, []), "warnings") == [("sources", "source_official")]
+    script["sources"] = [{"title": "Steam", "url": "http://store.steampowered.com/app/1"}]
+    assert codes(rap_pc.validate(script, [])) == [("sources[0].url", "source_url")]
+
+
+def test_spoken_digits_warn_banned_words_stop_and_a_long_reading_warns():
+    script = sample()
+    script["voice"][4] = "Ram 16 ghi ga bai"
+    assert codes(rap_pc.validate(script, []), "warnings") == [("voice[4]", "spoken_digits")]
+    script = sample()
+    assert ("voice[6]", "banned_word") in codes(rap_pc.validate(script, ["keo tản nhiệt"]))
+    script["voice"] = ["một hai ba bốn năm sáu bảy tám chín mười " * 3] * 12
+    assert ("voice", "too_long") in codes(rap_pc.validate(script, []), "warnings")
+    script["voice"] = ["a b c d e f g h i k l m n o p q r s t u " * 2] * 12
+    assert ("voice", "too_long") in codes(rap_pc.validate(script, []))
+
+
+def test_data_of_the_wrong_shape_is_reported_not_raised():
+    for bad in (None, [], {}, {"parts": 1, "voice": 2, "captions": 3, "sources": [4], "game": 5}):
+        assert rap_pc.validate(bad, [])["errors"]
+
+
+def test_title_and_caption_name_the_game_and_the_eight_parts():
+    assert rap_pc.title_of(sample()) == "GAME MỚI #01 | PHANTOM BLADE ZERO: PC cần gì?"
+    caption = rap_pc.caption_of(sample())
+    assert "CPU: i5-14400F" in caption and caption.count("\n") == 9
+
+
+# --- the picker, the prompt and the steps ---
+
+
+def test_the_picker_and_the_schema_route_have_the_template(an):  # noqa: F811
+    cards = {c["key"]: c for c in an.get("/api/template-videos/templates").json()["items"]}
+    assert cards[KEY]["name"] == rap_pc.TEMPLATE_NAME and cards[KEY]["upload_voice"] is False
+    served = an.get(f"/api/template-videos/templates/{KEY}/schema").json()
+    assert "intel-i5-14400f" in served["properties"]["parts"]["properties"]["cpu"]["enum"]
+
+
+def test_the_prompt_lists_the_parts_on_the_shelf(topic):  # noqa: F811
+    text = rap_pc.prompt(topic, "Phantom Blade Zero")
+    assert all(f'"{id}"' in text for id in rap_pc.parts())
+
+
+def test_the_render_machine_gets_the_page_and_the_parts():
+    names = {name for name, file in rap_pc.tool_files() if file.is_file()}
+    assert {"scene.js", "config.js", "rap_pc.html"} <= names
+    assert "parts/intel-i5-14400f/cpu.webp" in names and not any("node_modules" in n for n in names)
+
+
+def test_the_steps_run_the_templates_own_tool(an, topic, db, tmp_path, monkeypatch):  # noqa: F811
+    calls = []
+
+    def fake(args, timeout, progress=None, folder=None):
+        calls.append((args, timeout, folder))
+        given = json.loads(Path(args[0]).read_text(encoding="utf-8"))
+        assert given["parts"] == sample()["parts"]
+        scenes = [{"key": k, "start": n, "dur": 1, "base": 1} for n, k in enumerate(rap_pc.SCENES)]
+        output = "TIMELINE " + json.dumps({"total": 12, "scenes": scenes}) + "\nLAYOUT []\n"
+        if "--stills" in args:
+            out = Path(args[args.index("--out-dir") + 1])
+            out.mkdir(parents=True, exist_ok=True)
+            (out / "still_00.jpg").write_bytes(b"jpg")
+            output += f"STILL 1.5 {out / 'still_00.jpg'}\n"
+        elif "--out" in args:
+            Path(args[args.index("--out") + 1]).write_bytes(make_mp4(tmp_path, seconds=3))
+        return output, 0
+
+    monkeypatch.setattr(mat_cat, "run_render", fake)
+    tv = made(an, topic, script_json=sample())
+    for route, step in (("stills", "stills"), ("render", "draft")):
+        assert an.post(f"/api/template-videos/{tv['id']}/{route}").status_code == 202
+        job = run_queued(db, step)
+        assert job.status == "done", (job.error, job.error_detail)
+    db.expire_all()
+    assert all(folder == TOOL for _, _, folder in calls)
+    assert [timeout for _, timeout, _ in calls] == [rap_pc.TIMEOUTS["stills"], rap_pc.TIMEOUTS["draft"]]
+    assert an.get(f"/api/template-videos/{tv['id']}").json()["status"] == "rendered"
+    assert db.query(Video).count() == 0  # nothing goes to Chờ duyệt by itself
+
+
+def test_the_template_is_registered_once():
+    assert template_kinds.get(KEY) is rap_pc

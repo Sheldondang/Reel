@@ -1,0 +1,9 @@
+{
+ "_doc": "Tiếng động do trang tính theo mốc chuyển động (scene.js, SOUND). File này chỉ giữ cách trộn nhạc nền.",
+ "music": {
+  "_doc": "Khuôn không có nhạc nền riêng: chỉ có nhạc khi tập chọn bài từ Thư viện nhạc (--music); tiếng động vẫn giữ.",
+  "gain": -12,
+  "gain_with_voice": -12,
+  "library_lufs": -19
+ }
+}

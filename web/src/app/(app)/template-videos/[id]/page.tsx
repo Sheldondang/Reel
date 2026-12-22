@@ -4,6 +4,7 @@ import GuideButton from "@/components/GuideButton";
 import PageHeader from "@/components/PageHeader";
 import StatusText from "@/components/StatusText";
 import HuyenThoaiEditor from "@/components/templateVideo/HuyenThoaiEditor";
+import RapPcEditor from "@/components/templateVideo/RapPcEditor";
 import TierListEditor from "@/components/templateVideo/TierListEditor";
 import HuyenThoaiMusic from "@/components/templateVideo/HuyenThoaiMusic";
 import VoiceWave from "@/components/templateVideo/VoiceWave";
@@ -55,8 +56,24 @@ const SCENE_NAMES: Record<string, string> = {
   today: "6 · Giờ còn ai dùng",
   poll: "7 · Điểm danh",
 };
+// Ráp PC: the opening, the game's requirements, the eight parts in building order, the PC switched on, the question.
+const RAP_PC_SCENES: Record<string, string> = {
+  hook: "Mở đầu",
+  req: "Yêu cầu của hãng",
+  main: "1 · Main",
+  cpu: "2 · CPU",
+  ram: "3 · RAM",
+  ssd: "4 · SSD",
+  cooler: "5 · Tản nhiệt",
+  case: "6 · Vỏ case",
+  psu: "7 · Nguồn",
+  gpu: "8 · Card",
+  done: "Bật máy",
+  poll: "Câu hỏi",
+};
 // Tier list: the scenes are the opening, one per item (item1…), the whole board and the closing question.
 function sceneName(templateKey: string, scene: string): string {
+  if (templateKey === "rap-pc") return RAP_PC_SCENES[scene] ?? scene;
   if (templateKey !== "tier-list") return SCENE_NAMES[scene] ?? scene;
   const item = /^item(\d+)$/.exec(scene);
   if (item) return `Món ${item[1]}`;
@@ -316,6 +333,8 @@ export default function TemplateVideoPage() {
         };
         return tv.template_key === "tier-list" ? (
           <TierListEditor {...editorProps} />
+        ) : tv.template_key === "rap-pc" ? (
+          <RapPcEditor data={parsed} checks={editorProps.checks} disabled={!editable} onChange={editorProps.onChange} />
         ) : (
           <HuyenThoaiEditor {...editorProps} />
         );
