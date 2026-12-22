@@ -198,6 +198,21 @@ process.stdout.write(JSON.stringify(out));
 NO_CARD = {"bios": ["big_stat"]}
 
 
+def test_the_8bit_stat_scene_does_not_call_every_number_a_record(tmp_path):
+    """The heading is fixed for every episode, and the number can be a rank ("2nd most used"), not a record."""
+    data = {
+        "kicker": "Hạng trên Steam",
+        "value": 2,
+        "label": "Phổ biến thứ hai",
+        "from": "2016",
+        "to": "2021",
+        "note": "x",
+    }
+    html = run("game_8bit", [["stat", data, 3]], tmp_path)[0]
+    assert "KỶ LỤC" not in html
+    assert "THÀNH TÍCH" in html
+
+
 def test_every_huyen_thoai_style_places_each_scenes_photo_except_where_the_guide_says(tmp_path):
     approved = json.loads((STYLES_DIR / "templates.json").read_text(encoding="utf-8"))["templates"]["huyen-thoai-3d"]
     script = tmp_path / "card.mjs"
