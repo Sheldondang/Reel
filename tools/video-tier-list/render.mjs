@@ -112,6 +112,7 @@ const server = http.createServer((req, res) => {
 });
 await new Promise(r => server.listen(0, '127.0.0.1', r));
 const port = server.address().port;
+const LEAD = 0.25; // the voice enters 0.25 s after the scene starts (as tier_list.html)
 const exe = [process.env.CHROME_PATH, 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe', '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'].find(p => p && fs.existsSync(p));
 // --gpu (máy render): Chrome vẽ 3D bằng card đồ họa; mặc định vẽ bằng CPU (SwiftShader) như trên VPS.
 const GL = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'];

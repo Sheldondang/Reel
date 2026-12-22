@@ -40,3 +40,17 @@ The owner chose on 2026-12-22 (asked in the session): **hide the card, keep the 
 
 - Gacha and Phòng xử án styles.
 - A person watching the sample MP4s (required before merging).
+
+## Addendum (same day)
+
+- **Prompt.** The AI prompt of this template is a default in code (`tier_list.prompt`), like Mặt cắt 2D (`mat_cat.prompt`,
+  [decision](2026-12-17-template-video-mat-cat-2d.md): "no group prompt for this template, by the owner's choice") and
+  Huyền thoại 3D (`huyen_thoai_3d.prompt`). Video mẫu templates have no prompt in app data today; its wording comes from
+  the brief's "Prompt dán cho AI" and the code adds the JSON structure, the schema's limits and the sample. Moving the
+  wording of all the templates to app data would be its own change.
+- **Pace of an item scene.** An item scene is as long as its voice line (6–8 s against a base of 3 / 3.7 s), so its
+  animation is laid out in fractions of its length (`P.item.plan(D)` of each style) and never freezes: `judge` shows the
+  5 criteria evenly over 15–75 %, counts the score up over 75–85 %, stamps at 85 % and flies the card in over 90–100 %;
+  `tier` shows name and price at once, the reason at 30 %, stamps at 80 % and flies over 85–100 %. The product drifts
+  gently and its fans turn while it waits. The card lands as the scene ends.
+

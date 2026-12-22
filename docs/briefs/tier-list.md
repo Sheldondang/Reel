@@ -265,3 +265,5 @@ Các câu dưới là mẫu giọng, chỗ trong ngoặc nhọn điền số li�
 - Ảnh món không có thì vẽ thẻ chữ; logo góc là logo thương hiệu của series (ẩn khi series không có logo).
 - `style_pack`: `tier`, `judge` hoặc `auto` (judge khi có từ 2 món C/D, ngược lại tier). Gacha và Phòng xử án chưa làm.
 - Prompt trong app (`tier_list.prompt`) lấy nội dung từ phần "Prompt dán cho AI" của bản này, thêm phần giới hạn cấu trúc JSON.
+- Nhịp cảnh món khi giọng dài hơn hoạt cảnh: hoạt cảnh trải theo tỷ lệ độ dài cảnh (judge: 5 tiêu chí trải đều 15–75%, điểm đếm 75–85%, dấu hạng 85%, bay vào bảng 90–100%; tier: tên và giá hiện ngay, lý do 30%, dấu 80%, bay 85–100%), ảnh sản phẩm trôi nhẹ và quạt quay trong lúc chờ.
+

@@ -12,6 +12,20 @@ const NB = '\u00a0';
  * rồi chạy tiếp. Cảnh dài đúng thời lượng gốc (extra = 0) thì u không đổi. */
 export const heldTime = (u, hold, extra) => (u <= hold ? u : u <= hold + extra ? hold : u - extra);
 
+// product flies from the detail panel into its row slot; before that it drifts gently (bob, slow turn of the fans)
+export function flyProduct(g, H, it, L, T, fx, fy, fw, P) {
+  const { K } = H, { u, D, pl } = L;
+  if (u >= D) return;
+  const fp = K.easeInOut(K.prog(u, pl.fly[0], pl.fly[1])), [sx, sy] = H.slotPos(it.tierIndex, it.slot);
+  const idle = 1 - fp, bob = Math.sin(T * 2.2) * 3 * idle, breathe = 1 + Math.sin(T * 1.6) * 0.025 * idle;
+  const inA = K.backOut(K.prog(u, 0, 0.4)), bx = K.lerp(fx, sx, fp), by = K.lerp(fy + bob, sy - P.CH * 0.12, fp), bw = K.lerp(fw * breathe, P.GW, fp);
+  H.product(g, it, bx, by, bw * inA, T, 1, K, H.gpuLike);
+  if (fp > 0 && fp < 1) {
+    g.save(); g.globalAlpha = 0.25 * (1 - fp); g.strokeStyle = P.col[it.tierIndex]; g.lineWidth = 18 * (1 - fp);
+    g.beginPath(); g.moveTo(fx, fy); g.lineTo(bx, by); g.stroke(); g.restore();
+  }
+}
+
 export const pad2 = n => String(n).padStart(2, '0');
 
 /** Thời lượng gốc của từng loại cảnh (giây), để trang tính cảnh dài ra theo giọng. */
@@ -24,8 +38,9 @@ export function makeTierBoard(P) {
     const key = d;
     if (timing.cache && timing.cache.key === key) return timing.cache.value;
     const items = d.items.map((it) => {
-      const extra = Math.max(0, it.dur - P.base.item);
-      return { it, start: it.start, extra, land: it.start + P.LAND + extra, hold: P.hold };
+      // the item scene is as long as its voice line: its animation is laid out in fractions of that length (P.item.plan),
+      // the card lands in its row as the scene ends
+      return { it, start: it.start, land: it.start + it.dur };
     });
     const value = { items, boardExtra: Math.max(0, d.boardDur - P.base.board), hookExtra: Math.max(0, d.hookDur - P.base.hook) };
     timing.cache = { key, value };
@@ -174,7 +189,7 @@ export function makeTierBoard(P) {
   const itemOf = (s, d) => (s.part === 'item' ? d.items[s.item] : null);
   const localItem = (s, H) => {
     const e = H.tm.items[s.item], u = s.T - e.start;
-    return { it: e.it, e, u, ux: heldTime(u, P.hold, e.extra) };
+    return { it: e.it, e, u, D: e.it.dur, pl: P.item.plan(e.it.dur) };
   };
   function panelCanvas(g, T, s, ctx, H) {
     const K = H.K, d = H.d;
@@ -226,7 +241,7 @@ export function makeTierBoard(P) {
   function cues(d, ctx) {
     const K = ctx.core, tm = timing(d), ev = [];
     ev.push({ name: 'whoosh', t: 0, gain: -10 }, { name: 'swoosh_up', t: 0.3, gain: -9 }, { name: 'pop', t: 1.0 + 0.05, gain: -6 });
-    tm.items.forEach(({ it, start, extra, land }) => ev.push(...P.itemCues(it, start, extra, land)));
+    tm.items.forEach(({ it, start, land }) => ev.push(...P.itemCues(it, start, P.item.plan(it.dur), land)));
     ev.push({ name: 'shimmer', t: d.boardStart + 0.2, gain: -8 }, { name: 'pop', t: d.boardStart + 0.45, gain: -7 });
     ev.push({ name: 'pop', t: d.pollStart + 0.3, gain: -7 }, { name: 'pop_hi', t: d.pollStart + 0.42, gain: -7 });
     return ev.sort((a, b) => a.t - b.t);

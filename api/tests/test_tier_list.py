@@ -500,3 +500,60 @@ def test_the_page_draws_both_styles_of_both_episodes_with_no_blocking_layout_iss
     )
     assert [i for i in layout if i["level"] == "blocking"] == []
     assert f"({style})" in done.stdout
+
+
+def test_an_item_scene_is_paced_by_its_length_so_it_never_stands_still(tmp_path):
+    # With a 7 s voice line the animation is spread over the whole scene (the base 3 / 3.7 s only is the shortest it takes).
+    script = tmp_path / "plan.mjs"
+    script.write_text(
+        "import { pathToFileURL } from 'node:url';\n"
+        "const out = {};\n"
+        "for (const name of ['tier', 'judge']) out[name] = (await import(pathToFileURL(process.argv[2] + '/styles/' + name + '/style.js').href)).default.tierBoard.params.item.plan(7);\n"
+        "process.stdout.write(JSON.stringify(out));\n",
+        encoding="utf-8",
+    )
+    done = subprocess.run(
+        [shutil.which("node") or "node", str(script), str(STYLES)],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        check=True,
+    )
+    plans = json.loads(done.stdout)
+    judge, tier = plans["judge"], plans["tier"]
+    assert [round(c / 7, 2) for c in judge["crit"]] == [0.15, 0.27, 0.39, 0.51, 0.63]  # spread over 15-75%
+    assert judge["count"] == [5.25, 5.95] and judge["fly"] == [6.3, 7] and round(judge["stamp"][0] / 7, 2) == 0.85
+    assert round(tier["reason"] / 7, 2) == 0.3 and round(tier["stamp"][0] / 7, 2) == 0.8 and tier["fly"] == [5.95, 7]
+
+
+@pytest.mark.skipif(not READY, reason="needs Node, playwright-core in tools/video-tier-list and Chrome")
+def test_the_tool_mixes_a_scene_voice_into_the_sound(tmp_path):
+    # The final render's voice path once crashed (`LEAD` undefined) while every faked-render test passed.
+    voices = tmp_path / "voice"
+    voices.mkdir()
+    for key in ["hook", "item1", "item2", "item3", "item4", "item5", "board", "poll"]:
+        subprocess.run(
+            [
+                "ffmpeg",
+                "-v",
+                "error",
+                "-y",
+                "-f",
+                "lavfi",
+                "-i",
+                "sine=frequency=200:duration=1",
+                str(voices / f"{key}.mp3"),
+            ],
+            check=True,
+        )
+    out = tmp_path / "sound.wav"
+    done = subprocess.run(
+        ["node", "render.mjs", "data/vga-15-20tr.json", "--audio-only", "--voice-dir", str(voices), "--out", str(out)],
+        cwd=TOOL,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        timeout=170,
+    )
+    assert done.returncode == 0, done.stderr
+    assert out.stat().st_size > 10_000 and "8 đoạn giọng" in done.stdout

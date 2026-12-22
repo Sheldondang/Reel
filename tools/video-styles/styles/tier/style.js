@@ -34,7 +34,7 @@ export default {
     };
   },
   // Khuôn Tier list: bảng S/A/B/C/D dùng lõi chung (loại cảnh tier_board), xem tier_list.js
-  tierBoard: { base: tierListParams.base, board: tierListBoard },
+  tierBoard: { base: tierListParams.base, board: tierListBoard, params: tierListParams },
   backdrop(g, T, s, ctx) {
     if (s.kind === 'tier_board') { tierListBoard.backdrop(g, T, s, ctx); return; }
     if (s.kind === 'hook') { g.fillStyle = BG; g.fillRect(0, 0, 1080, 1920); return; }
