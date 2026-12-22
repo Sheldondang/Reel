@@ -91,7 +91,7 @@ Giọng một người anh em rành đồ, ngồi phán thẳng như đang cà p
 - Câu mở phải tạo tranh cãi ngay giây đầu: một nhận định trái số đông, hoặc nói trước món nổi tiếng sẽ bị xếp thấp.
 - Mỗi lý do có một con số hoặc một chi tiết thật: giá, hiệu năng, bảo hành, lỗi đã được nhiều review ghi nhận, so với món khác cùng tầm giá.
 - Được chê mạnh về giá trị (“phí tiền”, “không đáng”, “mua con kia lợi hơn”); không xúc phạm hãng hay người mua, không nói “lừa đảo”, “hàng dỏm” khi không có nguồn.
-- Mỗi cảnh thả món 100–150 ký tự lời đọc (khoảng 6–8 giây); mở đầu, cả bảng và kết tối đa 180 ký tự. Chữ trên màn vẫn ngắn, phần chi tiết nằm trong lời đọc.
+- Mỗi cảnh thả món 100–200 ký tự lời đọc (khoảng 6–8 giây); mở đầu, cả bảng và kết tối đa 200 ký tự. Chữ trên màn vẫn ngắn, phần chi tiết nằm trong lời đọc.
 - Kịch bản người dùng tự viết thì giữ nguyên văn, chỉ chia vào cảnh và đổi cách viết cho giọng đọc.
 
 Lời đọc viết đúng như cần đọc: số viết thành chữ (“tám triệu rưỡi”), số hiệu đọc từng chữ số (RTX 5060 là “rờ tê ích năm không sáu không”). Chữ trên màn hình vẫn viết bình thường (RTX 5060, 8GB). Hạng đọc là “hạng ét”, “hạng a”, “hạng bê”, “hạng xê”, “hạng đê”.
@@ -167,10 +167,10 @@ Chấm 5 tiêu chí của loại sản phẩm (bảng trong brief), mỗi tiêu 
 
 BƯỚC 3. VIẾT LỜI ĐỌC
 Cấu trúc:
-1. hook (tối đa 180 ký tự): hạng mục, tầm giá, câu hỏi xếp hạng, và MỘT dữ kiện gây bất ngờ có thật trong bảng (ví dụ con phổ biến lại đắt hơn bản cao hơn).
-2. items (5–7 cảnh, mỗi cảnh 100–150 ký tự): món đầu là món gây tranh cãi nhất; giữa xen kẽ hạng cao và thấp; món cuối là hạng S.
-3. board (tối đa 180 ký tự): chốt theo nhu cầu, gọi tên món hạng S và món đáng mua nhất khi ít tiền, kèm lý do bằng một con số.
-4. poll (tối đa 180 ký tự): hỏi đúng chỗ dễ cãi nhất của bảng (món nào bị xếp oan), nhắc bảng điểm và link món hạng S ở bình luận ghim.
+1. hook (tối đa 200 ký tự): hạng mục, tầm giá, câu hỏi xếp hạng, và MỘT dữ kiện gây bất ngờ có thật trong bảng (ví dụ con phổ biến lại đắt hơn bản cao hơn).
+2. items (5–7 cảnh, mỗi cảnh 100–200 ký tự): món đầu là món gây tranh cãi nhất; giữa xen kẽ hạng cao và thấp; món cuối là hạng S.
+3. board (tối đa 200 ký tự): chốt theo nhu cầu, gọi tên món hạng S và món đáng mua nhất khi ít tiền, kèm lý do bằng một con số.
+4. poll (tối đa 200 ký tự): hỏi đúng chỗ dễ cãi nhất của bảng (món nào bị xếp oan), nhắc bảng điểm và link món hạng S ở bình luận ghim.
 
 CÔNG THỨC MỖI MÓN (theo thứ tự):
 - Tên + hạng.
@@ -207,7 +207,7 @@ TỰ RÀ TRƯỚC KHI TRẢ KẾT QUẢ (sửa đến khi đúng hết):
 1. Mỗi món có ít nhất một con số hoặc một phép so sánh với món khác trong bảng, và con số đó có trong sources.
 2. Hạng khớp tổng điểm; món cuối hạng S; có ít nhất một món C hoặc D, và món đó có một tiêu chí Kém ngoài giá.
 3. Không câu nào chứa cụm trong danh sách CẤM; không hai món nào dùng cùng một kiểu lý do.
-4. Mỗi lời đọc món 100–150 ký tự, mở/chốt/kết ≤ 180; chữ trên màn đúng giới hạn.
+4. Mỗi lời đọc món 100–200 ký tự, mở/chốt/kết ≤ 200; chữ trên màn đúng giới hạn.
 5. Không còn từ tiếng Anh hay số hiệu chưa phiên âm trong lời đọc.
 ```
 
@@ -260,7 +260,7 @@ Các câu dưới là mẫu giọng, chỗ trong ngoặc nhọn điền số li�
 
 ## Khác với bản gốc khi làm khuôn (PR #44)
 - Giới hạn khớp bản 22/12: 5–7 món, `reason` ≤ 40, `fact` ≤ 34; `price` ≤ 14, tên tiêu chí (`rubric[].name`) ≤ 16, `source` ≤ 40 (các trường này brief không ghi).
-- Lời đọc là mảng `voice` đúng 1 + số món + 2 câu (8–10 câu), kiểm độ dài theo vị trí: mở đầu ≤ 180, mỗi món ≤ 150 (cảnh báo nếu dưới 80), chốt bảng ≤ 180, kết ≤ 180; ước tính trên 80 giây thì cảnh báo (4,5 âm tiết mỗi giây).
+- Lời đọc là mảng `voice` đúng 1 + số món + 2 câu (8–10 câu), kiểm độ dài theo vị trí: mở đầu ≤ 200, mỗi món ≤ 200 (cảnh báo nếu dưới 80), chốt bảng ≤ 200, kết ≤ 200; ước tính trên 80 giây thì cảnh báo, trên 90 giây thì chặn lưu; giới hạn 200 chỉ nằm ở `schema.json`, form và server cùng đọc từ đó (4,5 âm tiết mỗi giây).
 - Cảnh cuối (câu hỏi bình chọn) vẽ bằng loại cảnh `tier_board` trên chính bảng đã xếp, không dùng cảnh kết chung.
 - Ảnh món không có thì vẽ thẻ chữ; logo góc là logo thương hiệu của series (ẩn khi series không có logo).
 - `style_pack`: `tier`, `judge` hoặc `auto` (judge khi có từ 2 món C/D, ngược lại tier). Gacha và Phòng xử án chưa làm.

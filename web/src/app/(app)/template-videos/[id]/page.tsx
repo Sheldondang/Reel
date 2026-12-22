@@ -224,6 +224,8 @@ export default function TemplateVideoPage() {
   const [step, setStep] = useState<number | null>(null);
   const [jsonEdit, setJsonEdit] = useState<string | null>(null);
   const [checks, setChecks] = useState<ScriptChecks | null>(null);
+  // Why the last "Lưu kịch bản" was refused; stays on the page (a toast is gone in seconds) until the next try.
+  const [saveError, setSaveError] = useState<string | null>(null);
   const [timingEdit, setTimingEdit] = useState<[number, number][] | null>(null);
   // The voice and speed picked on step 5 before "Tạo giọng" sends them; null: what the video has.
   const [voicePick, setVoicePick] = useState<{ voice_id: string; voice_speed: number } | null>(null);
@@ -348,13 +350,22 @@ export default function TemplateVideoPage() {
   }
   async function saveScript() {
     if (!parsed) return;
-    const saved = await act(
-      () => api<TemplateVideo>(`/template-videos/${id}/script`, "PUT", { script_json: parsed }),
-      "Đã lưu kịch bản",
-    );
+    setSaveError(null);
+    let failure: string | null = null;
+    const saved = await act(async () => {
+      try {
+        return await api<TemplateVideo>(`/template-videos/${id}/script`, "PUT", { script_json: parsed });
+      } catch (error) {
+        failure = errorMessage(error);
+        throw error;
+      }
+    }, "Đã lưu kịch bản");
     if (saved) {
       setJsonEdit(null);
       setChecks(null);
+    } else {
+      setSaveError(failure);
+      await checkScript(); // lists each problem (which voice line is too long) under the buttons
     }
   }
   const shownTiming: [number, number][] | null = timingEdit ?? tv.timing;
@@ -466,6 +477,9 @@ export default function TemplateVideoPage() {
       </Flex>
       {parseError && (
         <Alert type="error" showIcon style={{ marginBottom: 12 }} message={`JSON chưa đúng: ${parseError}`} />
+      )}
+      {saveError && (
+        <Alert type="error" showIcon style={{ marginBottom: 12 }} message={`Chưa lưu được kịch bản: ${saveError}`} />
       )}
       <Issues
         checks={jsonEdit === null ? tv.checks : checks}

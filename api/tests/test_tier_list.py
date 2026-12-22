@@ -147,7 +147,7 @@ def _voice_short(d):
 
 
 def _voice_long_item(d):
-    d["voice"][2] = "x" * 151
+    d["voice"][2] = "x" * 201
 
 
 def _image_path(d):
@@ -169,7 +169,7 @@ def _banned(d):
         (_weights, "rubric", "weights"),
         (_tiers, "tiers", "tiers"),
         (_voice_short, "voice", "voice_count"),
-        (_voice_long_item, "voice[2]", "voice_long"),
+        (_voice_long_item, "voice[2]", "too_long"),
         (_image_path, "items[0].image", "image"),
         (lambda d: d.update(sources=[]), "sources", "too_few"),
         (lambda d: d["items"].__delitem__(slice(4, None)), "items", "too_few"),
@@ -190,23 +190,33 @@ def test_data_that_breaks_a_rule_is_refused_and_names_the_field(change, field, c
     assert (field, code) in errors_of(report), report["errors"]
 
 
-def test_the_voice_limits_are_the_new_ones_and_a_short_item_line_only_warns():
+def test_every_voice_line_may_have_200_characters_and_the_limit_is_the_schemas():
     script = sample()
-    script["voice"][0] = "x" * 180
-    script["voice"][1] = "y" * 150
-    script["voice"][-2] = "z" * 180
-    script["voice"][-1] = "w" * 180
+    limit = tier_list.schema()["properties"]["voice"]["items"]["maxLength"]
+    assert limit == 200  # the one place: the form reads it from the schema endpoint, `validate` from the same file
+    for n in range(len(script["voice"])):
+        script["voice"][n] = "x" * limit
     report = tier_list.validate(script, [])
-    assert report["errors"] == []
-    script["voice"][1] = "y" * 151
-    script["voice"][0] = "x" * 181
-    assert {i["keyword"] for i in tier_list.validate(script, [])["errors"]} == {"voice[0]", "voice[1]"}
+    assert [e for e in report["errors"] if e["keyword"].startswith("voice")] == []
+    script["voice"][1] = "y" * (limit + 1)  # the old item limit was 150, the old others 180
+    script["voice"][0] = "x" * (limit + 1)
+    errors = [e for e in tier_list.validate(script, [])["errors"] if e["code"] == "too_long"]
+    assert {e["keyword"] for e in errors} == {"voice[0]", "voice[1]"}
+    assert "201 ký tự, tối đa 200" in errors[0]["message"] and "Lời đọc 1" in errors[0]["message"]
     script = sample()
     script["voice"][2] = "Ngắn quá"
     report = tier_list.validate(script, [])
     assert report["errors"] == [] and [(i["keyword"], i["code"]) for i in report["warnings"]] == [
         ("voice[2]", "voice_short")
     ]
+
+
+def test_an_estimate_over_ninety_seconds_stops_the_save():
+    script = longest()
+    script["voice"] = ["từ " * 66 + "x"] * len(script["voice"])  # 199 characters a line, the most there is
+    report = tier_list.validate(script, [])
+    assert report["seconds"] > tier_list.MAX_SECONDS
+    assert ("voice", "too_long") in errors_of(report)
 
 
 def test_seven_items_are_the_most_and_the_estimate_warns_above_eighty_seconds():

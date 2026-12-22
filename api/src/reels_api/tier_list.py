@@ -65,11 +65,13 @@ BASE = {
     "tier": {"hook": 3.0, "item": 3.0, "board": 2.6, "poll": 2.0},
     "judge": {"hook": 3.0, "item": 3.7, "board": 2.6, "poll": 2.0},
 }
-LENGTH = {"hook": 180, "item": 150, "board": 180, "poll": 180}  # the brief's limits of a voice line, in characters
-ITEM_LINE_MIN = 80  # a shorter item line is a warning (the aim is 100–150)
+# The limit of a voice line (200 characters) lives in schema.json (`voice.items.maxLength`) only: the form reads it from
+# the schema endpoint and `validate` from the same file through `huyen_thoai_3d._walk`.
+ITEM_LINE_MIN = 80  # a shorter item line is a warning (the aim is 100–200)
 WORDS_PER_SECOND = (
     4.5  # syllables a second the voice reads at (as series.py), for the length estimate before the voice exists
 )
+MAX_SECONDS = 90  # an estimate above this stops the save
 LONG_SECONDS = 80  # an estimate above this is a warning (the aim is 50–65 s for 5–6 items, about 80 s for 7)
 
 
@@ -370,17 +372,6 @@ def validate(script: object, banned_words: list[str] | None = None) -> dict:
                 "voice",
             )
         )
-    else:
-        for n, key in enumerate(scene_keys(script)):
-            kind = "item" if key.startswith("item") else key
-            if n < len(voice) and len(voice[n]) > LENGTH[kind]:
-                errors.append(
-                    issue(
-                        "voice_long",
-                        f"Lời đọc đoạn {n + 1}: dài {len(voice[n])} ký tự, tối đa {LENGTH[kind]} («{voice[n][:30]}…»)",
-                        f"voice[{n}]",
-                    )
-                )
     for n, line in enumerate(voice):
         if re.search(r"\d", line):
             warnings.append(
@@ -395,12 +386,20 @@ def validate(script: object, banned_words: list[str] | None = None) -> dict:
             warnings.append(
                 issue(
                     "voice_short",
-                    f"Lời đọc đoạn {n + 1}: chỉ {len(voice[n])} ký tự, món nên có 100–150 ký tự (dưới {ITEM_LINE_MIN} là quá ngắn)",
+                    f"Lời đọc đoạn {n + 1}: chỉ {len(voice[n])} ký tự, món nên có 100–200 ký tự (dưới {ITEM_LINE_MIN} là quá ngắn)",
                     f"voice[{n}]",
                 )
             )
     seconds = round(sum(scene_seconds(script)), 1)
-    if seconds > LONG_SECONDS:
+    if seconds > MAX_SECONDS:
+        errors.append(
+            issue(
+                "too_long",
+                f"Video ước tính {seconds:.0f} giây, quá {MAX_SECONDS} giây: bớt món hoặc rút lời đọc",
+                "voice",
+            )
+        )
+    elif seconds > LONG_SECONDS:
         warnings.append(
             issue(
                 "too_long",
@@ -508,10 +507,10 @@ Chấm 5 tiêu chí của loại sản phẩm (bảng trong brief), mỗi tiêu 
 
 BƯỚC 3. VIẾT LỜI ĐỌC
 Cấu trúc:
-1. hook (tối đa 180 ký tự): hạng mục, tầm giá, câu hỏi xếp hạng, và MỘT dữ kiện gây bất ngờ có thật trong bảng (ví dụ con phổ biến lại đắt hơn bản cao hơn).
-2. items (5–7 cảnh, mỗi cảnh 100–150 ký tự): món đầu là món gây tranh cãi nhất; giữa xen kẽ hạng cao và thấp; món cuối là hạng S.
-3. board (tối đa 180 ký tự): chốt theo nhu cầu, gọi tên món hạng S và món đáng mua nhất khi ít tiền, kèm lý do bằng một con số.
-4. poll (tối đa 180 ký tự): hỏi đúng chỗ dễ cãi nhất của bảng (món nào bị xếp oan), nhắc bảng điểm và link món hạng S ở bình luận ghim.
+1. hook (tối đa 200 ký tự): hạng mục, tầm giá, câu hỏi xếp hạng, và MỘT dữ kiện gây bất ngờ có thật trong bảng (ví dụ con phổ biến lại đắt hơn bản cao hơn).
+2. items (5–7 cảnh, mỗi cảnh 100–200 ký tự): món đầu là món gây tranh cãi nhất; giữa xen kẽ hạng cao và thấp; món cuối là hạng S.
+3. board (tối đa 200 ký tự): chốt theo nhu cầu, gọi tên món hạng S và món đáng mua nhất khi ít tiền, kèm lý do bằng một con số.
+4. poll (tối đa 200 ký tự): hỏi đúng chỗ dễ cãi nhất của bảng (món nào bị xếp oan), nhắc bảng điểm và link món hạng S ở bình luận ghim.
 
 CÔNG THỨC MỖI MÓN (theo thứ tự):
 - Tên + hạng.
@@ -560,11 +559,11 @@ TỰ RÀ TRƯỚC KHI TRẢ KẾT QUẢ (sửa đến khi đúng hết):
 1. Mỗi món có ít nhất một con số hoặc một phép so sánh với món khác trong bảng, và con số đó có trong sources.
 2. Hạng khớp tổng điểm; món cuối hạng S; có ít nhất một món C hoặc D, và món đó có một tiêu chí Kém ngoài giá.
 3. Không câu nào chứa cụm trong danh sách CẤM; không hai món nào dùng cùng một kiểu lý do.
-4. Mỗi lời đọc món 100–150 ký tự, mở/chốt/kết ≤ 180; chữ trên màn đúng giới hạn.
+4. Mỗi lời đọc món 100–200 ký tự, mở/chốt/kết ≤ 200; chữ trên màn đúng giới hạn.
 5. Không còn từ tiếng Anh hay số hiệu chưa phiên âm trong lời đọc.
 
 TỰ RÀ TRƯỚC KHI TRẢ KẾT QUẢ (sửa đến khi đúng hết): mỗi món có một con số hoặc một phép so sánh có trong sources; hạng khớp tổng điểm,
-món cuối hạng S, có ít nhất một món C hoặc D; không câu nào chứa cụm trong danh sách CẤM; mỗi lời đọc món 100–150 ký tự, mở/chốt/kết ≤ 180;
+món cuối hạng S, có ít nhất một món C hoặc D; không câu nào chứa cụm trong danh sách CẤM; mỗi lời đọc món 100–200 ký tự, mở/chốt/kết ≤ 200;
 không còn từ tiếng Anh hay số hiệu chưa phiên âm trong lời đọc.
 - Không điền "image" và "product_ref": ảnh và sản phẩm affiliate do người làm video chọn.
 - Tuyệt đối không dùng các từ cấm: {banned}.
