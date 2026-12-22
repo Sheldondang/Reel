@@ -6,7 +6,7 @@ Brief quy định nội dung (AI viết gì, giọng văn, tiêu chí, nguồn, 
 
 ## Mục tiêu và người xem
 
-Mỗi tập Tier list xếp hạng 5–6 sản phẩm cùng loại vào bảng S/A/B/C/D trong 30–45 giây, để người xem cãi nhau ở bình luận về thứ hạng. Khuôn này thay series Tier list kiểu cũ (dựng cảnh ảnh, bảng tĩnh) và làm theo kiểu khuôn HTML như Huyền thoại PC, không dùng video slides hay xuyên suốt.
+Mỗi tập Tier list xếp hạng 5–6 sản phẩm (tối đa 7) cùng loại vào bảng S/A/B/C/D trong 50–65 giây (7 món tối đa khoảng 80 giây), để người xem cãi nhau ở bình luận về thứ hạng. Khuôn này thay series Tier list kiểu cũ (dựng cảnh ảnh, bảng tĩnh) và làm theo kiểu khuôn HTML như Huyền thoại PC, không dùng video slides hay xuyên suốt.
 
 | Mục | Nội dung |
 | --- | --- |
@@ -29,18 +29,18 @@ Hàng của bảng là chữ S/A/B/C/D to, kèm chú thích nhỏ. Chú thích m
 | C | Phí tiền | Xanh lá |
 | D | Không nên mua | Xanh dương |
 
-## Cấu trúc video 8–9 cảnh
+## Cấu trúc video 8–10 cảnh
 
-Mỗi tập gồm mở đầu, 5–6 cảnh thả món, cảnh cả bảng và cảnh kết. Mỗi cảnh một đoạn lời đọc, cảnh tự dài ra theo giọng.
+Mỗi tập gồm mở đầu, 5–6 cảnh thả món (tối đa 7), cảnh cả bảng và cảnh kết. Mỗi cảnh một đoạn lời đọc, cảnh tự dài ra theo giọng.
 
 | # | Cảnh | Thời lượng gốc | Hình trên màn | Lời đọc nên nói | Dữ liệu cần | Loại cảnh |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Mở đầu (`hook`) | 4 giây | Nhãn TIER LIST #số, hạng mục và tầm giá, bảng trống 5 hàng trượt vào, câu gây tranh cãi | Hạng mục, tầm giá, một câu gây tranh cãi ngay giây đầu | `category`, `price_range`, `hook_text`, `criteria` | Mở đầu (chung) + bảng trống (mới) |
-| 2–7 | Thả món (`items[]`, 5–6 cảnh) | 4,5 giây mỗi cảnh | Ảnh sản phẩm bay vào đúng hàng, tên, giá, một dòng lý do; các món trước vẫn nằm trên bảng | Tên món, hạng, lý do bằng một con số hoặc một chi tiết thật | `items[].name/tier/price/reason/image` | Thả món vào bảng (mới) |
-| 8 | Cả bảng (`board`) | 4 giây | Toàn bộ bảng, món hạng S sáng lên, câu chốt | Tóm lại nên mua gì trong tầm giá này | `board_verdict` | Cả bảng (mới) |
-| 9 | Kết (`poll`) | 3,5 giây | Câu hỏi, hai nút XẾP CHUẨN / SAI RỒI, gợi ý xem link ở bình luận ghim | Rủ cãi: anh em xếp lại thế nào, con nào bị oan | `poll.question/a/b` | Kết (chung) |
+| 2–8 | Thả món (`items[]`, 5–6 cảnh, tối đa 7) | 4,5 giây mỗi cảnh | Ảnh sản phẩm bay vào đúng hàng, tên, giá, một dòng lý do; các món trước vẫn nằm trên bảng | Tên món, hạng, lý do bằng một con số hoặc một chi tiết thật | `items[].name/tier/price/reason/image` | Thả món vào bảng (mới) |
+| 8–9 | Cả bảng (`board`) | 4 giây | Toàn bộ bảng, món hạng S sáng lên, câu chốt | Tóm lại nên mua gì trong tầm giá này | `board_verdict` | Cả bảng (mới) |
+| 9–10 | Kết (`poll`) | 3,5 giây | Câu hỏi, hai nút XẾP CHUẨN / SAI RỒI, gợi ý xem link ở bình luận ghim | Rủ cãi: anh em xếp lại thế nào, con nào bị oan | `poll.question/a/b` | Kết (chung) |
 
-Tổng thời lượng gốc: 5 món là 34 giây, 6 món là 38,5 giây. Với giọng tốc độ 1.1–1.2 thường ra 35–45 giây.
+Độ dài thật do lời đọc quyết định (mỗi cảnh dài bằng câu đọc của nó). Mục tiêu: 50–65 giây cho 5–6 món, tối đa khoảng 80 giây cho 7 món. Ước tính trước khi có giọng: 4,5 âm tiết mỗi giây; quá 80 giây thì Studio cảnh báo (không chặn).
 
 Thứ tự thả món quyết định người xem có ở lại không:
 
@@ -91,7 +91,7 @@ Giọng một người anh em rành đồ, ngồi phán thẳng như đang cà p
 - Câu mở phải tạo tranh cãi ngay giây đầu: một nhận định trái số đông, hoặc nói trước món nổi tiếng sẽ bị xếp thấp.
 - Mỗi lý do có một con số hoặc một chi tiết thật: giá, hiệu năng, bảo hành, lỗi đã được nhiều review ghi nhận, so với món khác cùng tầm giá.
 - Được chê mạnh về giá trị (“phí tiền”, “không đáng”, “mua con kia lợi hơn”); không xúc phạm hãng hay người mua, không nói “lừa đảo”, “hàng dỏm” khi không có nguồn.
-- Mỗi cảnh thả món tối đa 120 ký tự lời đọc; mở đầu, cả bảng và kết tối đa 160 ký tự.
+- Mỗi cảnh thả món 100–150 ký tự lời đọc (dưới 80 thì cảnh báo, trên 150 thì lỗi); mở đầu, cả bảng và kết tối đa 180 ký tự. Chữ trên màn giữ ngắn (lý do ≤ 40, dữ kiện ≤ 34); chi tiết nằm ở lời đọc.
 - Kịch bản người dùng tự viết thì giữ nguyên văn, chỉ chia vào cảnh và đổi cách viết cho giọng đọc.
 
 Lời đọc viết đúng như cần đọc: số viết thành chữ (“tám triệu rưỡi”), số hiệu đọc từng chữ số (RTX 5060 là “rờ tê ích năm không sáu không”). Chữ trên màn hình vẫn viết bình thường (RTX 5060, 8GB). Hạng đọc là “hạng ét”, “hạng a”, “hạng bê”, “hạng xê”, “hạng đê”.
@@ -150,7 +150,7 @@ Mỗi món cần một ảnh PNG nền trong; thiếu ảnh thì khuôn tự dù
 Dán khối dưới vào prompt của mẫu Tier list trên Studio. Định dạng JSON do code quy định (schema.json); prompt chỉ lo nội dung và giọng văn.
 
 ```markdown
-Bạn viết dữ liệu cho một tập "Tier list": video dọc 30–45 giây xếp hạng 5–6 sản phẩm cùng loại, cùng tầm giá vào bảng S/A/B/C/D. Người xem là game thủ và người đang định mua đồ công nghệ, hay so giá trên Shopee. Mục tiêu: họ cãi nhau ở bình luận về thứ hạng.
+Bạn viết dữ liệu cho một tập "Tier list": video dọc 50–65 giây (tối đa khoảng 80 giây nếu 7 món) xếp hạng 5–6 sản phẩm (tối đa 7) cùng loại, cùng tầm giá vào bảng S/A/B/C/D. Người xem là game thủ và người đang định mua đồ công nghệ, hay so giá trên Shopee. Mục tiêu: họ cãi nhau ở bình luận về thứ hạng.
 
 HẠNG MỤC: {hạng mục} · TẦM GIÁ: {tầm giá} · TIÊU CHÍ: {tiêu chí} · TẬP: {số tập}
 SẢN PHẨM GỢI Ý (nếu có): {danh sách}
@@ -159,16 +159,16 @@ HÀNG CỦA BẢNG (mặc định, đổi được nếu chủ đề cần):
 S = Đáng mua nhất · A = Ổn trong tầm giá · B = Tạm được · C = Phí tiền · D = Không nên mua
 
 CẤU TRÚC:
-1. hook (tối đa 160 ký tự): nêu hạng mục và tầm giá, kèm MỘT câu gây tranh cãi ngay câu đầu (một nhận định trái số đông, hoặc nói trước món nổi tiếng sẽ bị xếp thấp).
-2. items (5–6 cảnh, mỗi cảnh tối đa 120 ký tự): mỗi cảnh thả một món: đọc tên, hạng, và MỘT lý do có số liệu hoặc chi tiết thật.
+1. hook (tối đa 180 ký tự): nêu hạng mục và tầm giá, kèm MỘT câu gây tranh cãi ngay câu đầu (một nhận định trái số đông, hoặc nói trước món nổi tiếng sẽ bị xếp thấp).
+2. items (5–6 cảnh, tối đa 7, mỗi cảnh 100–150 ký tự): mỗi cảnh thả một món: đọc tên, hạng, và MỘT lý do có số liệu hoặc chi tiết thật.
    - Món đầu tiên là món gây tranh cãi nhất (nổi tiếng hoặc bán chạy mà hạng thấp, hoặc rẻ bất ngờ mà hạng cao).
    - Các món giữa xen kẽ hạng cao và thấp, không xếp lần lượt từ D lên S.
    - Món cuối cùng là món hạng S.
    - Mỗi hàng tối đa 3 món. Có ít nhất một món hạng C hoặc D.
-3. board (tối đa 160 ký tự): tóm lại trong tầm giá này nên mua gì, gọi tên món hạng S.
-4. poll (tối đa 160 ký tự): rủ anh em cãi: con nào bị xếp oan, anh em sẽ xếp lại thế nào; nhắc link món hạng S ở bình luận ghim.
+3. board (tối đa 180 ký tự): tóm lại trong tầm giá này nên mua gì, gọi tên món hạng S.
+4. poll (tối đa 180 ký tự): rủ anh em cãi: con nào bị xếp oan, anh em sẽ xếp lại thế nào; nhắc link món hạng S ở bình luận ghim.
 
-CHỮ TRÊN MÀN: tên món tối đa 24 ký tự, lý do tối đa 60 ký tự, giá tối đa 14 ký tự, tên tiêu chí tối đa 16 ký tự, câu gây tranh cãi ở mở đầu tối đa 40 ký tự. Viết bình thường: RTX 5060, 8GB.
+CHỮ TRÊN MÀN: tên món tối đa 24 ký tự, lý do tối đa 40 ký tự, giá tối đa 14 ký tự, tên tiêu chí tối đa 16 ký tự, câu gây tranh cãi ở mở đầu tối đa 40 ký tự. Viết bình thường: RTX 5060, 8GB.
 
 GIỌNG VĂN: một người anh em rành đồ, phán thẳng như đang cà phê: dứt khoát, vui, hơi gắt. Xưng "mình", gọi "anh em". Câu ngắn, nhịp nhanh. Được chê mạnh về giá trị ("phí tiền", "mua con kia lợi hơn") nhưng không xúc phạm hãng hay người mua, không nói "lừa đảo", "hàng dỏm" khi không có nguồn. Không sáo rỗng, không câu chốt lặp ý.
 
@@ -233,8 +233,8 @@ Các câu dưới là mẫu giọng, chỗ trong ngoặc nhọn điền số li�
 
 
 ## Khác với bản gốc khi làm khuôn (PR #44)
-- `reason` tối đa **60** ký tự (bản gốc 40: không đủ cho câu lý do tự nhiên); `price` ≤ 14, tên tiêu chí (`rubric[].name`) ≤ 16, `source` ≤ 40.
-- Lời đọc là mảng `voice` đúng 1 + số món + 2 câu (8–9 câu), kiểm tra độ dài theo vị trí: mở đầu ≤ 160, mỗi món ≤ 120, chốt bảng ≤ 160, kết ≤ 160.
+- `reason` tối đa 40 ký tự (như brief); `price` ≤ 14, tên tiêu chí (`rubric[].name`) ≤ 16, `source` ≤ 40.
+- Lời đọc là mảng `voice` đúng 1 + số món + 2 câu (8–10 câu, món 5–7), kiểm tra độ dài theo vị trí: mở đầu ≤ 180, mỗi món ≤ 150 (cảnh báo nếu dưới 80), chốt bảng ≤ 180, kết ≤ 180; tổng ước tính trên 80 giây thì cảnh báo.
 - Cảnh cuối (câu hỏi bình chọn) vẽ bằng loại cảnh `tier_board` trên chính bảng đã xếp, không dùng cảnh kết chung.
 - Ảnh món không có thì vẽ thẻ chữ; logo góc là logo thương hiệu của series (ẩn khi series không có logo).
 - `style_pack`: `tier`, `judge` hoặc `auto` (judge khi có từ 2 món C/D, ngược lại tier). Gacha và Phòng xử án chưa làm.

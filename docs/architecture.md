@@ -1739,8 +1739,8 @@ the page counts are the tool's own.
 
 ### "Video mẫu" › Tier list
 
-A 1080×1920 video of about 25 s without voice (a voice-driven length of 60–80 s): an S/A/B/C/D board built by code in
-headless Chrome, 8–9 scenes `hook`, `item1..n` (5–6 items), `board`, `poll`, one voice line each
+A 1080×1920 video of 50–65 s for 5–6 items and about 80 s at most for 7 (the voice sets each scene's length; the estimate before it, 4.5 syllables a second, warns above 80 s): an S/A/B/C/D board built by code in
+headless Chrome, 8–10 scenes `hook`, `item1..n` (5–7 items), `board`, `poll`, one voice line each
 ([decision](decisions/2026-12-22-tier-list-template.md)). `tier_list.py` is the template's module
 (`template_key = "tier-list"`); the render core is `tools/video-tier-list` (`tier_list.html`, `schema.json`, `render.mjs`,
 `data/` fixtures) and the shared library draws the board with the scene kind `tier_board` (`tools/video-styles/core/tier_board.js`)
@@ -1748,7 +1748,7 @@ in two styles, `tier` and `judge`; `auto` takes `judge` with two or more C/D ite
 `tier_list.validate` sums weight × (good 1, ok 0.5, bad 0) over the 5 rubric criteria, maps it to S ≥ 75, A 60–74, B 50–59,
 C 35–49, D < 35 and reports a written tier that disagrees as an error (never corrected), besides the brief's rules (last item S,
 at least one C or D, at most 3 per row, a bad criterion for every C/D item, a source on every item, voice = 1 + items + 2 lines
-within their limits). The steps are the shared ones and run through `huyen_thoai_3d.run_step(kind=tier_list)`; photos
+within their limits: 180 / item 150 (warning below 80) / 180 / 180). The steps are the shared ones and run through `huyen_thoai_3d.run_step(kind=tier_list)`; photos
 (`items[i].image`) and the brand logo are handled as in Huyền thoại, and an item without a photo is drawn as a card.
 The old `tier_list` series (the app's own scene format) only has its card hidden in the Video mẫu page; its data, videos and
 MCP tools stay.

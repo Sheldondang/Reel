@@ -1,7 +1,7 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "title": "Tập Tier list",
- "description": "Dữ liệu một tập xếp hạng 5–6 món vào bảng S/A/B/C/D (docs/briefs/tier-list.md). Điểm và hạng-khớp-điểm do code kiểm (api/src/reels_api/tier_list.py), không nằm trong schema này.",
+ "description": "Dữ liệu một tập xếp hạng 5–7 món vào bảng S/A/B/C/D (docs/briefs/tier-list.md). Điểm và hạng-khớp-điểm do code kiểm (api/src/reels_api/tier_list.py), không nằm trong schema này.",
  "type": "object",
  "required": [
   "series",
@@ -114,7 +114,7 @@
   "items": {
    "type": "array",
    "minItems": 5,
-   "maxItems": 6,
+   "maxItems": 7,
    "items": {
     "type": "object",
     "required": [
@@ -153,7 +153,7 @@
      "reason": {
       "type": "string",
       "minLength": 1,
-      "maxLength": 60
+      "maxLength": 40
      },
      "criteria": {
       "type": "array",
@@ -273,11 +273,11 @@
   "voice": {
    "type": "array",
    "minItems": 8,
-   "maxItems": 9,
+   "maxItems": 10,
    "items": {
     "type": "string",
     "minLength": 1,
-    "maxLength": 160
+    "maxLength": 180
    }
   }
  }

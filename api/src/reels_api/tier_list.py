@@ -1,6 +1,6 @@
 """The "Tier list" template of "Video mẫu" (docs/decisions/2026-12-22-tier-list-template.md, brief docs/briefs/tier-list.md).
 
-A short video that ranks 5–6 products of one kind into an S/A/B/C/D board: opening with the empty board, one scene per
+A short video that ranks 5–7 products of one kind into an S/A/B/C/D board: opening with the empty board, one scene per
 item (shown, stamped, dropped into its row), the whole board and a closing question. Drawn by code like Huyền thoại 3D:
 `tools/video-tier-list` (tier_list.html in headless Chrome and render.mjs, run with Node) with the shared style library
 (`tier` and `judge`). The "script" is the episode's data (the tool's schema.json): this module checks it, has the AI write
@@ -41,7 +41,7 @@ __all__ = ["ImageError", "attach", "image_file", "keep_image", "set_music"]
 TEMPLATE_KEY = "tier-list"
 TEMPLATE_NAME = "Tier list"
 DESCRIPTION = (
-    "Xếp hạng 5–6 món cùng loại vào bảng S/A/B/C/D theo 5 tiêu chí có nguồn: mỗi món hiện ra, đóng dấu hạng rồi "
+    "Xếp hạng 5–7 món cùng loại vào bảng S/A/B/C/D theo 5 tiêu chí có nguồn: mỗi món hiện ra, đóng dấu hạng rồi "
     "bay vào bảng, cuối cùng là cả bảng và câu hỏi để anh em cãi nhau ở bình luận."
 )
 TAGS = ["PC", "Xếp hạng", "Tier list"]
@@ -65,7 +65,12 @@ BASE = {
     "tier": {"hook": 3.0, "item": 3.0, "board": 2.6, "poll": 2.0},
     "judge": {"hook": 3.0, "item": 3.7, "board": 2.6, "poll": 2.0},
 }
-LENGTH = {"hook": 160, "item": 120, "board": 160, "poll": 160}  # the brief's limits of a voice line, in characters
+LENGTH = {"hook": 180, "item": 150, "board": 180, "poll": 180}  # the brief's limits of a voice line, in characters
+ITEM_LINE_MIN = 80  # a shorter item line is a warning (the aim is 100–150)
+WORDS_PER_SECOND = (
+    4.5  # syllables a second the voice reads at (as series.py), for the length estimate before the voice exists
+)
+LONG_SECONDS = 80  # an estimate above this is a warning (the aim is 50–65 s for 5–6 items, about 80 s for 7)
 
 
 def tool_dir() -> Path:
@@ -128,7 +133,7 @@ def scene_keys(script: dict) -> list[str]:
 
 def scene_seconds(script: dict, read: dict[str, float] | None = None) -> list[float]:
     """Each scene's length: its base length, longer when its voice line needs it (`read`: seconds of each scene's line,
-    measured; otherwise estimated from the words, about 3.2 a second)."""
+    measured; otherwise estimated from the words, about 4.5 a second)."""
     base = BASE[chosen_style(script)]
     voice = [str(v) for v in script.get("voice") or []]
     out = []
@@ -136,7 +141,7 @@ def scene_seconds(script: dict, read: dict[str, float] | None = None) -> list[fl
         kind = "item" if key.startswith("item") else key
         spoken = (read or {}).get(key)
         if spoken is None and n < len(voice) and voice[n].strip():
-            spoken = len(voice[n].split()) / 3.2
+            spoken = len(voice[n].split()) / WORDS_PER_SECOND
         out.append(round(max(base[kind], LEAD + spoken + TAIL) if spoken else base[kind], 2))
     return out
 
@@ -385,7 +390,25 @@ def validate(script: object, banned_words: list[str] | None = None) -> dict:
     for path, text in _texts(script):
         for word in banned_hits(text, banned):
             errors.append(issue("banned_word", f"{_where(path)}: có từ cấm “{word}”", path))
-    return {"errors": errors, "warnings": warnings, "seconds": round(sum(scene_seconds(script)), 1)}
+    for n, key in enumerate(scene_keys(script)):
+        if key.startswith("item") and n < len(voice) and len(voice[n]) < ITEM_LINE_MIN:
+            warnings.append(
+                issue(
+                    "voice_short",
+                    f"Lời đọc đoạn {n + 1}: chỉ {len(voice[n])} ký tự, món nên có 100–150 ký tự (dưới {ITEM_LINE_MIN} là quá ngắn)",
+                    f"voice[{n}]",
+                )
+            )
+    seconds = round(sum(scene_seconds(script)), 1)
+    if seconds > LONG_SECONDS:
+        warnings.append(
+            issue(
+                "too_long",
+                f"Video ước tính {seconds:.0f} giây, dài hơn {LONG_SECONDS} giây: bớt món hoặc rút lời đọc",
+                "voice",
+            )
+        )
+    return {"errors": errors, "warnings": warnings, "seconds": seconds}
 
 
 def board(script: dict) -> dict:
@@ -459,7 +482,7 @@ def prompt(topic: KnowledgeTopic, idea: str) -> str:
     example = json.dumps(sample, ensure_ascii=False, indent=2)
     banned = ", ".join(topic.banned_words or DEFAULT_BANNED_WORDS)
     rules = json.dumps(schema(), ensure_ascii=False)
-    return f"""Bạn viết dữ liệu cho một tập "Tier list" của nhóm "{topic.name}": video dọc 30–45 giây xếp hạng 5–6 sản phẩm cùng loại,
+    return f"""Bạn viết dữ liệu cho một tập "Tier list" của nhóm "{topic.name}": video dọc 50–65 giây (tối đa khoảng 80 giây nếu 7 món) xếp hạng 5–6 sản phẩm (tối đa 7) cùng loại,
 cùng tầm giá vào bảng S/A/B/C/D, dựng sẵn bằng code. Người xem là game thủ và người đang định mua đồ công nghệ, hay so giá
 trên Shopee. Mục tiêu: họ cãi nhau ở bình luận về thứ hạng. Bạn chỉ điền dữ liệu, không viết code.
 
@@ -471,12 +494,12 @@ HÀNG CỦA BẢNG (mặc định, đổi được nếu chủ đề cần): S =
 D = Không nên mua.
 
 CẤU TRÚC (lời đọc "voice" là mảng chữ, đúng thứ tự: mở đầu, từng món, cả bảng, kết):
-1. Mở đầu (tối đa 160 ký tự): nêu hạng mục và tầm giá, kèm MỘT câu gây tranh cãi ngay câu đầu. "hook_text" tối đa 40 ký tự.
-2. 5–6 món (mỗi đoạn tối đa 120 ký tự): đọc tên, hạng, và MỘT lý do có số liệu hoặc chi tiết thật.
+1. Mở đầu (tối đa 180 ký tự): nêu hạng mục và tầm giá, kèm MỘT câu gây tranh cãi ngay câu đầu. "hook_text" tối đa 40 ký tự.
+2. 5–6 món, tối đa 7 (mỗi đoạn 100–150 ký tự, dưới 80 là quá ngắn): đọc tên, hạng, MỘT lý do có số liệu hoặc chi tiết thật và thêm một chi tiết đáng nghe. Chữ trên màn thì ngắn: "reason" tối đa 40 ký tự, "fact" tối đa 34; phần chi tiết để ở lời đọc.
    - Món đầu tiên là món gây tranh cãi nhất (nổi tiếng hoặc bán chạy mà hạng thấp, hoặc rẻ bất ngờ mà hạng cao).
    - Các món giữa xen kẽ hạng cao và thấp. Món cuối cùng là món hạng S. Mỗi hàng tối đa 3 món. Có ít nhất một món hạng C hoặc D.
-3. Cả bảng (tối đa 160 ký tự): tóm lại trong tầm giá này nên mua gì, gọi tên món hạng S.
-4. Kết (tối đa 160 ký tự): rủ anh em cãi, nhắc link món hạng S ở bình luận ghim.
+3. Cả bảng (tối đa 180 ký tự): tóm lại trong tầm giá này nên mua gì, gọi tên món hạng S.
+4. Kết (tối đa 180 ký tự): rủ anh em cãi, nhắc link món hạng S ở bình luận ghim.
 
 CÁCH XẾP HẠNG: "rubric" là 5 tiêu chí của loại sản phẩm, trọng số cộng đúng 100. Mỗi món chấm 5 tiêu chí theo đúng thứ tự đó, mỗi
 tiêu chí "good" (đủ điểm), "ok" (nửa điểm) hoặc "bad" (0 điểm), dựa trên một dữ kiện có nguồn ("fact"). Điểm = tổng trọng số

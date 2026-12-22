@@ -1,7 +1,7 @@
 # 2026-12-22: "Tier list" becomes a template of "Video mẫu" and replaces the old `tier_list` series
 
 The owner's brief ([docs/briefs/tier-list.md](../briefs/tier-list.md), approved 2026-12-20) asks for a template that ranks
-5–6 products of one kind into an S/A/B/C/D board in 30–45 s. It is made like Huyền thoại 3D: an HTML page in headless
+5–7 products (5–6 by default) of one kind into an S/A/B/C/D board in 50–65 s (about 80 s at most with 7). It is made like Huyền thoại 3D: an HTML page in headless
 Chrome driven by `render.mjs`, drawn with the shared style library, no slides and no Remotion.
 
 ## Earlier decisions this touches
@@ -17,7 +17,7 @@ The owner chose on 2026-12-22 (asked in the session): **hide the card, keep the 
 ## Decision
 
 - **New template `tier-list`** (`tools/video-tier-list`, `api/src/reels_api/tier_list.py`), listed in `template_kinds.KINDS`.
-  Its data is one episode (`schema.json`): rubric of 5 weighted criteria, five S–D rows, 5–6 items each with five graded
+  Its data is one episode (`schema.json`): rubric of 5 weighted criteria, five S–D rows, 5–7 items each with five graded
   criteria, the board's two picks, a poll, the sources and one voice line per scene (opening, one per item, the board, the end).
 - **The old `tier_list` series has no card any more.** The series stays in `series.py` (`CATALOG`, `WEEK`), its videos,
   the `series` table and the MCP tools (`create_video_from_series`, `set_tier_item`) keep working, so no stored video

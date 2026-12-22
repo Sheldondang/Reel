@@ -85,7 +85,7 @@ def test_the_sample_and_the_longest_episode_pass_the_checks():
     for script in (sample(), longest()):
         report = tier_list.validate(script, [])
         assert report["errors"] == [] and report["warnings"] == []
-    assert len(longest()["items"]) == 6 and max(len(i["name"]) for i in longest()["items"]) == 24
+    assert len(longest()["items"]) == 7 and max(len(i["name"]) for i in longest()["items"]) == 24
 
 
 def test_empty_optional_fields_are_as_good_as_missing_ones():
@@ -146,7 +146,7 @@ def _voice_short(d):
 
 
 def _voice_long_item(d):
-    d["voice"][2] = "x" * 121
+    d["voice"][2] = "x" * 151
 
 
 def _image_path(d):
@@ -187,6 +187,38 @@ def test_data_that_breaks_a_rule_is_refused_and_names_the_field(change, field, c
     change(script)
     report = tier_list.validate(script, [])
     assert (field, code) in errors_of(report), report["errors"]
+
+
+def test_the_voice_limits_are_the_new_ones_and_a_short_item_line_only_warns():
+    script = sample()
+    script["voice"][0] = "x" * 180
+    script["voice"][1] = "y" * 150
+    script["voice"][-2] = "z" * 180
+    script["voice"][-1] = "w" * 180
+    report = tier_list.validate(script, [])
+    assert report["errors"] == []
+    script["voice"][1] = "y" * 151
+    script["voice"][0] = "x" * 181
+    assert {i["keyword"] for i in tier_list.validate(script, [])["errors"]} == {"voice[0]", "voice[1]"}
+    script = sample()
+    script["voice"][2] = "Ngắn quá"
+    report = tier_list.validate(script, [])
+    assert report["errors"] == [] and [(i["keyword"], i["code"]) for i in report["warnings"]] == [
+        ("voice[2]", "voice_short")
+    ]
+
+
+def test_seven_items_are_the_most_and_the_estimate_warns_above_eighty_seconds():
+    assert len(longest()["items"]) == 7 and 50 <= tier_list.validate(sample(), [])["seconds"] <= 65
+    assert tier_list.validate(longest(), [])["seconds"] <= 80
+    script = longest()
+    script["items"].append(copy.deepcopy(script["items"][-1]))
+    script["voice"].insert(-2, script["voice"][2])
+    assert ("items", "too_many") in errors_of(tier_list.validate(script, []))
+    slow = longest()
+    slow["voice"] = [" ".join(["lời"] * 36) if 0 < n < 8 else v for n, v in enumerate(slow["voice"])]
+    report = tier_list.validate(slow, [])
+    assert [i["code"] for i in report["warnings"]].count("too_long") == 1 and report["seconds"] > 80
 
 
 def test_a_low_item_needs_a_bad_criterion():

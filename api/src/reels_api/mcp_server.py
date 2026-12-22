@@ -4515,7 +4515,7 @@ def create_mcp(app: FastAPI) -> FastMCP | None:
         giây vẽ hoàn toàn bằng code, lời đọc theo vòng "Nhưng… / nên…", nhân vật Tèo. "huyen-thoai-3d" (Huyền thoại
         phần cứng 3D): card đồ họa 3D, 7 cảnh cố định ~35–40 giây; script_json là dữ liệu của tập, giọng đọc từng cảnh do
         Studio tạo (template_video_generate_voice), không nhận file giọng (template_video_attach_voice bị từ chối). "tier-list": bảng
-        xếp hạng 5–6 món, điểm và hạng tính bằng code từ 5 tiêu chí (hạng ghi sai thì báo lỗi, không tự sửa), giọng đọc 1 câu mở +
+        xếp hạng 5–7 món, điểm và hạng tính bằng code từ 5 tiêu chí (hạng ghi sai thì báo lỗi, không tự sửa), giọng đọc 1 câu mở +
         mỗi món 1 câu + 2 câu chốt. Có script_json thì kịch bản được kiểm tra ngay (sai thì báo đúng câu và
         từ khóa); không có thì dùng template_video_update_script hoặc generate_script. Luồng: kịch bản → template_video_stills
         → template_video_render (bản nháp) → template_video_attach_voice → template_video_render_final →
