@@ -15,6 +15,7 @@ from test_mat_cat import an, me, run_queued, topic  # noqa: F401  (fixtures)
 from test_upload_mp4 import make_mp4
 
 from reels_api import mat_cat, template_kinds, tier_list
+from reels_api.models import Video
 
 KEY = tier_list.TEMPLATE_KEY
 TOOL = tier_list.tool_dir()
@@ -316,7 +317,7 @@ def test_the_template_is_in_the_picker_and_the_schema_is_served(an):  # noqa: F8
     catalog = an.get("/api/template-videos/templates").json()["items"]
     assert KEY in [c["key"] for c in catalog]
     served = an.get(f"/api/template-videos/templates/{KEY}/schema").json()
-    assert served["properties"]["items"]["maxItems"] == 6
+    assert served["properties"]["items"]["maxItems"] == 7
 
 
 def test_a_render_machine_gets_the_tool_and_the_style_library():
@@ -422,16 +423,15 @@ def test_the_final_render_checks_the_layout_first_then_renders_with_the_voice(an
     assert an.get(f"/api/template-videos/{tv_id}").json()["status"] == "final_ready"
 
 
-def test_data_that_fails_the_checks_never_reaches_the_renderer(an, db, topic, monkeypatch, tmp_path):  # noqa: F811
-    calls = fake_render(monkeypatch, tmp_path)
+def test_data_that_fails_the_checks_is_refused_on_saving_so_it_never_reaches_the_renderer(an, topic):  # noqa: F811
     script = sample()
     script["items"][0]["tier"] = "A"
-    tv_id = made(an, topic, script_json=script)["id"]
-    an.post(f"/api/template-videos/{tv_id}/stills")
-    failed = run_queued(db, "stills")
-    assert failed.status == "failed" and calls == []
-    db.expire_all()
-    assert "điểm 27.5 thuộc hạng D" in an.get(f"/api/template-videos/{tv_id}").json()["error"]
+    refused = an.post("/api/template-videos", json={"template_key": KEY, "topic_id": topic.id, "script_json": script})
+    assert refused.status_code == 422 and "điểm 27.5 thuộc hạng D" in refused.text
+    tv_id = made(an, topic, script_json=sample())["id"]
+    assert an.put(f"/api/template-videos/{tv_id}/script", json={"script_json": script}).status_code == 422
+    report = an.post(f"/api/template-videos/{tv_id}/check", json={"script_json": script}).json()
+    assert errors_of(report)[0] == ("items[0].tier", "tier_mismatch")
 
 
 def test_an_items_photo_is_kept_for_the_video_and_handed_to_the_tool_as_a_file(  # noqa: F811
@@ -461,14 +461,24 @@ def test_an_items_photo_is_kept_for_the_video_and_handed_to_the_tool_as_a_file( 
 
 def test_auto_mode_runs_the_idea_to_cho_duyet_with_the_episodes_caption(an, db, topic, monkeypatch, tmp_path):  # noqa: F811
     fake_render(monkeypatch, tmp_path)
-    tv_id = made(an, topic, script_json=sample(), auto=True)["id"]
-    for step in ("stills", "voice", "final"):
-        assert run_queued(db, step).status == "done"
+    made_one = made(an, topic, idea="VGA 15–20 triệu", auto=True)
+    assert (made_one["auto"], made_one["status"]) == (True, "script_running")
+    prompts: list[str] = []
+
+    def ai(prompt, label):
+        prompts.append(prompt)
+        return json.dumps(sample())
+
+    for step in ("script", "stills", "voice", "final"):
+        job = run_queued(db, step, ai)
+        assert job.status == "done", (step, job.error, job.error_detail)
+    assert len(prompts) == 1 and "VGA 15–20 triệu" in prompts[0] and "ĐÚNG MỘT object JSON" in prompts[0]
     db.expire_all()
-    done = an.get(f"/api/template-videos/{tv_id}").json()
-    assert done["status"] == "published" and done["video_id"]
-    video = an.get(f"/api/videos/{done['video_id']}").json()
-    assert "TIER LIST #01" in video["title"] and "Mình xếp đúng không?" in video["caption"]
+    done = an.get(f"/api/template-videos/{made_one['id']}").json()
+    assert (done["status"], done["auto"]) == ("published", False)
+    video = db.get(Video, done["video_id"])
+    assert video.review_status == "pending_review" and "TIER LIST #01" in video.name
+    assert video.caption == tier_list.caption_of(sample())
 
 
 # --- the real page (needs Chrome and the tool's node_modules; the worker image runs the same check at build) ---
