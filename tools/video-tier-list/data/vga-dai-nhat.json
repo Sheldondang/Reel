@@ -1,0 +1,322 @@
+{
+  "series": "TIER LIST",
+  "episode": 1,
+  "style_pack": "auto",
+  "category": "Card đồ họa (VGA)",
+  "price_range": "15–20 triệu đồng",
+  "question": "Đáng tiền nhất để chơi game 1080p và 2K",
+  "hook_text": "RTX 5060 ĐANG ĐẮT HƠN CẢ 5060 TI?",
+  "rubric": [
+    {
+      "name": "Hiệu năng/giá",
+      "weight": 40
+    },
+    {
+      "name": "VRAM",
+      "weight": 20
+    },
+    {
+      "name": "Công nghệ DLSS 4",
+      "weight": 15
+    },
+    {
+      "name": "Bảo hành",
+      "weight": 15
+    },
+    {
+      "name": "Điện & nhiệt",
+      "weight": 10
+    }
+  ],
+  "tiers": [
+    {
+      "key": "S",
+      "label": "Đáng mua nhất"
+    },
+    {
+      "key": "A",
+      "label": "Ổn trong tầm giá"
+    },
+    {
+      "key": "B",
+      "label": "Tạm được"
+    },
+    {
+      "key": "C",
+      "label": "Phí tiền"
+    },
+    {
+      "key": "D",
+      "label": "Không nên mua"
+    }
+  ],
+  "items": [
+    {
+      "name": "RTX 5060 Ti Gaming OC 16",
+      "tier": "C",
+      "price": "từ 19,99 triệu",
+      "brand": "nvidia",
+      "reason": "Chậm hơn bản rẻ hơn, chỉ 41 FPS ở Cyberp",
+      "criteria": [
+        {
+          "level": "ok",
+          "fact": "Chậm hơn 5060 Ti 8GB, đắt hơn 400k"
+        },
+        {
+          "level": "bad",
+          "fact": "Nhiều VRAM nhất nhóm, dùng lâu dài"
+        },
+        {
+          "level": "bad",
+          "fact": "DLSS 4, tạo khung hình, ray tracin"
+        },
+        {
+          "level": "good",
+          "fact": "Bảo hành chính hãng ba năm tại VN"
+        },
+        {
+          "level": "good",
+          "fact": "Điện tiêu thụ cao, cần nguồn 650W+"
+        }
+      ],
+      "source": "Gamers Nexus, GearVN, PC Gamer, PCWorld",
+      "image": null,
+      "product_ref": null
+    },
+    {
+      "name": "RX 9060 XT Elite 16GB OC",
+      "tier": "A",
+      "price": "từ 19,99 triệu",
+      "brand": "amd",
+      "reason": "Chậm hơn bản rẻ hơn, chỉ 41 FPS ở Cyberp",
+      "criteria": [
+        {
+          "level": "good",
+          "fact": "Chậm hơn 5060 Ti 8GB, đắt hơn 400k"
+        },
+        {
+          "level": "bad",
+          "fact": "Nhiều VRAM nhất nhóm, dùng lâu dài"
+        },
+        {
+          "level": "ok",
+          "fact": "DLSS 4, tạo khung hình, ray tracin"
+        },
+        {
+          "level": "good",
+          "fact": "Bảo hành chính hãng ba năm tại VN"
+        },
+        {
+          "level": "good",
+          "fact": "Điện tiêu thụ cao, cần nguồn 650W+"
+        }
+      ],
+      "source": "Gamers Nexus, GearVN, PC Gamer, PCWorld",
+      "image": null,
+      "product_ref": null
+    },
+    {
+      "name": "RTX 5070 Windforce OC 12",
+      "tier": "A",
+      "price": "từ 19,99 triệu",
+      "brand": "nvidia",
+      "reason": "Chậm hơn bản rẻ hơn, chỉ 41 FPS ở Cyberp",
+      "criteria": [
+        {
+          "level": "good",
+          "fact": "Chậm hơn 5060 Ti 8GB, đắt hơn 400k"
+        },
+        {
+          "level": "bad",
+          "fact": "Nhiều VRAM nhất nhóm, dùng lâu dài"
+        },
+        {
+          "level": "ok",
+          "fact": "DLSS 4, tạo khung hình, ray tracin"
+        },
+        {
+          "level": "good",
+          "fact": "Bảo hành chính hãng ba năm tại VN"
+        },
+        {
+          "level": "good",
+          "fact": "Điện tiêu thụ cao, cần nguồn 650W+"
+        }
+      ],
+      "source": "Gamers Nexus, GearVN, PC Gamer, PCWorld",
+      "image": null,
+      "product_ref": null
+    },
+    {
+      "name": "RX 9070 XT Nitro+ 16GB O",
+      "tier": "D",
+      "price": "từ 19,99 triệu",
+      "brand": "amd",
+      "reason": "Chậm hơn bản rẻ hơn, chỉ 41 FPS ở Cyberp",
+      "criteria": [
+        {
+          "level": "bad",
+          "fact": "Chậm hơn 5060 Ti 8GB, đắt hơn 400k"
+        },
+        {
+          "level": "ok",
+          "fact": "Nhiều VRAM nhất nhóm, dùng lâu dài"
+        },
+        {
+          "level": "bad",
+          "fact": "DLSS 4, tạo khung hình, ray tracin"
+        },
+        {
+          "level": "ok",
+          "fact": "Bảo hành chính hãng ba năm tại VN"
+        },
+        {
+          "level": "bad",
+          "fact": "Điện tiêu thụ cao, cần nguồn 650W+"
+        }
+      ],
+      "source": "Gamers Nexus, GearVN, PC Gamer, PCWorld",
+      "image": null,
+      "product_ref": null
+    },
+    {
+      "name": "Intel Arc B580 Limited 1",
+      "tier": "A",
+      "price": "từ 19,99 triệu",
+      "brand": "amd",
+      "reason": "Chậm hơn bản rẻ hơn, chỉ 41 FPS ở Cyberp",
+      "criteria": [
+        {
+          "level": "good",
+          "fact": "Chậm hơn 5060 Ti 8GB, đắt hơn 400k"
+        },
+        {
+          "level": "bad",
+          "fact": "Nhiều VRAM nhất nhóm, dùng lâu dài"
+        },
+        {
+          "level": "ok",
+          "fact": "DLSS 4, tạo khung hình, ray tracin"
+        },
+        {
+          "level": "good",
+          "fact": "Bảo hành chính hãng ba năm tại VN"
+        },
+        {
+          "level": "good",
+          "fact": "Điện tiêu thụ cao, cần nguồn 650W+"
+        }
+      ],
+      "source": "Gamers Nexus, GearVN, PC Gamer, PCWorld",
+      "image": null,
+      "product_ref": null
+    },
+    {
+      "name": "RX 9060 XT Pulse 16GB OC",
+      "tier": "B",
+      "price": "từ 19,99 triệu",
+      "brand": "amd",
+      "reason": "Chậm hơn bản rẻ hơn, chỉ 41 FPS ở Cyberp",
+      "criteria": [
+        {
+          "level": "ok",
+          "fact": "Chậm hơn 5060 Ti 8GB, đắt hơn 400k"
+        },
+        {
+          "level": "ok",
+          "fact": "Nhiều VRAM nhất nhóm, dùng lâu dài"
+        },
+        {
+          "level": "ok",
+          "fact": "DLSS 4, tạo khung hình, ray tracin"
+        },
+        {
+          "level": "good",
+          "fact": "Bảo hành chính hãng ba năm tại VN"
+        },
+        {
+          "level": "ok",
+          "fact": "Điện tiêu thụ cao, cần nguồn 650W+"
+        }
+      ],
+      "source": "Gamers Nexus, GearVN, PC Gamer, PCWorld",
+      "image": null,
+      "product_ref": null
+    },
+    {
+      "name": "RTX 5060 Ti Ventus 3X 16",
+      "tier": "S",
+      "price": "từ 19,99 triệu",
+      "brand": "nvidia",
+      "reason": "Chậm hơn bản rẻ hơn, chỉ 41 FPS ở Cyberp",
+      "criteria": [
+        {
+          "level": "good",
+          "fact": "Chậm hơn 5060 Ti 8GB, đắt hơn 400k"
+        },
+        {
+          "level": "good",
+          "fact": "Nhiều VRAM nhất nhóm, dùng lâu dài"
+        },
+        {
+          "level": "bad",
+          "fact": "DLSS 4, tạo khung hình, ray tracin"
+        },
+        {
+          "level": "good",
+          "fact": "Bảo hành chính hãng ba năm tại VN"
+        },
+        {
+          "level": "ok",
+          "fact": "Điện tiêu thụ cao, cần nguồn 650W+"
+        }
+      ],
+      "source": "Gamers Nexus, GearVN, PC Gamer, PCWorld",
+      "image": null,
+      "product_ref": null
+    }
+  ],
+  "board": {
+    "top_pick": "Dư tiền: RTX 5060 Ti Ventus 3X",
+    "budget_pick": "Sát ví: RX 9060 XT Elite 16GB"
+  },
+  "poll": {
+    "question": "Mình xếp đúng không anh em?",
+    "a": "XẾP CHUẨN",
+    "b": "SAI RỒI"
+  },
+  "sources": [
+    {
+      "title": "GearVN: chọn VGA theo độ phân giải (giá 11/2026)",
+      "url": "https://gearvn.com/blogs/danh-gia-tu-van/chon-vga-theo-do-phan-giai",
+      "date": "2026-11"
+    },
+    {
+      "title": "Gamers Nexus: RTX 5060 review",
+      "url": "https://gamersnexus.net/gpus/forbidden-review-nvidia-rtx-5060-gpu-benchmarks",
+      "date": "2025"
+    },
+    {
+      "title": "PC Gamer: RX 9060 XT 8 GB review",
+      "url": "https://www.pcgamer.com/hardware/graphics-cards/amd-radeon-rx-9060-xt-8-gb-review-asus-prime/",
+      "date": "2026"
+    },
+    {
+      "title": "PCWorld: RX 9070 and 9070 XT review",
+      "url": "https://www.pcworld.com/article/2627008/amd-radeon-rx-9070-and-9070-xt-review.html",
+      "date": "2025"
+    }
+  ],
+  "voice": [
+    "Rờ tê ích năm không sáu không đang đắt hơn cả bản ti ai… Tia lít vê gờ a tầm mười lăm đến hai mươi triệu, chấm năm tiêu chí, bảy món, ngồi vững nhé.",
+    "Món đầu hạng xê. Đắt hơn bản rẻ hơn mà chạy chậm hơn rõ rệt, chỉ bốn mươi mốt khung hình ở Cyberpunk, vê ram không đủ bù cho giá cao.",
+    "Món này hạng a. Rẻ hơn mà chạy ngang con đắt nhất bảng, nhiều vê ram nhất nhóm, bảo hành ba năm chính hãng, rất đáng cân nhắc.",
+    "Món này cũng hạng a. Hiệu năng trên giá tốt, công nghệ lấy nét tăng khung hình mới, điện năng vừa phải, tản nhiệt êm trong tầm giá.",
+    "Món này tụt xuống hạng đê. Giá cao hơn mặt bằng, hiệu năng không bù được, ba tiêu chí chính chấm kém nên không đáng đồng tiền bát gạo.",
+    "Món này vẫn hạng a. Cân bằng giữa giá và sức mạnh, nhưng hãng hỗ trợ phần mềm chưa đều nên chưa lên được hạng cao hơn nữa.",
+    "Món này hạng bê. Dùng ổn, giá hơi cao so với bản cùng chip, bù lại bảo hành tốt và chạy mát, hợp ai cần máy êm.",
+    "Và hạng ét: con này đáng tiền nhất bảng. Hiệu năng trên giá cao, đủ vê ram cho hai ca, bảo hành chính hãng, tiêu chí nào cũng ổn.",
+    "Tóm lại tầm mười lăm đến hai mươi triệu, dư tiền thì về con hạng ét, còn sát ví thì chọn con hạng a rẻ hơn, đừng mua con hạng đê.",
+    "Bảng này anh em thấy có con nào bị xếp oan không? Xếp lại giúp mình ở bình luận, link con hạng ét ở bình luận ghim nhé anh em."
+  ]
+}
