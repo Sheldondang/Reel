@@ -1002,6 +1002,23 @@ def node_done(db: DbSession, storage: DirectoryStorage, job: Job, made: Path, re
 
 def node_failed(db: DbSession, job: Job, error: str, detail: str, machine: str) -> None:
     """The step failed on the machine (or its MP4 no longer fits): the video is marked failed with the reason."""
+    step_failed(db, job, error, f"Máy render: {machine}\n{error}\n{detail}".strip())
+
+
+def step_seconds(db: DbSession, job: Job) -> float:
+    """The longest a step may take on the worker: its template's own limit, the layout check that runs before a final, and
+    two minutes for the sound and the files."""
+    from . import template_kinds
+
+    tv = db.get(TemplateVideoJob, job.params["tv"])
+    if tv is None or tv.template_key not in template_kinds.KINDS:
+        return 0
+    limits = template_kinds.KINDS[tv.template_key].TIMEOUTS
+    return limits.get(job.params["step"], 0) + limits.get("stills", 0) + 120
+
+
+def step_failed(db: DbSession, job: Job, error: str, detail: str) -> None:
+    """A step that ended without its own code saying so (its machine or its process failed): the video is marked failed."""
     tv_id, step = job.params["tv"], job.params["step"]
-    _close_row(db, tv_id, step, False, f"Máy render: {machine}\n{error}\n{detail}".strip(), None)
+    _close_row(db, tv_id, step, False, detail, None)
     db.execute(update(TemplateVideoJob).where(TemplateVideoJob.id == tv_id).values(status="failed", error=error))
