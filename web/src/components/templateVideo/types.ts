@@ -47,6 +47,7 @@ export type TemplateVideo = {
   has_script: boolean;
   has_voice: boolean;
   video_id: number | null;
+  created_by_id: number;
   created_at: string;
   updated_at: string;
   job_run_id: number | null;

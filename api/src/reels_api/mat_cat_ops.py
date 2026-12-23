@@ -19,6 +19,7 @@ from .models import (
     TopicPlanItem,
     Video,
 )
+from .ownership import ensure_owner
 from .storage import DirectoryStorage
 from .video_options import OptionError, clean_speed, clean_voice_id
 
@@ -375,9 +376,12 @@ def publish(
     return video, False
 
 
-def delete(db: DbSession, storage: DirectoryStorage, tv_id: int) -> None:
+def delete(db: DbSession, storage: DirectoryStorage, me: Session, tv_id: int) -> None:
+    """Only its maker deletes it, with its script, voice and renders. The video it was sent as stays (it has its own
+    copy of the MP4)."""
     tv = get(db, tv_id, lock=True)
-    if tv.status in mat_cat.BUSY:
+    ensure_owner(tv.created_by_id, me.user_id, "video mẫu này")
+    if tv.status in mat_cat.BUSY or mat_cat.active_job(db, tv.id) is not None:
         raise ApiError(409, "template_video_busy", "Video này đang được dựng, hãy đợi xong rồi xoá")
     db.delete(tv)
     db.commit()

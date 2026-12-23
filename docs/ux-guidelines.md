@@ -350,8 +350,9 @@ Built:
   episode, an on/off switch with its state in words, "Tạo video" (off or locked: disabled), "Sửa cấu hình" and, when it
   gathers questions, "Câu hỏi chờ". "Săn sale build PC" links to the Build PC screen ("Mở Cấu hình Build PC"), "Review
   đơn" to the Video screen, "So sánh 2 sản phẩm" opens the compare dialog. The picked card is `?mau=<key>`. Below,
-  "Video đã làm" lists the picked template's videos ("Xem tất cả" lifts the filter); for a series it says the videos
-  are on the Video screen. Last, "Lịch tuần của series". The look is the app's one theme; only the card's preview box
+  "Video đã làm" lists the picked template's videos ("Xem tất cả" lifts the filter), with a red bin on the
+  rows the member made ("Xóa video <title>", confirmed; greyed while a step runs; the video's page has "Xóa video" too);
+  for a series it says the videos are on the Video screen. Last, "Lịch tuần của series". The look is the app's one theme; only the card's preview box
   is dark.
 - **Tạo video** (on the video list): a grey strip on top holds what applies to the whole video, one row each, bold
   labels in a column (one above the other under 576 px): "Kiểu video" (not for "Từ video mẫu"), "Cách viết" ("AI

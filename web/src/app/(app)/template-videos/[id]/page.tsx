@@ -3,6 +3,7 @@
 import GuideButton from "@/components/GuideButton";
 import PageHeader from "@/components/PageHeader";
 import StatusText from "@/components/StatusText";
+import DeleteTemplateVideo from "@/components/templateVideo/DeleteTemplateVideo";
 import HuyenThoaiEditor from "@/components/templateVideo/HuyenThoaiEditor";
 import RapPcEditor from "@/components/templateVideo/RapPcEditor";
 import TierListEditor from "@/components/templateVideo/TierListEditor";
@@ -42,7 +43,7 @@ import {
 } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 
 const STEP_TITLES = ["Ý tưởng", "Kịch bản", "Xem trước", "Bản nháp", "Giọng đọc", "Bản cuối", "Gửi duyệt"];
@@ -236,6 +237,7 @@ function voiceCostText(cost: TemplateCost | null, unit = "câu"): string {
 
 export default function TemplateVideoPage() {
   const { message } = App.useApp();
+  const router = useRouter();
   const id = Number(useParams<{ id: string }>().id);
   const [tv, setTv] = useState<TemplateVideo | null>(null);
   const [step, setStep] = useState<number | null>(null);
@@ -844,7 +846,12 @@ export default function TemplateVideoPage() {
             {STATUS_LABEL[tv.status]} · {tv.template_name} · kịch bản bản {tv.script_version}
           </StatusText>
         }
-        actions={<GuideButton screen="template-videos" />}
+        actions={
+          <>
+            <DeleteTemplateVideo tv={tv} onDeleted={() => router.push("/template-videos")} />
+            <GuideButton screen="template-videos" />
+          </>
+        }
       />
       {tv.auto && (
         <Alert
