@@ -130,7 +130,7 @@ def delete_template_video(
     db: DbSession = Depends(get_db),
     storage: DirectoryStorage = Depends(get_storage),
 ) -> None:
-    mat_cat_ops.delete(db, storage, tv_id)
+    mat_cat_ops.delete(db, storage, me, tv_id)
 
 
 @router.post("/{tv_id}/generate-script", status_code=202)

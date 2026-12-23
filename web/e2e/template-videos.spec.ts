@@ -256,3 +256,38 @@ test("Huyền thoại 3D: an episode's background music is picked from Thư vi�
   await expect(music.getByTestId("ht3d-music-name")).toHaveText("Không có nhạc nền (chỉ tiếng động)");
   expect((await (await page.request.get(`/api/template-videos/${tvId}`)).json()).music).toBeNull();
 });
+
+test("the maker deletes a video from the table and from its page, after a confirmation", async ({ page }) => {
+  // docs/decisions/2026-12-23-delete-template-video.md
+  await loginAsSeed(page);
+  const headers = { Origin: new URL(page.url()).origin };
+  const knowledge = await (await page.request.get("/api/knowledge")).json();
+  const script = JSON.parse(readFileSync("../tools/video-mat-cat-2d/kich-ban-mau/vuon-ao-chuong.json", "utf8"));
+  const ids: number[] = [];
+  for (let i = 0; i < 2; i++) {
+    const made = await page.request.post("/api/template-videos", {
+      data: { topic_id: knowledge.topics[0].id, script_json: script },
+      headers,
+    });
+    expect(made.status()).toBe(201);
+    ids.push((await made.json()).id);
+  }
+  await page.goto("/template-videos?mau=mat-cat-2d");
+  const bins = page.getByRole("button", { name: /^Xóa video / });
+  await expect(bins).toHaveCount(2);
+  await bins.first().click();
+  await page.getByRole("button", { name: "Hủy", exact: true }).click();
+  await expect(bins).toHaveCount(2);
+  await bins.first().click();
+  await page.getByRole("button", { name: "Xóa video", exact: true }).click();
+  await expect(page.getByText("Đã xóa video")).toBeVisible();
+  await expect(bins).toHaveCount(1);
+  expect((await page.request.get(`/api/template-videos/${ids[1]}`)).status()).toBe(404);
+
+  await page.goto(`/template-videos/${ids[0]}`);
+  await page.getByRole("button", { name: /^Xóa video / }).click();
+  await page.getByRole("button", { name: "Xóa video", exact: true }).click();
+  await expect(page).toHaveURL(/\/template-videos$/);
+  await expect(page.getByRole("link", { name: /Vườn|ao/i })).toHaveCount(0);
+  expect((await page.request.get(`/api/template-videos/${ids[0]}`)).status()).toBe(404);
+});

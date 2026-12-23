@@ -670,3 +670,56 @@ def test_a_bad_read_line_or_a_banned_word_in_it_is_refused():
     script["sentences"][1]["read"] = "Nhưng bài này chữa khỏi mọi thứ,"
     [one] = [e for e in mat_cat.validate(script, ["chữa khỏi"])["errors"] if e["code"] == "banned_word"]
     assert one["sentence"] == 2
+
+
+# --- deleting (docs/decisions/2026-12-23-delete-template-video.md) ---
+
+
+def _made(an, topic) -> int:
+    made = an.post("/api/template-videos", json={"topic_id": topic.id, "script_json": sample()})
+    assert made.status_code == 201
+    return made.json()["id"]
+
+
+def test_the_maker_deletes_a_template_video_with_its_files(an, db, topic):
+    tv_id = _made(an, topic)
+    key = f"template-videos/{tv_id}/draft.mp4"
+    file = get_storage().path(key)
+    file.parent.mkdir(parents=True, exist_ok=True)
+    file.write_bytes(b"x")
+    assert an.delete(f"/api/template-videos/{tv_id}").status_code == 204
+    assert an.get(f"/api/template-videos/{tv_id}").status_code == 404
+    assert not get_storage().exists(key)
+
+
+def test_a_teammate_does_not_delete_it(an, db, topic):
+    tv_id = _made(an, topic)
+    db.get(TemplateVideoJob, tv_id).created_by_id = make_user(db, email="khac@example.com").id
+    db.commit()
+    refused = an.delete(f"/api/template-videos/{tv_id}")
+    assert (refused.status_code, refused.json()["code"]) == (403, "not_owner")
+    assert an.get(f"/api/template-videos/{tv_id}").status_code == 200
+
+
+def test_it_is_not_deleted_while_a_step_is_waiting_or_running(an, db, topic):
+    tv_id = _made(an, topic)
+    assert an.post(f"/api/template-videos/{tv_id}/stills").status_code == 202
+    assert an.delete(f"/api/template-videos/{tv_id}").status_code == 409
+    # A job still in the queue holds the video whatever its status says.
+    db.get(TemplateVideoJob, tv_id).status = "failed"
+    db.commit()
+    assert an.delete(f"/api/template-videos/{tv_id}").status_code == 409
+
+
+def test_deleting_a_sent_one_keeps_the_video_in_cho_duyet(an, db, topic, me):
+    tv_id = _made(an, topic)
+    video = Video(topic="Đã gửi", knowledge_topic_id=topic.id, created_by_id=me.id)
+    db.add(video)
+    db.flush()
+    tv = db.get(TemplateVideoJob, tv_id)
+    tv.status, tv.video_id = "published", video.id
+    db.commit()
+    video_id = video.id
+    assert an.delete(f"/api/template-videos/{tv_id}").status_code == 204
+    db.expire_all()
+    assert db.get(Video, video_id) is not None

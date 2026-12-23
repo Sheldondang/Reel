@@ -36,6 +36,13 @@ Thanh bước ở đầu trang cho bấm sang bất kỳ bước nào.
 ## Khi dựng lỗi
 Trạng thái **Lỗi** kèm lý do, và log của lần dựng mở được ngay dưới thanh bước. Một video lỗi không ảnh hưởng video khác. Sửa kịch bản hoặc bấm dựng lại. Mỗi video chỉ chạy một bước tại một thời điểm.
 
+## Xóa video hoặc bản nháp không ưng
+Trong bảng **Video đã làm**, bấm nút thùng rác đỏ ở cuối dòng (hoặc **Xóa video** ở đầu trang của video) rồi xác nhận. Kịch bản, giọng đọc và các bản dựng bị xóa hẳn, không khôi phục được.
+
+- Chỉ người tạo video mới thấy nút và xóa được.
+- Video đang dựng hoặc đang chờ dựng thì nút mờ đi, đợi xong rồi xóa.
+- Video đã gửi duyệt: xóa ở đây không đụng tới video ở màn **Video**; muốn bỏ hẳn thì xóa cả ở đó.
+
 ## Huyền thoại phần cứng 3D
 Mẫu làm video dọc 1080×1920 dài khoảng 35–45 giây cho series "Huyền thoại phần cứng": một card đồ họa 3D xoay, **18 bộ màu** (mặc định Vàng Đen), **7 cảnh cố định** (mở đầu, ra mắt, thông số, so sánh, số liệu lớn, giờ còn ai dùng, điểm danh) và tiếng động riêng. Hình 3D và 7 cảnh là cố định; AI (hoặc bạn) chỉ điền **dữ liệu của tập**: tên sản phẩm, năm và giá ra mắt, 3–5 thông số gắn vào một điểm trên card, so sánh hai giá trị, một số liệu lớn, các dòng ✓/✗ "giờ còn ai dùng", câu điểm danh, lời đọc từng cảnh và nguồn.
 

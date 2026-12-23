@@ -1,6 +1,7 @@
 "use client";
 
 import CreateTemplateVideoForm, { startMode } from "@/components/templateVideo/CreateTemplateVideoForm";
+import DeleteTemplateVideo from "@/components/templateVideo/DeleteTemplateVideo";
 import HubPicker, { seriesReady } from "@/components/templateVideo/HubPicker";
 import {
   NODE_STAGE_LABEL,
@@ -267,6 +268,11 @@ function Hub() {
       ),
     },
     { title: "Cập nhật", dataIndex: "updated_at", width: 170, render: (value: string) => formatDateTime(value) },
+    {
+      key: "delete",
+      width: 56,
+      render: (_, row) => <DeleteTemplateVideo tv={row} compact onDeleted={load} />,
+    },
   ];
 
   return (
