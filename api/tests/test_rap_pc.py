@@ -225,3 +225,14 @@ def test_the_steps_run_the_templates_own_tool(an, topic, db, tmp_path, monkeypat
 
 def test_the_template_is_registered_once():
     assert template_kinds.get(KEY) is rap_pc
+
+
+def test_every_template_has_a_demo_picture_and_a_sample_video_for_its_card():
+    """A template without them is an empty dark card on "Video mẫu"."""
+    missing = [
+        f"{key}/{name}"
+        for key, kind in template_kinds.KINDS.items()
+        for name in (template_kinds.SAMPLE_VIDEO, template_kinds.SAMPLE_POSTER)
+        if kind.sample_file(name) is None
+    ]
+    assert missing == []

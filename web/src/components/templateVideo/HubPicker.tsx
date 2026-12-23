@@ -1,48 +1,54 @@
 "use client";
 
 import { Flex, Tag, theme, Typography } from "antd";
-import { useRef } from "react";
+import { PlayCircleFilled } from "@ant-design/icons";
+import { useState } from "react";
 import { DAYS, GOALS } from "@/components/series/types";
-import { SANSALE_THEMES } from "@/components/video/sansaleTemplates";
 import type { HubCard, TemplateKind } from "./types";
 
-/** What a card shows of a template: its sample video (plays while the pointer is on it), else its poster, else its tags. */
+const FRAME = { aspectRatio: "9 / 16", width: "100%", display: "block", objectFit: "cover" } as const;
+
+/** What a card shows of a template: its poster, with its sample video over it while the pointer is on the card. The video
+ * is only fetched then (a sample is several MB), so the page opens on the posters at once. No poster: its tags. */
 function Preview({ kind }: { kind: TemplateKind }) {
-  const video = useRef<HTMLVideoElement>(null);
-  const box = {
-    aspectRatio: "9 / 16",
-    width: "100%",
-    background: "#141414",
-    display: "block",
-    objectFit: "cover",
-  } as const;
-  if (kind.sample_url) {
-    return (
-      <video
-        ref={video}
-        src={kind.sample_url}
-        poster={kind.poster_url ?? undefined}
-        muted
-        loop
-        playsInline
-        preload="metadata"
-        aria-label={`Video xem trước ${kind.name}`}
-        style={box}
-        onMouseEnter={() => void video.current?.play().catch(() => undefined)}
-        onMouseLeave={() => video.current?.pause()}
-      />
-    );
-  }
-  if (kind.poster_url) {
-    // eslint-disable-next-line @next/next/no-img-element -- a sample from the api, not a build-time asset
-    return <img src={kind.poster_url} alt={`Ảnh xem trước ${kind.name}`} style={box} />;
-  }
+  const [playing, setPlaying] = useState(false);
   return (
-    <Flex align="center" justify="center" wrap gap={4} style={{ ...box, padding: 16, color: "#d9d9d9" }}>
-      {kind.tags.map((tag) => (
-        <Tag key={tag}>{tag}</Tag>
-      ))}
-    </Flex>
+    <div
+      style={{ position: "relative", background: "#141414" }}
+      onMouseEnter={() => setPlaying(!window.matchMedia("(prefers-reduced-motion: reduce)").matches)}
+      onMouseLeave={() => setPlaying(false)}
+    >
+      {kind.poster_url ? (
+        // eslint-disable-next-line @next/next/no-img-element -- a sample from the api, not a build-time asset
+        <img src={kind.poster_url} alt={`Ảnh xem trước ${kind.name}`} style={FRAME} />
+      ) : (
+        <Flex align="center" justify="center" wrap gap={4} style={{ ...FRAME, display: "flex", padding: 16 }}>
+          {kind.tags.map((tag) => (
+            <Tag key={tag} style={{ marginInlineEnd: 0 }}>
+              {tag}
+            </Tag>
+          ))}
+        </Flex>
+      )}
+      {kind.sample_url && playing ? (
+        <video
+          src={kind.sample_url}
+          poster={kind.poster_url ?? undefined}
+          autoPlay
+          muted
+          loop
+          playsInline
+          aria-label={`Video xem trước ${kind.name}`}
+          style={{ ...FRAME, position: "absolute", inset: 0, height: "100%" }}
+        />
+      ) : null}
+      {kind.sample_url && !playing ? (
+        <PlayCircleFilled
+          aria-hidden="true"
+          style={{ position: "absolute", right: 10, bottom: 10, fontSize: 26, color: "rgba(255, 255, 255, 0.92)" }}
+        />
+      ) : null}
+    </div>
   );
 }
 
@@ -65,10 +71,23 @@ function lookOf(code: string) {
   return SERIES_LOOKS[hash % SERIES_LOOKS.length];
 }
 
-/** A series has no sample video: a 9:16 box in the series' colours with its name. "Săn sale" is gold on black, "So sánh"
- * is two halves with "A VS B", the others take one of SERIES_LOOKS. The box is decoration: the card's name is below it,
- * so screen readers skip it. */
+/** The series' demo picture, public/previews/series/<code>.webp (drawn by remotion/sansale/previews). A series without one
+ * yet gets a 9:16 box in its colours with its name. Both are decoration: the card's name is below, so screen readers
+ * skip them. */
 function SeriesPreview({ card }: { card: Extract<HubCard, { kind: "series" }> }) {
+  const [missing, setMissing] = useState(false);
+  if (!missing) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element -- already sized and compressed; no image service is set up
+      <img
+        src={`/previews/series/${card.series.code}.webp`}
+        alt=""
+        loading="lazy"
+        style={{ ...FRAME, background: "#141414" }}
+        onError={() => setMissing(true)}
+      />
+    );
+  }
   const box = {
     aspectRatio: "9 / 16",
     width: "100%",
@@ -84,31 +103,6 @@ function SeriesPreview({ card }: { card: Extract<HubCard, { kind: "series" }> })
     color: "#fff",
     textWrap: "balance",
   } as const;
-  if (card.flow === "compare") {
-    const big = { fontSize: 56, lineHeight: 1 } as const;
-    return (
-      <div
-        aria-hidden="true"
-        style={{
-          ...box,
-          justifyContent: "space-between",
-          background: "linear-gradient(90deg, #1E3A5F 50%, #7A1E2A 50%)",
-        }}
-      >
-        <span style={big}>A</span>
-        <span style={{ fontSize: 28 }}>VS</span>
-        <span style={big}>B</span>
-      </div>
-    );
-  }
-  if (card.flow === "buildpc" || card.flow === "review") {
-    const look = SANSALE_THEMES.vangDen;
-    return (
-      <div aria-hidden="true" style={{ ...box, background: look?.bg ?? "#070605", color: look?.primary ?? "#d4a64a" }}>
-        {card.series.name}
-      </div>
-    );
-  }
   const look = lookOf(card.series.code);
   return (
     <div aria-hidden="true" style={{ ...box, background: look.bg, color: look.fg }}>
@@ -116,6 +110,24 @@ function SeriesPreview({ card }: { card: Extract<HubCard, { kind: "series" }> })
     </div>
   );
 }
+
+/** What a series makes, in one line, under its name. */
+const SERIES_ABOUT: Record<string, string> = {
+  review: "Một sản phẩm: ưu, nhược, hợp với ai",
+  buildpc_sansale: "Mỗi tập săn sale một linh kiện",
+  so_sanh: "Hai sản phẩm đấu từng tiêu chí",
+  giai_dap: "Trả lời một câu anh em hay hỏi",
+  cau_hinh_ngan_sach: "Trọn bộ PC trong một mức tiền",
+  nang_cap_may_cu: "Nâng món nào trước cho đáng tiền",
+  sua_loi_pc: "Từng bước bắt bệnh máy tính",
+  cau_hinh_game_moi: "Game mới ra cần PC cỡ nào",
+  meo_30s: "Một mẹo ngắn, làm theo được ngay",
+  hang_re: "Chấm món giá rẻ: đạt hay không đạt",
+  setup_goc_may: "Gợi ý đồ cho góc máy theo ngân sách",
+  doan_gia: "Cho người xem đoán rồi mới lật giá",
+  pc_theo_nghe: "Cấu hình cho từng nghề, từng phần mềm",
+  deal_tuan: "3–5 món đang giảm giá trong tuần",
+};
 
 /** Whether a series card can make a video now: an own series must be on and unlocked; the older kinds always can. */
 export function seriesReady(card: Extract<HubCard, { kind: "series" }>): boolean {
@@ -137,8 +149,8 @@ function describe(card: HubCard): { name: string; line: string; small: string; o
   const off = !seriesReady(card);
   return {
     name: series.name,
-    line: goal,
-    small: off ? "Đang tắt" : days ? `Đăng: ${days}` : "Không có ngày đăng cố định",
+    line: SERIES_ABOUT[series.code] ?? goal,
+    small: off ? "Đang tắt" : days ? `Đăng: ${days}` : "Đăng tự do",
     off,
   };
 }
@@ -159,7 +171,7 @@ export default function HubPicker({
     <div
       style={{
         display: "grid",
-        gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))",
+        gridTemplateColumns: "repeat(auto-fill, minmax(160px, 1fr))",
         gap: 16,
         marginBottom: 24,
       }}
@@ -179,7 +191,8 @@ export default function HubPicker({
               boxSizing: "border-box",
               cursor: "pointer",
               border: `2px solid ${on ? token.colorPrimary : token.colorBorderSecondary}`,
-              borderRadius: 8,
+              borderRadius: 12,
+              background: token.colorBgContainer,
               overflow: "hidden",
               // A button centres its content vertically; a column keeps every preview at the top of its card.
               display: "flex",
@@ -189,15 +202,15 @@ export default function HubPicker({
             }}
           >
             {card.kind === "template" ? <Preview kind={card.template} /> : <SeriesPreview card={card} />}
-            <div style={{ padding: 10 }}>
+            <div style={{ padding: 12, flex: 1, display: "flex", flexDirection: "column" }}>
               <Typography.Text strong style={{ display: "block" }}>
                 {info.name}
               </Typography.Text>
-              {/* Three lines at most: a long template description would make its row of cards tall. */}
-              <Typography.Paragraph type="secondary" ellipsis={{ rows: 3 }} style={{ margin: 0, fontSize: 13 }}>
+              {/* Two lines at most, the whole text is in the panel; the tags stay at the bottom so a row lines up. */}
+              <Typography.Paragraph type="secondary" ellipsis={{ rows: 2 }} style={{ margin: "2px 0 0", fontSize: 13 }}>
                 {info.line}
               </Typography.Paragraph>
-              <Flex wrap gap={4} style={{ marginTop: 4 }}>
+              <Flex wrap gap={4} style={{ marginTop: "auto", paddingTop: 8 }}>
                 {card.kind === "template" ? (
                   <>
                     {card.template.build_modes.includes("ai") && (
@@ -221,7 +234,11 @@ export default function HubPicker({
           </button>
         );
       })}
-      <style>{`.hub-card:focus-visible { outline: 2px solid ${token.colorPrimary}; outline-offset: 2px; }`}</style>
+      <style>{`
+        .hub-card { transition: border-color 0.15s, box-shadow 0.15s; }
+        .hub-card:hover { box-shadow: 0 6px 20px rgba(0, 0, 0, 0.14); }
+        .hub-card:focus-visible { outline: 2px solid ${token.colorPrimary}; outline-offset: 2px; }
+      `}</style>
     </div>
   );
 }

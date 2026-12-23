@@ -1,7 +1,7 @@
 <!-- screen: template-videos -->
 # Hướng dẫn: Video mẫu
 
-**Video mẫu** là nơi bắt đầu các video dựng sẵn khung: mẫu dựng bằng code và mọi series của kênh. Bên trái là lưới thẻ, có hai tab **Mẫu / Series**; mỗi thẻ mẫu có nhãn cách dựng (**AI**, **Code**); bấm một thẻ thì khung bên phải đổi theo thẻ đó (mẫu đang chọn nằm trong địa chỉ trang, nên gửi link hay tải lại trang vẫn giữ). Bên dưới là bảng **Video đã làm**, chỉ hiện video của mẫu đang chọn (nút **Xem tất cả** bỏ lọc), và cuối màn là **Lịch tuần của series**.
+**Video mẫu** là nơi bắt đầu các video dựng sẵn khung: mẫu dựng bằng code và mọi series của kênh. Bên trái là lưới thẻ, có hai tab **Mẫu / Series**; mỗi thẻ có ảnh demo của mẫu hay series đó (thẻ mẫu có nút ▶: đưa chuột vào để xem video mẫu) và thẻ mẫu có nhãn cách dựng (**AI**, **Code**); bấm một thẻ thì khung bên phải đổi theo thẻ đó (mẫu đang chọn nằm trong địa chỉ trang, nên gửi link hay tải lại trang vẫn giữ). Bên dưới là bảng **Video đã làm**, chỉ hiện video của mẫu đang chọn (nút **Xem tất cả** bỏ lọc), và cuối màn là **Lịch tuần của series**.
 
 - **Mặt cắt 2D** và **Huyền thoại phần cứng 3D**: video dựng hoàn toàn bằng code, không cần ảnh hay clip nguồn. Điền form ở khung bên phải. Cùng bảy bước, cùng danh sách video (cột **Mẫu** cho biết video làm bằng mẫu nào); mỗi mẫu có phần hướng dẫn riêng bên dưới.
 - **Series** (Giải đáp, Deal tuần, Tier list…, cùng So sánh 2 sản phẩm, Săn sale build PC, Review đơn): khung bên phải có nút tạo video, công tắc bật/tắt, **Sửa cấu hình** và **Câu hỏi chờ**. Xem hướng dẫn "Series ở Video mẫu".

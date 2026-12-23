@@ -1,0 +1,509 @@
+{
+ "review": {
+  "cover": {
+   "id": "x",
+   "tap": 1,
+   "theme": "vangDen",
+   "series": "review",
+   "variants": {
+    "hook": "slam",
+    "product": "tilt",
+    "price": "slot",
+    "outro": "poll"
+   },
+   "slot": "VGA",
+   "art": "none",
+   "photo": "gpu.webp",
+   "photoTransparent": true,
+   "hook": [
+    "CÓ ĐÁNG MUA?",
+    "",
+    ""
+   ],
+   "brand": "",
+   "shortName": "RX 9060 XT",
+   "callout": {
+    "label": "",
+    "sub": ""
+   },
+   "specs": [],
+   "oldPrice": 17390000,
+   "dealPrice": 17390000,
+   "stamp": "",
+   "owned": [],
+   "next": "",
+   "poll": [
+    "",
+    ""
+   ],
+   "captions": [
+    "",
+    "",
+    "",
+    ""
+   ]
+  }
+ },
+ "buildpc_sansale": {
+  "cover": {
+   "id": "x",
+   "tap": 1,
+   "theme": "doNeon",
+   "series": "buildpc",
+   "variants": {
+    "hook": "slam",
+    "product": "tilt",
+    "price": "slot",
+    "outro": "poll"
+   },
+   "slot": "NGUỒN",
+   "art": "none",
+   "photo": "psuf.webp",
+   "photoTransparent": true,
+   "hook": [
+    "NGUỒN 650W",
+    "",
+    ""
+   ],
+   "brand": "",
+   "shortName": "MAG A650BN",
+   "callout": {
+    "label": "",
+    "sub": ""
+   },
+   "specs": [],
+   "oldPrice": 1179000,
+   "dealPrice": 1179000,
+   "stamp": "",
+   "owned": [],
+   "next": "",
+   "poll": [
+    "",
+    ""
+   ],
+   "captions": [
+    "",
+    "",
+    "",
+    ""
+   ]
+  }
+ },
+ "so_sanh": {
+  "scene": {
+   "kind": "vs",
+   "theme": "cyberTim",
+   "seconds": 4,
+   "series": "SO SÁNH",
+   "round": 1,
+   "label": "WI-FI",
+   "a": {
+    "name": "B760M-PLUS D4",
+    "value": "KHÔNG",
+    "unit": "",
+    "pct": 30,
+    "photo": "main.webp"
+   },
+   "b": {
+    "name": "B760M-PLUS WIFI D4",
+    "value": "CÓ",
+    "unit": "WI-FI",
+    "pct": 100,
+    "photo": "main.png"
+   },
+   "winner": "b"
+  },
+  "frame": 58,
+  "title": {
+   "text": "SO SÁNH|CHỌN BẢN NÀO?",
+   "top": 330
+  }
+ },
+ "giai_dap": {
+  "scene": {
+   "kind": "qa",
+   "theme": "aurora",
+   "seconds": 4,
+   "kicker": "ANH EM HỎI",
+   "question": "RAM DDR4 CẮM MAIN DDR5 ĐƯỢC KHÔNG?",
+   "answers": [
+    "Hai loại khác rãnh cắm",
+    "Không cắm được, xem đúng đời RAM của main"
+   ]
+  },
+  "cutouts": [
+   {
+    "file": "ram.webp",
+    "left": 120,
+    "top": 1290,
+    "width": 840,
+    "rotate": -6
+   }
+  ]
+ },
+ "cau_hinh_ngan_sach": {
+  "scene": {
+   "kind": "parts",
+   "theme": "hoPhach",
+   "seconds": 4,
+   "title": "CẤU HÌNH THEO NGÂN SÁCH",
+   "items": [
+    {
+     "role": "CPU",
+     "name": "i5-14400F",
+     "price": null
+    },
+    {
+     "role": "MAIN",
+     "name": "TUF B760M-PLUS D4",
+     "price": null
+    },
+    {
+     "role": "RAM",
+     "name": "16GB DDR4",
+     "price": null
+    },
+    {
+     "role": "CARD",
+     "name": "RX 9060 XT 16GB",
+     "price": null
+    }
+   ],
+   "total": null,
+   "budget": null
+  },
+  "cutouts": [
+   {
+    "file": "main.webp",
+    "left": 50,
+    "top": 1060,
+    "width": 600,
+    "rotate": -6
+   },
+   {
+    "file": "gpu.webp",
+    "left": 420,
+    "top": 1290,
+    "width": 640,
+    "rotate": 5
+   },
+   {
+    "file": "cpu.webp",
+    "left": 760,
+    "top": 1040,
+    "width": 230,
+    "rotate": 8
+   }
+  ]
+ },
+ "nang_cap_may_cu": {
+  "scene": {
+   "kind": "steps",
+   "theme": "synthwave",
+   "seconds": 4,
+   "title": "NÂNG CẤP MÁY CŨ",
+   "steps": [
+    {
+     "title": "LẮP SSD NVMe",
+     "detail": "Mở máy, mở game nhanh hơn"
+    },
+    {
+     "title": "THÊM RAM",
+     "detail": "Chạy kênh đôi"
+    },
+    {
+     "title": "ĐỔI CARD",
+     "detail": "Xem lại nguồn trước"
+    }
+   ]
+  },
+  "cutouts": [
+   {
+    "file": "ssd.webp",
+    "left": 90,
+    "top": 1270,
+    "width": 760,
+    "rotate": -8
+   },
+   {
+    "file": "ram.webp",
+    "left": 260,
+    "top": 1490,
+    "width": 760,
+    "rotate": 5
+   }
+  ]
+ },
+ "sua_loi_pc": {
+  "scene": {
+   "kind": "steps",
+   "theme": "bangLanh",
+   "seconds": 4,
+   "title": "KHÔNG LÊN HÌNH?",
+   "steps": [
+    {
+     "title": "RÚT ĐIỆN",
+     "detail": "Rồi mới mở nắp máy"
+    },
+    {
+     "title": "CẮM LẠI RAM",
+     "detail": "Nghe tiếng tách là được"
+    },
+    {
+     "title": "XEM DÂY MÀN HÌNH",
+     "detail": "Cắm vào card, không cắm vào main"
+    }
+   ]
+  },
+  "cutouts": [
+   {
+    "file": "main.webp",
+    "left": 230,
+    "top": 1200,
+    "width": 640,
+    "rotate": -5
+   }
+  ]
+ },
+ "cau_hinh_game_moi": {
+  "scene": {
+   "kind": "spec",
+   "theme": "matrix",
+   "seconds": 4,
+   "game": "PHANTOM BLADE ZERO",
+   "release": "Cấu hình trên trang Steam",
+   "min": {
+    "cpu": "i7-8700K",
+    "gpu": "GTX 1660"
+   },
+   "rec": {
+    "cpu": "i5-10600K",
+    "gpu": "RTX 3060 Ti"
+   }
+  },
+  "cutouts": [
+   {
+    "file": "gpu.webp",
+    "left": 150,
+    "top": 1160,
+    "width": 800,
+    "rotate": -6
+   }
+  ]
+ },
+ "meo_30s": {
+  "scene": {
+   "kind": "steps",
+   "theme": "tokyo",
+   "seconds": 4,
+   "title": "MẸO 30 GIÂY",
+   "steps": [
+    {
+     "title": "CẮM RAM KHE 2 VÀ 4",
+     "detail": "Main có 4 khe"
+    },
+    {
+     "title": "BẬT XMP TRONG BIOS",
+     "detail": "RAM chạy đúng tốc độ"
+    }
+   ]
+  },
+  "cutouts": [
+   {
+    "file": "main.webp",
+    "left": 190,
+    "top": 980,
+    "width": 720,
+    "rotate": 6
+   }
+  ]
+ },
+ "hang_re": {
+  "scene": {
+   "kind": "stamp",
+   "theme": "doNeon",
+   "seconds": 4,
+   "items": [
+    {
+     "label": "Hỗ trợ LGA1700",
+     "verdict": "pass"
+    },
+    {
+     "label": "Có đèn ARGB",
+     "verdict": "pass"
+    },
+    {
+     "label": "Có màn hình LCD",
+     "verdict": "fail"
+    }
+   ],
+   "final": "DÙNG ĐƯỢC?"
+  },
+  "cutouts": [
+   {
+    "file": "coolfan.webp",
+    "left": 290,
+    "top": 240,
+    "width": 480,
+    "rotate": -5
+   }
+  ]
+ },
+ "setup_goc_may": {
+  "scene": {
+   "kind": "intro",
+   "theme": "bangLanh",
+   "seconds": 4,
+   "name": "SETUP",
+   "price": null
+  },
+  "title": {
+   "text": "SETUP|GÓC MÁY",
+   "top": 130
+  },
+  "cutouts": [
+   {
+    "file": "cL.webp",
+    "left": 160,
+    "top": 520,
+    "width": 760,
+    "rotate": 0
+   },
+   {
+    "file": "main.webp",
+    "left": 205,
+    "top": 590,
+    "width": 350,
+    "rotate": 0
+   },
+   {
+    "file": "coolfan.webp",
+    "left": 300,
+    "top": 625,
+    "width": 150,
+    "rotate": 0
+   },
+   {
+    "file": "gput.webp",
+    "left": 205,
+    "top": 800,
+    "width": 400,
+    "rotate": 0
+   }
+  ]
+ },
+ "doan_gia": {
+  "scene": {
+   "kind": "guess",
+   "theme": "hoangHon",
+   "seconds": 4,
+   "name": "RX 9060 XT 16GB",
+   "hint": "Đoán xem bao nhiêu tiền?",
+   "price": 17390000
+  },
+  "frame": 50,
+  "cutouts": [
+   {
+    "file": "gpu.webp",
+    "left": 130,
+    "top": 1130,
+    "width": 820,
+    "rotate": -6
+   }
+  ]
+ },
+ "pc_theo_nghe": {
+  "scene": {
+   "kind": "parts",
+   "theme": "bangLanh",
+   "seconds": 4,
+   "title": "PC DỰNG PHIM",
+   "items": [
+    {
+     "role": "CPU",
+     "name": "Nhiều nhân để xuất phim",
+     "price": null
+    },
+    {
+     "role": "RAM",
+     "name": "Từ 32GB trở lên",
+     "price": null
+    },
+    {
+     "role": "SSD",
+     "name": "NVMe để chứa cảnh quay",
+     "price": null
+    }
+   ],
+   "total": null,
+   "budget": null
+  },
+  "cutouts": [
+   {
+    "file": "cpu.webp",
+    "left": 90,
+    "top": 1020,
+    "width": 430,
+    "rotate": -8
+   },
+   {
+    "file": "ssd.webp",
+    "left": 330,
+    "top": 1390,
+    "width": 700,
+    "rotate": 6
+   }
+  ]
+ },
+ "deal_tuan": {
+  "scene": {
+   "kind": "parts",
+   "theme": "hoPhach",
+   "seconds": 4,
+   "title": "DEAL TUẦN NÀY",
+   "items": [
+    {
+     "role": "SSD",
+     "name": "WD SN5000",
+     "price": 3360000
+    },
+    {
+     "role": "NGUỒN",
+     "name": "MAG A650BN",
+     "price": 1179000
+    },
+    {
+     "role": "TẢN",
+     "name": "SE-214-XT ARGB",
+     "price": 490000
+    }
+   ],
+   "total": null,
+   "budget": null
+  },
+  "frame": 92,
+  "cutouts": [
+   {
+    "file": "psuf.webp",
+    "left": 80,
+    "top": 1040,
+    "width": 430,
+    "rotate": -7
+   },
+   {
+    "file": "coolfan.webp",
+    "left": 570,
+    "top": 1040,
+    "width": 430,
+    "rotate": 7
+   },
+   {
+    "file": "ssd.webp",
+    "left": 210,
+    "top": 1480,
+    "width": 680,
+    "rotate": -3
+   }
+  ]
+ }
+}

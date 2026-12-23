@@ -26,6 +26,26 @@ test("the Mẫu tab shows the templates and the picked template's form; Series h
   }
 });
 
+test("every card shows a demo picture, and a template plays its sample under the pointer", async ({ page }) => {
+  await loginAsSeed(page);
+  await page.goto("/template-videos");
+  const cards = page.locator(".hub-card");
+  const missing = () =>
+    cards.evaluateAll((all) =>
+      all.filter((card) => !card.querySelector("img")?.naturalWidth).map((card) => card.textContent),
+    );
+  await expect(cards.first()).toBeVisible();
+  await expect.poll(missing).toEqual([]);
+  await page.getByRole("button", { name: /Ráp PC cho game mới/ }).hover();
+  await expect(page.getByLabel("Video xem trước Ráp PC cho game mới")).toBeVisible();
+
+  await page.locator(".ant-segmented").getByText("Series", { exact: true }).click();
+  await expect(page.getByRole("button", { name: /Giải đáp thắc mắc Build PC/ })).toBeVisible();
+  // The pictures load as they come near the screen.
+  for (const card of await cards.all()) await card.scrollIntoViewIfNeeded();
+  await expect.poll(missing).toEqual([]);
+});
+
 test("the form opens on AI, the choice changes the URL, the tick changes the main button", async ({ page }) => {
   await loginAsSeed(page);
   await page.goto("/template-videos?mau=mat-cat-2d");
