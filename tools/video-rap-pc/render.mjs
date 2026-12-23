@@ -167,11 +167,17 @@ fs.mkdirSync(path.dirname(path.resolve(OUT)), { recursive: true });
 const TMP = fs.mkdtempSync(path.join(path.dirname(path.resolve(OUT)), '.rappc-'));
 const AUDIO_ONLY = flag('audio-only');
 const N = AUDIO_ONLY ? 0 : Math.round(TOTAL * FPS); const t0 = Date.now();
+// Hai khung đầu là ảnh bìa (khung đã hiện đủ chữ và ảnh) thay cho khung đen lúc sáng dần: nơi nào lấy khung đầu làm bìa cũng
+// có bìa đúng. Thay chứ không chèn nên tiếng không lệch. Cùng số với COVER và COVER_SHARE của api (template_kinds.cover_second).
+const COVER = ['hook', 3.0], COVER_SHARE = 0.7, COVER_FRAMES = 2;
+const coverScene = scenes.find(s => s.key === COVER[0]);
+const coverAt = coverScene ? coverScene.start + Math.min(COVER[1], coverScene.dur * COVER_SHARE) : 0;
+const second = i => i < COVER_FRAMES ? coverAt : i / FPS;
 const WORKERS = Math.max(1, +opt('workers', GPU ? 1 : Math.min(2, os.cpus().length)));
 let made = 0;
 async function film(p, from) {
   for (let i = from; i < N; i += WORKERS) {
-    await shot(p, i / FPS, path.join(TMP, `f${String(i).padStart(5, '0')}.jpg`));
+    await shot(p, second(i), path.join(TMP, `f${String(i).padStart(5, '0')}.jpg`));
     made++;
     if (made % 15 === 1 || made === N) console.log(`khung ${made}/${N}`);
   }

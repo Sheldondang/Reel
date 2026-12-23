@@ -287,6 +287,17 @@ def test_each_template_takes_its_cover_from_its_own_scene():
     assert template_kinds.cover_second(rap_pc, None) is None
 
 
+def test_the_video_opens_on_the_same_frame_the_api_names_as_the_cover():
+    """render.mjs puts the cover in the MP4 itself (its first frames), for any place that takes the first frame."""
+    for kind in template_kinds.KINDS.values():
+        if not hasattr(kind, "COVER"):
+            continue
+        text = (kind.tool_dir() / "render.mjs").read_text(encoding="utf-8")
+        scene, latest, share = re.search(r"COVER = \['(\w+)', ([\d.]+)\], COVER_SHARE = ([\d.]+)", text).groups()
+        assert ((scene, float(latest)), float(share)) == (kind.COVER, template_kinds.COVER_SHARE), kind.TEMPLATE_KEY
+        assert "second(i)" in text
+
+
 def test_the_template_is_registered_once():
     assert template_kinds.get(KEY) is rap_pc
 
