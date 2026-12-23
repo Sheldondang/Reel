@@ -921,7 +921,8 @@ TikTok post takes "Nhập view", `POST /api/posts/{id}/metrics/manual` (`views`,
     claim in progress.
   - Each job runs in its own child process and process group. After 15 minutes the worker kills
     the whole group (including FFmpeg) and marks the job failed; the next job runs without a
-    restart.
+    restart. A "Video mẫu" step gets its template's own `TIMEOUTS` when they are longer
+    (`worker.allowed_seconds`), and its video is marked failed with the reason too.
   - A job still marked running when a worker starts belonged to a worker that died: it becomes
     failed ("Worker khởi động lại giữa chừng") and is never re-run automatically, to avoid
     unplanned Claude spending. Members press "Thử lại", which always creates a new job. The

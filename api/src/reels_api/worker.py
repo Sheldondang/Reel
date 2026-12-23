@@ -78,6 +78,19 @@ def job_timeout() -> float:
     return float(raw) if raw else DEFAULT_JOB_TIMEOUT
 
 
+def allowed_seconds(factory: sessionmaker, job_id: int) -> float:
+    """How long this job may run: the usual limit, or longer for a "Video mẫu" step whose template allows more (a minute of
+    1080×1920 frames takes this server over 15 minutes). JOB_TIMEOUT_SECONDS (tests) wins."""
+    usual = job_timeout()
+    if config.read_env("JOB_TIMEOUT_SECONDS"):
+        return usual
+    with factory() as db:
+        job = db.get(Job, job_id)
+        if job is None or job.kind != mat_cat.JOB_KIND:
+            return usual
+        return max(usual, mat_cat.step_seconds(db, job))
+
+
 def main() -> int:
     logging.basicConfig(
         level=logging.INFO, format="%(asctime)s %(levelname)s [%(name)s] %(message)s", stream=sys.stdout
@@ -257,7 +270,7 @@ def kill_tree(process: subprocess.Popen) -> None:
 
 
 def run_in_child(factory: sessionmaker, job_id: int) -> None:
-    timeout = job_timeout()
+    timeout = allowed_seconds(factory, job_id)
     process = subprocess.Popen([sys.executable, "-m", "reels_api", "run-job", str(job_id)], **_child_options())
     try:
         code = process.wait(timeout=timeout)
@@ -282,11 +295,14 @@ def run_in_child(factory: sessionmaker, job_id: int) -> None:
 
 def _fail_if_running(factory: sessionmaker, job_id: int, error: str, detail: str) -> None:
     with factory() as db:
-        db.execute(
+        failed = db.scalar(
             update(Job)
             .where(Job.id == job_id, Job.status == "running", Job.node_stage.is_(None))
             .values(status="failed", error=error, error_detail=detail, finished_at=now())
+            .returning(Job)
         )
+        if failed is not None and failed.kind == mat_cat.JOB_KIND:
+            mat_cat.step_failed(db, failed, error, detail)  # the child died before it could say so on the video
         db.commit()
 
 
