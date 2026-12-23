@@ -343,6 +343,8 @@ def publish(
         raise ApiError(409, "no_final", "Hãy dựng bản cuối trước khi gửi duyệt")
     from .routes_video_upload import UploadFields, create_from_path
 
+    cover_at = template_kinds.cover_second(template_kinds.get(tv.template_key), tv.timeline_json)
+
     fields = UploadFields(
         knowledge_topic_id=tv.topic_id,
         plan_item_id=tv.plan_item_id,
@@ -352,6 +354,7 @@ def publish(
         pinned_comment_text=pinned_comment_text,
         upload_note=f"Video mẫu {template_kinds.get(tv.template_key).TEMPLATE_NAME} #{tv.id}",
         idempotency_key=f"matcat-{tv.id}-v{tv.script_version}",
+        **({"thumbnail_at_s": cover_at} if cover_at is not None else {}),
     )
     with tempfile.TemporaryDirectory(prefix="matcat_publish_") as folder:
         copy = Path(folder) / "upload.mp4"
@@ -362,6 +365,11 @@ def publish(
             db.rollback()
             raise
     tv = get(db, tv_id, lock=True)
+    if cover_at is not None:
+        video.source_mp4 = {
+            **(video.source_mp4 or {}),
+            "cover_at": cover_at,
+        }  # what the platforms get (videos.motion_cover_second)
     tv.video_id, tv.published_version, tv.status = video.id, tv.script_version, "published"
     db.commit()
     return video, False

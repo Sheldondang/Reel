@@ -127,6 +127,7 @@ from .videos import (
     layer_fields,
     layer_photo_key,
     made_voice_seconds,
+    motion_cover_second,
     mp4_is_current,
     new_key,
     pending_publication,
@@ -141,7 +142,6 @@ from .videos import (
     spoken,
     text_position,
     title_of,
-    title_poster_second,
     upload_edits,
 )
 from .videos import content_types as team_content_types
@@ -1213,12 +1213,11 @@ def run_publish_job(db: DbSession, job: Job, storage: DirectoryStorage) -> None:
         # The publish job already confirmed this reel was live on Facebook.
         post.checked_at = post.published_at
     db.commit()
-    title, _ = split_scenes(db, video)
     _set_cover(
         page,
         post,
         storage,
-        (title_poster_second(title) if title is not None else None) or 0,
+        motion_cover_second(db, video) or 0,
         sansale_render.cover_bytes(storage, video),
     )
     log.info("Job %s posted video %s to Facebook as %s", job.id, video.id, post.remote_id)
