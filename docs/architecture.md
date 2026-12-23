@@ -1779,7 +1779,9 @@ and its caption are split into the same phrases with `|`; `sync.mjs` finds each 
 the nearest pause), so the captions follow the voice, and the phrase after `||` is the moment the picture turns. The four
 products are cut-out PNGs and the two games any photo (`giai_dap.keep_image`); one that is missing is drawn as a card with its
 name. `config.js` and `giai_dap.py` hold the same scenes and lengths (a test compares them). The steps run through
-`huyen_thoai_3d.run_step(kind=giai_dap)`.
+`huyen_thoai_3d.run_step(kind=giai_dap)`. Before a video is written, `render.mjs`
+compares a few frames of every scene with the same frames taken on a fresh page and stops with "LỖI KHUNG HÌNH" when they differ
+(a final made on the server once kept the scene-change sweep over the picture, 2026-12-24).
 
 ### ChatGPT and Claude MCP connection
 
