@@ -279,7 +279,7 @@ function hud(t,s){
 const draw=T0=>{const s=at(T0);update(s.b,T0);S.updateMatrixWorld();R.render(S,cam);g.drawImage(R.domElement,0,0,W,H);hud(s.b,s);const f=Math.min(cl(T0/.12),cl((window.TOTAL-T0)/.3));if(f<1){g.fillStyle=`rgba(0,0,0,${1-f})`;g.fillRect(0,0,W,H)}};
 const small=document.createElement('canvas'),sg=small.getContext('2d');
 // một khung JPEG (data URL) ở giây t của video thật; scale 1 = 540×960, 2 = 1080×1920
-window.frame=(t,scale=2,q=.92)=>{draw(t);if(scale>=2)return out.toDataURL('image/jpeg',q);small.width=W*scale/2;small.height=H*scale/2;ssg.drawImage(out,0,0,small.width,small.height);return small.toDataURL('image/jpeg',q)};
+window.frame=(t,scale=2,q=.92)=>{draw(t);if(scale>=2)return out.toDataURL('image/jpeg',q);small.width=W*scale/2;small.height=H*scale/2;sg.drawImage(out,0,0,small.width,small.height);return small.toDataURL('image/jpeg',q)};
 window.CUES=SOUND.map(([name,b,gain])=>({name,t:Math.max(0,real(b)),gain}));
 // Chữ tràn khung, bị thu nhỏ quá mức, hoặc font thiếu ký tự: báo trước khi dựng.
 window.checkLayout=()=>{const bad=[],seen=new Set();for(const s of window.SCENES)for(const k of [.45,.85]){LOG=[];hud(at(s.start+s.dur*k).b,at(s.start+s.dur*k));for(const x of LOG){const id=s.key+x.text;if(seen.has(id))continue;seen.add(id);

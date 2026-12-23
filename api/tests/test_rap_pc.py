@@ -64,6 +64,13 @@ def test_the_marks_a_voice_line_needs_are_the_clicks_of_its_scene():
     assert {key: len(v.split(",")) for key, v in hits.items()} == rap_pc.HITS
 
 
+def test_a_draft_frame_is_drawn_on_the_small_canvas_the_page_made():
+    """A draft (540×960) copies each frame to a second canvas; a misspelt name there broke every draft."""
+    text = (TOOL / "scene.js").read_text(encoding="utf-8")
+    made = re.search(r"small=document\.createElement\('canvas'\),(\w+)=small\.getContext", text).group(1)
+    assert re.search(r"(\w+)\.drawImage\(out,0,0,small\.width", text).group(1) == made
+
+
 # (line, seconds, pauses, expected moments): with pauses the moment is where the voice starts again, without them the
 # share of syllables before the mark.
 SYNC_CASES = [
