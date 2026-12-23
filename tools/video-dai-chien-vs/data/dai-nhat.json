@@ -1,0 +1,275 @@
+{
+  "series": "dai-chien-vs",
+  "episode": 1,
+  "title": "Dữ liệu dài nhất để kiểm bố cục",
+  "teams": {
+    "a": {
+      "color": "cam",
+      "name": "TẢN NHIỆT KHÍ 2 MW",
+      "tag": "PHE CAM: TẢN NHIỆT KHÍ THÁP ĐÔI",
+      "camp": "PHE TẢN KHÍ MẠNH M",
+      "front": "data/rx-9060-xt-front.webp",
+      "back": "data/rx-9060-xt-back.webp",
+      "fans": [
+        {
+          "x": 261,
+          "y": 349,
+          "r": 144
+        },
+        {
+          "x": 602,
+          "y": 349,
+          "r": 144
+        }
+      ]
+    },
+    "b": {
+      "color": "xanh_duong",
+      "name": "TẢN NHIỆT NƯỚC AIO",
+      "tag": "PHE XANH: TẢN NƯỚC AIO 360MM RGB",
+      "camp": "PHE TẢN NƯỚC XANHH",
+      "front": "data/rtx-5060-ti-front.webp",
+      "fans": [
+        {
+          "x": 258,
+          "y": 355,
+          "r": 132
+        },
+        {
+          "x": 599,
+          "y": 355,
+          "r": 132
+        }
+      ]
+    }
+  },
+  "hook": {
+    "line1": "Mỗi món mười triệu",
+    "line2": "mà ồn như máy cày!!",
+    "voice": "Cùng mười sáu gờ mà chênh chín triệu tư, anh em về phe nào?",
+    "seconds": 3.6
+  },
+  "turns": [
+    {
+      "side": "a",
+      "line1": "MỞ MÁY LÊN MÀ NGHE XEM Ư",
+      "line2": "ỒN NHƯ MÁY CÀY MÀ MẠNH Ạ",
+      "bars": [
+        {
+          "label": "BĂNG THÔNG M",
+          "a": 12345.67,
+          "b": 9876.54,
+          "unit": "GB/s/W",
+          "decimals": 2
+        },
+        {
+          "label": "SỐ KHE CẮM W",
+          "a": 16,
+          "b": 32,
+          "unit": "khe",
+          "style": "o"
+        }
+      ],
+      "badge1": "NHANH HƠN MÀ",
+      "badge2": "≈ 1.234 WMGB",
+      "source": "Đo ở 1440p, bật ray tracing, tạo khung hình. Nguồn: Hãng thử máy",
+      "voice": "Mở máy lên mà nghe xem ồn như máy cày mà vẫn cứ khoe là mạnh nhất nhà",
+      "seconds": 4.4
+    },
+    {
+      "side": "b",
+      "line1": "MỞ MÁY LÊN MÀ NGHE XEM Ư",
+      "line2": "ỒN NHƯ MÁY CÀY MÀ MẠNH Ạ",
+      "bars": [
+        {
+          "label": "BĂNG THÔNG M",
+          "a": 12345.67,
+          "b": 9876.54,
+          "unit": "GB/s/W",
+          "decimals": 2,
+          "low_wins": true
+        },
+        {
+          "label": "SỐ KHE CẮM W",
+          "a": 16,
+          "b": 32,
+          "unit": "khe",
+          "style": "o"
+        }
+      ],
+      "badge1": "NHANH HƠN MÀ",
+      "badge2": "≈ 1.234 WMGB",
+      "source": "Đo ở 1440p, bật ray tracing, tạo khung hình. Nguồn: Hãng thử máy",
+      "voice": "Mở máy lên mà nghe xem ồn như máy cày mà vẫn cứ khoe là mạnh nhất nhà",
+      "seconds": 4.4
+    },
+    {
+      "side": "a",
+      "line1": "MỞ MÁY LÊN MÀ NGHE XEM Ư",
+      "line2": "ỒN NHƯ MÁY CÀY MÀ MẠNH Ạ",
+      "bars": [
+        {
+          "label": "BĂNG THÔNG M",
+          "a": 12345.67,
+          "b": 9876.54,
+          "unit": "GB/s/W",
+          "decimals": 2
+        },
+        {
+          "label": "SỐ KHE CẮM W",
+          "a": 16,
+          "b": 32,
+          "unit": "khe",
+          "style": "o"
+        }
+      ],
+      "badge1": "NHANH HƠN MÀ",
+      "badge2": "≈ 1.234 WMGB",
+      "source": "Đo ở 1440p, bật ray tracing, tạo khung hình. Nguồn: Hãng thử máy",
+      "voice": "Mở máy lên mà nghe xem ồn như máy cày mà vẫn cứ khoe là mạnh nhất nhà",
+      "seconds": 4.4
+    },
+    {
+      "side": "b",
+      "line1": "MỞ MÁY LÊN MÀ NGHE XEM Ư",
+      "line2": "ỒN NHƯ MÁY CÀY MÀ MẠNH Ạ",
+      "bars": [
+        {
+          "label": "BĂNG THÔNG M",
+          "a": 12345.67,
+          "b": 9876.54,
+          "unit": "GB/s/W",
+          "decimals": 2
+        },
+        {
+          "label": "SỐ KHE CẮM W",
+          "a": 16,
+          "b": 32,
+          "unit": "khe",
+          "style": "o"
+        }
+      ],
+      "badge1": "NHANH HƠN MÀ",
+      "badge2": "≈ 1.234 WMGB",
+      "source": "Đo ở 1440p, bật ray tracing, tạo khung hình. Nguồn: Hãng thử máy",
+      "voice": "Mở máy lên mà nghe xem ồn như máy cày mà vẫn cứ khoe là mạnh nhất nhà",
+      "seconds": 4.4
+    },
+    {
+      "side": "a",
+      "line1": "MỞ MÁY LÊN MÀ NGHE XEM Ư",
+      "line2": "ỒN NHƯ MÁY CÀY MÀ MẠNH Ạ",
+      "bars": [
+        {
+          "label": "BĂNG THÔNG M",
+          "a": 12345.67,
+          "b": 9876.54,
+          "unit": "GB/s/W",
+          "decimals": 2
+        },
+        {
+          "label": "SỐ KHE CẮM W",
+          "a": 16,
+          "b": 32,
+          "unit": "khe",
+          "style": "o"
+        }
+      ],
+      "badge1": "NHANH HƠN MÀ",
+      "badge2": "≈ 1.234 WMGB",
+      "source": "Đo ở 1440p, bật ray tracing, tạo khung hình. Nguồn: Hãng thử máy",
+      "voice": "Mở máy lên mà nghe xem ồn như máy cày mà vẫn cứ khoe là mạnh nhất nhà",
+      "seconds": 4.4
+    },
+    {
+      "side": "b",
+      "line1": "MỞ MÁY LÊN MÀ NGHE XEM Ư",
+      "line2": "ỒN NHƯ MÁY CÀY MÀ MẠNH Ạ",
+      "bars": [
+        {
+          "label": "BĂNG THÔNG M",
+          "a": 12345.67,
+          "b": 9876.54,
+          "unit": "GB/s/W",
+          "decimals": 2
+        },
+        {
+          "label": "SỐ KHE CẮM W",
+          "a": 16,
+          "b": 32,
+          "unit": "khe",
+          "style": "o"
+        }
+      ],
+      "badge1": "NHANH HƠN MÀ",
+      "badge2": "≈ 1.234 WMGB",
+      "source": "Đo ở 1440p, bật ray tracing, tạo khung hình. Nguồn: Hãng thử máy",
+      "voice": "Mở máy lên mà nghe xem ồn như máy cày mà vẫn cứ khoe là mạnh nhất nhà",
+      "seconds": 4.4
+    },
+    {
+      "side": "a",
+      "line1": "MỞ MÁY LÊN MÀ NGHE XEM Ư",
+      "line2": "ỒN NHƯ MÁY CÀY MÀ MẠNH Ạ",
+      "bars": [
+        {
+          "label": "BĂNG THÔNG M",
+          "a": 12345.67,
+          "b": 9876.54,
+          "unit": "GB/s/W",
+          "decimals": 2
+        },
+        {
+          "label": "SỐ KHE CẮM W",
+          "a": 16,
+          "b": 32,
+          "unit": "khe",
+          "style": "o"
+        }
+      ],
+      "badge1": "NHANH HƠN MÀ",
+      "badge2": "≈ 1.234 WMGB",
+      "source": "Đo ở 1440p, bật ray tracing, tạo khung hình. Nguồn: Hãng thử máy",
+      "voice": "Mở máy lên mà nghe xem ồn như máy cày mà vẫn cứ khoe là mạnh nhất nhà",
+      "seconds": 4.4
+    },
+    {
+      "side": "b",
+      "line1": "MỞ MÁY LÊN MÀ NGHE XEM Ư",
+      "line2": "ỒN NHƯ MÁY CÀY MÀ MẠNH Ạ",
+      "bars": [
+        {
+          "label": "BĂNG THÔNG M",
+          "a": 12345.67,
+          "b": 9876.54,
+          "unit": "GB/s/W",
+          "decimals": 2
+        },
+        {
+          "label": "SỐ KHE CẮM W",
+          "a": 16,
+          "b": 32,
+          "unit": "khe",
+          "style": "o"
+        }
+      ],
+      "badge1": "NHANH HƠN MÀ",
+      "badge2": "≈ 1.234 WMGB",
+      "source": "Đo ở 1440p, bật ray tracing, tạo khung hình. Nguồn: Hãng thử máy",
+      "voice": "Mở máy lên mà nghe xem ồn như máy cày mà vẫn cứ khoe là mạnh nhất nhà",
+      "seconds": 4.4
+    }
+  ],
+  "end": {
+    "line1": "Phe nào đang mới tự",
+    "line2": "an ủi chính mình hả?",
+    "voice": "Phe nào đang tự an ủi mình? Anh em vào bình luận cãi tiếp đi.",
+    "seconds": 4.8
+  },
+  "sources": [
+    {
+      "what": "Dữ liệu giả để kiểm bố cục, không phải số đo",
+      "url": "https://example.com/"
+    }
+  ]
+}

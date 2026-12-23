@@ -47,6 +47,11 @@ COPY tools/video-giai-dap/schema.json tools/video-giai-dap/schema.json
 COPY tools/video-giai-dap/data tools/video-giai-dap/data
 COPY tools/video-giai-dap/media tools/video-giai-dap/media
 ENV GIAIDAP_DIR=/app/tools/video-giai-dap
+# "Đại chiến VS" (dai_chien_vs.py): the schema, the sample episodes with their photos, and the picker media.
+COPY tools/video-dai-chien-vs/schema.json tools/video-dai-chien-vs/schema.json
+COPY tools/video-dai-chien-vs/data tools/video-dai-chien-vs/data
+COPY tools/video-dai-chien-vs/media tools/video-dai-chien-vs/media
+ENV DAICHIEN_DIR=/app/tools/video-dai-chien-vs
 
 COPY api/alembic.ini ./
 COPY api/migrations ./migrations

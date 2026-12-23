@@ -61,6 +61,8 @@ export type TemplateVideo = {
   voice_url: string | null;
   /** Whether this template takes an episode's own background music (Huyền thoại 3D). */
   music_choice: boolean;
+  /** Whether the template plays a beat of its own when no track is chosen (Đại chiến VS). */
+  own_music?: boolean;
   /** The episode's music, a copy of a Thư viện nhạc track; null: the template's own music. */
   music: { name: string; url: string } | null;
   /** True while a "Tự động" run is going: each step done queues the next, up to Chờ duyệt. */
@@ -80,6 +82,19 @@ export type TemplateVideo = {
   script_json?: TemplateScript | null;
   checks?: ScriptChecks | null;
   renders?: TemplateRender[];
+  /** The two QC rounds of a template that has them (api template_qc.state); null for the others. */
+  qc?: QcRound[] | null;
+};
+
+export type QcRound = {
+  round: number;
+  title: string;
+  /** What a person has to judge before confirming. */
+  ask: string[];
+  /** What the machine measured. */
+  measured: { name: string; value: string; ok: boolean }[];
+  can_confirm: boolean;
+  confirmed: { name: string; at: string } | null;
 };
 
 /** What "AI viết kịch bản" and "Tạo giọng" would cost (GET /template-videos/:id/cost); voice is null without a script. */
@@ -108,6 +123,8 @@ export type TemplateKind = {
   /** The name of the group the form picks for it ("theo mẫu"), if any. */
   default_topic_name: string | null;
   upload_voice: boolean;
+  /** It has QC rounds a member confirms: an automatic run stops at the final. */
+  has_qc?: boolean;
   sample_url: string | null;
   poster_url: string | null;
 };

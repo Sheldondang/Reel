@@ -6,6 +6,8 @@ import StatusText from "@/components/StatusText";
 import DeleteTemplateVideo from "@/components/templateVideo/DeleteTemplateVideo";
 import HuyenThoaiEditor from "@/components/templateVideo/HuyenThoaiEditor";
 import GiaiDapEditor from "@/components/templateVideo/GiaiDapEditor";
+import DaiChienEditor from "@/components/templateVideo/DaiChienEditor";
+import QcRoundBox from "@/components/templateVideo/QcRoundBox";
 import RapPcEditor from "@/components/templateVideo/RapPcEditor";
 import TierListEditor from "@/components/templateVideo/TierListEditor";
 import HuyenThoaiMusic from "@/components/templateVideo/HuyenThoaiMusic";
@@ -87,6 +89,10 @@ const GIAI_DAP_SCENES: Record<string, string> = {
 };
 // Tier list: the scenes are the opening, one per item (item1…), the whole board and the closing question.
 function sceneName(templateKey: string, scene: string): string {
+  if (templateKey === "dai-chien-vs") {
+    const turn = /^t(\d+)$/.exec(scene);
+    return turn ? `Lượt ${turn[1]}` : ({ hook: "Mở đầu", end: "Kết" }[scene] ?? scene);
+  }
   if (templateKey === "rap-pc") return RAP_PC_SCENES[scene] ?? scene;
   if (templateKey === "giai-dap") return GIAI_DAP_SCENES[scene] ?? scene;
   if (templateKey !== "tier-list") return SCENE_NAMES[scene] ?? scene;
@@ -351,6 +357,8 @@ export default function TemplateVideoPage() {
           <TierListEditor {...editorProps} />
         ) : tv.template_key === "giai-dap" ? (
           <GiaiDapEditor {...editorProps} />
+        ) : tv.template_key === "dai-chien-vs" ? (
+          <DaiChienEditor {...editorProps} />
         ) : tv.template_key === "rap-pc" ? (
           <RapPcEditor
             tvId={tv.id}
@@ -462,6 +470,20 @@ export default function TemplateVideoPage() {
         }
       />
     ) : null;
+
+  const qcRound = (number: number) => {
+    const round = tv.qc?.find((r) => r.round === number);
+    return round ? (
+      <QcRoundBox
+        key={`${round.round}-${tv.script_version}-${round.confirmed?.at ?? ""}`}
+        round={round}
+        disabled={busy || working || jsonEdit !== null}
+        onConfirm={() =>
+          void act(() => api(`/template-videos/${id}/qc`, "POST", { round: number }), `Đã xác nhận QC vòng ${number}`)
+        }
+      />
+    ) : null;
+  };
 
   const failures = (tv.renders ?? []).filter((r) => r.ok === false);
 
@@ -612,6 +634,7 @@ export default function TemplateVideoPage() {
           ))}
         </Flex>
       </Image.PreviewGroup>
+      {qcRound(1)}
     </div>,
     // 4. Draft
     <div key="draft">
@@ -633,6 +656,7 @@ export default function TemplateVideoPage() {
       {tv.draft_url && (
         <video src={tv.draft_url} controls style={{ display: "block", maxHeight: 560, maxWidth: "100%" }} />
       )}
+      {tv.draft_url && !tv.final_url && qcRound(2)}
     </div>,
     // 5. Voice
     <div key="voice">
@@ -778,6 +802,7 @@ export default function TemplateVideoPage() {
       {tv.final_url && (
         <video src={tv.final_url} controls style={{ display: "block", maxHeight: 560, maxWidth: "100%" }} />
       )}
+      {tv.final_url && qcRound(2)}
     </div>,
     // 7. Send
     <div key="send" style={{ maxWidth: 640 }}>
@@ -875,7 +900,11 @@ export default function TemplateVideoPage() {
           showIcon
           style={{ marginBottom: 12 }}
           message={`Chế độ Tự động: ${(tv.step && busyLabels[tv.step]) || "đang chạy"}`}
-          description="Xong bước này Studio tự sang bước sau (bỏ bản nháp) và gửi video sang Chờ duyệt. Bước nào lỗi thì dừng ở đó để bạn sửa rồi làm tiếp từng bước."
+          description={
+            tv.qc
+              ? "Xong bước này Studio tự sang bước sau (bỏ bản nháp), rồi dừng ở bản cuối để bạn xem, nghe và xác nhận QC vòng 2 trước khi gửi duyệt. Bước nào lỗi thì dừng ở đó."
+              : "Xong bước này Studio tự sang bước sau (bỏ bản nháp) và gửi video sang Chờ duyệt. Bước nào lỗi thì dừng ở đó để bạn sửa rồi làm tiếp từng bước."
+          }
         />
       )}
       <Steps

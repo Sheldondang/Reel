@@ -7,7 +7,7 @@ from pathlib import Path
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session as DbSession
 
-from . import config, llm, mat_cat, music_claims, series_kinds, template_kinds
+from . import config, llm, mat_cat, music_claims, series_kinds, template_kinds, template_qc
 from .errors import ApiError
 from .models import (
     Job,
@@ -17,6 +17,7 @@ from .models import (
     TemplateVideoJob,
     TemplateVideoRender,
     TopicPlanItem,
+    User,
     Video,
 )
 from .ownership import ensure_owner
@@ -112,6 +113,8 @@ def advance(db: DbSession, storage: DirectoryStorage, job: Job) -> None:
             mat_cat.enqueue(db, tv, job.created_by_id, AUTO_NEXT[step], auto=True)
             db.commit()
         elif step == "final":
+            if template_qc.publish_problem(kind, tv):
+                return  # a template with QC rounds waits, finished, for a member to watch it and confirm round 2
             publish(
                 db,
                 storage,
@@ -177,6 +180,7 @@ def queue(
     if step == "final" and not tv.voice_key:
         how = "tải file giọng đọc lên" if template_kinds.get(tv.template_key).UPLOAD_VOICE else "tạo giọng đọc"
         raise ApiError(409, "no_voice", f"Hãy {how} trước khi dựng bản cuối")
+    template_qc.ensure_step(template_kinds.get(tv.template_key), tv, step)
     extra = {}
     if times is not None:
         if not times or len(times) > 40 or any(not isinstance(t, int | float) or t < 0 or t > 120 for t in times):
@@ -185,6 +189,15 @@ def queue(
     job = mat_cat.enqueue(db, tv, me.user_id, step, **extra)
     db.commit()
     return job
+
+
+def confirm_qc(db: DbSession, me: Session, tv_id: int, number: int) -> TemplateVideoJob:
+    tv = get(db, tv_id, lock=True)
+    if tv.status in mat_cat.BUSY or mat_cat.active_job(db, tv.id) is not None:
+        raise ApiError(409, "template_video_busy", "Video này đang được dựng, hãy đợi xong rồi xác nhận")
+    template_qc.confirm(template_kinds.get(tv.template_key), tv, number, db.get(User, me.user_id))
+    db.commit()
+    return tv
 
 
 def set_music(
@@ -342,6 +355,8 @@ def publish(
             return video, True
     if not tv.final_key or not storage.exists(tv.final_key) or tv.status not in ("final_ready", "published"):
         raise ApiError(409, "no_final", "Hãy dựng bản cuối trước khi gửi duyệt")
+    if problem := template_qc.publish_problem(template_kinds.get(tv.template_key), tv):
+        raise ApiError(409, "qc_not_passed", problem)
     from .routes_video_upload import UploadFields, create_from_path
 
     cover_at = template_kinds.cover_second(template_kinds.get(tv.template_key), tv.timeline_json)
@@ -435,6 +450,7 @@ def payload(db: DbSession, tv: TemplateVideoJob, detail: bool = True) -> dict:
         "voice_url": _url(tv, "voice") if tv.voice_key else None,
         # The episode's background music (a template with MUSIC): None plays the template's own.
         "music_choice": getattr(kind, "MUSIC", False),
+        "own_music": getattr(kind, "OWN_MUSIC", False),
         "music": {"name": tv.music_name, "url": _url(tv, "music") + f"?k={tv.music_key.rsplit('/', 1)[-1]}"}
         if tv.music_key
         else None,
@@ -452,6 +468,7 @@ def payload(db: DbSession, tv: TemplateVideoJob, detail: bool = True) -> dict:
     }
     if detail:
         out["script_json"] = tv.script_json
+        out["qc"] = template_qc.state(kind, tv)
         out["checks"] = kind.validate(tv.script_json, mat_cat.banned_of(db, tv)) if tv.script_json else None
         renders = db.scalars(
             select(TemplateVideoRender)

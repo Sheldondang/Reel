@@ -127,6 +127,17 @@ COPY --chown=app:app tools/video-giai-dap/sfx tools/video-giai-dap/sfx
 COPY --chown=app:app tools/video-giai-dap/data tools/video-giai-dap/data
 ENV GIAIDAP_DIR=/app/tools/video-giai-dap
 
+# "Video mẫu" › Đại chiến VS (api/src/reels_api/dai_chien_vs.py): three.js cards, canvas lightning and DOM text.
+COPY --chown=app:app tools/video-dai-chien-vs/package.json tools/video-dai-chien-vs/package-lock.json tools/video-dai-chien-vs/
+USER app
+RUN cd tools/video-dai-chien-vs && npm_config_cache=/tmp/npm npm ci --no-fund --no-audit && rm -rf /tmp/npm
+USER root
+COPY --chown=app:app tools/video-dai-chien-vs/render.mjs tools/video-dai-chien-vs/dai_chien_vs.html tools/video-dai-chien-vs/scene.js tools/video-dai-chien-vs/config.js tools/video-dai-chien-vs/palettes.json tools/video-dai-chien-vs/schema.json tools/video-dai-chien-vs/cues.json tools/video-dai-chien-vs/
+COPY --chown=app:app tools/video-dai-chien-vs/fonts tools/video-dai-chien-vs/fonts
+COPY --chown=app:app tools/video-dai-chien-vs/sfx tools/video-dai-chien-vs/sfx
+COPY --chown=app:app tools/video-dai-chien-vs/data tools/video-dai-chien-vs/data
+ENV DAICHIEN_DIR=/app/tools/video-dai-chien-vs
+
 COPY worker/pyproject.toml worker/
 COPY worker/src worker/src
 COPY api/pyproject.toml api/
@@ -154,6 +165,10 @@ RUN cd tools/video-tier-list && for data in vga-15-20tr vga-dai-nhat; do for sty
 RUN cd tools/video-rap-pc && HOME=/tmp node render.mjs data/phantom-blade-zero.json --check | grep '^LAYOUT ' | grep -qv '"blocking"'
 # Giải đáp's sample episode: no text leaves the frame.
 RUN cd tools/video-giai-dap && HOME=/tmp node render.mjs data/ryzen-5600-rtx-5070.json --check | grep '^LAYOUT ' | grep -qv '"blocking"'
+# Đại chiến VS: the sample and the longest data every field allows, no text outside the frame.
+RUN cd tools/video-dai-chien-vs && for data in amd-vs-rtx dai-nhat; do \
+      HOME=/tmp node render.mjs data/$data.json --check | grep '^LAYOUT ' | grep -qv '"blocking"' || exit 1; \
+    done
 
 # Only one worker takes jobs (Postgres advisory lock): during a deploy the new container waits until
 # the old one has stopped. SIGTERM kills the running job; the next worker marks it failed.

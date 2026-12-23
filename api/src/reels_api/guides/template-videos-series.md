@@ -13,7 +13,7 @@ Bấm bộ lọc **Series** để chỉ xem series. Dưới mỗi thẻ là mụ
 - **Sửa cấu hình:** đổi câu khảo sát, mẫu caption, hashtag và số tập đầu tiên.
 - **Câu hỏi chờ** (series có gom câu hỏi): bấm **Gom câu hỏi từ bình luận**, app đọc bình luận 14 ngày qua dưới video đã đăng của series, giữ lại câu hỏi và gộp các câu giống nhau (cùng model linh kiện) kèm số người hỏi. **Thêm vào kế hoạch** đưa câu hỏi vào Backlog của nhóm. App không tự trả lời hay đăng gì.
 
-Ba kiểu video có từ trước, ghi **Có sẵn**, mở luồng riêng của chúng: **So sánh 2 sản phẩm** có nút **Tạo video so sánh** (nhập hai sản phẩm, các hiệp và kết luận); **Săn sale build PC** có nút **Mở Cấu hình Build PC**; **Review đơn** có nút **Mở màn Video**, rồi bấm **Tạo Review đơn** ở đó.
+Hai kiểu video có từ trước, ghi **Có sẵn**, mở luồng riêng của chúng: **Săn sale build PC** có nút **Mở Cấu hình Build PC**; **Review đơn** có nút **Mở màn Video**, rồi bấm **Tạo Review đơn** ở đó. **So sánh 2 sản phẩm** không còn thẻ: ngày có series này trong lịch tuần thì làm bằng mẫu **Đại chiến VS** ở tab **Mẫu**.
 
 ## Lịch tuần
 Bảng **Lịch tuần của series** ở cuối màn cho biết thứ mấy làm series nào; ngày có nhiều series thì xen kẽ theo tuần.
