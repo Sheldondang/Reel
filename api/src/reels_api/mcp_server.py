@@ -4484,7 +4484,7 @@ def create_mcp(app: FastAPI) -> FastMCP | None:
             Field(
                 max_length=60,
                 description='Khuôn: "mat-cat-2d" (Mặt cắt 2D – Tèo Tự Chế, mặc định) "huyen-thoai-3d" (Huyền thoại '
-                'phần cứng 3D), "tier-list" (bảng xếp hạng S/A/B/C/D), "rap-pc" (ráp PC 3D cho game mới) hoặc "dai-chien-vs" (hai sản phẩm khịa nhau): script_json là dữ liệu một tập theo schema.json, '
+                'phần cứng 3D), "tier-list" (bảng xếp hạng S/A/B/C/D), "rap-pc" (ráp PC 3D cho game mới), "giai-dap" (giải đáp về cặp CPU và card) hoặc "dai-chien-vs" (hai sản phẩm khịa nhau): script_json là dữ liệu một tập theo schema.json, '
                 "mỗi cảnh một lời đọc",
             ),
         ] = "mat-cat-2d",
@@ -4517,9 +4517,12 @@ def create_mcp(app: FastAPI) -> FastMCP | None:
         Studio tạo (template_video_generate_voice), không nhận file giọng (template_video_attach_voice bị từ chối). "tier-list": bảng
         xếp hạng 5–7 món, điểm và hạng tính bằng code từ 5 tiêu chí (hạng ghi sai thì báo lỗi, không tự sửa), giọng đọc 1 câu mở +
         mỗi món 1 câu + 2 câu chốt. "rap-pc": cấu hình cho game mới, 8 linh kiện ảnh thật lần lượt lắp vào nhau trong 3D, 12 đoạn
-        lời đọc; linh kiện chọn theo mã có trong khuôn, không lắp được với nhau thì báo lỗi. "dai-chien-vs": hai phe hai màu thay nhau khịa bằng
+        lời đọc; linh kiện chọn theo mã có trong khuôn, không lắp được với nhau thì báo lỗi. "giai-dap": trả lời một câu hỏi về
+        cặp CPU và card bằng số đo thật, 9 cảnh, lời đọc và phụ đề chia cùng số cụm bằng "|".
+        "dai-chien-vs": hai phe hai màu thay nhau khịa bằng
         số liệu có nguồn, 4–8 lượt; giá phải kiểm trong 2 ngày; có hai vòng QC, thành viên phải xem và xác nhận trên trang của
-        tập (MCP không xác nhận thay): vòng 1 trước bản nháp và giọng, vòng 2 trước khi gửi duyệt. Có script_json thì kịch bản được kiểm tra ngay (sai thì báo đúng câu và
+        tập (MCP không xác nhận thay): vòng 1 trước bản nháp và giọng, vòng 2 trước khi gửi duyệt.
+        Có script_json thì kịch bản được kiểm tra ngay (sai thì báo đúng câu và
         từ khóa); không có thì dùng template_video_update_script hoặc generate_script. Luồng: kịch bản → template_video_stills
         → template_video_render (bản nháp) → template_video_attach_voice → template_video_render_final →
         template_video_publish (ra video MP4 tải lên ở Chờ duyệt)."""

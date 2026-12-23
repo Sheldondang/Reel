@@ -31,7 +31,7 @@ Thanh bước ở đầu trang cho bấm sang bất kỳ bước nào.
 4. **Bản nháp:** video theo nhịp ước tính 5 âm tiết/giây, có phụ đề và hiệu ứng, chưa có giọng. Dựng khoảng 2 phút.
 5. **Giọng đọc:** chọn giọng và **Tốc độ đọc** (để trống là giọng của nhóm: giọng vai “all” trong Giọng đọc theo vai, không có thì giọng của nhóm), rồi bấm **Tạo giọng** (hộp xác nhận báo trước sẽ đọc bao nhiêu câu, bao nhiêu ký tự, bằng dịch vụ nào và dịch vụ đó có tính phí không: VieNeu miễn phí, ElevenLabs tính theo ký tự; bấm lại sau khi sửa kịch bản thì chỉ tạo lại những câu đã đổi lời, câu cũ dùng lại không tốn phí), hoặc tải `lời đọc.txt`, tự tạo giọng (VieNeu hoặc thu tay), đọc đúng từng câu theo thứ tự và ngắt nghỉ khoảng 0,3 giây giữa các câu, rồi tải file `.wav`/`.mp3` (tối đa 50 MB) lên. App tách thời gian từng câu bằng các khoảng lặng và hiện dạng sóng với mốc từng câu và bảng; thấy sai thì kéo mốc hoặc sửa số rồi **Lưu thời gian**.
 6. **Bản cuối:** dựng lại theo giọng thật rồi xem.
-7. **Gửi duyệt:** nhập tiêu đề, caption, hashtag, bình luận ghim rồi **Gửi sang Chờ duyệt**. App tạo một video "MP4 tải lên" ở Chờ duyệt, hẹn giờ và đăng làm ở màn **Video**. **Ảnh bìa** của Huyền thoại, Tier list, Ráp PC và Đại chiến VS được chọn sẵn khi gửi: khung mở đầu đã hiện đủ tên và ảnh (Tier list là khung cả bảng), Facebook, YouTube, TikTok và Instagram đều dùng khung này. Khung này cũng nằm sẵn ở đầu file MP4 (hai khung hình đầu, mắt thường khó thấy), nên tải video về đăng tay cũng có bìa đúng. Bấm lại với cùng kịch bản không tạo video trùng; sửa kịch bản và dựng lại bản cuối thì gửi được video mới.
+7. **Gửi duyệt:** nhập tiêu đề, caption, hashtag, bình luận ghim rồi **Gửi sang Chờ duyệt**. App tạo một video "MP4 tải lên" ở Chờ duyệt, hẹn giờ và đăng làm ở màn **Video**. **Ảnh bìa** của Huyền thoại, Tier list, Ráp PC, Giải đáp và Đại chiến VS được chọn sẵn khi gửi: khung mở đầu đã hiện đủ tên và ảnh (Tier list là khung cả bảng), Facebook, YouTube, TikTok và Instagram đều dùng khung này. Khung này cũng nằm sẵn ở đầu file MP4 (hai khung hình đầu, mắt thường khó thấy), nên tải video về đăng tay cũng có bìa đúng. Bấm lại với cùng kịch bản không tạo video trùng; sửa kịch bản và dựng lại bản cuối thì gửi được video mới.
 
 ## Khi dựng lỗi
 Trạng thái **Lỗi** kèm lý do, và log của lần dựng mở được ngay dưới thanh bước. Một video lỗi không ảnh hưởng video khác. Sửa kịch bản hoặc bấm dựng lại. Mỗi video chỉ chạy một bước tại một thời điểm.
@@ -82,6 +82,17 @@ Mẫu làm video dọc 50–65 giây cho một game mới: tên game, bảng c�
 - **Dựng:** trên máy chủ không có card đồ họa mất khoảng 11–15 phút và các việc khác phải chờ, nên bật **Cài đặt › Máy render** trước khi dựng bản cuối.
 - **Trước khi duyệt:** đối chiếu cấu hình trên màn với trang chính thức, và tên món với link affiliate ở bình luận ghim.
 
+## Giải đáp Build PC
+Mẫu trả lời **một câu hỏi về cặp CPU và card** (ví dụ "Ryzen 5 5600 cắm RTX 5070 có phí card không?") bằng số đo thật, video dọc khoảng 60 giây, 9 cảnh: câu hỏi, vì sao nghẽn, FPS tụt ở 2 game, cán cân với card rẻ hơn, màn độ phân giải cao hơn, cách tự kiểm tra máy, kết luận cho từng loại màn, câu hỏi cho người xem. Các bước giống Huyền thoại 3D, khác ở những chỗ sau:
+
+- **Ý tưởng:** nhập câu hỏi và dán luôn số đo kèm tên trang, ngày đăng, độ phân giải. AI không tự tra mạng.
+- **Ảnh:** khung **Ảnh sản phẩm và ảnh game** ở đầu các ô dữ liệu, chọn từ **Kho tư liệu**. Bốn ảnh sản phẩm phải là **PNG nền trong**; ảnh game dùng ảnh JPG hay PNG nào cũng được, nhớ ghi nguồn. Không chọn thì video vẽ ô có tên.
+- **Phụ đề chạy theo giọng:** lời đọc và phụ đề của mỗi cảnh chia **cùng số cụm** bằng dấu `|`; số cụm lệch nhau thì không lưu được. Mỗi cụm phụ đề tối đa 34 ký tự. Lời đọc viết theo cách đọc, phụ đề viết bình thường.
+- **Khớp hình với giọng:** trong lời đọc, đặt một dấu `||` thay cho `|` trước cụm phải trùng lúc hình đổi (số FPS tụt, cán cân đứng yên, đóng dấu). Cảnh cuối không cần. Các dấu này không được đọc.
+- **Tiếng động:** chỉ có tiếng nhẹ (gió lướt, gõ gỗ, chuông nhỏ), không có tiếng đập mạnh.
+- **Câu hỏi hay gặp** là khung câu hỏi của kênh, không phải ảnh chụp bình luận: đừng ghi tên người hỏi không có thật.
+- **Trước khi duyệt:** đối chiếu từng con số trên hình với trang đo.
+
 ## Đại chiến VS
 Mẫu làm video dọc 35–45 giây cho hai sản phẩm cạnh tranh: hai phe hai màu chia đôi màn hình bằng tia sét, thay nhau tung câu khịa kèm thanh số liệu có nguồn. Không chấm điểm, không phân thắng thua; kết bằng câu hỏi để người xem cãi tiếp ở bình luận. Mẫu này chỉ **dựng bằng code**. Các bước giống Huyền thoại 3D, khác ở những chỗ sau:
 
@@ -106,4 +117,4 @@ Mẫu **Tier list** dựng video xếp hạng 5–6 món, tối đa 7 (ví dụ 
 - Các bước (ảnh xem thử, giọng đọc, bản nháp, bản cuối, gửi duyệt) giống mẫu Huyền thoại. Series Tier list cũ không còn thẻ ở đây nhưng video và dữ liệu cũ vẫn giữ nguyên.
 
 ## Trợ lý (Claude, Muse)
-Qua kết nối MCP có các công cụ `template_video_create` (có `template_key` để chọn mẫu: `mat-cat-2d`, `huyen-thoai-3d`, `tier-list` hoặc `rap-pc`; `auto` cho chế độ Tự động, chọn được giọng và tốc độ), `template_video_update_script`, `template_video_stills`, `template_video_render`, `template_video_generate_voice` (chọn được giọng và tốc độ), `template_video_attach_voice` (chỉ Mặt cắt 2D), `template_video_render_final`, `template_video_publish` và `template_video_get` để theo dõi.
+Qua kết nối MCP có các công cụ `template_video_create` (có `template_key` để chọn mẫu: `mat-cat-2d`, `huyen-thoai-3d`, `tier-list`, `rap-pc` hoặc `giai-dap`; `auto` cho chế độ Tự động, chọn được giọng và tốc độ), `template_video_update_script`, `template_video_stills`, `template_video_render`, `template_video_generate_voice` (chọn được giọng và tốc độ), `template_video_attach_voice` (chỉ Mặt cắt 2D), `template_video_render_final`, `template_video_publish` và `template_video_get` để theo dõi.

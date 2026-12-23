@@ -279,7 +279,8 @@ def keep_image(
 ) -> dict:
     """Huyền thoại 3D and Tier list: a cut-out photo of Kho tư liệu copied for the video; the page puts the returned `ref`
     in the data (hero_image, spec_image.src, an item's image) and saves it with the rest. Ráp PC takes any photo (the
-    game's pictures, game.images); Đại chiến VS centres and sizes the cut-out (teams.a|b.front, .back)."""
+    game's pictures, game.images), Giải đáp both (products cut out, games whole);
+    Đại chiến VS centres and sizes the cut-out (teams.a|b.front, .back)."""
     tv = mat_cat_ops.get(db, tv_id)
     keep = getattr(template_kinds.get(tv.template_key), "keep_image", None)
     if keep is None:

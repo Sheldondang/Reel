@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>
+@font-face{font-family:BVP;font-weight:700;src:url(fonts/bevn/be-vietnam-pro-latin-700-normal.woff2)}
+@font-face{font-family:BVP;font-weight:700;src:url(fonts/bevn/be-vietnam-pro-latin-ext-700-normal.woff2);unicode-range:U+0100-02AF,U+1E00-1EFF}
+@font-face{font-family:BVP;font-weight:700;src:url(fonts/bevn/be-vietnam-pro-vietnamese-700-normal.woff2);unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:BVP;font-weight:900;src:url(fonts/bevn/be-vietnam-pro-latin-900-normal.woff2)}
+@font-face{font-family:BVP;font-weight:900;src:url(fonts/bevn/be-vietnam-pro-latin-ext-900-normal.woff2);unicode-range:U+0100-02AF,U+1E00-1EFF}
+@font-face{font-family:BVP;font-weight:900;src:url(fonts/bevn/be-vietnam-pro-vietnamese-900-normal.woff2);unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:TBungee;font-weight:400;src:url(fonts/bungee/bungee-latin-400-normal.woff2)}
+@font-face{font-family:TBungee;font-weight:400;src:url(fonts/bungee/bungee-latin-ext-400-normal.woff2);unicode-range:U+0100-02AF,U+1E00-1EFF}
+@font-face{font-family:TBungee;font-weight:400;src:url(fonts/bungee/bungee-vietnamese-400-normal.woff2);unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+html,body{margin:0;width:540px;height:960px;overflow:hidden;background:#07060f}
+canvas{position:absolute;inset:0;width:540px;height:960px}
+#root{position:absolute;inset:0;font-family:BVP;font-weight:700;color:#fff}
+.sc{position:absolute;inset:0;display:none}.sc *{position:absolute;box-sizing:border-box}
+.sc span,.cap span{position:static}
+.b{font-family:TBungee;font-weight:400;white-space:nowrap}.c{left:0;width:540px;text-align:center}
+.chip{padding:9px 18px 8px;border-radius:99px;font-size:19px;white-space:nowrap}
+.gl{background:rgba(18,16,40,.82);border:2px solid rgba(255,255,255,.14);border-radius:22px}
+.cap{position:absolute;left:24px;width:492px;top:776px;text-align:center;font-weight:900;line-height:1.25;white-space:nowrap;text-shadow:0 3px 0 #000,0 0 14px #000,2px 0 0 #000,-2px 0 0 #000}
+.src{left:0;width:540px;text-align:center;font-size:15px;color:#b9b6d6;top:738px;white-space:nowrap}
+.pic{display:flex;align-items:center;justify-content:center}.pic img{position:static;max-width:100%;max-height:100%}
+.nopic{border:4px solid #ffffff55;border-radius:18px;background:linear-gradient(150deg,#37306e,#15112f)}.nopic b{position:static;font:900 20px/1.2 BVP;text-align:center;padding:6px}
+.dots{inset:0;background-image:radial-gradient(#8f7bff 30%,transparent 34%)}
+.logo{position:absolute;right:22px;top:26px;width:58px;height:58px;object-fit:contain}
+</style></head><body><canvas id="bg" width="1080" height="1920"></canvas><div id="root"></div><canvas id="fx" width="1080" height="1920"></canvas>
+<script type="module">
+// Dựng một tập "Giải đáp" từ file dữ liệu (schema.json). Mỗi cảnh là một khối DOM dựng một lần, mỗi khung chỉ đổi vị trí;
+// nền, tia sáng và hai mảng quét đổi cảnh vẽ ở canvas. Mọi thứ tính từ thời gian T nên khung nào cũng dựng lại y hệt.
+import {KEYS,BASE,LEAD,TAIL} from './config.js';
+const D=await(await fetch('/__data.json')).json();
+const R='#ff4b5c',G='#2be3a0',Y='#ffd23f',W='#ffffff',INK='#17122b';
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),pr=(t,a,b)=>cl((t-a)/(b-a)),lp=(a,b,k)=>a+(b-a)*k;
+const eo=x=>1-(1-x)**3,ei=x=>x*x*x,eio=x=>x<.5?4*x*x*x:1-(-2*x+2)**3/2,bo=x=>x<=0?0:1+2.70158*(x-1)**3+1.70158*(x-1)**2,spring=x=>1-Math.exp(-6*x)*Math.cos(12*x);
+const esc=x=>String(x??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+const PLAN=KEYS.map(k=>D.plan[k]),DUR=KEYS.map((k,i)=>Math.round(Math.max(BASE[i],LEAD+PLAN[i].seconds+TAIL)*100)/100),ST=[];
+{let a=0;for(const d of DUR){ST.push(a);a+=d}window.TOTAL=a}
+window.SCENES=KEYS.map((k,i)=>({key:k,start:ST[i],dur:DUR[i],base:BASE[i]}));
+const M=Object.fromEntries(KEYS.map((k,i)=>[k,Math.min(PLAN[i].moment,DUR[i]-.9)]));
+await Promise.all(['900 30px BVP','700 20px BVP','400 30px TBungee'].map(f=>document.fonts.load(f,'ĐÂY đây ệ ữ 0123')));
+const mc=document.createElement('canvas').getContext('2d');
+// cỡ chữ lớn nhất để một dòng vừa bề ngang
+const fs=(t,max,w,f='400 100px TBungee')=>{mc.font=f;return Math.min(max,Math.floor(100*w/Math.max(mc.measureText(String(t)).width,1)))};
+const fb=(t,max,w)=>fs(t,max,w,'900 100px BVP');
+const pic=(id,p,x,y,w,h,st='')=>p.image?`<div id="${id}" class="pic" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;${st}"><img src="${p.image}"></div>`
+ :`<div id="${id}" class="pic nopic" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;${st}"><b>${esc(p.name)}</b></div>`;
+const chip=(id,t,bg,fg,st)=>`<div id="${id}" class="chip" style="background:${bg};color:${fg};${st}">${esc(t)}</div>`;
+const src=t=>`<div class="src" style="font-size:${fs(t,15,510,'700 100px BVP')}px">${esc(t)}</div>`;
+const head=(id,t,y,max,c=W)=>`<div id="${id}" class="b c" style="top:${y}px;font-size:${fs(t,max,500)}px;color:${c}">${esc(t)}</div>`;
+const row=(id,p,top,h,name,c,lost,w=492)=>`<div id="${id}" class="gl" style="left:24px;top:${top}px;width:${w}px;height:${h}px">${p?pic(id+'p',p,8,10,104,h-24):''}
+ <div style="left:${p?124:20}px;top:14px;font-size:${fb(name,21,p?210:330)}px;font-weight:900;white-space:nowrap">${esc(name)}</div>
+ <div style="left:${p?124:20}px;top:${h-60}px;width:${p?344:448}px;height:36px;border-radius:10px;background:rgba(255,255,255,.08)"></div>
+ ${lost?`<div id="${id}l" style="left:${p?124:20}px;top:${h-60}px;height:36px;border-radius:10px;background:repeating-linear-gradient(-45deg,${R}cc 0 9px,${R}55 9px 18px)"></div>`:''}
+ <div id="${id}b" style="left:${p?124:20}px;top:${h-60}px;height:36px;border-radius:10px;background:linear-gradient(90deg,${c}88,${c}),${INK}"></div>
+ <div id="${id}n" class="b" style="right:24px;top:4px;font-size:52px;line-height:70px;color:${c}"></div></div>`;
+const test=(n,T)=>`${T.image?`<div style="left:0;top:0;width:540px;height:400px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 68%,transparent)"><img id="${n}i" src="${T.image}" style="left:-60px;top:-20px;width:660px;height:440px;object-fit:cover"></div>`:''}
+ <div id="${n}t" class="b c" style="top:${T.image?306:210}px;font-size:${fs(T.game,T.image?41:58,500)}px;text-shadow:0 4px 0 #000,0 0 26px #000">${esc(T.game)}</div>
+ <div id="${n}s" class="c" style="top:360px;font-size:19px;color:${Y};text-shadow:0 2px 6px #000">CÙNG CARD ${esc(D.card.name)}</div>
+ ${row(n+'a',D.cpu_ref,402,138,D.cpu_ref.name,G,false)}${row(n+'b',D.cpu,554,138,D.cpu.name,R,true)}
+ <div id="${n}d" class="b" style="left:286px;top:678px;width:228px;text-align:center;font-size:27px;background:${Y};color:${INK};border-radius:14px;padding:7px 0 5px">MẤT ${T.ref-T.value} FPS</div>
+ ${src(D.tests_note)}${T.image&&T.credit?`<div data-nocheck style="right:12px;top:12px;font-size:11px;color:#ddd;text-shadow:0 1px 3px #000">${esc(T.credit)}</div>`:''}`;
+const stampBox=(id,t,x,y,w,max,c)=>`<div id="${id}" class="b" style="left:${x}px;top:${y}px;width:${w}px;text-align:center;font-size:${fs(t,max,w-46)}px;border:7px solid ${c};border-radius:20px;background:${INK}f2;color:${c};padding:9px 0 5px">${esc(t)}</div>`;
+const [V1,V2]=D.verdicts,[P1,P2]=D.poll.options;
+const H={
+hook:`${chip('hc',D.chip,Y,INK,'left:50%;top:104px;font-weight:900;font-size:21px')}
+ <div id="hq" style="left:30px;top:166px;width:480px;height:216px;background:#fff;border-radius:28px;color:${INK};font-weight:900;text-align:center;line-height:1.22">
+ <div style="left:56px;bottom:-26px;width:0;height:0;border:22px solid transparent;border-top-color:#fff;border-bottom:0;border-left-width:4px"></div>
+ <div id="q0" class="b" style="left:0;width:480px;top:22px;font-size:${fs(D.question[0],42,440)}px;color:#e8562a">${esc(D.question[0])}</div>
+ <div id="q1" class="b" style="left:0;width:480px;top:78px;font-size:${fs(D.question[1],42,440)}px;color:#3b2fd6">${esc(D.question[1])}</div>
+ <div id="q2" style="left:0;width:480px;top:142px;white-space:nowrap;font-size:${fb(D.question[2],40,440)}px">${esc(D.question[2])}</div></div>
+ ${pic('hA',D.cpu,34,446,210,232)}${pic('hB',D.card,214,440,318,234)}
+ <div id="hp" class="b" style="left:206px;top:500px;width:84px;height:84px;border-radius:50%;background:${Y};color:${INK};font-size:62px;line-height:84px;text-align:center">+</div>
+ <div id="hm" style="left:150px;top:594px;width:240px;height:146px;border-radius:16px;border:6px solid ${Y};background:${INK}"><div class="b" style="left:0;right:0;top:26px;text-align:center;font-size:${fs(P1+' / '+P2,30,200)}px">${esc(P1)} / ${esc(P2)}</div><div class="b" style="left:0;right:0;top:66px;text-align:center;font-size:52px;color:${Y}">?</div></div>`,
+how:`${head('w0',D.how.title,108,40)}${head('w1',D.how.highlight,164,46,Y)}
+ ${pic('wA',D.cpu,34,268,190,206)}${pic('wB',D.card,252,276,270,200)}
+ <div id="wt" class="b" style="left:284px;top:420px;width:212px;text-align:center;font-size:${fs(D.how.wait,28,170)}px;background:${R};border-radius:14px;padding:8px 0 5px">${esc(D.how.wait)}</div>
+ ${chip('wl',D.cpu.name,'#8c7bff','#120d2e','left:38px;top:664px;font-weight:900')}${chip('wr',D.card.name,G,'#06281c','right:38px;top:664px;font-weight:900')}`,
+test1:test('a',D.tests[0]),test2:test('b',D.tests[1]),
+twist:`${head('t0',D.twist.title,108,41,Y)}<div id="t1" class="c" style="top:162px;font-size:${fs(D.twist.sub,22,500,'700 100px BVP')}px;white-space:nowrap">${esc(D.twist.sub)}</div>
+ <div id="tb" style="left:60px;top:268px;width:420px;height:14px;border-radius:9px;background:linear-gradient(90deg,${G},${Y},${R})"></div>
+ <div style="left:258px;top:262px;width:24px;height:360px;background:linear-gradient(90deg,#3a3568,#8d86cf,#3a3568);border-radius:12px"></div><div style="left:170px;top:612px;width:200px;height:26px;border-radius:14px;background:#5d56a3"></div>
+ <div style="left:248px;top:252px;width:44px;height:44px;border-radius:50%;background:${Y}"></div>
+ ${[['pL',D.card,G],['pR',D.rival,'#ff8a5c']].map(([id,p,c])=>`<div id="${id}" style="left:0;top:0;width:236px;height:270px"><svg width="236" height="204" style="left:0;top:0"><path d="M118 2L12 200M118 2L224 200" stroke="#b7b1f0" stroke-width="4"/></svg>
+  ${pic(id+'p',p,22,44,192,152)}<div style="left:6px;top:196px;width:224px;height:12px;border-radius:8px;background:#b7b1f0"></div>
+  <div class="b" style="left:0;top:214px;width:236px;text-align:center;font-size:${fs(p.name,26,216)}px;line-height:30px;color:${c}">${esc(p.name)}</div></div>`).join('')}
+ ${stampBox('ts',D.twist.stamp,96,634,348,44,Y)}${src(D.twist.note)}`,
+wide:`<div id="k2" style="left:70px;top:108px;width:400px;height:236px;border-radius:18px;border:6px solid ${G};background:linear-gradient(160deg,#1d1a44,#0c0a20);overflow:hidden"><div id="kd" class="dots"></div></div>
+ <div id="k1" style="left:150px;top:172px;width:240px;height:148px;border-radius:12px;border:4px dashed #b9b6d6"><div class="b" style="left:0;right:0;bottom:8px;text-align:center;font-size:22px;color:#d9d6f5;text-shadow:0 0 8px #000,0 0 8px #000">${esc(D.wide.small)}</div></div>
+ <div id="kl" class="b c" style="top:188px;font-size:${fs(D.wide.large,92,300)}px;color:${G};text-shadow:0 6px 0 #075540,0 0 24px #000">${esc(D.wide.large)}</div>
+ ${pic('kc',D.card,95,384,350,250)}${row('x',null,372,112,D.wide.fast,G,false)}${row('y',null,496,112,D.wide.slow,Y,true)}
+ ${stampBox('ks',D.wide.stamp,70,628,400,42,Y)}${src(D.wide.note)}`,
+tip:`${head('i0',D.tip.title,108,42)}
+ <div id="im" style="left:110px;top:180px;width:320px;height:190px;border-radius:16px;border:6px solid #8c7bff;background:linear-gradient(160deg,#1d1a44,#0c0a20);overflow:hidden"><div id="id" class="dots"></div></div>
+ <div style="left:236px;top:370px;width:68px;height:20px;background:#8c7bff"></div><div style="left:196px;top:388px;width:148px;height:10px;border-radius:6px;background:#8c7bff"></div>
+ ${chip('ia','▼ '+D.tip.action,'#8c7bff','#120d2e',`left:50%;top:246px;font-weight:900;font-size:${fb('▼ '+D.tip.action,25,270)}px`)}
+ <svg id="ig" width="360" height="200" viewBox="0 0 360 200" style="left:90px;top:418px"><path d="M30 180A150 150 0 0 1 330 180" fill="none" stroke="#ffffff22" stroke-width="30" stroke-linecap="round"/><path d="M30 180A150 150 0 0 1 230 38.6" fill="none" stroke="${G}" stroke-width="30" stroke-linecap="round"/><g id="in"><path d="M172 180L180 52L188 180Z" fill="${Y}"/></g><circle cx="180" cy="180" r="17" fill="#fff"/></svg>
+ <div id="if" class="b c" style="top:606px;font-size:34px">FPS</div>
+ <div id="it" class="c" style="top:616px;white-space:nowrap;font-weight:900;font-size:${fb(D.tip.meter,26,480)}px;color:${Y}">${esc(D.tip.meter)}</div>${stampBox('is',D.tip.stamp,80,658,380,44,R)}`,
+verdict:`<div id="sL" style="inset:0;background:linear-gradient(200deg,#ff6a5c,#a3122f)"></div><div id="sR" style="inset:0;background:linear-gradient(20deg,#0a7a5c,#29d79a)"></div>
+ <div id="sA" style="inset:0">${chip('sa1',V1.where,INK,W,'left:32px;top:98px;font-weight:900;font-size:24px')}<div class="b" style="left:32px;top:152px;font-size:${fs(V1.label,84,300)}px;text-shadow:0 7px 0 #7a0c22">${esc(V1.label)}</div><div style="left:36px;top:258px;font-size:30px;font-weight:900;white-space:nowrap">${esc(V1.note)}</div>${pic('sap',D.cpu,322,110,180,206)}</div>
+ <div id="sB" style="inset:0">${pic('sbp',D.card,18,500,250,190)}${chip('sb1',V2.where,INK,W,'right:30px;top:506px;font-weight:900;font-size:24px')}<div class="b" style="right:30px;top:562px;font-size:${fs(V2.label,60,240)}px;text-shadow:0 6px 0 #075540">${esc(V2.label)}</div><div style="right:32px;top:644px;font-size:30px;font-weight:900;white-space:nowrap">${esc(V2.note)}</div></div>`,
+poll:`<div id="z0" style="left:0;top:112px;width:540px;height:140px">${head('z1',D.poll.line1,0,58)}${head('z2',D.poll.line2,68,54,Y)}</div>
+ ${pic('zA',D.cpu,54,296,176,200)}${pic('zB',D.card,232,306,276,190)}
+ ${[['zl',P1,28,'#ff6a72,#c4203a','#7a0c22'],['zr',P2,278,'#35e6a8,#0c9668','#075540']].map(([id,t,x,g,s])=>`<div id="${id}" class="b" style="left:${x}px;top:528px;width:234px;height:120px;border-radius:26px;background:linear-gradient(${g});font-size:${fs(t,56,200)}px;line-height:128px;text-align:center;box-shadow:0 9px 0 ${s}">${esc(t)}</div>`).join('')}
+ <div id="zc" class="c" style="top:682px;font-size:${fb(D.poll.hint,26,490)}px;font-weight:900;color:${Y};white-space:nowrap">${esc(D.poll.hint)}</div>`};
+const root=document.getElementById('root');
+root.innerHTML=KEYS.map(k=>`<div class="sc" id="S_${k}">${H[k]}</div>`).join('')+`<div class="chip b" style="position:absolute;left:24px;top:36px;background:${INK};border:2px solid ${Y};color:${Y};font-size:20px;padding:7px 14px 4px">${esc(D.series)} #${String(D.episode).padStart(2,'0')}</div>${D.brand_logo?`<img class="logo" src="${D.brand_logo}">`:''}<div class="cap" id="cap"></div>`;
+window.IMAGE_ISSUES=[];
+await Promise.all([...document.images].map(i=>i.decode().catch(()=>IMAGE_ISSUES.push('không mở được ảnh '+i.getAttribute('src')))));
+const $=id=>document.getElementById(id),tf=(id,x,y,s=1,r=0,o=1)=>{const e=$(id);e.style.transform=`translate(${x}px,${y}px) rotate(${r}deg) scale(${Math.max(s,.001)})`;e.style.opacity=o};
+const pop=(id,t,at,r=0)=>{const k=bo(pr(t,at,at+.3));tf(id,0,0,k,r,k>0?1:0)};
+const stamp=(id,t,at,rot)=>{const k=pr(t,at,at+.22);tf(id,0,0,lp(2.6,1,ei(k)),rot,k>0?1:0)};
+const mid=(id,t,at)=>{const k=bo(pr(t,at,at+.35));$(id).style.transform=`translateX(-50%) scale(${Math.max(k,.001)})`};
+// ---------- tiếng động (chỉ tiếng nhẹ) và tia sáng ----------
+const CUES=[],spark=[],at=(k,t)=>ST[KEYS.indexOf(k)]+t,cue=(k,t,name,gain)=>CUES.push({name,t:at(k,t),gain}),burst=(k,t,x,y,c)=>spark.push({T:at(k,t),x,y,c});
+KEYS.forEach((k,i)=>i&&CUES.push({name:'air',t:ST[i]-.28,gain:-17}));
+[[.1,'tap1'],[.62,'tap2'],[.9,'tap3'],[1.18,'tap4']].forEach(([t,n])=>cue('hook',t,n,-16));cue('hook',1.36,'bell',-15);burst('hook',1.35,248,542,Y);cue('hook',M.hook,'tap4',-14);
+cue('how',.3,'tap1',-15);cue('how',.6,'tap3',-15);cue('how',M.how,'down',-14);
+['test1','test2'].forEach(k=>{for(let j=0;j<6;j++)cue(k,.5+j*.1,'tick',-20+j);cue(k,1.15,'tap4',-16);cue(k,M[k],'down',-12);burst(k,M[k]+.75,392,646,R)});
+cue('twist',.45,'air_up',-19);cue('twist',M.twist+.15,'bell3',-12);burst('twist',M.twist+.15,270,668,Y);
+cue('wide',.3,'up',-17);cue('wide',M.wide+.18,'bell',-13);burst('wide',M.wide+.2,270,664,Y);
+cue('tip',.3,'tap2',-15);cue('tip',1,'down',-16);cue('tip',M.tip+.18,'bell2',-13);burst('tip',M.tip+.2,270,694,R);
+cue('verdict',.35,'tap1',-14);cue('verdict',M.verdict,'up',-14);
+cue('poll',.2,'up',-16);cue('poll',.75,'tap2',-14);cue('poll',1,'tap4',-14);
+window.CUES=CUES;
+const FULL=344;
+function test_(n,T,m,t){if($(n+'i'))$(n+'i').style.transform=`translate(${-t*6}px,0) scale(${1.02+t*.012})`;
+ tf(n+'t',0,lp(40,0,eo(pr(t,.15,.5))),1,0,pr(t,.15,.4));tf(n+'s',0,0,1,0,pr(t,.4,.7));tf(n+'a',lp(-560,0,eo(pr(t,.2,.6))),0);
+ const k=eo(pr(t,.45,1.15));$(n+'ab').style.width=FULL*k+'px';$(n+'an').textContent=Math.round(T.ref*k);
+ const s=eo(pr(t,m-.6,m-.2)),q=eio(pr(t,m,m+.75)),v=lp(T.ref,T.value,q),sh=t>m+.75?Math.exp(-(t-m-.75)*7)*Math.sin((t-m)*70)*5:0;
+ tf(n+'b',lp(560,0,s)+sh,0);$(n+'bb').style.width=FULL*v/T.ref*s+'px';$(n+'bl').style.width=FULL*s+'px';$(n+'bn').textContent=Math.round(v);$(n+'bn').style.color=q>.05?R:W;
+ tf(n+'d',0,0,t>m+.8?spring(pr(t,m+.8,m+1.8)):0,-3,t>m+.8?1:0)}
+const upd={
+hook(t){mid('hc',t,.05);const q=bo(pr(t,.35,.8));tf('hq',0,(1-q)*60,q,-2+Math.sin(t*1.6)*.7,q>0?1:0);[0,1,2].forEach(i=>pop('q'+i,t,.6+i*.28));
+ const h=ei(pr(t,.75,1.3)),b=t>1.3?Math.abs(Math.exp(-(t-1.3)*5)*Math.sin((t-1.3)*26)*12):0,f=Math.sin(t*2)*5;
+ tf('hA',lp(-330,0,h)-b,f,1,-4);tf('hB',lp(400,0,h)+b,-f,1,3);const p=bo(pr(t,1.32,1.62));tf('hp',0,0,p*(1+Math.sin(t*5)*.05),(1-p)*180,p>0?1:0);
+ const m=bo(pr(t,M.hook,M.hook+.4));tf('hm',0,(1-m)*80,m*(1+Math.sin(t*4)*.02),0,m>0?1:0)},
+how(t){tf('w0',lp(-500,0,eo(pr(t,.1,.45))),0);tf('w1',lp(500,0,eo(pr(t,.2,.55))),0);const f=Math.sin(t*2.2)*5,w=eo(pr(t,M.how,M.how+.5));
+ const a=bo(pr(t,.25,.65)),b=bo(pr(t,.5,.9));tf('wA',Math.sin(t*34)*1.6*w,f,a,0,a>0?1:0);tf('wB',0,-f*(1-w)+w*8,b,w*4,b>0?1:0);$('wB').style.filter=`grayscale(${w}) brightness(${1-.45*w})`;
+ pop('wl',t,.7);pop('wr',t,.95);const p=bo(pr(t,M.how+.25,M.how+.6));tf('wt',0,Math.sin(t*4)*3*w,p,-4,p>0?1:0)},
+test1(t){test_('a',D.tests[0],M.test1,t)},test2(t){test_('b',D.tests[1],M.test2,t)},
+twist(t){tf('t0',0,lp(-60,0,eo(pr(t,.1,.45))),1,0,pr(t,.1,.35));tf('t1',0,0,1,0,pr(t,.4,.7));const st=Math.max(M.twist-1,.95);
+ const A=t<.9?lp(0,-11,eo(pr(t,.4,.9))):t<st?-11+Math.sin((t-.9)*3)*2.2:(-11+Math.sin((st-.9)*3)*2.2)*Math.exp(-(t-st)*3.2)*Math.cos((t-st)*7),rd=A*Math.PI/180;
+ $('tb').style.transform=`rotate(${A}deg)`;[['pL',-1],['pR',1]].forEach(([id,s])=>tf(id,270+s*Math.cos(rd)*142-118,279+s*Math.sin(rd)*142,1,Math.sin(t*2+s)*1.2,pr(t,.2,.5)));stamp('ts',t,M.twist,-4)},
+wide(t){const g=eio(pr(t,.45,1.3));tf('k2',0,lp(26,0,g),lp(.6,1,g));$('kd').style.backgroundSize=`${lp(30,13,g)}px ${lp(30,13,g)}px`;$('kd').style.opacity=.55;$('k1').style.opacity=lp(1,.75,g);const l=bo(pr(t,1,1.35));tf('kl',0,-54,l,0,l>0?1:0);
+ const a=Math.max(1.4,Math.min(M.wide-2,DUR[5]-3.4)),kc=eo(pr(t,.7,1.1))*(1-pr(t,a-.05,a+.25)),x=eo(pr(t,a,a+.4)),y=eo(pr(t,a+.25,a+.65)),k=eo(pr(t,a+.2,a+.9)),s=1-D.wide.gap/100*eio(pr(t,M.wide-.3,M.wide+.2));
+ tf('kc',Math.sin(t*38)*1.8,Math.sin(t*2)*5,lp(.7,1,kc),0,kc);tf('x',lp(-560,0,x),0);tf('y',lp(560,0,y),0);$('xb').style.width=448*k+'px';$('yl').style.width=448*k+'px';$('yb').style.width=448*k*s+'px';stamp('ks',t,M.wide,-3)},
+tip(t){tf('i0',0,lp(-60,0,eo(pr(t,.1,.45))),1,0,pr(t,.1,.35));const a=bo(pr(t,.2,.55));tf('im',0,0,a);const g=eio(pr(t,1,1.7));$('id').style.backgroundSize=`${lp(12,34,g)}px ${lp(12,34,g)}px`;$('id').style.opacity=.6;mid('ia',t,.7);
+ const n=bo(pr(t,.5,.9));tf('ig',0,0,n,0,n>0?1:0);$('if').style.opacity=pr(t,.6,.9)*(1-pr(t,M.tip-.55,M.tip-.35));const w=Math.sin(t*7)*2.4+Math.sin(t*3.1)*1.6+(t>1.7?Math.exp(-(t-1.7)*3)*Math.sin((t-1.7)*12)*9:0);$('in').setAttribute('transform',`rotate(${lp(-88,18,eo(pr(t,.6,1.1)))+w} 180 180)`);
+ $('it').style.opacity=pr(t,M.tip-.5,M.tip-.2);stamp('is',t,M.tip+.1,-3)},
+verdict(t){const m=M.verdict,b=eo(pr(t,m,m+.4)),sw=Math.sin(t*2.1)*14*b,x1=lp(1240,520,b)+sw,x2=lp(1100,350,b)+sw;$('sL').style.clipPath=`polygon(0 0,540px 0,540px ${x2}px,0 ${x1}px)`;$('sR').style.clipPath=`polygon(0 ${x1}px,540px ${x2}px,540px 960px,0 960px)`;
+ tf('sA',lp(-700,0,eo(pr(t,0,.4))),lp(190,0,b)+Math.sin(t*3)*4);tf('sB',lp(700,0,eo(pr(t,m+.05,m+.5))),-Math.sin(t*3)*4)},
+poll(t){pop('z0',t,.1);tf('zA',lp(-300,0,eo(pr(t,.3,.7))),Math.sin(t*2.4)*6,1,-5);tf('zB',lp(320,0,eo(pr(t,.3,.7))),-Math.sin(t*2.4)*6,1,4);
+ const beat=x=>1+.07*Math.max(0,Math.sin((t-1.4)*4+x))**6,k1=bo(pr(t,.7,1)),k2=bo(pr(t,.95,1.25));tf('zl',0,Math.sin(t*4)*3,k1*beat(0),-2,k1>0?1:0);tf('zr',0,-Math.sin(t*4)*3,k2*beat(3.14),2,k2>0?1:0);$('zc').style.opacity=pr(t,1.4,1.8)}};
+// ---------- nền ----------
+const bake=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'));return c};
+const blob=c=>bake(512,512,g=>{const r=g.createRadialGradient(256,256,0,256,256,256);r.addColorStop(0,c+'aa');r.addColorStop(.45,c+'44');r.addColorStop(1,c+'00');g.fillStyle=r;g.fillRect(0,0,512,512)});
+const BL={r:blob('#ff3d5a'),g:blob('#19d695'),v:blob('#6a4dff'),b:blob('#1f8bff')},base=bake(1080,1920,g=>{const l=g.createLinearGradient(0,0,0,1920);l.addColorStop(0,'#120e2c');l.addColorStop(.6,'#0a0819');l.addColorStop(1,'#150f35');g.fillStyle=l;g.fillRect(0,0,1080,1920)});
+const shot=bake(168,112,g=>{const s=g.createLinearGradient(0,0,0,112);s.addColorStop(0,'#5a7bff');s.addColorStop(1,'#ffb36b');g.fillStyle=s;g.beginPath();g.roundRect(4,4,160,104,14);g.fill();g.fillStyle='#ffe9a8';g.beginPath();g.arc(118,40,15,0,7);g.fill();g.fillStyle='#2c2460';g.beginPath();g.moveTo(6,100);g.lineTo(54,46);g.lineTo(88,82);g.lineTo(114,60);g.lineTo(162,100);g.fill();g.strokeStyle='#fff';g.lineWidth=6;g.beginPath();g.roundRect(4,4,160,104,14);g.stroke()});
+const TINT={hook:'rgv',how:'vbg',test1:'vrb',test2:'brv',twist:'vgr',wide:'gbg',tip:'vbr',verdict:'rgv',poll:'rgv'};
+const bg=$('bg').getContext('2d'),fx=$('fx').getContext('2d'),rnd=i=>{const x=Math.sin(i*127.1+3.7)*43758.5453;return x-Math.floor(x)};
+function back(T,k,t){bg.globalCompositeOperation='source-over';bg.globalAlpha=1;bg.drawImage(base,0,0);if(k==='verdict'&&t>.5)return;bg.globalCompositeOperation='lighter';
+ [...TINT[k]].forEach((c,i)=>{bg.globalAlpha=.75;const s=1300+Math.sin(T*.7+i*2)*160;bg.drawImage(BL[c],[120,960,540][i]+Math.sin(T*.5+i*2.1)*170-s/2,[520,900,1560][i]+Math.cos(T*.43+i)*150-s/2,s,s)});
+ bg.globalAlpha=.32;bg.strokeStyle='#8f7bff';bg.lineWidth=2;bg.beginPath();const hy=1270;for(let i=-9;i<=9;i++){bg.moveTo(540+i*46,hy);bg.lineTo(540+i*250,1920)}for(let j=0;j<9;j++){const z=((j+T*.55)%9)/9,y=hy+650*z*z;bg.moveTo(0,y);bg.lineTo(1080,y)}bg.stroke();
+ for(let i=0;i<46;i++){const y=1920-((rnd(i)*1920+T*(30+rnd(i+99)*70))%1920),x=rnd(i+50)*1080+Math.sin(T+i)*24;bg.globalAlpha=.25+.45*rnd(i+7)*(.6+.4*Math.sin(T*3+i));bg.fillStyle=i%3?'#b9adff':'#ffd98a';bg.beginPath();bg.arc(x,y,1.5+rnd(i+20)*3.4,0,7);bg.fill()}
+ bg.globalCompositeOperation='source-over';
+ if(k==='how'){ // băng chuyền: khung hình từ CPU sang card, chậm hẳn từ mốc "||"
+  const m=M.how,go=t<m?t*330:m*330+(t-m)*62+(330-62)*(1-Math.exp(-(t-m)*4))/4,a=pr(t,.8,1.2);bg.globalAlpha=a;bg.fillStyle='#2a2455';bg.beginPath();bg.roundRect(60,1210,960,34,17);bg.fill();bg.fillStyle='#8c7bff';for(let i=0;i<14;i++){const x=80+((i*70+go)%940);bg.fillRect(x,1222,30,10)}
+  for(let i=0;i<4;i++){const x=(i*245+go)%980;bg.globalAlpha=a*Math.min(1,x/90,(980-x)/90);bg.drawImage(shot,10+x*.93,1098)}bg.globalAlpha=1}}
+function front(T){fx.clearRect(0,0,1080,1920);for(const s of spark){const d=T-s.T;if(d<0||d>.7)continue;const p=eo(d/.7);fx.globalAlpha=1-d/.7;fx.strokeStyle=s.c;fx.lineWidth=16*(1-p)+1;fx.beginPath();fx.arc(s.x*2,s.y*2,60+p*330,0,7);fx.stroke();
+  for(let i=0;i<22;i++){const a=i/22*6.283+rnd(i)*.3,r=70+p*(230+rnd(i+5)*330),L=52*(1-p);fx.lineWidth=7*(1-p)+1;fx.strokeStyle=i%2?s.c:'#fff';fx.beginPath();fx.moveTo(s.x*2+Math.cos(a)*r,s.y*2+Math.sin(a)*r);fx.lineTo(s.x*2+Math.cos(a)*(r+L),s.y*2+Math.sin(a)*(r+L));fx.stroke()}}
+ fx.globalAlpha=1;for(let i=1;i<ST.length;i++){const d=T-ST[i];if(d<-.26||d>.3)continue; // mảng đỏ, tối, xanh quét chéo che lúc đổi cảnh
+  const y=lp(3100,-3300,eio((d+.26)/.56));[[R,-340,340],[INK,0,2140],[G,2140,340]].forEach(([c,o,h])=>{const a=y+o;fx.fillStyle=c;fx.beginPath();fx.moveTo(0,a+260);fx.lineTo(1080,a-160);fx.lineTo(1080,a+h-160);fx.lineTo(0,a+h+260);fx.fill()})}}
+// ---------- phụ đề: cụm theo mốc của giọng, chữ sáng dần trong cụm ----------
+const long=x=>x.length+(/[,.?!]$/.test(x)?2:0)+(/\d{3}/.test(x)?8:0)+(/^[A-Z0-9]{2,4}[,.?!]?$/.test(x)?4:0);
+const CAP=KEYS.map((k,i)=>{const p=String(D.captions[i]||'').split('|').map(x=>x.trim()),s=PLAN[i].phrases;return p.map((x,j)=>{const a=s[j]??0,b=s[j+1]??LEAD+PLAN[i].seconds,w=x.split(/\s+/),n=w.reduce((q,y)=>q+long(y),0);let c=0;
+ return{a,b,size:fb(x,30,484),w:w.map(y=>{const z=a+(b-a)*.94*c/n;c+=long(y);return{y,z}})}})});
+let last='';function caption(i,t){const p=CAP[i].find(p=>t>=p.a-.05&&t<p.b),h=p?p.w.map(w=>`<span style="color:${t>=w.z?Y:W}">${esc(w.y)}</span>`).join(' '):'';if(h!==last){$('cap').innerHTML=h;last=h}
+ if(p){$('cap').style.fontSize=p.size+'px';$('cap').style.transform=`scale(${lp(.88,1,bo(pr(t,p.a-.05,p.a+.12)))})`}}
+let cur=-1;window.render=T=>{T=cl(T,0,window.TOTAL-.001);let i=KEYS.length-1;while(ST[i]>T)i--;if(i!==cur){KEYS.forEach((k,j)=>$('S_'+k).style.display=j===i?'block':'none');cur=i}
+ const t=T-ST[i];back(T,KEYS[i],t);upd[KEYS[i]](t);caption(i,t);front(T);const f=1-pr(T,window.TOTAL-.3,window.TOTAL);document.body.style.filter=f<1?`brightness(${f})`:''};
+// Kiểm bố cục trước khi render: chữ tràn khung, font thiếu dấu. Xem ở lúc cảnh đã hiện đủ.
+window.checkLayout=async()=>{const out=[],rng=document.createRange();for(const sc of window.SCENES){window.render(sc.start+sc.dur-.3);
+ for(const e of root.querySelectorAll('*')){if(e.closest('[data-nocheck]')||!e.offsetParent&&e.id!=='cap')continue;const nodes=[...e.childNodes].filter(n=>n.nodeType===3&&n.textContent.trim());if(!nodes.length)continue;
+  const text=nodes.map(n=>n.textContent).join('').trim();let L=1e9,Q=-1e9;for(const n of nodes){rng.selectNodeContents(n);for(const r of rng.getClientRects())if(r.width){L=Math.min(L,r.left);Q=Math.max(Q,r.right)}}if(L===1e9)continue;
+  if(L<6||Q>534)out.push({scene:sc.key,level:'blocking',issue:'Chữ tràn khung',text,left:Math.round(L),right:Math.round(Q)});
+  const cs=getComputedStyle(e),fam=cs.fontFamily.split(',')[0].replace(/["']/g,''),w=(ch,f)=>{mc.font=`${cs.fontWeight} 40px "${fam}", ${f}`;return mc.measureText(ch).width},miss=[...new Set([...text.normalize('NFC')])].filter(ch=>ch.trim()&&ch!=='▼'&&Math.abs(w(ch,'monospace')-w(ch,'serif'))>.01);
+  if(miss.length)out.push({scene:sc.key,level:'blocking',issue:'Font thiếu ký tự '+miss.join(''),text});}}
+ return out};
+render(0);window.ready=true;
+</script></body></html>
