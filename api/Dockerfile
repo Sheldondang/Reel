@@ -35,6 +35,13 @@ COPY tools/video-tier-list/schema.json tools/video-tier-list/schema.json
 COPY tools/video-tier-list/data tools/video-tier-list/data
 COPY tools/video-tier-list/media tools/video-tier-list/media
 ENV TIERLIST_DIR=/app/tools/video-tier-list
+# "Ráp PC" (rap_pc.py): the same, with the parts library it checks episodes against. A render machine's bundle is packed by
+# the worker, so the api needs no photos of the parts, but part.json sits beside them.
+COPY tools/video-rap-pc/schema.json tools/video-rap-pc/schema.json
+COPY tools/video-rap-pc/parts tools/video-rap-pc/parts
+COPY tools/video-rap-pc/data tools/video-rap-pc/data
+COPY tools/video-rap-pc/media tools/video-rap-pc/media
+ENV RAPPC_DIR=/app/tools/video-rap-pc
 
 COPY api/alembic.ini ./
 COPY api/migrations ./migrations

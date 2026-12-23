@@ -1,0 +1,71 @@
+{
+  "series": "rap-pc",
+  "episode": 1,
+  "palette": "do",
+  "game": {
+    "line1": "PHANTOM",
+    "line2": "BLADE ZERO",
+    "min": {
+      "target": "1080p · 30 FPS",
+      "cpu": "i7-8700K · R5 3600",
+      "gpu": "GTX 1660 · RX 5500 XT",
+      "ram": "16GB",
+      "storage": "145GB"
+    },
+    "rec": {
+      "target": "1440p · 60 FPS",
+      "cpu": "i5-10600K · R5 5600X",
+      "gpu": "RTX 3060 Ti · RX 6700 XT",
+      "ram": "16GB",
+      "storage": "145GB"
+    },
+    "note": "Nguồn: trang Steam của game · bật upscaling"
+  },
+  "parts": {
+    "main": "asus-tuf-b760m-plus-d4",
+    "cpu": "intel-i5-14400f",
+    "ram": "corsair-lpx-16gb-ddr4",
+    "ssd": "wd-sn5000-1tb",
+    "cooler": "idcooling-se-214-xt-argb",
+    "case": "xigmatek-cloud-m-dgt",
+    "psu": "msi-mag-a650bn",
+    "gpu": "asus-dual-rx9060xt-16g"
+  },
+  "captions": [
+    "Đầu tiên là | main B760M của ASUS",
+    "CPU thì i5-14400F | đặt xuống đúng chiều | rồi gạt khóa lại",
+    "RAM 16GB | cắm khe 2 | rồi khe 4 chạy kênh đôi",
+    "Game nặng 145GB | nên cắm hẳn ổ 1TB | rồi úp tản M.2 lại",
+    "Chấm keo tản nhiệt | rồi úp con tản khí lên",
+    "Xong cụm main | thì hạ cả cụm vào case",
+    "Nguồn 650W | lắp vào khoang sau",
+    "Cuối cùng là RX 9060 XT | cắm vào khe là xong"
+  ],
+  "poll": {
+    "line1": "MÁY ANH EM",
+    "line2": "CÓ CHẠY NỔI",
+    "line3": "KHÔNG?",
+    "button": "BÌNH LUẬN CẤU HÌNH NHÉ"
+  },
+  "sources": [
+    {
+      "title": "Phantom Blade Zero trên Steam",
+      "url": "https://store.steampowered.com/app/4115450/",
+      "date": "12/2026"
+    }
+  ],
+  "voice": [
+    "Phan tầm blây di rô ra rồi, pi xi của anh em cần gì để chiến?",
+    "Hãng đề nghị ram mười sáu ghi ga bai, cạc cỡ ba không sáu không ti ai, và bắt buộc có ét ét đê.",
+    "Đầu tiên là, | main bê bảy sáu không mờ của A sút, chạy ram đê đê rê bốn.",
+    "Xi pi u thì co i năm, một bốn bốn không không ép. | Đặt xuống đúng chiều, | rồi gạt khóa lại.",
+    "Ram mười sáu ghi ga bai. | Cắm khe hai, | rồi khe bốn, cho chạy kênh đôi.",
+    "Gêm nặng một trăm bốn lăm ghi ga bai. | Nên cắm hẳn ổ một tê bê, | rồi úp tản lại.",
+    "Chấm tí keo tản nhiệt, | rồi úp con tản khí lên.",
+    "Xong cụm main, | thì hạ cả cụm vào vỏ kết.",
+    "Nguồn sáu trăm năm mươi oát. | Lắp vào khoang sau, nên mặt trước gọn dây.",
+    "Cuối cùng là cạc rờ ích chín không sáu không ích tê. | Cắm vào khe, là xong phần ráp.",
+    "Đóng nắp lại, | bật máy! Đủ bộ tám món, cấu hình với nguồn mình để ở bình luận ghim.",
+    "Máy anh em có chạy nổi không? Bình luận cấu hình cho mình xem với."
+  ]
+}

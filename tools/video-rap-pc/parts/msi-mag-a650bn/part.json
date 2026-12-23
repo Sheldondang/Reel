@@ -1,0 +1,28 @@
+{
+ "kind": "psu",
+ "name": "MAG A650BN",
+ "sub": "MSI · 650W · 80 Plus Bronze",
+ "images": [
+  "psus",
+  "psuf",
+  "psua"
+ ],
+ "specs": {
+  "watt": 650
+ },
+ "sources": [
+  "https://www.msi.com/Power-Supply/MAG-A650BN"
+ ],
+ "geo": {
+  "size_cm": [
+   14,
+   8.6,
+   15
+  ],
+  "seat": [
+   -6.8,
+   -6.2,
+   -3.4
+  ]
+ }
+}

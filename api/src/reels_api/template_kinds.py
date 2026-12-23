@@ -19,13 +19,14 @@ A new template is a module with these names and a line in KINDS.
 
 from types import ModuleType
 
-from . import huyen_thoai_3d, mat_cat, tier_list
+from . import huyen_thoai_3d, mat_cat, rap_pc, tier_list
 from .errors import ApiError
 
 KINDS: dict[str, ModuleType] = {
     mat_cat.TEMPLATE_KEY: mat_cat,
     huyen_thoai_3d.TEMPLATE_KEY: huyen_thoai_3d,
     tier_list.TEMPLATE_KEY: tier_list,
+    rap_pc.TEMPLATE_KEY: rap_pc,
 }
 
 SAMPLE_VIDEO, SAMPLE_POSTER = "sample.mp4", "poster.jpg"

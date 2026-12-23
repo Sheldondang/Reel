@@ -1,0 +1,280 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Một tập Ráp PC",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "series",
+    "episode",
+    "palette",
+    "game",
+    "parts",
+    "captions",
+    "poll",
+    "sources",
+    "voice"
+  ],
+  "properties": {
+    "series": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40
+    },
+    "episode": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 999
+    },
+    "palette": {
+      "type": "string",
+      "enum": [
+        "tim",
+        "do",
+        "xanh",
+        "sang"
+      ]
+    },
+    "game": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "line1",
+        "line2",
+        "min",
+        "rec",
+        "note"
+      ],
+      "properties": {
+        "line1": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 14
+        },
+        "line2": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 14
+        },
+        "min": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "target",
+            "cpu",
+            "gpu",
+            "ram",
+            "storage"
+          ],
+          "properties": {
+            "target": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 24
+            },
+            "cpu": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 30
+            },
+            "gpu": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 34
+            },
+            "ram": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 16
+            },
+            "storage": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 16
+            }
+          }
+        },
+        "rec": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "target",
+            "cpu",
+            "gpu",
+            "ram",
+            "storage"
+          ],
+          "properties": {
+            "target": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 24
+            },
+            "cpu": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 30
+            },
+            "gpu": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 34
+            },
+            "ram": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 16
+            },
+            "storage": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 16
+            }
+          }
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        }
+      }
+    },
+    "parts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "main",
+        "cpu",
+        "ram",
+        "ssd",
+        "cooler",
+        "case",
+        "psu",
+        "gpu"
+      ],
+      "properties": {
+        "main": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "cpu": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "ram": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "ssd": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "cooler": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "case": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "psu": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "gpu": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        }
+      }
+    },
+    "captions": {
+      "type": "array",
+      "minItems": 8,
+      "maxItems": 8,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 90
+      }
+    },
+    "poll": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "line1",
+        "line2",
+        "line3",
+        "button"
+      ],
+      "properties": {
+        "line1": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16
+        },
+        "line2": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 16
+        },
+        "line3": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 16
+        },
+        "button": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 26
+        }
+      }
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "title",
+          "url"
+        ],
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "url": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          },
+          "date": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20
+          }
+        }
+      }
+    },
+    "voice": {
+      "type": "array",
+      "minItems": 12,
+      "maxItems": 12,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      }
+    }
+  }
+}

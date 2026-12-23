@@ -1,0 +1,21 @@
+{
+ "kind": "ram",
+ "name": "16GB DDR4",
+ "sub": "Corsair LPX · 2 thanh 8GB",
+ "images": [
+  "ram"
+ ],
+ "specs": {
+  "ram_type": "DDR4"
+ },
+ "sources": [
+  "https://www.corsair.com/us/en/p/memory/cmk16gx4m2b3200c16/"
+ ],
+ "geo": {
+  "size_cm": [
+   13.6,
+   3.5
+  ],
+  "spreader": 0.835
+ }
+}

@@ -1,0 +1,18 @@
+{
+ "kind": "ssd",
+ "name": "WD SN5000 1TB",
+ "sub": "NVMe M.2 2280",
+ "images": [
+  "ssd"
+ ],
+ "specs": {},
+ "sources": [
+  "https://www.sandisk.com/products/ssd/internal-ssd/wd-blue-sn5000-nvme-ssd"
+ ],
+ "geo": {
+  "size_cm": [
+   8.05,
+   2.22
+  ]
+ }
+}

@@ -61,6 +61,18 @@ Các bước giống Mặt cắt 2D, khác ở những chỗ sau:
 
 Nên xem MP4 bản cuối một lượt trước khi duyệt, nhất là chữ có nằm trong khung và tiếng động có khớp hình.
 
+## Ráp PC cho game mới
+Mẫu làm video dọc 50–65 giây cho một game mới: tên game, bảng cấu hình hãng yêu cầu, rồi 8 linh kiện **ảnh thật** lần lượt lắp vào nhau trong 3D như ráp máy (main, CPU, RAM, SSD, tản, case, nguồn, card), đóng nắp, bật máy và câu hỏi. Các bước giống Huyền thoại 3D (giọng từng cảnh do Studio đọc, nhạc nền chọn từ Thư viện nhạc), khác ở những chỗ sau:
+
+- **Ý tưởng:** nhập tên game và dán luôn cấu hình tối thiểu, đề nghị từ trang chính thức (Steam, Epic). AI không tự tra mạng, thiếu thì phải tự điền.
+- **8 linh kiện:** chọn trong danh sách của khuôn. Ảnh từng món đã được đo để lắp khớp, nên chưa chọn được món ngoài danh sách hay tải ảnh riêng. Tám món không lắp được với nhau (khác socket, khác loại RAM, tản quá cao, card quá dài) thì báo lỗi và không lưu được.
+- **Bộ màu:** Tím neon, Đỏ đậm, Xanh dương hoặc Sáng xám trắng, chọn theo không khí của game. Kiểu hình giữ nguyên ở mọi tập.
+- **Phụ đề 8 linh kiện:** ngắt cụm bằng dấu `|`, mỗi cụm tối đa 28 ký tự, hiện lần lượt trong cảnh.
+- **Lời đọc:** 12 đoạn theo thứ tự mở đầu, yêu cầu của hãng, 8 linh kiện, bật máy, câu hỏi. Viết theo cách đọc.
+- **Khớp giọng với cú lắp:** trong lời đọc, đặt dấu `|` ngay trước cụm từ phải trùng lúc món đồ cắm vào, sau dấu phẩy hoặc dấu chấm. Ví dụ: "Ram mười sáu ghi ga bai. | Cắm khe hai, | rồi khe bốn". CPU, RAM, SSD cần 2 dấu; main, tản, case, nguồn, card, bật máy cần 1 dấu. Dấu này không được đọc; thiếu thì video vẫn dựng được nhưng hình không khớp giọng, trang có nhắc.
+- **Dựng:** trên máy chủ không có card đồ họa mất khoảng 11–15 phút và các việc khác phải chờ, nên bật **Cài đặt › Máy render** trước khi dựng bản cuối.
+- **Trước khi duyệt:** đối chiếu cấu hình trên màn với trang chính thức, và tên món với link affiliate ở bình luận ghim.
+
 ## Tier list
 Mẫu **Tier list** dựng video xếp hạng 5–6 món, tối đa 7 (ví dụ VGA 15–20 triệu) lên bảng S/A/B/C/D: mở đầu, mỗi món một cảnh rồi rơi vào đúng hàng, cả bảng chốt, và câu hỏi bình chọn ở cuối.
 - **Nhập dữ liệu:** điền tên, giá, hãng, lý do, nguồn của từng món; chấm 5 tiêu chí **Tốt / Được / Kém** và ghi một dữ kiện ngắn cho mỗi tiêu chí. Mỗi món có thể chọn ảnh từ Thư viện; món không có ảnh thì video vẽ thẻ chữ, không báo lỗi.
@@ -70,4 +82,4 @@ Mẫu **Tier list** dựng video xếp hạng 5–6 món, tối đa 7 (ví dụ 
 - Các bước (ảnh xem thử, giọng đọc, bản nháp, bản cuối, gửi duyệt) giống mẫu Huyền thoại. Series Tier list cũ không còn thẻ ở đây nhưng video và dữ liệu cũ vẫn giữ nguyên.
 
 ## Trợ lý (Claude, Muse)
-Qua kết nối MCP có các công cụ `template_video_create` (có `template_key` để chọn mẫu: `mat-cat-2d`, `huyen-thoai-3d` hoặc `tier-list`; `auto` cho chế độ Tự động, chọn được giọng và tốc độ), `template_video_update_script`, `template_video_stills`, `template_video_render`, `template_video_generate_voice` (chọn được giọng và tốc độ), `template_video_attach_voice` (chỉ Mặt cắt 2D), `template_video_render_final`, `template_video_publish` và `template_video_get` để theo dõi.
+Qua kết nối MCP có các công cụ `template_video_create` (có `template_key` để chọn mẫu: `mat-cat-2d`, `huyen-thoai-3d`, `tier-list` hoặc `rap-pc`; `auto` cho chế độ Tự động, chọn được giọng và tốc độ), `template_video_update_script`, `template_video_stills`, `template_video_render`, `template_video_generate_voice` (chọn được giọng và tốc độ), `template_video_attach_voice` (chỉ Mặt cắt 2D), `template_video_render_final`, `template_video_publish` và `template_video_get` để theo dõi.

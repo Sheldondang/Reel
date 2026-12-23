@@ -1,0 +1,58 @@
+{
+ "kind": "gpu",
+ "name": "RX 9060 XT 16GB",
+ "sub": "ASUS Dual",
+ "images": [
+  "gpu",
+  "gpub",
+  "gput"
+ ],
+ "specs": {
+  "length_mm": 202
+ },
+ "sources": [
+  "https://www.asus.com/motherboards-components/graphics-cards/dual/dual-rx9060xt-16g/"
+ ],
+ "geo": {
+  "px_per_cm": 53,
+  "size": [
+   1270,
+   796
+  ],
+  "contact": [
+   353,
+   699
+  ],
+  "shroud_y": 629,
+  "body": [
+   95,
+   1263,
+   3
+  ],
+  "fans": [
+   [
+    394,
+    316,
+    4.72
+   ],
+   [
+    966,
+    314,
+    4.72
+   ]
+  ],
+  "back": {
+   "px_per_cm": 43.3,
+   "size": [
+    994,
+    620
+   ],
+   "contact": [
+    273,
+    66
+   ]
+  },
+  "power_x": 718,
+  "thick_cm": 4.9
+ }
+}

@@ -1,0 +1,22 @@
+{
+ "kind": "cpu",
+ "name": "i5-14400F",
+ "sub": "Intel · 10 nhân 16 luồng",
+ "images": [
+  "cpu"
+ ],
+ "specs": {
+  "socket": "LGA1700"
+ },
+ "sources": [
+  "https://www.intel.com/content/www/us/en/products/sku/236777/intel-core-i5-processor-14400f-20m-cache-up-to-4-70-ghz/specifications.html",
+  "https://ahw.store (ảnh: hãng không có ảnh nhìn thẳng của đúng mã này)"
+ ],
+ "geo": {
+  "px_per_cm": 143,
+  "size": [
+   536,
+   644
+  ]
+ }
+}
