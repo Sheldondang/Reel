@@ -42,6 +42,11 @@ COPY tools/video-rap-pc/parts tools/video-rap-pc/parts
 COPY tools/video-rap-pc/data tools/video-rap-pc/data
 COPY tools/video-rap-pc/media tools/video-rap-pc/media
 ENV RAPPC_DIR=/app/tools/video-rap-pc
+# "Giải đáp" (giai_dap.py): schema, sample episode, picker media; GIAIDAP_DIR as HT3D_DIR.
+COPY tools/video-giai-dap/schema.json tools/video-giai-dap/schema.json
+COPY tools/video-giai-dap/data tools/video-giai-dap/data
+COPY tools/video-giai-dap/media tools/video-giai-dap/media
+ENV GIAIDAP_DIR=/app/tools/video-giai-dap
 
 COPY api/alembic.ini ./
 COPY api/migrations ./migrations

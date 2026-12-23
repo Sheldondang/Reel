@@ -1768,6 +1768,18 @@ holds. A `|` in a voice line marks the words that land on a click: `sync.mjs` fi
 meets it. `config.js` and `rap_pc.py` hold the same scene lengths (a test compares them). The steps run through
 `huyen_thoai_3d.run_step(kind=rap_pc)`; without a graphics card `render.mjs` films with two Chromes in parallel.
 
+### "Video mẫu" › Giải đáp
+
+A 1080×1920 video of about 60 s that answers one question about a CPU and a graphics card with measured numbers
+([decision](decisions/2026-12-23-giai-dap-template.md)). `giai_dap.py` is the template's module (`template_key =
+"giai-dap"`); the render core is `tools/video-giai-dap` (`giai_dap.html`, `config.js`, `sync.mjs`, `schema.json`,
+`render.mjs`): HTML and a 2D canvas, two Chromes in parallel. Nine fixed scenes, one voice line and one caption each. A line
+and its caption are split into the same phrases with `|`; `sync.mjs` finds each phrase in the audio (share of syllables, then
+the nearest pause), so the captions follow the voice, and the phrase after `||` is the moment the picture turns. The four
+products are cut-out PNGs and the two games any photo (`giai_dap.keep_image`); one that is missing is drawn as a card with its
+name. `config.js` and `giai_dap.py` hold the same scenes and lengths (a test compares them). The steps run through
+`huyen_thoai_3d.run_step(kind=giai_dap)`.
+
 ### ChatGPT and Claude MCP connection
 
 The optional private MCP endpoint uses member-authorized OAuth delegation, stateless Streamable

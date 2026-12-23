@@ -10,7 +10,7 @@ from fastapi.responses import FileResponse, PlainTextResponse
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session as DbSession
 
-from . import huyen_thoai_3d, mat_cat, mat_cat_ops, rap_pc, template_kinds, tier_list
+from . import giai_dap, huyen_thoai_3d, mat_cat, mat_cat_ops, rap_pc, template_kinds, tier_list
 from .db import get_db
 from .errors import ApiError
 from .models import Session
@@ -267,13 +267,18 @@ def keep_image(
 ) -> dict:
     """Huyền thoại 3D and Tier list: a cut-out photo of Kho tư liệu copied for the video; the page puts the returned `ref`
     in the data (hero_image, spec_image.src, an item's image) and saves it with the rest. Ráp PC takes any photo (the
-    game's pictures, game.images)."""
+    game's pictures, game.images), Giải đáp both (products cut out, games whole)."""
     tv = mat_cat_ops.get(db, tv_id)
-    if tv.template_key not in (huyen_thoai_3d.TEMPLATE_KEY, tier_list.TEMPLATE_KEY, rap_pc.TEMPLATE_KEY):
+    keepers = {
+        huyen_thoai_3d.TEMPLATE_KEY: huyen_thoai_3d.keep_image,
+        tier_list.TEMPLATE_KEY: huyen_thoai_3d.keep_image,
+        rap_pc.TEMPLATE_KEY: rap_pc.keep_image,
+        giai_dap.TEMPLATE_KEY: giai_dap.keep_image,
+    }
+    if tv.template_key not in keepers:
         raise ApiError(400, "no_images", "Mẫu này không dùng ảnh sản phẩm")
     try:
-        keep = rap_pc.keep_image if tv.template_key == rap_pc.TEMPLATE_KEY else huyen_thoai_3d.keep_image
-        return {"ref": keep(db, storage, tv, body.media_id)}
+        return {"ref": keepers[tv.template_key](db, storage, tv, body.media_id)}
     except huyen_thoai_3d.ImageError as err:
         raise ApiError(err.status, "bad_image", str(err)) from None
 
