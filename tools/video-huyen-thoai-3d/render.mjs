@@ -197,8 +197,14 @@ fs.mkdirSync(path.dirname(path.resolve(OUT)), { recursive: true });
 const TMP = fs.mkdtempSync(path.join(path.dirname(path.resolve(OUT)), '.ht3d-'));
 const AUDIO_ONLY = flag('audio-only');
 const N = AUDIO_ONLY ? 0 : Math.round(TOTAL * FPS); const t0 = Date.now();
+// Hai khung đầu là ảnh bìa (khung đã hiện đủ chữ và ảnh) thay cho khung đen lúc sáng dần: nơi nào lấy khung đầu làm bìa cũng
+// có bìa đúng. Thay chứ không chèn nên tiếng không lệch. Cùng số với COVER và COVER_SHARE của api (template_kinds.cover_second).
+const COVER = ['hook', 3.0], COVER_SHARE = 0.7, COVER_FRAMES = 2;
+const coverScene = scenes.find(s => s.key === COVER[0]);
+const coverAt = coverScene ? coverScene.start + Math.min(COVER[1], coverScene.dur * COVER_SHARE) : 0;
+const second = i => i < COVER_FRAMES ? coverAt : i / FPS;
 for (let i = 0; i < N; i++) {
-  await page.evaluate(`render(${i / FPS})`);
+  await page.evaluate(`render(${second(i)})`);
   await page.screenshot({ path: path.join(TMP, `f${String(i).padStart(5, '0')}.jpg`), type: 'jpeg', quality: 90 });
   if (i % 15 === 0 || i === N - 1) console.log(`khung ${i + 1}/${N}`);
 }

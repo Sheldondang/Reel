@@ -977,11 +977,13 @@ def title_poster_second(scene: Scene) -> float | None:
 
 
 def motion_cover_second(db: DbSession, video: Video) -> float | None:
-    """Where a platform's cover is taken in the MP4 when the video's title is a motion title (`title_poster_second`);
-    None for any other title, which keeps the platform's own pick (or the first frame)."""
+    """Where a platform's cover is taken in the MP4 when the video's title is a motion title (`title_poster_second`), or
+    when it was sent from "Video mẫu" with its cover's second (mat_cat_ops.publish); None for any other video, which keeps the platform's own pick (or the first frame)."""
     from . import sansale_render  # imported here: it imports this module
 
     if (second := sansale_render.cover_second(video)) is not None:
+        return second
+    if (second := (video.source_mp4 or {}).get("cover_at")) is not None:
         return second
     title, _ = split_scenes(db, video)
     return title_poster_second(title) if title is not None else None

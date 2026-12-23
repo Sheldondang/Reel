@@ -42,6 +42,7 @@ STEPS = ("script", "stills", "draft", "voice", "final", "music")
 # sound of the draft and the final (`music` step, render.mjs --audio-only), never their frames.
 MUSIC = True
 UPLOAD_VOICE = False  # the voice is one line per scene, read by the Studio; a single uploaded file cannot be split
+COVER = ("hook", 3.0)  # template_kinds.cover_second: the product's name and photo
 TIMEOUTS = {"stills": 180, "voice": 300, "draft": 600, "final": 840}  # the final 1080×1920 render of ~40 s is 6–9 min
 SCENES = ("hook", "launch", "specs", "compare", "big_stat", "today", "poll")
 BASE_SECONDS = (4.5, 5, 7, 5, 4.5, 4.5, 4)

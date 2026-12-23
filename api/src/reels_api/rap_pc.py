@@ -46,6 +46,7 @@ STEPS = ("script", "stills", "draft", "voice", "final", "music")
 MUSIC = True
 UPLOAD_VOICE = False  # one voice line per scene, read by the Studio
 # Without a graphics card a 1080×1920 minute takes about 15 minutes on 2 cores (two Chromes draw in parallel).
+COVER = ("hook", 3.0)  # template_kinds.cover_second: the game's name and the floating parts, before they fly in
 TIMEOUTS = {"stills": 240, "voice": 300, "draft": 1200, "final": 2700}
 EXAMPLE = "phantom-blade-zero.json"
 

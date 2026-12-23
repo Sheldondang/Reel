@@ -15,6 +15,7 @@ from test_upload_mp4 import make_mp4
 
 from reels_api import mat_cat, rap_pc, template_kinds
 from reels_api.models import MediaItem, TemplateVideoJob, User, Video
+from reels_api.videos import motion_cover_second
 
 KEY = rap_pc.TEMPLATE_KEY
 TOOL = rap_pc.tool_dir()
@@ -264,6 +265,37 @@ def test_a_game_without_a_pc_version_names_its_own_panels_and_a_picture_needs_a_
     assert rap_pc.validate(script, [])["errors"] == []
     script["game"]["images"] = {"hook": "storage:template-videos/1/image-1.jpg"}
     assert codes(rap_pc.validate(script, []), "warnings") == [("game.images.credit", "image_credit")]
+
+
+def test_the_cover_is_a_settled_frame_and_not_the_black_first_one(an, topic, db, storage, tmp_path):  # noqa: F811
+    """Every template fades in from black, and the platforms were given the first frame as the cover."""
+    tv = db.get(TemplateVideoJob, made(an, topic, script_json=sample())["id"])
+    tv.final_key, tv.status = f"template-videos/{tv.id}/final-v1.mp4", "final_ready"
+    tv.timeline_json = {"scenes": [{"key": "hook", "start": 0, "dur": 5.08}, {"key": "req", "start": 5.08, "dur": 6}]}
+    storage.save_bytes(tv.final_key, make_mp4(tmp_path, seconds=16))
+    db.commit()
+    video_id = an.post(f"/api/template-videos/{tv.id}/publish", json={}).json()["video_id"]
+    db.expire_all()
+    video = db.get(Video, video_id)
+    assert video.thumbnail_key and motion_cover_second(db, video) == 3.0
+
+
+def test_each_template_takes_its_cover_from_its_own_scene():
+    scenes = [{"key": "hook", "start": 0, "dur": 3}, {"key": "board", "start": 50, "dur": 8.7}]
+    seconds = {key: template_kinds.cover_second(kind, {"scenes": scenes}) for key, kind in template_kinds.KINDS.items()}
+    assert seconds == {"mat-cat-2d": None, "huyen-thoai-3d": 2.1, "tier-list": 56.0, "rap-pc": 2.1}
+    assert template_kinds.cover_second(rap_pc, None) is None
+
+
+def test_the_video_opens_on_the_same_frame_the_api_names_as_the_cover():
+    """render.mjs puts the cover in the MP4 itself (its first frames), for any place that takes the first frame."""
+    for kind in template_kinds.KINDS.values():
+        if not hasattr(kind, "COVER"):
+            continue
+        text = (kind.tool_dir() / "render.mjs").read_text(encoding="utf-8")
+        scene, latest, share = re.search(r"COVER = \['(\w+)', ([\d.]+)\], COVER_SHARE = ([\d.]+)", text).groups()
+        assert ((scene, float(latest)), float(share)) == (kind.COVER, template_kinds.COVER_SHARE), kind.TEMPLATE_KEY
+        assert "second(i)" in text
 
 
 def test_the_template_is_registered_once():

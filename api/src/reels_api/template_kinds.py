@@ -11,6 +11,7 @@
 - `sample_file(name)`: the picker's sample video and poster.
 - optional `MUSIC = True` with `set_music(db, storage, tv, track)`: the episode takes background music from Thư viện nhạc
   and runs the `music` step (remix the sound only);
+- optional `COVER = (scene, latest)`: the moment the video's cover is taken from (`cover_second`);
 - optional `attach(db, storage, tv, manifest, made, result)`: keep an MP4 a render machine made, for a template whose
   `run_step` hands its renders to one (render_nodes.py; Huyền thoại 3D).
 
@@ -37,6 +38,19 @@ def get(key: str) -> ModuleType:
     if kind is None:
         raise ApiError(422, "invalid_value", "Chưa có mẫu video này")
     return kind
+
+
+COVER_SHARE = 0.7  # how far into the cover's scene everything is in place
+
+
+def cover_second(kind: ModuleType, timeline: dict | None) -> float | None:
+    """Where the finished video shows its cover: the template's COVER scene once it has settled (the first frame is black,
+    every template fades in). None for a template without one, or a video whose scenes are not known."""
+    scene_key, latest = getattr(kind, "COVER", (None, 0))
+    for scene in (timeline or {}).get("scenes") or []:
+        if scene.get("key") == scene_key:
+            return round(scene["start"] + min(latest, scene["dur"] * COVER_SHARE), 2)
+    return None
 
 
 def build_modes(kind: ModuleType) -> list[str]:

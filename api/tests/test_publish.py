@@ -1,4 +1,5 @@
 import io
+import subprocess
 from datetime import UTC, datetime, timedelta
 
 import pytest
@@ -440,6 +441,26 @@ def test_the_reel_cover_is_the_mp4s_first_frame(committed, ready, fakes, tmp_pat
     assert reel["cover_preferred"] == "true"
     with Image.open(io.BytesIO(reel["cover"])) as cover:
         assert (cover.format, cover.size) == ("JPEG", (1080, 1920))
+
+
+@needs_ffmpeg
+def test_a_template_videos_cover_is_the_second_it_was_sent_with(committed, ready, fakes, tmp_path):
+    """A "Video mẫu" fades in from black, so its first frame is no cover (mat_cat_ops.publish keeps the second)."""
+    user, storage, video_id = ready
+    file = tmp_path / "fade.mp4"
+    source = "color=black:s=1080x1920:d=1:r=10[a];color=white:s=1080x1920:d=2:r=10[b];[a][b]concat"
+    subprocess.run(
+        ["ffmpeg", "-v", "error", "-f", "lavfi", "-i", source, "-pix_fmt", "yuv420p", str(file)], check=True, timeout=60
+    )
+    with committed() as db:
+        video = db.get(Video, video_id)
+        storage.save_bytes(video.mp4_key, file.read_bytes())
+        video.source_mp4 = {"cover_at": 2.0}
+        db.commit()
+    job = run_publish(committed, storage, video_id, user.id)
+    assert job.status == "done", (job.error, job.error_detail)
+    with Image.open(io.BytesIO(only_reel(fakes)["cover"])) as cover:
+        assert cover.convert("L").getpixel((540, 960)) > 200
 
 
 @needs_ffmpeg
