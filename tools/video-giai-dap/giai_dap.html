@@ -23,7 +23,7 @@ canvas{position:absolute;inset:0;width:540px;height:960px}
 .nopic{border:4px solid #ffffff55;border-radius:18px;background:linear-gradient(150deg,#37306e,#15112f)}.nopic b{position:static;font:900 20px/1.2 BVP;text-align:center;padding:6px}
 .dots{inset:0;background-image:radial-gradient(#8f7bff 30%,transparent 34%)}
 .logo{position:absolute;right:22px;top:26px;width:58px;height:58px;object-fit:contain}
-</style></head><body><canvas id="bg" width="1080" height="1920"></canvas><div id="root"></div><canvas id="fx" width="1080" height="1920"></canvas>
+</style></head><body><canvas id="bg" width="540" height="960"></canvas><div id="root"></div><canvas id="fx" width="1080" height="1920"></canvas>
 <script type="module">
 // Dựng một tập "Giải đáp" từ file dữ liệu (schema.json). Mỗi cảnh là một khối DOM dựng một lần, mỗi khung chỉ đổi vị trí;
 // nền, tia sáng và hai mảng quét đổi cảnh vẽ ở canvas. Mọi thứ tính từ thời gian T nên khung nào cũng dựng lại y hệt.
@@ -159,6 +159,8 @@ const BL={r:blob('#ff3d5a'),g:blob('#19d695'),v:blob('#6a4dff'),b:blob('#1f8bff'
 const shot=bake(168,112,g=>{const s=g.createLinearGradient(0,0,0,112);s.addColorStop(0,'#5a7bff');s.addColorStop(1,'#ffb36b');g.fillStyle=s;g.beginPath();g.roundRect(4,4,160,104,14);g.fill();g.fillStyle='#ffe9a8';g.beginPath();g.arc(118,40,15,0,7);g.fill();g.fillStyle='#2c2460';g.beginPath();g.moveTo(6,100);g.lineTo(54,46);g.lineTo(88,82);g.lineTo(114,60);g.lineTo(162,100);g.fill();g.strokeStyle='#fff';g.lineWidth=6;g.beginPath();g.roundRect(4,4,160,104,14);g.stroke()});
 const TINT={hook:'rgv',how:'vbg',test1:'vrb',test2:'brv',twist:'vgr',wide:'gbg',tip:'vbr',verdict:'rgv',poll:'rgv'};
 const bg=$('bg').getContext('2d'),fx=$('fx').getContext('2d'),rnd=i=>{const x=Math.sin(i*127.1+3.7)*43758.5453;return x-Math.floor(x)};
+// nền mềm nên vẽ ở nửa độ phân giải rồi để trang phóng lên: nhanh gấp mấy lần, mắt không phân biệt được
+bg.scale(.5,.5);
 function back(T,k,t){bg.globalCompositeOperation='source-over';bg.globalAlpha=1;bg.drawImage(base,0,0);if(k==='verdict'&&t>.5)return;bg.globalCompositeOperation='lighter';
  [...TINT[k]].forEach((c,i)=>{bg.globalAlpha=.75;const s=1300+Math.sin(T*.7+i*2)*160;bg.drawImage(BL[c],[120,960,540][i]+Math.sin(T*.5+i*2.1)*170-s/2,[520,900,1560][i]+Math.cos(T*.43+i)*150-s/2,s,s)});
  bg.globalAlpha=.32;bg.strokeStyle='#8f7bff';bg.lineWidth=2;bg.beginPath();const hy=1270;for(let i=-9;i<=9;i++){bg.moveTo(540+i*46,hy);bg.lineTo(540+i*250,1920)}for(let j=0;j<9;j++){const z=((j+T*.55)%9)/9,y=hy+650*z*z;bg.moveTo(0,y);bg.lineTo(1080,y)}bg.stroke();
@@ -167,7 +169,8 @@ function back(T,k,t){bg.globalCompositeOperation='source-over';bg.globalAlpha=1;
  if(k==='how'){ // băng chuyền: khung hình từ CPU sang card, chậm hẳn từ mốc "||"
   const m=M.how,go=t<m?t*330:m*330+(t-m)*62+(330-62)*(1-Math.exp(-(t-m)*4))/4,a=pr(t,.8,1.2);bg.globalAlpha=a;bg.fillStyle='#2a2455';bg.beginPath();bg.roundRect(60,1210,960,34,17);bg.fill();bg.fillStyle='#8c7bff';for(let i=0;i<14;i++){const x=80+((i*70+go)%940);bg.fillRect(x,1222,30,10)}
   for(let i=0;i<4;i++){const x=(i*245+go)%980;bg.globalAlpha=a*Math.min(1,x/90,(980-x)/90);bg.drawImage(shot,10+x*.93,1098)}bg.globalAlpha=1}}
-function front(T){fx.clearRect(0,0,1080,1920);for(const s of spark){const d=T-s.T;if(d<0||d>.7)continue;const p=eo(d/.7);fx.globalAlpha=1-d/.7;fx.strokeStyle=s.c;fx.lineWidth=16*(1-p)+1;fx.beginPath();fx.arc(s.x*2,s.y*2,60+p*330,0,7);fx.stroke();
+function front(T){const on=spark.some(s=>T>=s.T&&T<=s.T+.7)||ST.some((s,i)=>i&&T-s>=-.26&&T-s<=.3);$('fx').style.display=on?'block':'none';if(!on)return; // trống thì khỏi ghép lớp
+ fx.clearRect(0,0,1080,1920);for(const s of spark){const d=T-s.T;if(d<0||d>.7)continue;const p=eo(d/.7);fx.globalAlpha=1-d/.7;fx.strokeStyle=s.c;fx.lineWidth=16*(1-p)+1;fx.beginPath();fx.arc(s.x*2,s.y*2,60+p*330,0,7);fx.stroke();
   for(let i=0;i<22;i++){const a=i/22*6.283+rnd(i)*.3,r=70+p*(230+rnd(i+5)*330),L=52*(1-p);fx.lineWidth=7*(1-p)+1;fx.strokeStyle=i%2?s.c:'#fff';fx.beginPath();fx.moveTo(s.x*2+Math.cos(a)*r,s.y*2+Math.sin(a)*r);fx.lineTo(s.x*2+Math.cos(a)*(r+L),s.y*2+Math.sin(a)*(r+L));fx.stroke()}}
  fx.globalAlpha=1;for(let i=1;i<ST.length;i++){const d=T-ST[i];if(d<-.26||d>.3)continue; // mảng đỏ, tối, xanh quét chéo che lúc đổi cảnh
   const y=lp(3100,-3300,eio((d+.26)/.56));[[R,-340,340],[INK,0,2140],[G,2140,340]].forEach(([c,o,h])=>{const a=y+o;fx.fillStyle=c;fx.beginPath();fx.moveTo(0,a+260);fx.lineTo(1080,a-160);fx.lineTo(1080,a+h-160);fx.lineTo(0,a+h+260);fx.fill()})}}

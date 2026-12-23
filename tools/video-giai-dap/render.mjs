@@ -88,11 +88,11 @@ const server = http.createServer((req, res) => {
 await new Promise(r => server.listen(0, '127.0.0.1', r));
 const port = server.address().port;
 const exe = [process.env.CHROME_PATH, 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe', '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'].find(p => p && fs.existsSync(p));
-// --gpu (máy render): Chrome vẽ 3D bằng card đồ họa; mặc định vẽ bằng CPU (SwiftShader) như trên VPS.
+// --gpu (máy render): Chrome vẽ bằng card đồ họa; mặc định bằng CPU như trên VPS.
 const GPU = flag('gpu');
 const GL = GPU
   ? ['--use-gl=angle', `--use-angle=${process.platform === 'win32' ? 'd3d11' : 'default'}`, '--ignore-gpu-blocklist', '--enable-gpu-rasterization']
-  : ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
+  : ['--disable-gpu']; // không có 3D: Chrome ghép hình thẳng bằng CPU nhanh hơn qua SwiftShader
 async function open() { // mỗi Chrome một tiến trình vẽ riêng, nên dựng song song được
   const browser = await chromium.launch({ executablePath: exe, args: [...GL, '--force-color-profile=srgb'] });
   const page = await browser.newPage({ viewport: { width: 540, height: 960 }, deviceScaleFactor: SCALE });
@@ -102,9 +102,13 @@ async function open() { // mỗi Chrome một tiến trình vẽ riêng, nên d�
   await page.waitForFunction('window.ready===true', null, { timeout: 120000 });
   return { browser, page };
 }
+// Chụp thẳng qua Chrome (CDP), khỏi các bước chờ của page.screenshot.
+const sessions = new Map();
 async function shot(page, t, file) {
+  if (!sessions.has(page)) sessions.set(page, await page.context().newCDPSession(page));
   await page.evaluate(`render(${t})`);
-  await page.screenshot({ ...(file ? { path: file } : {}), type: 'jpeg', quality: 90 });
+  const { data } = await sessions.get(page).send('Page.captureScreenshot', { format: 'jpeg', quality: 90, optimizeForSpeed: true, clip: { x: 0, y: 0, width: 540, height: 960, scale: SCALE } });
+  if (file) fs.writeFileSync(file, Buffer.from(data, 'base64'));
 }
 const { browser, page } = await open();
 const gpuName = await page.evaluate(`(() => { const g = document.createElement('canvas').getContext('webgl'); const x = g && g.getExtension('WEBGL_debug_renderer_info'); return g ? (x ? g.getParameter(x.UNMASKED_RENDERER_WEBGL) : g.getParameter(g.RENDERER)) : 'không có WebGL'; })()`);
