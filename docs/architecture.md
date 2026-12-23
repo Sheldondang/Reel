@@ -1579,6 +1579,8 @@ look, size, case and font (`videos.options`, so the signature covers them once t
 size; the picture copied when there is no text; the video's own sound kept with the music under it), or points `mp4_key`
 back at the sent file when both are gone. The sent file is never deleted while the video has it. A finished export resets
 the review like a render; `auto_approve` skips uploads. An unexported change is the QC blocker `RENDER_OUTDATED`.
+`upload.complete` (`videos.upload_is_complete`) tells the page to leave the editing column out
+([decision](decisions/2026-12-23-complete-upload-page.md)).
 
 ### Tự duyệt
 

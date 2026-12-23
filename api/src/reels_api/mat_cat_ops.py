@@ -7,7 +7,7 @@ from pathlib import Path
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session as DbSession
 
-from . import config, llm, mat_cat, music_claims, template_kinds
+from . import config, llm, mat_cat, music_claims, series_kinds, template_kinds
 from .errors import ApiError
 from .models import (
     Job,
@@ -353,7 +353,7 @@ def publish(
         hashtags=hashtags,
         pinned_comment_text=pinned_comment_text,
         upload_note=f"Video mẫu {template_kinds.get(tv.template_key).TEMPLATE_NAME} #{tv.id}",
-        idempotency_key=f"matcat-{tv.id}-v{tv.script_version}",
+        idempotency_key=f"{series_kinds.TEMPLATE_UPLOAD_KEY}{tv.id}-v{tv.script_version}",
         **({"thumbnail_at_s": cover_at} if cover_at is not None else {}),
     )
     with tempfile.TemporaryDirectory(prefix="matcat_publish_") as folder:

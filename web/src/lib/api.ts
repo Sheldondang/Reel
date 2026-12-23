@@ -679,6 +679,8 @@ export type VideoUpload = {
   via: string;
   app: string;
   note: string | null;
+  /** It came finished (from "Video mẫu", or a series, build PC or review video) with nothing added since: only posted. */
+  complete: boolean;
   /** The words laid over the file at "Xuất video", drawn in the video's title look. */
   texts: UploadText[];
   /** The file as it was sent, played under the previewed texts. */
