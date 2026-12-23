@@ -84,8 +84,14 @@ Mọi nhóm đều chọn được **Chữ cảnh gọn** (2 tầng) và **Bố 
 - Mở ô chọn kiểu chữ, 4 kiểu mới có ảnh mẫu bên dưới tên. Dòng quá dài tự xuống dòng thay vì thu nhỏ quá mức.
 - Đổi kiểu thì bấm **Dựng lại tiêu đề** để video dùng kiểu mới.
 
+## Video thành phẩm: chỉ còn đăng bài
+Video gửi từ **Video mẫu**, và MP4 tải lên thuộc series, build PC, review hoặc so sánh, đã có sẵn chữ, nhạc và hiệu ứng. Trang của các video này chỉ còn khung xem trước, **Thay MP4**, tab **Đăng bài** và tab **Bình luận & Sản phẩm**.
+- Muốn sửa chữ hay nhạc: sửa ở **Video mẫu**, dựng lại bản cuối, tải về rồi bấm **Thay MP4**. Caption, bình luận và sản phẩm đã nhập được giữ lại.
+- Video đã lỡ thêm chữ, nhạc hoặc hiệu ứng ở đây vẫn hiện đủ các mục chỉnh sửa. Bỏ hết rồi bấm **Xuất video** thì trang gọn lại.
+- MP4 tải lên được nhận là review hoặc so sánh theo **Loại nội dung** (*Ưu và nhược*, *So sánh*). Muốn thêm chữ cho video đó thì đổi hoặc bỏ loại nội dung.
+
 ## Video "MP4 tải lên": thêm chữ và nhạc
-Video dựng sẵn (Muse tải lên, hoặc **Import MP4**) không có cảnh hay thiết lập; trang chỉ có hai việc:
+Video dựng sẵn (Muse tải lên, hoặc **Import MP4**) không có cảnh hay thiết lập. Nếu không phải video thành phẩm (mục trên), trang có thêm phần chỉnh sửa:
 - **Chữ trên video:** bấm **Thêm chữ**, gõ chữ, chọn **Trên / Giữa / Dưới**, giây bắt đầu và **Tắt sau** (mặc định 3 giây; để trống là ở tới hết video). Tối đa 10 dòng. Bọc `*từ*` để tô màu nổi.
 - **Xem trước:** chữ hiện ngay trên video đúng như lúc xuất, đúng giây của nó. **Kéo chữ** trên video để đặt chỗ (ô vị trí đổi thành *Đã kéo*; bấm Trên, Giữa hay Dưới để bỏ chỗ đã kéo).
 - **Thiết lập chữ:** kiểu hộp chữ, màu chữ, chữ đánh dấu, nền, độ trong, cỡ, dạng chữ, phông và vùng an toàn, như cảnh tiêu đề. Áp dụng cho mọi chữ của video đó.

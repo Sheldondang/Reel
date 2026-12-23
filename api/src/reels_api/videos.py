@@ -868,6 +868,18 @@ def upload_signature(video: Video, edits: dict) -> str:
     return hashlib.sha256(plain.encode()).hexdigest()
 
 
+def upload_is_complete(video: Video) -> bool:
+    """An upload that came with its words, music and look already in it, so its page only posts it: sent from "Video mẫu",
+    or a series, build PC, review or comparison video. False once a member added something over it, also while taking
+    that off is still to be exported, so nothing in use is hidden."""
+    if (
+        not (video.upload_key or "").startswith(series_kinds.TEMPLATE_UPLOAD_KEY)
+        and series_kinds.code_of(video) is None
+    ):
+        return False
+    return not upload_edits(video) and video.rendered_signature == upload_signature(video, {})
+
+
 def mp4_is_current(video: Video, title: Scene | None, scenes: list[Scene]) -> bool:
     """The MP4 still says what the video says now. A "Săn Sale" video has no scenes: its own fingerprint (the episode and
     the sound settings, `sansale.signature`) is what the render stored, so that is what it is compared with."""
@@ -1740,6 +1752,7 @@ def _upload_payload(db: DbSession, video: Video) -> dict | None:
         "via": video.written_via,
         "app": video.assistant_app,
         "note": video.upload_note,
+        "complete": upload_is_complete(video),
         "texts": source.get("texts", []),
         # The sent file, which the page plays under the texts it previews.
         "source_url": f"/api/videos/{video.id}/source.mp4?v={_version(source.get('storage_key'))}",

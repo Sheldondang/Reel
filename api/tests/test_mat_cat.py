@@ -209,6 +209,8 @@ def test_sending_for_review_makes_one_video_and_sending_again_makes_no_second(an
         and videos[0].upload_key == f"matcat-{tv_id}-v1"
     )
     assert an.get(f"/api/template-videos/{tv_id}").json()["status"] == "published"
+    # Its words and music are in the file: the video's page only posts it.
+    assert an.get(f"/api/videos/{videos[0].id}").json()["upload"]["complete"] is True
 
 
 def test_a_changed_script_may_be_sent_again_as_a_new_video(an, db, topic, storage, tmp_path):

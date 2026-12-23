@@ -11,7 +11,8 @@ import UploadStage from "./UploadStage";
 import { useTextPreviews } from "./useTextPreviews";
 
 /** The page of a finished MP4 ("MP4 tải lên") in place of the scene list: the player, what ffprobe read, who sent the
- * file and the sender's note, "Thay MP4" until it is posted, and beside them the words and music to add. */
+ * file and the sender's note, "Thay MP4" until it is posted, and beside them the words and music to add, unless the file
+ * came complete. */
 export default function UploadedMp4({
   video,
   onReplaced,
@@ -34,6 +35,8 @@ export default function UploadedMp4({
   const player = useRef<HTMLVideoElement>(null);
   const info = video.media_info;
   const upload = video.upload;
+  // Words typed here and not exported yet keep their editor, whatever the video has become meanwhile.
+  const editable = !upload?.complete || draft !== null;
   const posted = video.publications.some((post) => post.status === "published");
   const facts = info
     ? [
@@ -48,7 +51,7 @@ export default function UploadedMp4({
   return (
     <Flex vertical gap={16} data-testid="uploaded-mp4">
       <WarningBox messages={video.warnings ?? []} testId="mp4-warnings" />
-      <Flex wrap gap={16} align="flex-start">
+      <Flex wrap gap={16} align="flex-start" justify={editable ? undefined : "center"}>
         <Card style={{ flex: "0 1 410px", minWidth: 0 }}>
           <Flex vertical gap={12} align="flex-start">
             <UploadStage
@@ -78,17 +81,19 @@ export default function UploadedMp4({
             )}
           </Flex>
         </Card>
-        <UploadEdit
-          video={video}
-          texts={texts}
-          unsaved={unsaved}
-          previews={previews}
-          onChange={setDraft}
-          onFocusText={(start) => {
-            if (player.current) player.current.currentTime = start + 0.05;
-          }}
-          onExport={onExport}
-        />
+        {editable && (
+          <UploadEdit
+            video={video}
+            texts={texts}
+            unsaved={unsaved}
+            previews={previews}
+            onChange={setDraft}
+            onFocusText={(start) => {
+              if (player.current) player.current.currentTime = start + 0.05;
+            }}
+            onExport={onExport}
+          />
+        )}
       </Flex>
       <ImportMp4Modal
         open={replacing}

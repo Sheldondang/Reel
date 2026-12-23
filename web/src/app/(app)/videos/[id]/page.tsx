@@ -1065,7 +1065,7 @@ export default function VideoPage() {
             />
           }
         >
-          {/* Never in view mode: adding words and music is all this page is for. */}
+          {/* Never in view mode: adding words and music, if any, is all this column is for. */}
           <EditorContext.Provider value={postEditor}>
             <UploadedMp4 video={video} onReplaced={receive} onExport={render} />
           </EditorContext.Provider>

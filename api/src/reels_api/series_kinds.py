@@ -9,6 +9,8 @@ EXTERNAL = {
     "so_sanh": "So sánh 2 sản phẩm",
 }
 OLD_REVIEW_TYPE = "Ưu và nhược"
+# How the `upload_key` of a video sent from "Video mẫu" starts (mat_cat_ops.publish); it outlives "Thay MP4" and the note.
+TEMPLATE_UPLOAD_KEY = "matcat-"
 
 
 def code_of(video) -> str | None:

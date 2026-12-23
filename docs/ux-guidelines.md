@@ -1722,7 +1722,10 @@ Giữa / Dưới" or "Đã kéo", "Từ giây", "Tắt sau" (3s for a new text, 
 title scene's box style, colours, size, case, font and "Vùng an toàn"), "Nhạc nền" (the music panel, plus "Phát bài nhạc
 từ giây") and, stuck at the foot, "Xuất video", enabled only with a change not yet exported; "Đang xuất video…" while its
 job runs
-([decision](decisions/2026-11-30-upload-text-music.md)).
+([decision](decisions/2026-11-30-upload-text-music.md)). That second column is left out for a file that came complete
+(`upload.complete`: sent from "Video mẫu", or a series, build PC, review or comparison video, with nothing added since):
+only the player and "Thay MP4" stay beside "Đăng bài" and "Bình luận & Sản phẩm"
+([decision](decisions/2026-12-23-complete-upload-page.md)).
 
 ### "Cấu hình Build PC" (2026-12-05, [decision](decisions/2026-12-05-sansale-buildpc-page.md))
 

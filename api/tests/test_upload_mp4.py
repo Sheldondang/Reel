@@ -381,3 +381,46 @@ def test_a_new_text_look_needs_another_export(an, db, tmp_path):
     assert export(an, db, video["id"])["mp4_outdated"] is False
     changed = an.patch(f"/api/videos/{video['id']}", json={"options": {"title_text_size": "medium"}})
     assert changed.json()["mp4_outdated"] is True
+
+
+# --- A file that came complete: its page only posts it ---
+
+
+def complete(an, video_id: int) -> bool:
+    return an.get(f"/api/videos/{video_id}").json()["upload"]["complete"]
+
+
+@pytest.mark.parametrize("content_type", ["So sánh", "Ưu và nhược"])
+def test_a_series_or_review_upload_is_complete_and_any_other_is_not(an, db, tmp_path, storage, content_type):
+    video_id = send(an, db, make_mp4(tmp_path)).json()["id"]
+    assert complete(an, video_id) is False
+    assert an.patch(f"/api/videos/{video_id}", json={"content_type": content_type}).status_code == 200
+    assert complete(an, video_id) is True
+
+
+def test_a_template_upload_stays_complete_after_its_file_is_replaced(an, db, tmp_path, storage):
+    video_id = send(an, db, make_mp4(tmp_path), idempotency_key="matcat-7-v1").json()["id"]
+    replaced = an.put(
+        f"/api/videos/{video_id}/source-mp4",
+        data={"upload_note": "v2"},
+        files={"file": ("v2.mp4", make_mp4(tmp_path, seconds=17), "video/mp4")},
+    )
+    assert replaced.status_code == 200, replaced.text
+    assert complete(an, video_id) is True
+
+
+def test_what_was_added_to_a_complete_file_is_never_hidden(an, db, tmp_path, storage):
+    video_id = send(an, db, make_mp4(tmp_path), idempotency_key="matcat-7-v1").json()["id"]
+    text = {"text": "Chào", "position": "top", "start": 0, "end": 3}
+    an.put(f"/api/videos/{video_id}/mp4-texts", json={"texts": [text]})
+    assert complete(an, video_id) is False
+    an.put(f"/api/videos/{video_id}/mp4-texts", json={"texts": []})
+    assert complete(an, video_id) is True
+    assert an.patch(f"/api/videos/{video_id}", json={"options": {"grain": "light"}}).status_code == 200
+    assert complete(an, video_id) is False
+    # The words were exported, then removed: "Xuất video" is still needed to go back to the sent file.
+    an.patch(f"/api/videos/{video_id}", json={"options": {"grain": "off"}})
+    row = db.get(Video, video_id)
+    row.rendered_signature = "exported-with-words"
+    db.commit()
+    assert complete(an, video_id) is False
