@@ -10,7 +10,7 @@ from fastapi.responses import FileResponse, PlainTextResponse
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session as DbSession
 
-from . import huyen_thoai_3d, mat_cat, mat_cat_ops, rap_pc, template_kinds, tier_list
+from . import huyen_thoai_3d, mat_cat, mat_cat_ops, template_kinds
 from .db import get_db
 from .errors import ApiError
 from .models import Session
@@ -233,6 +233,18 @@ def render_final(tv_id: int, me: Session = Depends(current_member), db: DbSessio
     return accepted(mat_cat_ops.queue(db, me, tv_id, "final"))
 
 
+class QcBody(BaseModel):
+    round: int
+
+
+@router.post("/{tv_id}/qc")
+def confirm_qc(
+    tv_id: int, body: QcBody, me: Session = Depends(current_member), db: DbSession = Depends(get_db)
+) -> dict:
+    """A member confirms the part of a QC round a machine cannot judge (template_qc.py); only from the page."""
+    return mat_cat_ops.payload(db, mat_cat_ops.confirm_qc(db, me, tv_id, body.round))
+
+
 @router.post("/{tv_id}/publish")
 def publish(
     tv_id: int,
@@ -267,12 +279,12 @@ def keep_image(
 ) -> dict:
     """Huyền thoại 3D and Tier list: a cut-out photo of Kho tư liệu copied for the video; the page puts the returned `ref`
     in the data (hero_image, spec_image.src, an item's image) and saves it with the rest. Ráp PC takes any photo (the
-    game's pictures, game.images)."""
+    game's pictures, game.images); Đại chiến VS centres and sizes the cut-out (teams.a|b.front, .back)."""
     tv = mat_cat_ops.get(db, tv_id)
-    if tv.template_key not in (huyen_thoai_3d.TEMPLATE_KEY, tier_list.TEMPLATE_KEY, rap_pc.TEMPLATE_KEY):
+    keep = getattr(template_kinds.get(tv.template_key), "keep_image", None)
+    if keep is None:
         raise ApiError(400, "no_images", "Mẫu này không dùng ảnh sản phẩm")
     try:
-        keep = rap_pc.keep_image if tv.template_key == rap_pc.TEMPLATE_KEY else huyen_thoai_3d.keep_image
         return {"ref": keep(db, storage, tv, body.media_id)}
     except huyen_thoai_3d.ImageError as err:
         raise ApiError(err.status, "bad_image", str(err)) from None
@@ -287,10 +299,12 @@ def image(
     storage: DirectoryStorage = Depends(get_storage),
 ) -> FileResponse:
     """A photo the data names (kept for this video, or a sample of the template), for the page's preview."""
-    file = huyen_thoai_3d.image_file(storage, mat_cat_ops.get(db, tv_id), ref)
+    tv = mat_cat_ops.get(db, tv_id)
+    named = getattr(template_kinds.get(tv.template_key), "image_file", huyen_thoai_3d.image_file)
+    file = named(storage, tv, ref)
     if file is None:
         raise ApiError(404, "file_not_found", "Chưa có file này")
-    media_type = "image/jpeg" if file.suffix == ".jpg" else "image/png"
+    media_type = {".jpg": "image/jpeg", ".webp": "image/webp"}.get(file.suffix, "image/png")
     return FileResponse(file, media_type=media_type, headers={"Cache-Control": "private, max-age=300"})
 
 

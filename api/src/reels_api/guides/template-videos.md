@@ -31,7 +31,7 @@ Thanh bước ở đầu trang cho bấm sang bất kỳ bước nào.
 4. **Bản nháp:** video theo nhịp ước tính 5 âm tiết/giây, có phụ đề và hiệu ứng, chưa có giọng. Dựng khoảng 2 phút.
 5. **Giọng đọc:** chọn giọng và **Tốc độ đọc** (để trống là giọng của nhóm: giọng vai “all” trong Giọng đọc theo vai, không có thì giọng của nhóm), rồi bấm **Tạo giọng** (hộp xác nhận báo trước sẽ đọc bao nhiêu câu, bao nhiêu ký tự, bằng dịch vụ nào và dịch vụ đó có tính phí không: VieNeu miễn phí, ElevenLabs tính theo ký tự; bấm lại sau khi sửa kịch bản thì chỉ tạo lại những câu đã đổi lời, câu cũ dùng lại không tốn phí), hoặc tải `lời đọc.txt`, tự tạo giọng (VieNeu hoặc thu tay), đọc đúng từng câu theo thứ tự và ngắt nghỉ khoảng 0,3 giây giữa các câu, rồi tải file `.wav`/`.mp3` (tối đa 50 MB) lên. App tách thời gian từng câu bằng các khoảng lặng và hiện dạng sóng với mốc từng câu và bảng; thấy sai thì kéo mốc hoặc sửa số rồi **Lưu thời gian**.
 6. **Bản cuối:** dựng lại theo giọng thật rồi xem.
-7. **Gửi duyệt:** nhập tiêu đề, caption, hashtag, bình luận ghim rồi **Gửi sang Chờ duyệt**. App tạo một video "MP4 tải lên" ở Chờ duyệt, hẹn giờ và đăng làm ở màn **Video**. **Ảnh bìa** của Huyền thoại, Tier list và Ráp PC được chọn sẵn khi gửi: khung mở đầu đã hiện đủ tên và ảnh (Tier list là khung cả bảng), Facebook, YouTube, TikTok và Instagram đều dùng khung này. Khung này cũng nằm sẵn ở đầu file MP4 (hai khung hình đầu, mắt thường khó thấy), nên tải video về đăng tay cũng có bìa đúng. Bấm lại với cùng kịch bản không tạo video trùng; sửa kịch bản và dựng lại bản cuối thì gửi được video mới.
+7. **Gửi duyệt:** nhập tiêu đề, caption, hashtag, bình luận ghim rồi **Gửi sang Chờ duyệt**. App tạo một video "MP4 tải lên" ở Chờ duyệt, hẹn giờ và đăng làm ở màn **Video**. **Ảnh bìa** của Huyền thoại, Tier list, Ráp PC và Đại chiến VS được chọn sẵn khi gửi: khung mở đầu đã hiện đủ tên và ảnh (Tier list là khung cả bảng), Facebook, YouTube, TikTok và Instagram đều dùng khung này. Khung này cũng nằm sẵn ở đầu file MP4 (hai khung hình đầu, mắt thường khó thấy), nên tải video về đăng tay cũng có bìa đúng. Bấm lại với cùng kịch bản không tạo video trùng; sửa kịch bản và dựng lại bản cuối thì gửi được video mới.
 
 ## Khi dựng lỗi
 Trạng thái **Lỗi** kèm lý do, và log của lần dựng mở được ngay dưới thanh bước. Một video lỗi không ảnh hưởng video khác. Sửa kịch bản hoặc bấm dựng lại. Mỗi video chỉ chạy một bước tại một thời điểm.
@@ -81,6 +81,21 @@ Mẫu làm video dọc 50–65 giây cho một game mới: tên game, bảng c�
 - **Khớp giọng với cú lắp:** trong lời đọc, đặt dấu `|` ngay trước cụm từ phải trùng lúc món đồ cắm vào, sau dấu phẩy hoặc dấu chấm. Ví dụ: "Ram mười sáu ghi ga bai. | Cắm khe hai, | rồi khe bốn". CPU, RAM, SSD cần 2 dấu; main, tản, case, nguồn, card, bật máy cần 1 dấu. Dấu này không được đọc; thiếu thì video vẫn dựng được nhưng hình không khớp giọng, trang có nhắc.
 - **Dựng:** trên máy chủ không có card đồ họa mất khoảng 11–15 phút và các việc khác phải chờ, nên bật **Cài đặt › Máy render** trước khi dựng bản cuối.
 - **Trước khi duyệt:** đối chiếu cấu hình trên màn với trang chính thức, và tên món với link affiliate ở bình luận ghim.
+
+## Đại chiến VS
+Mẫu làm video dọc 35–45 giây cho hai sản phẩm cạnh tranh: hai phe hai màu chia đôi màn hình bằng tia sét, thay nhau tung câu khịa kèm thanh số liệu có nguồn. Không chấm điểm, không phân thắng thua; kết bằng câu hỏi để người xem cãi tiếp ở bình luận. Mẫu này chỉ **dựng bằng code**. Các bước giống Huyền thoại 3D, khác ở những chỗ sau:
+
+- **Ý tưởng:** nhập tên hai sản phẩm và dán luôn số liệu kèm link nguồn. AI không tự tra mạng và chỉ được dùng số bạn dán vào. AI cũng không chọn ảnh, nên kịch bản AI viết xong còn báo thiếu ảnh là đúng; chọn ảnh rồi lưu.
+- **Ảnh hai sản phẩm:** khung ở đầu các ô dữ liệu. Mỗi phe một ảnh mặt trước (bắt buộc) và mặt sau (không có thì dùng lại mặt trước), là ảnh PNG đã tách nền chọn từ **Kho tư liệu**, nên lấy ở trang của hãng. Video tự canh giữa và chỉnh cỡ. Bấm lên giữa từng quạt ở ảnh mặt trước để quạt quay, chỉnh **bán kính** cho vòng vàng khít quạt.
+- **Bộ màu:** hai phe phải khác màu. AMD đỏ đấu RTX xanh lá, AMD đỏ đấu Intel xanh dương, tản khí cam đấu tản nước xanh dương.
+- **Lượt khịa:** 4–8 lượt, hai phe xen kẽ, số lượt chênh tối đa 1. Mỗi lượt có câu khịa 2 dòng, 1–2 thanh số liệu, huy hiệu ngắn, dòng nguồn và lời đọc. Bật **Số thấp hơn là tốt hơn** cho giá, nhiệt độ, điện. Mỗi phe phải hơn ít nhất một chỉ số ngoài giá.
+- **Nguồn giá:** tên nguồn bắt đầu bằng "Giá" và phải ghi **Ngày kiểm** trong vòng 2 ngày, không thì không lưu và không dựng được.
+- **Lời đọc:** viết theo cách đọc, còn chữ số thì không lưu được.
+- **QC vòng 1 (bước 3, Xem trước):** dựng ảnh tĩnh, xem từng cảnh, tick đủ các mục rồi bấm **Xác nhận vòng 1**. Chưa xác nhận thì chưa dựng được bản nháp và chưa tạo được giọng (đỡ tốn phí giọng cho kịch bản chưa ưng).
+- **QC vòng 2 (bước 4 và 6):** máy đo khung hình, thời lượng, đoạn đen, đứng hình, mất tiếng, độ to trên bản nháp rồi đo lại trên bản cuối; mục nào chưa đạt hiện màu đỏ và không đi tiếp được. Xem và nghe bản cuối, tick đủ rồi bấm **Xác nhận vòng 2** thì mới gửi được sang Chờ duyệt. Sửa kịch bản thì xác nhận lại cả hai vòng; dựng lại bản cuối hoặc đổi nhạc thì xác nhận lại vòng 2.
+- **Chạy tự động:** Studio chạy tới bản cuối rồi dừng chờ bạn xác nhận vòng 2, không tự gửi sang Chờ duyệt như các mẫu khác. Kịch bản phải có sẵn ảnh hai sản phẩm, nên mẫu này thường làm từng bước.
+- **Nhạc nền:** mẫu có nhịp riêng; chọn bài từ Thư viện nhạc thì bài đó thay cho nhịp riêng.
+- **Dựng:** trên máy chủ không có card đồ họa, bản cuối mất khoảng 10–15 phút và các việc khác phải chờ, nên bật **Cài đặt › Máy render** trước.
 
 ## Tier list
 Mẫu **Tier list** dựng video xếp hạng 5–6 món, tối đa 7 (ví dụ VGA 15–20 triệu) lên bảng S/A/B/C/D: mở đầu, mỗi món một cảnh rồi rơi vào đúng hàng, cả bảng chốt, và câu hỏi bình chọn ở cuối.

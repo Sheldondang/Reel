@@ -13,14 +13,18 @@
   and runs the `music` step (remix the sound only);
 - optional `COVER = (scene, latest)`: the moment the video's cover is taken from (`cover_second`);
 - optional `attach(db, storage, tv, manifest, made, result)`: keep an MP4 a render machine made, for a template whose
-  `run_step` hands its renders to one (render_nodes.py; Huyền thoại 3D).
+  `run_step` hands its renders to one (render_nodes.py; Huyền thoại 3D);
+- optional `keep_image(db, storage, tv, media_id)` and `image_file(storage, tv, ref)`: photos of Kho tư liệu in the data;
+- optional `OWN_MUSIC = True`: the template plays a beat of its own when the episode has no track;
+- optional `on_rendered(tv, step, file)`: looks at a draft or a final just made, before it is said to be ready;
+- optional `QC_ROUNDS`: the two QC rounds that stop a step until they pass and a member confirms (template_qc.py).
 
 A new template is a module with these names and a line in KINDS.
 """
 
 from types import ModuleType
 
-from . import huyen_thoai_3d, mat_cat, rap_pc, tier_list
+from . import dai_chien_vs, huyen_thoai_3d, mat_cat, rap_pc, tier_list
 from .errors import ApiError
 
 KINDS: dict[str, ModuleType] = {
@@ -28,6 +32,7 @@ KINDS: dict[str, ModuleType] = {
     huyen_thoai_3d.TEMPLATE_KEY: huyen_thoai_3d,
     tier_list.TEMPLATE_KEY: tier_list,
     rap_pc.TEMPLATE_KEY: rap_pc,
+    dai_chien_vs.TEMPLATE_KEY: dai_chien_vs,
 }
 
 SAMPLE_VIDEO, SAMPLE_POSTER = "sample.mp4", "poster.jpg"
@@ -74,6 +79,7 @@ def catalog() -> list[dict]:
                 "build_modes": build_modes(kind),
                 "default_topic_name": getattr(kind, "DEFAULT_TOPIC", None),
                 "upload_voice": kind.UPLOAD_VOICE,
+                "has_qc": hasattr(kind, "QC_ROUNDS"),
                 "sample_url": f"{base}/{SAMPLE_VIDEO}" if kind.sample_file(SAMPLE_VIDEO) else None,
                 "poster_url": f"{base}/{SAMPLE_POSTER}" if kind.sample_file(SAMPLE_POSTER) else None,
             }

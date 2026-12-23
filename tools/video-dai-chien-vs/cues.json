@@ -1,0 +1,13 @@
+{
+  "_doc": "Cách trộn tiếng. Tiếng động đặt theo mốc cảnh (config.js, cues). Khuôn có nhịp riêng (beat); bài chọn từ Thư viện nhạc (--music) thay cho nhịp đó. Mức dB.",
+  "music": {
+    "intro": "beat_intro.flac",
+    "file": "beat.flac",
+    "gain": -4.2,
+    "gain_with_voice": -13,
+    "library_lufs": -19,
+    "library_gain": -6,
+    "library_gain_with_voice": -12
+  },
+  "sfx_with_voice": -5
+}

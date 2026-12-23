@@ -54,7 +54,7 @@ export default function HuyenThoaiMusic({
           </>
         ) : (
           <Typography.Text type="secondary" data-testid="ht3d-music-name">
-            Không có nhạc nền (chỉ tiếng động)
+            {tv.own_music ? "Nhịp riêng của khuôn" : "Không có nhạc nền (chỉ tiếng động)"}
           </Typography.Text>
         )}
         <Flex wrap gap={8}>
@@ -63,7 +63,7 @@ export default function HuyenThoaiMusic({
           </Button>
           {tv.music && (
             <Button disabled={disabled} loading={saving} onClick={() => void save(null)}>
-              Bỏ nhạc
+              {tv.own_music ? "Dùng nhịp của khuôn" : "Bỏ nhạc"}
             </Button>
           )}
         </Flex>

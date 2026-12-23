@@ -1768,6 +1768,20 @@ holds. A `|` in a voice line marks the words that land on a click: `sync.mjs` fi
 meets it. `config.js` and `rap_pc.py` hold the same scene lengths (a test compares them). The steps run through
 `huyen_thoai_3d.run_step(kind=rap_pc)`; without a graphics card `render.mjs` films with two Chromes in parallel.
 
+### "Video mẫu" › Đại chiến VS
+
+A 1080×1920 video of about 35–45 s where two products, as two camps of two colours, taunt each other with sourced figures
+([decision](decisions/2026-12-23-dai-chien-vs-template.md), [brief](briefs/dai-chien-vs.md)). `dai_chien_vs.py` is the
+template's module (`template_key = "dai-chien-vs"`, `BUILD_MODES = ["code"]`); the render core is `tools/video-dai-chien-vs`
+(`scene.js`: three.js cards, canvas lightning, DOM text; `config.js`: scenes, lengths and sound cues; `render.mjs`). Scenes
+are `hook`, `t1`…`t8`, `end`, one voice line each. The steps run through `huyen_thoai_3d.run_step(kind=dai_chien_vs)`.
+Photos (`teams.a|b.front`, `.back`) are centred and sized on a 1600×1600 canvas when picked.
+
+`template_qc.py` holds the two QC rounds a template opts into with `QC_ROUNDS`. `mat_cat_ops.queue` asks `ensure_step`
+before the draft, the voice and the final (round 1 confirmed, no blocking layout issue, the draft measured clean);
+`publish` and the end of an automatic run ask `publish_problem` (the final measured clean, round 2 confirmed). Results and
+who confirmed are in `template_video_jobs.qc_json`, for one script version; `POST /api/template-videos/<id>/qc` confirms.
+
 ### ChatGPT and Claude MCP connection
 
 The optional private MCP endpoint uses member-authorized OAuth delegation, stateless Streamable

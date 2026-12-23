@@ -1751,6 +1751,8 @@ class TemplateVideoJob(Base):
     # The episode's background music (0175): a copy of a Thư viện nhạc track and its name; none: the template's own.
     music_key: Mapped[str | None] = mapped_column(String(200))
     music_name: Mapped[str | None] = mapped_column(String(200))
+    # The two QC rounds of a template that has them (0176, template_qc.py): {version, draft, final, confirmed}.
+    qc_json: Mapped[dict | None] = mapped_column(JSONB)
     status: Mapped[str] = mapped_column(String(20), default="draft", server_default="draft")
     error: Mapped[str | None] = mapped_column(Text)
     video_id: Mapped[int | None] = mapped_column(ForeignKey("videos.id", ondelete="SET NULL"))
