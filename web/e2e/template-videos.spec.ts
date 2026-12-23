@@ -21,7 +21,7 @@ test("the Mẫu tab shows the templates and the picked template's form; Series h
   await expect(mat).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByRole("textbox", { name: /Ý tưởng/ })).toBeVisible();
   await page.locator(".ant-segmented").getByText("Series", { exact: true }).click();
-  for (const name of ["Săn sale build PC", "So sánh 2 sản phẩm", "Giải đáp thắc mắc Build PC"]) {
+  for (const name of ["Săn sale build PC", "Giải đáp thắc mắc Build PC"]) {
     await expect(page.getByRole("button", { name: new RegExp(name) })).toBeVisible();
   }
 });
@@ -78,13 +78,14 @@ test("the Series tab keeps only series; Săn sale links to the Build PC screen",
   await expect(page.getByRole("link", { name: "Mở Cấu hình Build PC" })).toHaveAttribute("href", "/buildpc");
 });
 
-test("So sánh opens the compare dialog", async ({ page }) => {
+test("So sánh 2 sản phẩm has no card any more: Đại chiến VS took its place", async ({ page }) => {
   await loginAsSeed(page);
   await page.goto("/template-videos");
   await page.locator(".ant-segmented").getByText("Series", { exact: true }).click();
-  await page.getByRole("button", { name: /So sánh 2 sản phẩm/ }).click();
-  await page.getByRole("button", { name: "Tạo video so sánh" }).click();
-  await expect(page.getByRole("dialog")).toBeVisible();
+  await expect(page.getByRole("button", { name: /Săn sale build PC/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /So sánh 2 sản phẩm/ })).toHaveCount(0);
+  await page.locator(".ant-segmented").getByText("Mẫu", { exact: true }).click();
+  await expect(page.getByRole("button", { name: /Đại chiến VS/ })).toBeVisible();
 });
 
 test("a series card makes a video, and its switch turns the series off and on", async ({ page }) => {

@@ -1795,6 +1795,8 @@ before the draft, the voice and the final (round 1 confirmed, no blocking layout
 `publish` and the end of an automatic run ask `publish_problem` (the final measured clean, round 2 confirmed). Results and
 who confirmed are in `template_video_jobs.qc_json`, for one script version; `POST /api/template-videos/<id>/qc` confirms.
 
+The old `so_sanh` series only has its card hidden in the Video mẫu page; its videos, tab and MCP tools stay.
+
 ### ChatGPT and Claude MCP connection
 
 The optional private MCP endpoint uses member-authorized OAuth delegation, stateless Streamable

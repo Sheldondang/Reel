@@ -9,7 +9,7 @@ RTX in green) and asked for one standard brief and two QC rounds before a final.
 
 | Decision | What it says | Conflict? |
 | --- | --- | --- |
-| [2026-12-14-compare-video](2026-12-14-compare-video.md) | "So sánh 2 sản phẩm" is a video form with rounds, a running score and a verdict, made of slides | **Overlap, nothing reversed.** The brief gives this template the series' two weekly slots, but its card, data, page and MCP tools stay. Hiding the card, as was done for `tier_list`, is the owner's later choice. |
+| [2026-12-14-compare-video](2026-12-14-compare-video.md) | "So sánh 2 sản phẩm" is a video form with rounds, a running score and a verdict, made of slides | **Yes, in part.** The owner asked on 2026-12-24 to remove the old card, so it is hidden as `tier_list`'s was. Its videos, tab, data and MCP tools stay, so no stored video breaks. |
 | [2026-12-18-template-video-auto-mode](2026-12-18-template-video-auto-mode.md) | "Tự động" sends the final to Chờ duyệt without asking | **Yes, for this template only.** Its automatic run stops, finished, at the final and waits for QC round 2. |
 | [2026-12-20-huyen-thoai-3d-no-default-music](2026-12-20-huyen-thoai-3d-no-default-music.md) | An episode without a chosen track has no music, "so the music is always one the team picked" | **Yes, for this template only.** It keeps the beat of the approved demo (made by `synth_sfx.py`, no licence); a library track replaces it. |
 | [2026-12-20-html-engine-style-library](2026-12-20-html-engine-style-library.md) | HTML templates take `style_pack` from the shared library | **In part**, as [Ráp PC](2026-12-23-rap-pc-template.md): one look, the colours follow the pair. |
@@ -31,6 +31,8 @@ RTX in green) and asked for one standard brief and two QC rounds before a final.
   rendered. It is not checked again when the finished video is sent, since a new date is a new script and a new render.
 - **Photos are normalised by the api** (centred, one size, WebP) so any pair is balanced; the member clicks the fans.
 - **Same axis rule**: each bar has its own full mark (1.3 × the larger value) unless `max` is given.
+- **The "So sánh 2 sản phẩm" card is hidden** (`HIDDEN_SERIES`), so [2026-12-19-video-mau-all-series](2026-12-19-video-mau-all-series.md)
+  gets a third exception. Its create dialog stays in the code, unreachable, until deleting the series is decided.
 - **New environment variable `DAICHIEN_DIR`**, same role as `RAPPC_DIR`.
 
 ## Not done
