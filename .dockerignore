@@ -42,6 +42,7 @@
 !tools/video-rap-pc/rap_pc.html
 !tools/video-rap-pc/scene.js
 !tools/video-rap-pc/config.js
+!tools/video-rap-pc/sync.mjs
 !tools/video-rap-pc/schema.json
 !tools/video-rap-pc/cues.json
 !tools/video-rap-pc/fonts

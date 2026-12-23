@@ -23,7 +23,7 @@ Mỗi tập lấy một game mới, nói hãng yêu cầu cấu hình gì, rồi
 
 | # | Cảnh | Gốc (giây) | Hình | Lời đọc nên nói |
 | --- | --- | --- | --- | --- |
-| 1 | `hook` | 3 | Bộ PC đã ráp xong, sáng đèn, xoay nhẹ; tên game; PC CẦN GÌ? | Tên game và câu hỏi |
+| 1 | `hook` | 5 | Đủ 8 linh kiện bật ra quanh case, lơ lửng, quầng sáng theo màu tập; cuối cảnh hút hết vào case; tên game; PC CẦN GÌ? | Tên game và câu hỏi |
 | 2 | `req` | 3,5 | Hai bảng Tối thiểu và Đề nghị, dòng nguồn | Mức đề nghị, chỗ dễ vướng nhất |
 | 3 | `main` | 3,5 | Main bay vào, đáp xuống bàn | Tên main, loại RAM |
 | 4 | `cpu` | 4,5 | Mở lẫy, nhấc khung, hạ CPU, đóng khung, gạt lẫy | Tên CPU, nhắc đặt đúng chiều |
@@ -44,6 +44,23 @@ Thứ tự ráp cố định, vì mỗi món lắp vào món trước. Cảnh d�
 - Cấm: "đỉnh cao", "vượt trội", "siêu phẩm", "không chỉ… mà còn", "còn chần chờ gì nữa", mở đầu "hôm nay chúng ta cùng tìm hiểu".
 - Không nói giá, không hứa FPS khi không có nguồn đo.
 - Lời đọc viết đúng như cần đọc, dùng bảng phiên âm của brief Huyền thoại và Tier list. Chữ trên màn viết bình thường.
+
+## Khớp giọng với cú lắp
+
+Món nào cắm vào thì đúng lúc đó giọng đọc tới chữ của món đó. Trong lời đọc, đặt dấu gạch đứng ngay trước cụm từ phải trùng cú lắp và ngay sau dấu phẩy hoặc dấu chấm (giọng nghỉ ở đó). Dấu này không được đọc.
+
+| Cảnh | Số dấu | Trùng với |
+| --- | --- | --- |
+| main | 1 | Main đáp xuống bàn |
+| cpu | 2 | CPU nằm vào socket; lẫy khóa sập |
+| ram | 2 | Thanh vào khe 2; thanh vào khe 4 |
+| ssd | 2 | Ổ vào khe; úp tản M.2 |
+| cooler, case, psu, gpu | 1 | Lúc lắp vào |
+| done | 1 | Đèn bật sáng |
+
+Ví dụ: `Ram mười sáu ghi ga bai. | Cắm khe hai, | rồi khe bốn, cho chạy kênh đôi.`
+
+Phụ đề của món chia cụm giống lời đọc (số cụm bằng số dấu cộng một) thì đổi cụm đúng lúc giọng tới.
 
 ## Số liệu và nguồn
 
@@ -108,6 +125,8 @@ Nằm trong `rap_pc.prompt`, như các khuôn Video mẫu khác. Nội dung lấ
 ## Hình và chuyển động
 
 - Mỗi món là khối 3D dán ảnh thật của hãng, tỉ lệ đo theo cm nên lắp khớp nhau. Chuyển động viết theo giây gốc; cảnh dài hơn thì chuyển động chậm lại tối đa còn 80%, phần dư giữ khung cuối và máy quay trôi nhẹ.
+- Tìm mốc giọng (`sync.mjs`): ước theo tỉ lệ âm tiết trước dấu gạch đứng, rồi kéo về lúc giọng nói lại sau quãng nghỉ gần đó. Đo trên giọng thử: gần như không lệch khi giọng có nghỉ, lệch tối đa khoảng 0,2 giây khi đọc liền. Giọng tới quá sớm so với đường bay thì giọng vào trễ hơn một chút.
+- Mỗi cú lắp có quầng sáng ngay chỗ cắm, vòng tia và tiếng "tách".
 - Tiếng động tự tạo (`synth_sfx.py`), không dùng tiếng có bản quyền. Nhạc nền chọn từ Thư viện nhạc từng tập.
 - Logo góc phải trên là logo Kênh của series; chưa có logo thì không vẽ.
 

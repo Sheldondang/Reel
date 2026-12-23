@@ -1762,7 +1762,8 @@ the template's module (`template_key = "rap-pc"`); the render core is `tools/vid
 each. The parts are the makers' photos on 3D blocks, measured in centimetres, in `tools/video-rap-pc/parts/<id>/`
 (`part.json` and WebP); an episode names their ids, the served schema lists those that exist, and `rap_pc.validate` refuses
 eight that do not go together. Motion is written in base seconds: a scene longer than its base slows to 80 % at most, then
-holds. `config.js` and `rap_pc.py` hold the same scene lengths (a test compares them). The steps run through
+holds. A `|` in a voice line marks the words that land on a click: `sync.mjs` finds the moment in the audio and the motion
+meets it. `config.js` and `rap_pc.py` hold the same scene lengths (a test compares them). The steps run through
 `huyen_thoai_3d.run_step(kind=rap_pc)`; without a graphics card `render.mjs` films with two Chromes in parallel.
 
 ### ChatGPT and Claude MCP connection

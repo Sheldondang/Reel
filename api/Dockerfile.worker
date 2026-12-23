@@ -109,7 +109,7 @@ COPY --chown=app:app tools/video-rap-pc/package.json tools/video-rap-pc/package-
 USER app
 RUN cd tools/video-rap-pc && npm_config_cache=/tmp/npm npm ci --no-fund --no-audit && rm -rf /tmp/npm
 USER root
-COPY --chown=app:app tools/video-rap-pc/render.mjs tools/video-rap-pc/rap_pc.html tools/video-rap-pc/scene.js tools/video-rap-pc/config.js tools/video-rap-pc/schema.json tools/video-rap-pc/cues.json tools/video-rap-pc/
+COPY --chown=app:app tools/video-rap-pc/render.mjs tools/video-rap-pc/rap_pc.html tools/video-rap-pc/scene.js tools/video-rap-pc/config.js tools/video-rap-pc/sync.mjs tools/video-rap-pc/schema.json tools/video-rap-pc/cues.json tools/video-rap-pc/
 COPY --chown=app:app tools/video-rap-pc/fonts tools/video-rap-pc/fonts
 COPY --chown=app:app tools/video-rap-pc/sfx tools/video-rap-pc/sfx
 COPY --chown=app:app tools/video-rap-pc/parts tools/video-rap-pc/parts

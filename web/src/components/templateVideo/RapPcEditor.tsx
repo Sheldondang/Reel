@@ -36,7 +36,7 @@ const LABELS: Record<string, string> = {
   title: "Tên trang",
   url: "Đường dẫn",
   date: "Tháng năm",
-  voice: "Lời đọc: mở đầu, yêu cầu của hãng, 8 linh kiện, bật máy, câu hỏi",
+  voice: "Lời đọc: mở đầu, yêu cầu của hãng, 8 linh kiện, bật máy, câu hỏi (dấu | đặt trước chữ trùng cú lắp)",
   voice__item: "Lời đọc",
 };
 const OPTIONS: Record<string, string> = {

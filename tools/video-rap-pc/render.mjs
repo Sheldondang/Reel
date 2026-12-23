@@ -16,6 +16,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { plan, rests } from './sync.mjs';
 import { spawnSync, execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
@@ -45,6 +46,14 @@ if (VOICE_DIR) {
     const d = duration(f); voices[k] = { file: path.resolve(f), seconds: d }; seconds[k] = d;
   });
   data.voice_seconds = seconds;
+  // khớp giọng với cú lắp (sync.mjs): lời đọc có dấu "|" trước cụm từ trùng cú lắp
+  data.cues = {}; data.leads = {}; data.phrase_starts = {};
+  KEYS.forEach((k, i) => {
+    if (!voices[k]) return;
+    const p = plan(k, (data.voice || [])[i], seconds[k], rests(voices[k].file));
+    voices[k].lead = data.leads[k] = p.lead;
+    if (p.cues.length) { data.cues[k] = p.cues; data.phrase_starts[k] = p.phrases; }
+  });
 }
 
 const IMAGES = {};
@@ -83,7 +92,6 @@ const server = http.createServer((req, res) => {
 });
 await new Promise(r => server.listen(0, '127.0.0.1', r));
 const port = server.address().port;
-const LEAD = 0.25; // the voice enters 0.25 s after the scene starts (as config.js)
 const exe = [process.env.CHROME_PATH, 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe', '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'].find(p => p && fs.existsSync(p));
 // --gpu (máy render): Chrome vẽ 3D bằng card đồ họa; mặc định vẽ bằng CPU (SwiftShader) như trên VPS.
 const GPU = flag('gpu');
@@ -195,7 +203,7 @@ for (const [name, t, g] of ev) {
 }
 const vl = [];
 for (const k of vlist) {
-  ins.push('-i', voices[k].file); const ms = Math.round((starts[KEYS.indexOf(k)] + LEAD) * 1000);
+  ins.push('-i', voices[k].file); const ms = Math.round((starts[KEYS.indexOf(k)] + voices[k].lead) * 1000);
   fl.push(`[${idx}:a]aresample=48000,aformat=channel_layouts=stereo,adelay=${ms}|${ms}[v${idx}]`); vl.push(`[v${idx}]`); idx++;
 }
 fl.push(labs.join('') + `amix=inputs=${labs.length}:normalize=0[sfx]`);

@@ -22,6 +22,11 @@ with the makers' own photos, and approved the look and the dark red colours from
 - **The checks refuse a PC that cannot be built**: socket, kind of RAM, board size, cooler height, card length.
 - **One look, four palettes** (`tim`, `do`, `xanh`, `sang`) instead of `style_pack`: the library's styles draw flat scenes
   and cannot draw this one, and the owner wants one recognisable look whose colours follow the game.
+- **The voice meets the clicks.** A line marks with "|" the words that must land on a click; `sync.mjs` finds the moment in
+  the audio (share of syllables, then the nearest pause) and the scene's motion is stretched to meet it. No provider's word
+  timings are needed, so every voice of the Studio works. The mark is stripped before the voice is made.
+- **The opening shows all eight parts floating and glowing around the case** (owner's reference, 23/12), pulled into the
+  case at the end.
 - **Prices are not in the data**: they change faster than a video and the owner's rule is not to quote unverified prices.
 - **Without a graphics card** the page draws its 3D at 80 % and two Chromes film alternate frames; time limits are 20 min
   (draft) and 45 min (final). Such a render holds the worker's queue, so a render machine is the recommended way.

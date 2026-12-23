@@ -69,6 +69,7 @@ Mẫu làm video dọc 50–65 giây cho một game mới: tên game, bảng c�
 - **Bộ màu:** Tím neon, Đỏ đậm, Xanh dương hoặc Sáng xám trắng, chọn theo không khí của game. Kiểu hình giữ nguyên ở mọi tập.
 - **Phụ đề 8 linh kiện:** ngắt cụm bằng dấu `|`, mỗi cụm tối đa 28 ký tự, hiện lần lượt trong cảnh.
 - **Lời đọc:** 12 đoạn theo thứ tự mở đầu, yêu cầu của hãng, 8 linh kiện, bật máy, câu hỏi. Viết theo cách đọc.
+- **Khớp giọng với cú lắp:** trong lời đọc, đặt dấu `|` ngay trước cụm từ phải trùng lúc món đồ cắm vào, sau dấu phẩy hoặc dấu chấm. Ví dụ: "Ram mười sáu ghi ga bai. | Cắm khe hai, | rồi khe bốn". CPU, RAM, SSD cần 2 dấu; main, tản, case, nguồn, card, bật máy cần 1 dấu. Dấu này không được đọc; thiếu thì video vẫn dựng được nhưng hình không khớp giọng, trang có nhắc.
 - **Dựng:** trên máy chủ không có card đồ họa mất khoảng 11–15 phút và các việc khác phải chờ, nên bật **Cài đặt › Máy render** trước khi dựng bản cuối.
 - **Trước khi duyệt:** đối chiếu cấu hình trên màn với trang chính thức, và tên món với link affiliate ở bình luận ghim.
 

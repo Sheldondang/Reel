@@ -53,8 +53,12 @@ KIND_NAMES = {
     "gpu": "Card",
 }
 SCENES = ("hook", "req", *KINDS, "done", "poll")
-BASE_SECONDS = (3, 3.5, 3.5, 4.5, 4, 4.2, 4.3, 4.6, 4.2, 4.5, 5, 3.7)
+BASE_SECONDS = (5, 3.5, 3.5, 4.5, 4, 4.2, 4.3, 4.6, 4.2, 4.5, 5, 3.7)
 LEAD, TAIL = 0.25, 0.35
+# How many times something clicks into place in a scene: the voice line has that many "|", each just before the words
+# that must land on it (tools/video-rap-pc/sync.mjs finds the moments in the audio). The mark is never read out.
+HITS = {"main": 1, "cpu": 2, "ram": 2, "ssd": 2, "cooler": 1, "case": 1, "psu": 1, "gpu": 1, "done": 1}
+SYNC_MARK = "|"
 SYLLABLES_PER_SECOND = 4.5  # as tier_list.py, for the length estimate before the voice exists
 LONG_SECONDS, MAX_SECONDS = 70, 90  # the aim is 50–65 s
 CAPTION_CHARS = 28  # one phrase of a caption ("a | b | c") on one line
@@ -198,10 +202,10 @@ def scene_seconds(script: dict, read: dict[str, float] | None = None) -> list[fl
     voice = script.get("voice") if isinstance(script.get("voice"), list) else []
     out = []
     for n, (key, base) in enumerate(zip(SCENES, BASE_SECONDS, strict=True)):
-        spoken = (read or {}).get(key)
-        if spoken is None and n < len(voice) and str(voice[n]).strip():
-            spoken = len(str(voice[n]).split()) / SYLLABLES_PER_SECOND
-        out.append(round(max(base, LEAD + spoken + TAIL), 2) if spoken else base)
+        seconds = (read or {}).get(key)
+        if seconds is None and n < len(voice) and str(voice[n]).strip():
+            seconds = len(spoken(str(voice[n])).split()) / SYLLABLES_PER_SECOND
+        out.append(round(max(base, LEAD + seconds + TAIL), 2) if seconds else base)
     return out
 
 
@@ -245,6 +249,20 @@ def validate(script: object, banned_words: list[str] | None = None) -> dict:
             warnings.append(
                 issue("spoken_digits", f"Lời đọc đoạn {n + 1}: có chữ số, nên viết theo cách đọc", f"voice[{n}]")
             )
+    for n, (key, line) in enumerate(zip(SCENES, voice, strict=False)):
+        want, phrases = HITS.get(key, 0), str(line).split(SYNC_MARK)
+        name = KIND_NAMES.get(key, {"hook": "Mở đầu", "req": "Yêu cầu của hãng", "done": "Bật máy"}.get(key, "Câu hỏi"))
+        if len(phrases) - 1 != want or not all(p.strip() for p in phrases):
+            message = (
+                f"Lời đọc {name}: cần {want} dấu | trước chữ trùng cú lắp, đang có {len(phrases) - 1}; "
+                "hình sẽ không khớp giọng"
+                if want
+                else f"Lời đọc {name}: cảnh này không có cú lắp, bỏ dấu |"
+            )
+            warnings.append(issue("voice_sync", message, f"voice[{n}]"))
+        elif any(p.rstrip()[-1] not in ",.!?;:…" for p in phrases[:-1]):
+            message = f"Lời đọc {name}: nên có dấu phẩy hoặc dấu chấm ngay trước dấu | để giọng nghỉ, khớp chuẩn hơn"
+            warnings.append(issue("voice_sync_pause", message, f"voice[{n}]"))
     banned = DEFAULT_BANNED_WORDS if banned_words is None else banned_words
     for path, text in _texts(script):
         for word in banned_hits(text, banned):
@@ -259,13 +277,18 @@ def validate(script: object, banned_words: list[str] | None = None) -> dict:
 # ---------- what the shared flow reads from the data ----------
 
 
+def spoken(line: str) -> str:
+    """A voice line as it is read: without the marks that tie it to the picture."""
+    return " ".join(line.replace(SYNC_MARK, " ").split())
+
+
 def voice_lines(script: dict) -> list[str]:
     return [line for _, line in voice_pairs(script)]
 
 
 def voice_pairs(script: dict) -> list[tuple[str, str]]:
     """(scene key, line) of each scene: what the voice step reads."""
-    lines = [str(v).strip() for v in script.get("voice") or [] if isinstance(v, str)]
+    lines = [spoken(v) for v in script.get("voice") or [] if isinstance(v, str)]
     return [(key, line) for key, line in zip(SCENES, lines, strict=False) if line]
 
 
@@ -325,6 +348,11 @@ LỜI ĐỌC: "voice" là 12 đoạn đúng thứ tự: mở đầu, yêu cầu 
 khớp việc đang lắp trên hình. Xưng "mình", gọi "anh em", thật thà, không khoe. Viết đúng như cần đọc: số viết thành chữ, số hiệu
 đọc từng chữ số, tên tiếng Anh phiên âm (CPU = xi pi u, RAM = ram, SSD = ét ét đê, PC = pi xi, card = cạc, game = gêm, RTX = rờ tê
 ích, RX = rờ ích, GB = ghi ga bai, TB = tê bê, W = oát, Core i5 = co i năm).
+KHỚP GIỌNG VỚI CÚ LẮP: đặt dấu "|" ngay trước cụm từ phải trùng lúc món đồ cắm vào, và ngay sau một dấu phẩy hoặc dấu chấm
+(dấu "|" không được đọc). Đoạn 3 main: 1 dấu (main đáp xuống). Đoạn 4 CPU: 2 dấu (đặt CPU xuống, gạt khóa). Đoạn 5 RAM: 2 dấu
+(khe hai, khe bốn). Đoạn 6 SSD: 2 dấu (cắm ổ, úp tản). Đoạn 7 tản, 8 case, 9 nguồn, 10 card: mỗi đoạn 1 dấu (lúc lắp vào).
+Đoạn 11: 1 dấu (trước "bật máy"). Các đoạn khác không có dấu. "captions" chia cụm giống hệt lời đọc của món đó: số cụm bằng số
+dấu "|" cộng một.
 CẤM: "đỉnh cao", "vượt trội", "siêu phẩm", "không chỉ… mà còn", "còn chần chờ gì nữa", nói giá, hứa FPS mà không có nguồn.
 Tuyệt đối không dùng các từ cấm: {banned}.
 
@@ -361,6 +389,7 @@ TOOL_FILES = (
     "rap_pc.html",
     "scene.js",
     "config.js",
+    "sync.mjs",
     "cues.json",
     "schema.json",
     "package.json",

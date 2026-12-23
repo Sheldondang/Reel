@@ -4,6 +4,7 @@ the steps through a faked render.mjs; the image build checks the real page's lay
 
 import json
 import re
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -47,12 +48,48 @@ def test_the_page_and_the_api_agree_on_the_scenes_and_their_lengths():
     kinds = re.search(r"KINDS=\[([^\]]+)\]", text).group(1).replace("'", "").split(",")
     base = [float(x) for x in re.search(r"BASE=\[([^\]]+)\]", text).group(1).split(",")]
     lead, tail = re.search(r"LEAD=([\d.]+),TAIL=([\d.]+)", text).groups()
-    palettes = re.findall(r"^ (\w+):\{bg", text, re.M)
+    palettes = re.findall(r"^ (\w+):\{halo", text, re.M)
     assert tuple(kinds) == rap_pc.KINDS and base == [float(b) for b in rap_pc.BASE_SECONDS]
     assert (float(lead), float(tail)) == (rap_pc.LEAD, rap_pc.TAIL)
     assert sorted(palettes) == sorted(rap_pc.schema()["properties"]["palette"]["enum"])
     keys = re.search(r"const KEYS = \[([^\]]+)\]", (TOOL / "render.mjs").read_text(encoding="utf-8")).group(1)
     assert tuple(keys.replace("'", "").split(", ")) == rap_pc.SCENES
+
+
+def test_the_marks_a_voice_line_needs_are_the_clicks_of_its_scene():
+    text = (TOOL / "config.js").read_text(encoding="utf-8")
+    hits = dict(re.findall(r"(\w+):\[([\d.,]+)\]", re.search(r"HITS=\{(.+?)\};", text).group(1)))
+    assert {key: len(v.split(",")) for key, v in hits.items()} == rap_pc.HITS
+
+
+# (line, seconds, pauses, expected moments): with pauses the moment is where the voice starts again, without them the
+# share of syllables before the mark.
+SYNC_CASES = [
+    ("một hai, | ba bốn", 2.0, [[0.9, 1.2]], [1.2]),
+    ("một hai ba bốn. | năm sáu, | bảy tám", 4.0, [[1.7, 2.1], [2.9, 3.1]], [2.1, 3.1]),
+    ("một hai | ba bốn", 2.0, [], [1.0]),
+    ("một hai ba", 2.0, [], []),
+]
+
+
+@pytest.mark.parametrize(("line", "seconds", "pauses", "expected"), SYNC_CASES)
+def test_a_mark_is_found_where_the_voice_starts_again(line, seconds, pauses, expected):
+    code = "import('./sync.mjs').then(s => console.log(JSON.stringify(s.marks(...JSON.parse(process.argv[1])))))"
+    done = subprocess.run(
+        ["node", "-e", code, json.dumps([line, seconds, pauses])], cwd=TOOL, capture_output=True, text=True, timeout=30
+    )
+    assert json.loads(done.stdout) == pytest.approx(expected, abs=0.05), done.stderr
+
+
+def test_the_marks_are_checked_and_never_read_out():
+    script = sample()
+    assert not any("|" in line for line in rap_pc.voice_lines(script))
+    assert dict(rap_pc.voice_pairs(script))["ram"].endswith("Cắm khe hai, rồi khe bốn, cho chạy kênh đôi.")
+    script["voice"][4] = "Ram mười sáu ghi ga bai, cắm khe hai, | rồi khe bốn"
+    script["voice"][6] = "Chấm tí keo | rồi úp tản lên"
+    script["voice"][0] = "Gêm mới, | ra rồi"
+    found = codes(rap_pc.validate(script, []), "warnings")
+    assert found == [("voice[0]", "voice_sync"), ("voice[4]", "voice_sync"), ("voice[6]", "voice_sync_pause")]
 
 
 def test_the_form_offers_only_parts_the_template_has():
@@ -113,7 +150,7 @@ def test_the_requirements_need_an_official_https_source():
 
 def test_spoken_digits_warn_banned_words_stop_and_a_long_reading_warns():
     script = sample()
-    script["voice"][4] = "Ram 16 ghi ga bai"
+    script["voice"][4] = "Ram 16 ghi ga bai. | Cắm khe hai, | rồi khe bốn."
     assert codes(rap_pc.validate(script, []), "warnings") == [("voice[4]", "spoken_digits")]
     script = sample()
     assert ("voice[6]", "banned_word") in codes(rap_pc.validate(script, ["keo tản nhiệt"]))
