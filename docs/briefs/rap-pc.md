@@ -65,7 +65,7 @@ Phụ đề của món chia cụm giống lời đọc (số cụm bằng số d
 ## Số liệu và nguồn
 
 - Cấu hình tối thiểu và đề nghị chép đúng trang chính thức (Steam, Epic, nhà phát hành), kèm mức chạy hãng ghi (độ phân giải, FPS, có bật upscaling không). Ghi tháng năm đọc.
-- Hãng chưa công bố bản PC thì không làm tập đó.
+- Hãng chưa công bố bản PC: chỉ làm khi game đang rất được quan tâm, và phải nói rõ. `game.heading` ghi "CHƯA CÓ BẢN PC", hai bảng là mốc máy console có nguồn đo (`min_label` "PS5", `rec_label` "PS5 PRO"), lời đọc nói đó là mốc tham chiếu, không hứa FPS. Không gọi con số đoán là "yêu cầu của hãng".
 - Bộ PC gợi ý nên từ mức đề nghị trở lên.
 
 ## Bộ màu
@@ -77,6 +77,7 @@ Một phong cách hình duy nhất để nhận ra series; chỉ đổi màu the
 | `tim` | Tím neon, nhấn vàng | Mặc định, game online |
 | `do` | Đỏ đậm, nhấn vàng kem | Võ hiệp, hành động, kinh dị |
 | `xanh` | Xanh dương, nhấn xanh ngọc | Bắn súng, viễn tưởng, thể thao |
+| `hong` | Hồng hoàng hôn, nhấn cam đào, viền xanh ngọc | Thế giới mở, phố biển, đua xe |
 | `sang` | Xám sáng, nhấn cam | Game nhẹ nhàng, hoạt hình |
 
 ## Tiêu đề, caption, bình luận ghim
@@ -106,10 +107,12 @@ Nằm trong `rap_pc.prompt`, như các khuôn Video mẫu khác. Nội dung lấ
 
 | Trường | Ý nghĩa |
 | --- | --- |
-| `episode`, `palette` | Số tập; `tim`, `do`, `xanh`, `sang` |
+| `episode`, `palette` | Số tập; `tim`, `do`, `xanh`, `hong`, `sang` |
 | `game.line1`, `line2` | Tên game hai dòng, mỗi dòng ≤ 14 ký tự (`line2` để rỗng được) |
 | `game.min`, `game.rec` | `target`, `cpu`, `gpu`, `ram`, `storage` |
 | `game.note` | Dòng nguồn trên màn |
+| `game.heading`, `min_label`, `rec_label` | Không bắt buộc: tiêu đề và tên hai bảng cấu hình, trống thì là HÃNG YÊU CẦU, TỐI THIỂU, ĐỀ NGHỊ |
+| `game.images` | Không bắt buộc: ảnh chính thức của game cho cảnh `hook`, `req`, `poll` (nền) và `ssd` (khung nhỏ), kèm `credit` ghi nguồn. Ảnh chọn từ Kho tư liệu, chép vào video |
 | `parts.*` | Mã linh kiện cho 8 loại, chỉ nhận mã có trong `parts/` |
 | `captions[8]` | Phụ đề từng món, ngắt cụm bằng dấu gạch đứng, mỗi cụm ≤ 28 ký tự |
 | `poll` | Ba dòng câu hỏi và chữ trên nút |

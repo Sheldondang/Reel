@@ -2,17 +2,19 @@
 the steps through a faked render.mjs; the image build checks the real page's layout
 (docs/decisions/2026-12-23-rap-pc-template.md)."""
 
+import io
 import json
 import re
 import subprocess
 from pathlib import Path
 
 import pytest
+from PIL import Image
 from test_mat_cat import an, me, run_queued, topic  # noqa: F401  (fixtures)
 from test_upload_mp4 import make_mp4
 
 from reels_api import mat_cat, rap_pc, template_kinds
-from reels_api.models import Video
+from reels_api.models import MediaItem, TemplateVideoJob, User, Video
 
 KEY = rap_pc.TEMPLATE_KEY
 TOOL = rap_pc.tool_dir()
@@ -60,6 +62,13 @@ def test_the_marks_a_voice_line_needs_are_the_clicks_of_its_scene():
     text = (TOOL / "config.js").read_text(encoding="utf-8")
     hits = dict(re.findall(r"(\w+):\[([\d.,]+)\]", re.search(r"HITS=\{(.+?)\};", text).group(1)))
     assert {key: len(v.split(",")) for key, v in hits.items()} == rap_pc.HITS
+
+
+def test_a_draft_frame_is_drawn_on_the_small_canvas_the_page_made():
+    """A draft (540×960) copies each frame to a second canvas; a misspelt name there broke every draft."""
+    text = (TOOL / "scene.js").read_text(encoding="utf-8")
+    made = re.search(r"small=document\.createElement\('canvas'\),(\w+)=small\.getContext", text).group(1)
+    assert re.search(r"(\w+)\.drawImage\(out,0,0,small\.width", text).group(1) == made
 
 
 # (line, seconds, pauses, expected moments): with pauses the moment is where the voice starts again, without them the
@@ -221,6 +230,40 @@ def test_the_steps_run_the_templates_own_tool(an, topic, db, tmp_path, monkeypat
     assert [timeout for _, timeout, _ in calls] == [rap_pc.TIMEOUTS["stills"], rap_pc.TIMEOUTS["draft"]]
     assert an.get(f"/api/template-videos/{tv['id']}").json()["status"] == "rendered"
     assert db.query(Video).count() == 0  # nothing goes to Chờ duyệt by itself
+
+
+def test_the_games_pictures_are_kept_for_the_video_and_given_to_the_render(an, topic, db, storage, tmp_path):  # noqa: F811
+    """Any photo of Kho tư liệu will do (a JPEG has no alpha); the data names it by its ref, the render gets a file."""
+    picture = io.BytesIO()
+    Image.new("RGB", (4000, 2250), "purple").save(picture, "JPEG")
+    storage.save_bytes("media/game.jpg", picture.getvalue())
+    item = MediaItem(
+        kind="photo", storage_key="media/game.jpg", name="game.jpg", created_by_id=db.query(User).first().id
+    )
+    db.add(item)
+    db.commit()
+    tv = made(an, topic, script_json=sample())
+    ref = an.post(f"/api/template-videos/{tv['id']}/images", json={"media_id": item.id}).json()["ref"]
+    shown = an.get(f"/api/template-videos/{tv['id']}/image", params={"ref": ref})
+    assert shown.headers["content-type"] == "image/jpeg"
+    assert Image.open(io.BytesIO(shown.content)).size == (3413, 1920)
+    script = sample()
+    script["game"]["images"] = {"hook": ref, "credit": "Ảnh game: Hãng"}
+    assert rap_pc.validate(script, [])["errors"] == []
+    given = rap_pc._with_image_files(storage, db.get(TemplateVideoJob, tv["id"]), script, tmp_path, relative=True)
+    assert (tmp_path / given["game"]["images"]["hook"]).is_file()
+    assert given["game"]["images"]["credit"] == "Ảnh game: Hãng" and script["game"]["images"]["hook"] == ref
+    storage.delete(ref.removeprefix("storage:"))
+    with pytest.raises(mat_cat.MatCatError, match="Mở đầu"):
+        rap_pc._with_image_files(storage, db.get(TemplateVideoJob, tv["id"]), script, tmp_path)
+
+
+def test_a_game_without_a_pc_version_names_its_own_panels_and_a_picture_needs_a_credit():
+    script = sample()
+    script["game"] |= {"heading": "CHƯA CÓ BẢN PC", "min_label": "PS5", "rec_label": "PS5 PRO"}
+    assert rap_pc.validate(script, [])["errors"] == []
+    script["game"]["images"] = {"hook": "storage:template-videos/1/image-1.jpg"}
+    assert codes(rap_pc.validate(script, []), "warnings") == [("game.images.credit", "image_credit")]
 
 
 def test_the_template_is_registered_once():

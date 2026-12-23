@@ -68,6 +68,14 @@ if (data.brand_logo) {
   if (f) { IMAGES.brand = f; data.brand_logo = '/__img/brand.png'; } else delete data.brand_logo;
 }
 
+// ảnh game (game.images: hook, req, ssd, poll; không bắt buộc): file có thật, đường dẫn như brand_logo
+for (const [key, v] of Object.entries(data.game?.images || {})) {
+  if (key === 'credit') continue;
+  const f = path.isAbsolute(v) ? v : path.resolve(path.dirname(path.resolve(dataPath)), v);
+  if (!fs.existsSync(f) || !fs.statSync(f).isFile()) { console.error(`LỖI ẢNH: không thấy ảnh game «${v}» (${key})`); process.exit(2); }
+  IMAGES[`game_${key}`] = f; data.game.images[key] = `/__img/game_${key}.png`;
+}
+
 // ---------- 1c. nhạc nền của tập (--music): tuyệt đối, hoặc tính từ thư mục file dữ liệu ----------
 const MUSIC_ARG = opt('music', null);
 let MUSIC_FILE = null;
@@ -79,12 +87,12 @@ if (MUSIC_ARG) {
 }
 
 // ---------- 2. trang dựng qua máy chủ tĩnh trên máy ----------
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.woff2': 'font/woff2', '.ttf': 'font/ttf', '.png': 'image/png', '.webp': 'image/webp' };
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.woff2': 'font/woff2', '.ttf': 'font/ttf', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp' };
 const server = http.createServer((req, res) => {
   const u = decodeURIComponent(new URL(req.url, 'http://x').pathname);
   if (u === '/favicon.ico') { res.writeHead(204); res.end(); return; }
   const img = /^\/__img\/(\w+)\.png$/.exec(u);
-  if (img && IMAGES[img[1]]) { res.writeHead(200, { 'content-type': 'image/png' }); fs.createReadStream(IMAGES[img[1]]).pipe(res); return; }
+  if (img && IMAGES[img[1]]) { res.writeHead(200, { 'content-type': TYPES[path.extname(IMAGES[img[1]])] || 'image/png' }); fs.createReadStream(IMAGES[img[1]]).pipe(res); return; }
   if (u === '/__data.json') { res.writeHead(200, { 'content-type': 'application/json' }); res.end(JSON.stringify(data)); return; }
   const f = path.join(ROOT, path.normalize(u).replace(/^([/\\])+/, ''));
   if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; }

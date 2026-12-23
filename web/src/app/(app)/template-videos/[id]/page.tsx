@@ -334,7 +334,13 @@ export default function TemplateVideoPage() {
         return tv.template_key === "tier-list" ? (
           <TierListEditor {...editorProps} />
         ) : tv.template_key === "rap-pc" ? (
-          <RapPcEditor data={parsed} checks={editorProps.checks} disabled={!editable} onChange={editorProps.onChange} />
+          <RapPcEditor
+            tvId={tv.id}
+            data={parsed}
+            checks={editorProps.checks}
+            disabled={!editable}
+            onChange={editorProps.onChange}
+          />
         ) : (
           <HuyenThoaiEditor {...editorProps} />
         );

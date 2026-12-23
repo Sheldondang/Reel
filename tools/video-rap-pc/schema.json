@@ -31,6 +31,7 @@
         "tim",
         "do",
         "xanh",
+        "hong",
         "sang"
       ]
     },
@@ -135,6 +136,52 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 60
+        },
+        "heading": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16
+        },
+        "min_label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12
+        },
+        "rec_label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12
+        },
+        "images": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "hook": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "req": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "ssd": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "poll": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "credit": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 34
+            }
+          }
         }
       }
     },

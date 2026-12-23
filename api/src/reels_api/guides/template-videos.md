@@ -66,7 +66,9 @@ Mẫu làm video dọc 50–65 giây cho một game mới: tên game, bảng c�
 
 - **Ý tưởng:** nhập tên game và dán luôn cấu hình tối thiểu, đề nghị từ trang chính thức (Steam, Epic). AI không tự tra mạng, thiếu thì phải tự điền.
 - **8 linh kiện:** chọn trong danh sách của khuôn. Ảnh từng món đã được đo để lắp khớp, nên chưa chọn được món ngoài danh sách hay tải ảnh riêng. Tám món không lắp được với nhau (khác socket, khác loại RAM, tản quá cao, card quá dài) thì báo lỗi và không lưu được.
-- **Bộ màu:** Tím neon, Đỏ đậm, Xanh dương hoặc Sáng xám trắng, chọn theo không khí của game. Kiểu hình giữ nguyên ở mọi tập.
+- **Ảnh game (không bắt buộc):** khung **Ảnh game** ở đầu các ô dữ liệu, chọn ảnh chính thức của hãng từ **Kho tư liệu** cho cảnh Mở đầu, Bảng cấu hình, SSD, Câu hỏi. Ảnh JPG, PNG hay WebP đều được, video tự cắt vừa khung. Nhớ ghi nguồn ảnh.
+- **Game chưa có bản PC:** đổi **Tiêu đề bảng cấu hình** (ví dụ "CHƯA CÓ BẢN PC") và tên hai bảng (ví dụ "PS5", "PS5 PRO") để người xem không nhầm là yêu cầu của hãng.
+- **Bộ màu:** Tím neon, Đỏ đậm, Xanh dương, Hồng hoàng hôn hoặc Sáng xám trắng, chọn theo không khí của game. Kiểu hình giữ nguyên ở mọi tập.
 - **Phụ đề 8 linh kiện:** ngắt cụm bằng dấu `|`, mỗi cụm tối đa 28 ký tự, hiện lần lượt trong cảnh.
 - **Lời đọc:** 12 đoạn theo thứ tự mở đầu, yêu cầu của hãng, 8 linh kiện, bật máy, câu hỏi. Viết theo cách đọc.
 - **Khớp giọng với cú lắp:** trong lời đọc, đặt dấu `|` ngay trước cụm từ phải trùng lúc món đồ cắm vào, sau dấu phẩy hoặc dấu chấm. Ví dụ: "Ram mười sáu ghi ga bai. | Cắm khe hai, | rồi khe bốn". CPU, RAM, SSD cần 2 dấu; main, tản, case, nguồn, card, bật máy cần 1 dấu. Dấu này không được đọc; thiếu thì video vẫn dựng được nhưng hình không khớp giọng, trang có nhắc.
