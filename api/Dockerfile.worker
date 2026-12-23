@@ -116,6 +116,17 @@ COPY --chown=app:app tools/video-rap-pc/parts tools/video-rap-pc/parts
 COPY --chown=app:app tools/video-rap-pc/data tools/video-rap-pc/data
 ENV RAPPC_DIR=/app/tools/video-rap-pc
 
+# "Video mẫu" › Giải đáp (api/src/reels_api/giai_dap.py): HTML and a 2D canvas, no three.js.
+COPY --chown=app:app tools/video-giai-dap/package.json tools/video-giai-dap/package-lock.json tools/video-giai-dap/
+USER app
+RUN cd tools/video-giai-dap && npm_config_cache=/tmp/npm npm ci --no-fund --no-audit && rm -rf /tmp/npm
+USER root
+COPY --chown=app:app tools/video-giai-dap/render.mjs tools/video-giai-dap/giai_dap.html tools/video-giai-dap/config.js tools/video-giai-dap/sync.mjs tools/video-giai-dap/schema.json tools/video-giai-dap/cues.json tools/video-giai-dap/
+COPY --chown=app:app tools/video-giai-dap/fonts tools/video-giai-dap/fonts
+COPY --chown=app:app tools/video-giai-dap/sfx tools/video-giai-dap/sfx
+COPY --chown=app:app tools/video-giai-dap/data tools/video-giai-dap/data
+ENV GIAIDAP_DIR=/app/tools/video-giai-dap
+
 COPY worker/pyproject.toml worker/
 COPY worker/src worker/src
 COPY api/pyproject.toml api/
@@ -141,6 +152,8 @@ RUN cd tools/video-tier-list && for data in vga-15-20tr vga-dai-nhat; do for sty
     done; done; rm -rf out tmp
 # Ráp PC's sample episode: every part loads and no text leaves the frame.
 RUN cd tools/video-rap-pc && HOME=/tmp node render.mjs data/phantom-blade-zero.json --check | grep '^LAYOUT ' | grep -qv '"blocking"'
+# Giải đáp's sample episode: no text leaves the frame.
+RUN cd tools/video-giai-dap && HOME=/tmp node render.mjs data/ryzen-5600-rtx-5070.json --check | grep '^LAYOUT ' | grep -qv '"blocking"'
 
 # Only one worker takes jobs (Postgres advisory lock): during a deploy the new container waits until
 # the old one has stopped. SIGTERM kills the running job; the next worker marks it failed.

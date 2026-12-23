@@ -1,0 +1,122 @@
+{
+  "series": "GIẢI ĐÁP",
+  "episode": 1,
+  "chip": "CÂU HỎI HAY GẶP",
+  "question": [
+    "RYZEN 5 5600",
+    "CẮM RTX 5070",
+    "có phí card không?"
+  ],
+  "cpu": {
+    "name": "Ryzen 5 5600"
+  },
+  "card": {
+    "name": "RTX 5070"
+  },
+  "cpu_ref": {
+    "name": "Ryzen 7 9800X3D"
+  },
+  "rival": {
+    "name": "RX 9060 XT 8GB"
+  },
+  "how": {
+    "title": "MỖI KHUNG HÌNH",
+    "highlight": "CPU TRƯỚC, CARD SAU",
+    "wait": "ĐANG CHỜ"
+  },
+  "tests": [
+    {
+      "game": "HOGWARTS LEGACY",
+      "credit": "Ảnh game: WB Games / Steam",
+      "ref": 133,
+      "value": 68
+    },
+    {
+      "game": "BATTLEFIELD 6",
+      "credit": "Ảnh game: EA / Steam",
+      "ref": 251,
+      "value": 151
+    }
+  ],
+  "tests_note": "Nguồn: TechSpot, 6/11/2026 · Full HD",
+  "twist": {
+    "title": "TRUNG BÌNH 10 GAME",
+    "sub": "cùng chạy với Ryzen 5 5600 · Full HD",
+    "stamp": "NGANG NGỬA",
+    "note": "Nguồn: TechSpot, 6/11/2026 · bản 8GB"
+  },
+  "wide": {
+    "small": "FULL HD",
+    "large": "2K",
+    "fast": "CPU nhanh nhất",
+    "slow": "CPU chậm nhất",
+    "gap": 10,
+    "stamp": "CHÊNH KHOẢNG 10%",
+    "note": "TechSpot, 7/8/2025 · RX 9070 · 2K Ultra · 4 game"
+  },
+  "tip": {
+    "title": "TỰ KIỂM TRA MÁY",
+    "action": "HẠ ĐỘ PHÂN GIẢI",
+    "meter": "FPS gần như đứng yên",
+    "stamp": "CPU GIỮ CHÂN"
+  },
+  "verdicts": [
+    {
+      "where": "FULL HD",
+      "label": "PHÍ",
+      "note": "Lo CPU trước"
+    },
+    {
+      "where": "2K",
+      "label": "ĐỠ PHÍ",
+      "note": "Lên card trước"
+    }
+  ],
+  "poll": {
+    "line1": "ANH EM",
+    "line2": "CHƠI MÀN NÀO?",
+    "options": [
+      "FULL HD",
+      "2K"
+    ],
+    "hint": "Kèm cặp CPU + card nhé"
+  },
+  "sources": [
+    {
+      "title": "TechSpot: The Best GPU for Budget PCs, CPU/GPU Scaling",
+      "url": "https://www.techspot.com/review/3193-gpu-for-budget-pc-scaling-test/",
+      "date": "6/11/2026"
+    },
+    {
+      "title": "TechSpot: Ryzen 7 5800X3D CPU/GPU Scaling",
+      "url": "https://www.techspot.com/review/3021-ryzen-7-5800x3d-cpu-gpu-scaling/",
+      "date": "7/8/2025"
+    },
+    {
+      "title": "Phong Vũ: cách nhận biết nghẽn cổ chai",
+      "url": "https://phongvu.vn/cong-nghe/nghen-co-chai-bottleneck/"
+    }
+  ],
+  "captions": [
+    "Đang dùng Ryzen 5 5600 | mà lên RTX 5070 | thì có phí card không? | Câu trả lời nằm ở | cái màn hình của anh em.",
+    "Mỗi khung hình, | CPU phải chuẩn bị trước | rồi card mới vẽ. | CPU làm chậm | thì card mạnh mấy | cũng ngồi chờ.",
+    "TechSpot đo ở Full HD, | cùng một con RTX 5070. | Hogwarts Legacy | chạy 133 khung hình | với Ryzen 7 9800X3D, | còn với 5600 | chỉ được 68.",
+    "Battlefield 6 cũng tụt | từ 251 | xuống 151. | Vẫn rất mượt, | nhưng card đang để không | cả trăm khung hình.",
+    "Đáng chú ý hơn, | tính trung bình 10 game, | RX 9060 XT rẻ tiền hơn | lại theo kịp RTX 5070 | khi cùng đi với 5600.",
+    "Lên 2K thì khác, | card phải vẽ nhiều điểm ảnh hơn | nên đỡ phải chờ CPU. | Đo với RX 9070, đồ họa cao, | CPU nhanh nhất và chậm nhất | chỉ còn chênh nhau | khoảng 10%.",
+    "Muốn biết máy nghẽn ở đâu, | anh em hạ độ phân giải xuống | rồi xem lại FPS. | Số gần như đứng yên | thì CPU | đang giữ chân card.",
+    "Nên nếu chơi Full HD, | hãy lo CPU trước. | Còn chơi 2K, | cứ lên 5070, | CPU đổi sau cũng chưa muộn.",
+    "Anh em chơi Full HD hay 2K, | dùng cặp CPU, card nào? | Bình luận để mình xem | có lệch không nhé."
+  ],
+  "voice": [
+    "Đang dùng Rai dần năm, năm nghìn sáu, | mà lên rờ tê ích năm không bảy không, | thì có phí cạc không? || Câu trả lời nằm ở | cái màn hình của anh em.",
+    "Mỗi khung hình, | xi pi u phải chuẩn bị trước, | rồi cạc mới vẽ. || Xi pi u làm chậm, | thì cạc mạnh mấy | cũng ngồi chờ.",
+    "Tếch sờ pót đo ở phun hát đê, | cùng một con rờ tê ích năm không bảy không. | Hóc quớt Lê ga xi | chạy một trăm ba mươi ba khung hình, | với Rai dần bảy, chín nghìn tám ích ba đê, || còn với năm nghìn sáu, | chỉ được sáu mươi tám.",
+    "Bát tồ phiu sáu cũng tụt, || từ hai trăm năm mươi mốt, | xuống một trăm năm mươi mốt. | Vẫn rất mượt, | nhưng cạc đang để không | cả trăm khung hình.",
+    "Đáng chú ý hơn, | tính trung bình mười gêm, | rờ ích chín không sáu không ích tê, rẻ tiền hơn, || lại theo kịp năm không bảy không, | khi cùng đi với năm nghìn sáu.",
+    "Lên hai ca thì khác, | cạc phải vẽ nhiều điểm ảnh hơn, | nên đỡ phải chờ xi pi u. | Đo với rờ ích chín không bảy không, ở mức đồ họa cao, | xi pi u nhanh nhất và chậm nhất, || chỉ còn chênh nhau | khoảng mười phần trăm.",
+    "Muốn biết máy mình nghẽn ở đâu, | anh em hạ độ phân giải xuống, | rồi xem lại ép pê ét. || Số gần như đứng yên, | thì xi pi u | đang giữ chân cạc.",
+    "Nên nếu chơi phun hát đê, | hãy lo xi pi u trước. || Còn chơi hai ca, | cứ lên năm không bảy không, | xi pi u đổi sau cũng chưa muộn.",
+    "Anh em đang chơi màn phun hát đê hay hai ca, | dùng cặp xi pi u với cạc nào? | Bình luận để mình xem | có lệch không nhé."
+  ]
+}

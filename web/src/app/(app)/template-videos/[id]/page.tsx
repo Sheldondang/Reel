@@ -5,6 +5,7 @@ import PageHeader from "@/components/PageHeader";
 import StatusText from "@/components/StatusText";
 import DeleteTemplateVideo from "@/components/templateVideo/DeleteTemplateVideo";
 import HuyenThoaiEditor from "@/components/templateVideo/HuyenThoaiEditor";
+import GiaiDapEditor from "@/components/templateVideo/GiaiDapEditor";
 import RapPcEditor from "@/components/templateVideo/RapPcEditor";
 import TierListEditor from "@/components/templateVideo/TierListEditor";
 import HuyenThoaiMusic from "@/components/templateVideo/HuyenThoaiMusic";
@@ -72,9 +73,22 @@ const RAP_PC_SCENES: Record<string, string> = {
   done: "Bật máy",
   poll: "Câu hỏi",
 };
+// Giải đáp: nine fixed scenes.
+const GIAI_DAP_SCENES: Record<string, string> = {
+  hook: "1 · Mở đầu",
+  how: "2 · Vì sao nghẽn",
+  test1: "3 · Game 1",
+  test2: "4 · Game 2",
+  twist: "5 · Cán cân",
+  wide: "6 · Màn lớn hơn",
+  tip: "7 · Tự kiểm tra",
+  verdict: "8 · Kết luận",
+  poll: "9 · Câu hỏi",
+};
 // Tier list: the scenes are the opening, one per item (item1…), the whole board and the closing question.
 function sceneName(templateKey: string, scene: string): string {
   if (templateKey === "rap-pc") return RAP_PC_SCENES[scene] ?? scene;
+  if (templateKey === "giai-dap") return GIAI_DAP_SCENES[scene] ?? scene;
   if (templateKey !== "tier-list") return SCENE_NAMES[scene] ?? scene;
   const item = /^item(\d+)$/.exec(scene);
   if (item) return `Món ${item[1]}`;
@@ -335,6 +349,8 @@ export default function TemplateVideoPage() {
         };
         return tv.template_key === "tier-list" ? (
           <TierListEditor {...editorProps} />
+        ) : tv.template_key === "giai-dap" ? (
+          <GiaiDapEditor {...editorProps} />
         ) : tv.template_key === "rap-pc" ? (
           <RapPcEditor
             tvId={tv.id}
