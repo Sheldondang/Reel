@@ -10,7 +10,7 @@ from fastapi.responses import FileResponse, PlainTextResponse
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session as DbSession
 
-from . import huyen_thoai_3d, mat_cat, mat_cat_ops, template_kinds, tier_list
+from . import huyen_thoai_3d, mat_cat, mat_cat_ops, rap_pc, template_kinds, tier_list
 from .db import get_db
 from .errors import ApiError
 from .models import Session
@@ -266,12 +266,14 @@ def keep_image(
     storage: DirectoryStorage = Depends(get_storage),
 ) -> dict:
     """Huyền thoại 3D and Tier list: a cut-out photo of Kho tư liệu copied for the video; the page puts the returned `ref`
-    in the data (hero_image, spec_image.src, an item's image) and saves it with the rest."""
+    in the data (hero_image, spec_image.src, an item's image) and saves it with the rest. Ráp PC takes any photo (the
+    game's pictures, game.images)."""
     tv = mat_cat_ops.get(db, tv_id)
-    if tv.template_key not in (huyen_thoai_3d.TEMPLATE_KEY, tier_list.TEMPLATE_KEY):
+    if tv.template_key not in (huyen_thoai_3d.TEMPLATE_KEY, tier_list.TEMPLATE_KEY, rap_pc.TEMPLATE_KEY):
         raise ApiError(400, "no_images", "Mẫu này không dùng ảnh sản phẩm")
     try:
-        return {"ref": huyen_thoai_3d.keep_image(db, storage, tv, body.media_id)}
+        keep = rap_pc.keep_image if tv.template_key == rap_pc.TEMPLATE_KEY else huyen_thoai_3d.keep_image
+        return {"ref": keep(db, storage, tv, body.media_id)}
     except huyen_thoai_3d.ImageError as err:
         raise ApiError(err.status, "bad_image", str(err)) from None
 
@@ -288,7 +290,8 @@ def image(
     file = huyen_thoai_3d.image_file(storage, mat_cat_ops.get(db, tv_id), ref)
     if file is None:
         raise ApiError(404, "file_not_found", "Chưa có file này")
-    return FileResponse(file, media_type="image/png", headers={"Cache-Control": "private, max-age=300"})
+    media_type = "image/jpeg" if file.suffix == ".jpg" else "image/png"
+    return FileResponse(file, media_type=media_type, headers={"Cache-Control": "private, max-age=300"})
 
 
 @router.get("/{tv_id}/stills/{n}")

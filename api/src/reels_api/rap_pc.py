@@ -7,6 +7,7 @@ parts are the makers' own photos on 3D blocks, kept in the tool's `parts/<id>/` 
 them fit); an episode names them by id. The steps are huyen_thoai_3d's, which take the template's module as a parameter.
 """
 
+import io
 import json
 import re
 import sys
@@ -14,16 +15,24 @@ from collections.abc import Callable
 from functools import cache
 from pathlib import Path
 
+from PIL import Image, ImageOps
 from sqlalchemy.orm import Session as DbSession
 
 from . import config, huyen_thoai_3d
 from .claude import ClaudeError, ScriptOutputError, json_object
-from .huyen_thoai_3d import attach, issue, set_music  # the parts that do not depend on the template
-from .models import Job, KnowledgeTopic, TemplateVideoJob
+from .huyen_thoai_3d import (  # the parts that do not depend on the template
+    STORED,
+    ImageError,
+    attach,
+    image_file,
+    issue,
+    set_music,
+)
+from .models import Job, KnowledgeTopic, MediaItem, TemplateVideoJob
 from .script_rules import DEFAULT_BANNED_WORDS, banned_hits
 from .storage import DirectoryStorage
 
-__all__ = ["attach", "set_music"]
+__all__ = ["ImageError", "attach", "keep_image", "set_music"]
 
 TEMPLATE_KEY = "rap-pc"
 TEMPLATE_NAME = "Ráp PC cho game mới"
@@ -63,7 +72,16 @@ SYLLABLES_PER_SECOND = 4.5  # as tier_list.py, for the length estimate before th
 LONG_SECONDS, MAX_SECONDS = 70, 90  # the aim is 50–65 s
 CAPTION_CHARS = 28  # one phrase of a caption ("a | b | c") on one line
 # Where a game's own requirements are published; a warning when no source is one of them or the maker's site.
-STORES = ("store.steampowered.com", "store.epicgames.com", "xbox.com", "gog.com", "battle.net", "ea.com", "ubisoft.com")
+STORES = (
+    "store.steampowered.com",
+    "store.epicgames.com",
+    "xbox.com",
+    "gog.com",
+    "battle.net",
+    "ea.com",
+    "ubisoft.com",
+    "rockstargames.com",
+)
 
 
 def tool_dir() -> Path:
@@ -99,6 +117,31 @@ def sample_file(name: str) -> Path | None:
     return file if file.is_file() else None
 
 
+# ---------- the game's own pictures (game.images, optional) ----------
+# Behind the opening, the requirements and the question, and in a small frame in the SSD scene (the game's size).
+GAME_IMAGES = {"hook": "Mở đầu", "req": "Bảng cấu hình", "ssd": "SSD", "poll": "Câu hỏi"}
+IMAGE_MAX = (3840, 1920)  # a 16:9 picture fills the 1920 px high frame
+
+
+def keep_image(db: DbSession, storage: DirectoryStorage, tv: TemplateVideoJob, media_id: int) -> str:
+    """Copies a photo of Kho tư liệu for this video as a JPEG and returns its reference for the data. Unlike a product's
+    cut-out it is a whole picture, so any photo will do."""
+    item = db.get(MediaItem, media_id)
+    if item is None or item.kind != "photo" or not storage.exists(item.storage_key):
+        raise ImageError("Không thấy ảnh này trong Kho tư liệu", 404)
+    try:
+        with Image.open(storage.path(item.storage_key)) as opened:
+            picture = ImageOps.exif_transpose(opened).convert("RGB")
+    except (OSError, Image.DecompressionBombError):
+        raise ImageError("Không đọc được ảnh này") from None
+    picture.thumbnail(IMAGE_MAX)
+    out = io.BytesIO()
+    picture.save(out, "JPEG", quality=90)
+    key = f"template-videos/{tv.id}/image-{media_id}.jpg"
+    storage.save_bytes(key, out.getvalue())
+    return STORED + key
+
+
 def _with_image_files(
     storage: DirectoryStorage,
     tv: TemplateVideoJob,
@@ -107,13 +150,28 @@ def _with_image_files(
     relative: bool = False,
     logo: Path | None = None,
 ) -> dict:
-    """The data for render.mjs: only the brand's logo is a file of the video (the parts are in the tool folder)."""
-    out = {k: v for k, v in script.items() if k != "brand_logo"}
+    """The data for render.mjs: the brand's logo and the game's pictures are files of the video (the parts are in the tool
+    folder), named by their absolute path, or `images/<name>` (beside the data file) for a render machine's bundle."""
+    from .mat_cat import MatCatError
+
+    out = json.loads(json.dumps(script))
+    out.pop("brand_logo", None)
     if logo is not None:
         target = folder / "images" / "brand_logo.png"
         target.parent.mkdir(exist_ok=True)
         target.write_bytes(logo.read_bytes())
         out["brand_logo"] = "images/brand_logo.png" if relative else str(target.resolve())
+    images = out["game"].get("images") or {}
+    for key, name in GAME_IMAGES.items():
+        if key not in images:
+            continue
+        source = image_file(storage, tv, images[key])
+        if source is None:
+            raise MatCatError(f"Ảnh game cảnh {name} đã bị xoá, hãy chọn lại ảnh")
+        target = folder / "images" / source.name
+        target.parent.mkdir(exist_ok=True)
+        target.write_bytes(source.read_bytes())
+        images[key] = f"images/{source.name}" if relative else str(target.resolve())
     return out
 
 
@@ -131,6 +189,11 @@ NAMES = {
     "target": "Mức chạy",
     "storage": "Dung lượng",
     "note": "Dòng nguồn",
+    "heading": "Tiêu đề bảng cấu hình",
+    "min_label": "Tên bảng trên",
+    "rec_label": "Tên bảng dưới",
+    "images": "Ảnh game",
+    "credit": "Ghi nguồn ảnh",
     "parts": "Linh kiện",
     "captions": "Phụ đề",
     "poll": "Câu kết",
@@ -243,6 +306,10 @@ def validate(script: object, banned_words: list[str] | None = None) -> dict:
                 "sources",
             )
         )
+    game = script.get("game") if isinstance(script.get("game"), dict) else {}
+    images = game.get("images") if isinstance(game.get("images"), dict) else {}
+    if any(key in images for key in GAME_IMAGES) and not images.get("credit"):
+        warnings.append(issue("image_credit", "Ảnh game: chưa ghi nguồn ảnh (hãng game)", "game.images.credit"))
     voice = script.get("voice") if isinstance(script.get("voice"), list) else []
     for n, line in enumerate(voice):
         if re.search(r"\d", str(line)):
@@ -334,7 +401,8 @@ Trả về ĐÚNG MỘT object JSON theo đúng cấu trúc của tập mẫu �
 
 SỐ LIỆU: "game.min" và "game.rec" chép đúng cấu hình tối thiểu và đề nghị trên trang chính thức của game (Steam, Epic, nhà
 phát hành), kể cả mức chạy (ví dụ "1440p · 60 FPS"). Không đoán số. Không có trong phần ghi chú ở trên và không chắc thì ghi
-"Chưa công bố". Ghi nguồn vào "sources" (tên trang, link https, tháng/năm) và một dòng ngắn vào "game.note".
+"Chưa công bố". Hãng chưa công bố bản PC thì không bịa: "game.heading" ghi "CHƯA CÓ BẢN PC", hai bảng là mốc máy console có nguồn đo
+("min_label": "PS5", "rec_label": "PS5 PRO"), lời đọc nói rõ là mốc tham chiếu. Không điền "game.images", người làm video tự chọn ảnh. Ghi nguồn vào "sources" (tên trang, link https, tháng/năm) và một dòng ngắn vào "game.note".
 
 LINH KIỆN: "parts" chỉ được dùng các mã sau, mỗi loại một món, và phải lắp được với nhau (socket, loại RAM, cỡ main):
 {shelf}
@@ -342,7 +410,7 @@ LINH KIỆN: "parts" chỉ được dùng các mã sau, mỗi loại một món,
 CHỮ TRÊN MÀN: tên game chia thành "line1" và "line2", viết hoa, mỗi dòng tối đa 14 ký tự (tên một từ thì "line2" để rỗng).
 "captions" là 8 phụ đề đúng thứ tự main, CPU, RAM, SSD, tản, case, nguồn, card; ngắt cụm bằng " | ", mỗi cụm tối đa
 {CAPTION_CHARS} ký tự, viết bình thường (i5-14400F, 16GB). "palette": "do" võ hiệp, hành động, kinh dị; "xanh" bắn súng, khoa học viễn
-tưởng, thể thao; "sang" nhẹ nhàng, hoạt hình; "tim" còn lại.
+tưởng, thể thao; "hong" thế giới mở, phố biển, đua xe; "sang" nhẹ nhàng, hoạt hình; "tim" còn lại.
 
 LỜI ĐỌC: "voice" là 12 đoạn đúng thứ tự: mở đầu, yêu cầu của hãng, 8 linh kiện, bật máy, câu hỏi. Mỗi đoạn một câu ngắn 3–6 giây,
 khớp việc đang lắp trên hình. Xưng "mình", gọi "anh em", thật thà, không khoe. Viết đúng như cần đọc: số viết thành chữ, số hiệu
