@@ -21,6 +21,8 @@ demo of the look and asked for the template to be coded. Brief (Vietnamese): [do
   as the second line starts. A price that is not a whole number of thousands is rounded and read as "khoảng …".
 - **A price looked up before yesterday is an error**, so is an offer past its last day: neither can be saved or rendered.
   The series' 24 hours is kept as two calendar days because the data holds a date, not a time.
+- **Cut-out photos straight on the background, little motion.** The first version hung each product on a swinging white
+  card; the owner watched it on 2026-12-24 and asked for photos without a background and less movement.
 - **A photo is required** and normalised by the api (`dai_chien_vs.normalized`, now with a canvas size).
 - **New environment variable `DEALTUAN_DIR`**, same role as `DAICHIEN_DIR`.
 

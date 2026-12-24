@@ -4,7 +4,7 @@ export const LEAD = 0.35; // giọng vào sau khi máy quay tới món
 export const GAP = 0.2; // nghỉ giữa câu giới thiệu và câu đọc giá
 export const TAIL = 0.45;
 export const PRICE_AT = 0.56; // chưa có giọng: tem giá rơi ở phần này của cảnh
-export const SLAM = 0.26; // tem giá chạm mặt sau chừng này giây
+export const SLAM = 0.26; // tem giá đứng yên sau chừng này giây
 
 /** Các cảnh theo thứ tự: hook, i1..in, end. `voice_seconds` là giây giọng theo khoá; món có hai câu: `i1` (giới thiệu) và
  * `i1_price` (đọc giá), tem giá rơi đúng lúc câu thứ hai bắt đầu. `voice` ghi mỗi câu đọc ở giây nào của cảnh. */
@@ -28,9 +28,9 @@ export function cues(scenes) {
   for (const s of scenes) {
     if (s.id === 'hook') { add('hit', 0.28, -5); add('hit', 0.62, -3); add('pop', Math.min(2.1, s.d * 0.6), -8); }
     else if (s.item) {
-      add('whoosh', t - 0.3, -9); add('pop', t + 0.5, -11);
+      add('whoosh', t - 0.3, -12);
       s.item.chips.forEach((_, n) => add('pop', t + chipAt(s, n), -14));
-      add('hit', t + s.price + SLAM, -4); add('cash', t + s.price + SLAM, -8);
+      add('hit', t + s.price + SLAM, -8); add('cash', t + s.price + SLAM, -8);
     } else {
       add('whoosh', t - 0.3, -9);
       scenes.filter((x) => x.item).forEach((_, n) => add('tick', t + 0.25 + n * 0.12, -12));

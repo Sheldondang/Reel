@@ -1,6 +1,6 @@
 # Brief khuôn "Deal tuần" (deal-tuan)
 
-Khuôn video dựng hoàn toàn bằng code cho series Deal tuần: một gian hàng treo dây đèn, máy quay trượt ngang theo dây, mỗi món đung đưa rồi tem giá đập xuống đúng lúc đọc giá.
+Khuôn video dựng hoàn toàn bằng code cho series Deal tuần: mỗi món một màn dưới dây đèn, ảnh không nền nổi thẳng trên video, tem giá hiện đúng lúc đọc giá. Cố ý ít chuyển động (chủ kênh chốt 24/12/2026): người xem cần nhìn rõ món và giá.
 
 ## 1. Mục tiêu và người xem
 
@@ -18,7 +18,7 @@ Khuôn video dựng hoàn toàn bằng code cho series Deal tuần: một gian h
 | Cảnh | Giây | Hình | Lời đọc | Dữ liệu |
 |---|---|---|---|---|
 | hook | 3,4 trở lên | Tên series, số món, hạn deal | Tuần này mấy món, đến ngày nào | `hook`, `valid_until` |
-| i1–i5 | 5 trở lên | Món treo trên dây, 1–2 nhãn, tem giá đập xuống | Câu giới thiệu, rồi app tự đọc giá | `items[]` |
+| i1–i5 | 5 trở lên | Ảnh món không nền, 1–2 nhãn, tem giá đóng xuống | Câu giới thiệu, rồi app tự đọc giá | `items[]` |
 | end | 5,4 trở lên | Bảng giá cả tuần, câu hỏi | Nhắc link, hỏi tuần sau săn gì | `end` |
 
 ## 3. Luật nội dung (code chặn)
@@ -36,7 +36,7 @@ Prompt cho AI nằm trong `deal_tuan.prompt`.
 
 ## 5. Ảnh
 
-PNG nền trong, ưu tiên theo thứ tự: Kho tư liệu, trang sản phẩm của hãng, nhà phân phối, ảnh shop. Cạnh dài từ 1200 px. Đúng phân loại đang bán: case bán không quạt thì không dùng ảnh có quạt.
+PNG nền trong, ưu tiên theo thứ tự: Kho tư liệu, trang sản phẩm của hãng, nhà phân phối, ảnh shop. Cạnh dài từ 1200 px, viền tách sạch vì ảnh không có khung nền che. Đúng phân loại đang bán: case bán không quạt thì không dùng ảnh có quạt.
 
 ## 6. Tiêu đề, caption
 
@@ -47,7 +47,7 @@ PNG nền trong, ưu tiên theo thứ tự: Kho tư liệu, trang sản phẩm c
 
 - [ ] Mở từng link: đúng giá, đúng phân loại
 - [ ] Ảnh đúng mẫu
-- [ ] Tem giá rơi đúng lúc đọc giá
+- [ ] Tem giá hiện đúng lúc đọc giá
 - [ ] Đủ link ở bình luận
 
 ## 8. Tập mẫu

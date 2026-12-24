@@ -1,8 +1,8 @@
 """The "Deal tuần" template of "Video mẫu" (docs/decisions/2026-12-24-deal-tuan-template.md, brief
 docs/briefs/deal-tuan.md).
 
-Three to five products on offer this week hang on a string of lights; the camera travels along it and each price tag
-slams down as its price is read; the last scene is the whole week's price list. Drawn by code: `tools/video-deal-tuan`
+Three to five products on offer this week, one after another under a string of lights, their cut-out photos straight on the
+background; each price tag lands as its price is read; the last scene is the whole week's price list. Little else moves. Drawn by code: `tools/video-deal-tuan`
 (DOM in headless Chrome, and render.mjs). The steps are huyen_thoai_3d's, which take the template's module as a parameter.
 
 A price can only be shown when it was looked up today or yesterday, and it is read from the same number that is shown.
@@ -40,8 +40,8 @@ __all__ = ["ImageError", "attach", "image_file", "keep_image", "set_music"]
 TEMPLATE_KEY = "deal-tuan"
 TEMPLATE_NAME = "Deal tuần"
 DESCRIPTION = (
-    "3–5 món đang giảm giá trong tuần, treo trên dây đèn: máy quay trượt qua từng món, tem giá đập xuống đúng lúc đọc giá, "
-    "cuối cùng là bảng giá cả tuần. Giá phải kiểm trong 1 ngày. Dài 35–50 giây."
+    "3–5 món đang giảm giá trong tuần: ảnh sản phẩm không nền nổi thẳng trên video, tem giá hiện đúng lúc đọc giá, cuối cùng "
+    "là bảng giá cả tuần. Giá phải kiểm trong 1 ngày. Dài 35–50 giây."
 )
 TAGS = ["PC", "2D", "Deal"]
 BUILD_MODES = ["code"]  # no AI pictures: a product on sale has to be shown as it is
@@ -121,13 +121,13 @@ def price_words(price: int) -> str:
 
 # ---------- the products' photos (items[].image) ----------
 
-CANVAS = (1400, 1040)  # the page's card is 700×520
+CANVAS = (1400, 1040)  # the page shows it 860 wide
 FIT = (1240, 900)
 _SAMPLE = re.compile(r"^data/[\w.-]+\.webp$")
 
 
 def keep_image(db: DbSession, storage: DirectoryStorage, tv: TemplateVideoJob, media_id: int) -> str:
-    """Copies a cut-out photo of Kho tư liệu for this video, centred and sized for the card, and returns its reference."""
+    """Copies a cut-out photo of Kho tư liệu for this video, centred and sized for the page, and returns its reference."""
     item = db.get(MediaItem, media_id)
     if item is None or item.kind != "photo" or not storage.exists(item.storage_key):
         raise ImageError("Không thấy ảnh này trong Kho tư liệu", 404)
