@@ -13,8 +13,9 @@ from test_mat_cat import sample
 from test_mcp import call, grant, mcp_client, payload, rpc  # noqa: F401  (mcp_client is a fixture)
 from test_upload_mp4 import make_mp4
 
-from reels_api import mat_cat, remote_media, template_kinds
+from reels_api import mat_cat, remote_media, template_kinds, template_qc
 from reels_api.models import Job, McpConnection, TemplateVideoJob, Video
+from reels_api.storage import get_storage
 
 TOOLS = {
     "template_video_get",
@@ -26,6 +27,8 @@ TOOLS = {
     "template_video_attach_voice",
     "template_video_render_final",
     "template_video_publish",
+    "template_video_frames",
+    "template_video_confirm_qc",
 }
 
 
@@ -55,12 +58,12 @@ def queued(db, tv_id: int) -> list[Job]:
     ]
 
 
-def test_the_nine_tools_are_listed_and_only_reading_is_read_only(mcp_client, token):  # noqa: F811
+def test_the_tools_are_listed_and_only_reading_is_read_only(mcp_client, token):  # noqa: F811
     catalog = rpc(mcp_client, token, "tools/list").json()["result"]["tools"]
     tools = {item["name"]: item for item in catalog if item["name"].startswith("template_video_")}
     assert set(tools) == TOOLS
     read_only = {name for name, item in tools.items() if item["annotations"]["readOnlyHint"]}
-    assert read_only == {"template_video_get"}
+    assert read_only == {"template_video_get", "template_video_frames"}
     # Only the two that reach outside the Studio (a voice service, a member's link) say so.
     outside = {name for name, item in tools.items() if item["annotations"]["openWorldHint"]}
     assert outside == {"template_video_generate_voice", "template_video_attach_voice"}
@@ -324,3 +327,65 @@ def test_a_template_only_built_by_code_is_made_without_naming_the_mode(mcp_clien
     """The tool has no build mode to pick: a template without AI pictures was refused ("chưa có cách dựng đã chọn")."""
     tv = made(mcp_client, db, token, template_key=key, idea="RX 9060 XT đấu RTX 5060 Ti")
     assert tv["build_mode"] == template_kinds.build_modes(template_kinds.get(key))[0]
+
+
+# --- AI QC (docs/decisions/2026-12-24-ai-qc.md) ---
+
+
+def with_final(db, tv_id: int) -> TemplateVideoJob:
+    """The episode as after its stills and a final that passed the machine's checks."""
+    storage, tv = get_storage(), db.get(TemplateVideoJob, tv_id)
+    tv.stills = [{"t": 1, "key": "x.jpg"}]
+    tv.final_key, tv.status = f"template-videos/{tv_id}/final.mp4", "final_ready"
+    path = storage.path(tv.final_key)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    make_mp4(path.parent, path.name, seconds=2)
+    tv.qc_json = {"version": tv.script_version, "final": [{"name": "Khung hình", "value": "đúng", "ok": True}]}
+    db.commit()
+    return tv
+
+
+def answers(count: int, **last) -> list[dict]:
+    rows = [{"result": "ok", "note": "Đã xem từng khung, đúng"} for _ in range(count)]
+    return [*rows[:-1], {**rows[-1], **last}]
+
+
+def test_an_ai_reviewer_is_named_as_one_and_what_it_could_not_check_stays_visible(mcp_client, db, token):  # noqa: F811
+    tv = made(mcp_client, db, token, template_key="review-3d", idea="Chuột X")
+    with_final(db, tv["id"])
+
+    def qc(number, report):
+        given = {"template_video_id": tv["id"], "round": number, "report": report}
+        return call(mcp_client, token, "template_video_confirm_qc", **given)
+
+    assert "đủ 4 mục" in refused(qc(1, answers(3)))
+    assert "đã kiểm thế nào" in refused(qc(1, answers(4, note="ok")))
+    assert "chưa đạt" in refused(qc(1, answers(4, result="failed", note="Ảnh sai phiên bản")))
+    assert "result" not in str(db.get(TemplateVideoJob, tv["id"]).qc_json)
+    assert not qc(1, answers(4)).get("isError")
+    assert not qc(2, answers(4, result="unchecked", note="AI không nghe được tiếng")).get("isError")
+    first, second = payload(call(mcp_client, token, "template_video_get", template_video_id=tv["id"]))["qc"]
+    assert first["confirmed"]["by"] == second["confirmed"]["by"] == "ai"
+    assert [r["result"] for r in second["confirmed"]["report"]] == ["ok", "ok", "ok", "unchecked"]
+    db.expire_all()
+    row = db.get(TemplateVideoJob, tv["id"])
+    assert template_qc.unchecked(row) == [second["ask"][3]]
+    assert template_qc.publish_problem(template_kinds.get("review-3d"), row) is None
+
+
+def test_an_ai_reviewer_cannot_pass_what_the_machine_measured_as_wrong(mcp_client, db, token):  # noqa: F811
+    tv = made(mcp_client, db, token, template_key="review-3d", idea="Chuột X")
+    row = with_final(db, tv["id"])
+    row.qc_json = {**row.qc_json, "final": [{"name": "Mất tiếng", "value": "ở giây 8", "ok": False}]}
+    db.commit()
+    given = {"template_video_id": tv["id"], "round": 2, "report": answers(4)}
+    assert "hết lỗi máy đo" in refused(call(mcp_client, token, "template_video_confirm_qc", **given))
+
+
+def test_the_final_is_looked_at_frame_by_frame(mcp_client, db, token):  # noqa: F811
+    tv = made(mcp_client, db, token, template_key="review-3d", idea="Chuột X")
+    looked = {"template_video_id": tv["id"], "seconds": [0.1, 0.5]}
+    assert "chưa có bản nháp" in refused(call(mcp_client, token, "template_video_frames", **looked))
+    with_final(db, tv["id"])
+    content = call(mcp_client, token, "template_video_frames", **looked)["content"]
+    assert [c["type"] for c in content] == ["text", "text", "image", "text", "image"]

@@ -54,3 +54,14 @@ export function shotTimes(shots, phrases, end) {
     return a + (b - a) * rank / same;
   });
 }
+
+/**
+ * Ảnh nền trong hay ảnh thường (thành thẻ bo góc, phóng nhẹ nên mất mép). `alpha(x, y)` là độ đục 0–255. Món hình chữ nhật
+ * cắt sát chỉ trong suốt ở góc bo, dưới 1% ảnh, nên bốn góc cũng tính.
+ */
+export function isCutout(alpha, w, h) {
+  if ([[0, 0], [w - 1, 0], [0, h - 1], [w - 1, h - 1]].some(([x, y]) => alpha(x, y) < 20)) return true;
+  let clear = 0, n = 0;
+  for (let y = 0; y < h; y += 8) for (let x = 0; x < w; x += 8) { n++; if (alpha(x, y) < 20) clear++; }
+  return clear / n > .01;
+}
