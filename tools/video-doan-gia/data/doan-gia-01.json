@@ -1,0 +1,87 @@
+{
+  "series": "Đoán giá linh kiện",
+  "episode": 1,
+  "title": "Đoán giá linh kiện #01: Ba món này bao nhiêu tiền?",
+  "hook": {
+    "caption": "Đoán giá ba món, đúng hết vào bình luận khoe",
+    "voice": "Đoán giá linh kiện nhé anh em. Đúng cả ba món thì vào bình luận khoe."
+  },
+  "items": [
+    {
+      "name": "ASUS DUAL RX 9060 XT",
+      "hint": "Bản 16GB, hai quạt",
+      "image": "data/rx-9060-xt.webp",
+      "fans": [
+        {
+          "x": 32.3,
+          "y": 50.4,
+          "w": 37.4,
+          "h": 52.4
+        },
+        {
+          "x": 74.3,
+          "y": 50.3,
+          "w": 37.4,
+          "h": 52.4
+        }
+      ],
+      "price": 17390000,
+      "checked": "2026-12-04",
+      "url": "https://shopee.vn/product/15279325/53518061127",
+      "choices": [
+        12000000,
+        17000000,
+        22000000
+      ],
+      "caption": "Card RX 9060 XT 16GB này bao nhiêu?",
+      "voice": "Món đầu là card a em đê, bản mười sáu gờ.",
+      "reveal": {
+        "caption": "Tiền card bằng cả bộ máy cũ rồi",
+        "voice": "Bằng cả bộ máy cũ luôn."
+      }
+    },
+    {
+      "name": "NGUỒN MSI MAG A650BN",
+      "hint": "650W, 80 Plus Bronze",
+      "image": "data/msi-mag-a650bn.webp",
+      "price": 1179000,
+      "checked": "2026-12-04",
+      "url": "https://shopee.vn/product/1081691179/24061893498",
+      "choices": [
+        800000,
+        1200000,
+        1800000
+      ],
+      "caption": "Nguồn 650W chuẩn Bronze, dễ hơn này",
+      "voice": "Món hai dễ hơn, nguồn sáu trăm năm mươi oát.",
+      "reveal": {
+        "caption": "Chưa tới một triệu hai",
+        "voice": "Đủ cho máy tầm trung."
+      }
+    },
+    {
+      "name": "SSD WD BLUE SN5000",
+      "hint": "1TB, NVMe Gen 4",
+      "image": "data/wd-blue-sn5000-1tb.webp",
+      "price": 3360000,
+      "checked": "2026-12-04",
+      "url": "https://shopee.vn/product/58376333/26933489828",
+      "choices": [
+        1900000,
+        2600000,
+        3400000
+      ],
+      "caption": "Món cuối mới khó: ổ SSD 1TB này",
+      "voice": "Món cuối mới khó. Ổ cứng một tê ra bai.",
+      "reveal": {
+        "caption": "Ổ cứng dạo này đắt thật",
+        "voice": "Ổ cứng dạo này đắt thật."
+      }
+    }
+  ],
+  "end": {
+    "question": "ĐÚNG MẤY MÓN?",
+    "caption": "Anh em đoán đúng mấy món? Bình luận điểm nhé",
+    "voice": "Anh em đoán đúng mấy món? Bình luận điểm nhé."
+  }
+}

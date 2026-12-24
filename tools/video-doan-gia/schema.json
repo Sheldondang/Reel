@@ -1,0 +1,221 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Một tập Đoán giá linh kiện",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "series",
+    "episode",
+    "title",
+    "hook",
+    "items",
+    "end"
+  ],
+  "properties": {
+    "series": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40
+    },
+    "episode": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 999
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "hook": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "caption",
+        "voice"
+      ],
+      "properties": {
+        "caption": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "voice": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      }
+    },
+    "items": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "hint",
+          "image",
+          "price",
+          "checked",
+          "url",
+          "choices",
+          "caption",
+          "voice",
+          "reveal"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 24
+          },
+          "hint": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32
+          },
+          "image": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "fans": {
+            "type": "array",
+            "maxItems": 3,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "x",
+                "y",
+                "w",
+                "h"
+              ],
+              "properties": {
+                "x": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 100
+                },
+                "y": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 100
+                },
+                "w": {
+                  "type": "number",
+                  "minimum": 1,
+                  "maximum": 100
+                },
+                "h": {
+                  "type": "number",
+                  "minimum": 1,
+                  "maximum": 100
+                },
+                "tilt": {
+                  "type": "number",
+                  "minimum": -90,
+                  "maximum": 90
+                },
+                "hub_x": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 100
+                },
+                "hub_y": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 100
+                }
+              }
+            }
+          },
+          "price": {
+            "type": "integer",
+            "minimum": 10000,
+            "maximum": 200000000
+          },
+          "checked": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 10
+          },
+          "url": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          },
+          "choices": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "type": "integer",
+              "minimum": 10000,
+              "maximum": 200000000
+            }
+          },
+          "caption": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "voice": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "reveal": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "caption",
+              "voice"
+            ],
+            "properties": {
+              "caption": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 60
+              },
+              "voice": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              }
+            }
+          }
+        }
+      }
+    },
+    "end": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "question",
+        "caption",
+        "voice"
+      ],
+      "properties": {
+        "question": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 22
+        },
+        "caption": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "voice": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      }
+    }
+  }
+}

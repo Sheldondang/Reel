@@ -67,6 +67,11 @@ COPY tools/video-hang-re/schema.json tools/video-hang-re/schema.json
 COPY tools/video-hang-re/data tools/video-hang-re/data
 COPY tools/video-hang-re/media tools/video-hang-re/media
 ENV HANGRE_DIR=/app/tools/video-hang-re
+# "Đoán giá" (doan_gia.py): the schema, the sample episode with its photos, and the picker media.
+COPY tools/video-doan-gia/schema.json tools/video-doan-gia/schema.json
+COPY tools/video-doan-gia/data tools/video-doan-gia/data
+COPY tools/video-doan-gia/media tools/video-doan-gia/media
+ENV DOANGIA_DIR=/app/tools/video-doan-gia
 
 COPY api/alembic.ini ./
 COPY api/migrations ./migrations

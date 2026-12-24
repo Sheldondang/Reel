@@ -4484,7 +4484,7 @@ def create_mcp(app: FastAPI) -> FastMCP | None:
             Field(
                 max_length=60,
                 description='Khuôn: "mat-cat-2d" (Mặt cắt 2D – Tèo Tự Chế, mặc định) "huyen-thoai-3d" (Huyền thoại '
-                'phần cứng 3D), "tier-list" (bảng xếp hạng S/A/B/C/D), "rap-pc" (ráp PC 3D cho game mới), "giai-dap" (giải đáp về cặp CPU và card) "dai-chien-vs" (hai sản phẩm khịa nhau), "review-3d" (review một sản phẩm bằng nhiều ảnh hãng), "deal-tuan" (3–5 món giảm giá trong tuần) hoặc "hang-re" (kiểm một món giá rẻ có đáng mua không): script_json là dữ liệu một tập theo schema.json, '
+                'phần cứng 3D), "tier-list" (bảng xếp hạng S/A/B/C/D), "rap-pc" (ráp PC 3D cho game mới), "giai-dap" (giải đáp về cặp CPU và card) "dai-chien-vs" (hai sản phẩm khịa nhau), "review-3d" (review một sản phẩm bằng nhiều ảnh hãng), "deal-tuan" (3–5 món giảm giá trong tuần), "hang-re" (kiểm một món giá rẻ có đáng mua không) hoặc "doan-gia" (đoán giá 2–4 món): script_json là dữ liệu một tập theo schema.json, '
                 "mỗi cảnh một lời đọc",
             ),
         ] = "mat-cat-2d",
@@ -4528,6 +4528,8 @@ def create_mcp(app: FastAPI) -> FastMCP | None:
         hôm qua ("checked"), hạn deal chưa qua ("valid_until").
         "hang-re": một món, 3–4 mục kiểm "pass"/"fail" có "source" là link hoặc "tự thử", ít nhất một mục "fail" hoặc ghi
         "no_fail_reason"; app tự đọc giá, "Đạt"/"Không đạt" và dấu kết luận theo dữ liệu, nên không viết vào "voice".
+        "doan-gia": 2–4 món, mỗi món 3 "choices" (một số là giá thật làm tròn, đáp án không luôn cùng chỗ); không để lộ giá
+        trong "title", "caption", "voice", "hint"; app tự đọc lựa chọn, đáp án và giá; giá phải kiểm hôm nay hoặc hôm qua.
         Có script_json thì kịch bản được kiểm tra ngay (sai thì báo đúng câu và
         từ khóa); không có thì dùng template_video_update_script hoặc generate_script. Luồng: kịch bản → template_video_stills
         → template_video_render (bản nháp) → template_video_attach_voice → template_video_render_final →

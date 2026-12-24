@@ -498,3 +498,48 @@ test("Hàng rẻ: a point gets its own photo, a video without a weak point is re
   expect(Math.abs((turned ? wide : tall) - ring.h * 10)).toBeLessThan(20);
   expect(saved.no_fail_reason).toBe("Đã kiểm đủ các điểm hay lỗi");
 });
+
+test("Đoán giá: a second fan is marked, a price given away in the title is refused, and the saved data keeps the fans", async ({
+  page,
+}) => {
+  // docs/decisions/2026-12-24-doan-gia-template.md
+  await loginAsSeed(page);
+  const headers = { Origin: new URL(page.url()).origin };
+  const knowledge = await (await page.request.get("/api/knowledge")).json();
+  const sample = JSON.parse(readFileSync("../tools/video-doan-gia/data/doan-gia-01.json", "utf8"));
+  for (const item of sample.items)
+    item.checked = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Ho_Chi_Minh" });
+  const [first, second] = sample.items[0].fans;
+  sample.items[0].fans = [first];
+  const made = await page.request.post("/api/template-videos", {
+    data: { template_key: "doan-gia", topic_id: knowledge.topics[0].id, build_mode: "code", script_json: sample },
+    headers,
+  });
+  expect(made.status()).toBe(201);
+  const tvId = (await made.json()).id;
+
+  await page.goto(`/template-videos/${tvId}`);
+  const photos = page.getByTestId("doan-gia-photos");
+  await photos.getByRole("button", { name: "Đặt quạt" }).first().click();
+  const picker = page.getByTestId("fan-picker");
+  await expect(picker).toBeVisible();
+  const box = await picker.evaluate((e) => ({ width: e.clientWidth, height: e.clientHeight }));
+  const press = (x: number, y: number) =>
+    picker.click({ position: { x: (x / 100) * box.width, y: (y / 100) * box.height } });
+  await press(second.x, second.y);
+  for (const turn of [0, 1, 2, 3, 4, 5])
+    await press(second.x + (second.w / 2) * Math.cos(turn), second.y + (second.h / 2) * Math.sin(turn));
+  const dialog = page.getByRole("dialog", { name: "Đặt quạt quay: Món 1, quạt 2" });
+  await dialog.getByRole("button", { name: "Dùng" }).click();
+  await expect(photos.getByRole("button", { name: "Sửa quạt" })).toHaveCount(2);
+  const title = page.getByLabel(/^Tiêu đề/);
+  await title.fill("Đoán giá #01: card 17,39 triệu?");
+  await page.getByRole("button", { name: "Lưu kịch bản" }).click();
+  await expect(page.getByText(/lộ giá món 1 trước lúc mở giá/).first()).toBeVisible();
+  await title.fill("Đoán giá #01: Ba món này bao nhiêu?");
+  await page.getByRole("button", { name: "Lưu kịch bản" }).click();
+  await expect(page.getByText("Đã lưu kịch bản")).toBeVisible();
+  const saved = (await (await page.request.get(`/api/template-videos/${tvId}`)).json()).script_json;
+  expect(saved.items[0].fans).toHaveLength(2);
+  expect(Math.abs(saved.items[0].fans[1].x - second.x)).toBeLessThan(1);
+});

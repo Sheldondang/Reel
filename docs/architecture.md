@@ -1840,6 +1840,16 @@ turns that disc in the photo's own perspective. Errors: a point without a source
 source is "tự thử", a price looked up before yesterday. A product to skip gets no link in the caption. No QC rounds and no
 music of its own yet.
 
+### "Video mẫu" › Đoán giá
+
+A 1080×1920 video of about 35–60 s, a price quiz on 2–4 products ([decision](decisions/2026-12-24-doan-gia-template.md),
+[brief](briefs/doan-gia.md)). `doan_gia.py` is the template's module (`template_key = "doan-gia"`, `BUILD_MODES = ["code"]`);
+the render core is `tools/video-doan-gia` (same files as Hàng rẻ's). Scenes are `hook`, `g1`…`g4`, `end`. A product has four
+voice lines, `gN`, `gN_choices`, `gN_price`, `gN_after`, with 2.7 s of silent countdown before the third; the app writes the
+second and third from the numbers on the screen. The right choice is the one nearest the price (`answer_of`, `answerOf`).
+Errors: no choice that is the rounded price, choices closer than 15% of it, the same letter right for every product, a price
+that a text gives away before its scene, a price looked up before yesterday. `fans` marks up to three fans on a photo.
+
 ### ChatGPT and Claude MCP connection
 
 The optional private MCP endpoint uses member-authorized OAuth delegation, stateless Streamable

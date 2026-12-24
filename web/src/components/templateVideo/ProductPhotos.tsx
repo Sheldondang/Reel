@@ -62,7 +62,7 @@ export default function ProductPhotos({
       </Typography.Paragraph>
       {slots.map((slot, n) => (
         <div key={slot.path} style={{ margin: "6px 0" }}>
-          <Flex gap={12} align="center">
+          <Flex gap={12} align="center" wrap>
             <Typography.Text style={{ width: 200, flex: "none" }}>
               {slot.label}
               {slot.name ? `: ${slot.name}` : ""}
