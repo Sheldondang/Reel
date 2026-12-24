@@ -1,7 +1,7 @@
 // Trang dựng của khuôn "Review 3D": ảnh thật của một sản phẩm bay vào, nghiêng, đổi góc trong studio tối; chữ vẽ trên canvas 2D.
 // Mọi thứ là hàm của thời gian: window.frame(t) trả về một khung JPEG. Không có gì riêng cho một loại sản phẩm.
 import * as THREE from 'three';
-import { scenesOf, shotTimes, timing } from './config.js';
+import { isCutout, scenesOf, shotTimes, timing } from './config.js';
 
 const W = 1080, H = 1920, D = await (await fetch('__data.json')).json();
 const QS = new URLSearchParams(location.search), Q = +(QS.get('q') || 1.5);
@@ -42,8 +42,7 @@ async function load(url) {
   const k = Math.min(1, 1800 / Math.max(im.width, im.height)), c = document.createElement('canvas'), w = c.width = Math.round(im.width * k), h = c.height = Math.round(im.height * k);
   const g = c.getContext('2d', { willReadFrequently: true }); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, w, h);
   const px = g.getImageData(0, 0, w, h).data, a = (x, y) => px[(y * w + x) * 4 + 3];
-  let clear = 0, n = 0; for (let y = 0; y < h; y += 8) for (let x = 0; x < w; x += 8) { n++; if (a(x, y) < 20) clear++; }
-  const cut = clear / n > .01;
+  const cut = isCutout(a, w, h);
   if (cut) {
     const share = [[...Array(w).keys()].filter(x => a(x, 0) > 200).length / w, [...Array(w).keys()].filter(x => a(x, h - 1) > 200).length / w, [...Array(h).keys()].filter(y => a(0, y) > 200).length / h, [...Array(h).keys()].filter(y => a(w - 1, y) > 200).length / h];
     const edge = share.map(v => v > .12 && v < .8); // từ 80% là cạnh thật của món hình chữ nhật cắt sát

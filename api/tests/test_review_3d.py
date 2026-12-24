@@ -83,6 +83,13 @@ def test_photos_share_the_phrases_unless_told_when_to_appear():
 # --- QC round 1: the data ---
 
 
+def test_a_photo_cut_close_to_a_rectangular_product_is_not_framed():
+    """A keyboard cut to its edge is clear only at its round corners (0.2%): framed, it lost its outer keys."""
+    keyboard = "c.isCutout((x, y) => (x + y < 30 ? 0 : 255), 1800, 760)"
+    assert in_node(keyboard) is True
+    assert in_node("c.isCutout(() => 255, 1800, 760)") is False
+
+
 def test_the_approved_episode_passes_clean():
     report = review_3d.validate(sample(), [])
     assert (report["errors"], report["warnings"]) == ([], [])

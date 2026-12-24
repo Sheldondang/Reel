@@ -149,6 +149,15 @@ CALLING_APP: ContextVar[str] = ContextVar("calling_app", default="")
 MAX_SCRIPT_JSON = 60_000
 
 
+class QcAnswer(BaseModel):
+    """An AI reviewer's answer to one thing a QC round asks."""
+
+    result: Literal["ok", "failed", "unchecked"] = Field(
+        description='"ok": đã kiểm và đạt; "failed": chưa đạt; "unchecked": không kiểm được (ví dụ phải nghe)'
+    )
+    note: str = Field(max_length=500, description="Đã kiểm thế nào, thấy gì; ít nhất 10 ký tự")
+
+
 class SceneText(BaseModel):
     """A "Tự viết" scene given field by field."""
 
@@ -4522,7 +4531,7 @@ def create_mcp(app: FastAPI) -> FastMCP | None:
         cặp CPU và card bằng số đo thật, 9 cảnh, lời đọc và phụ đề chia cùng số cụm bằng "|".
         "dai-chien-vs": hai phe hai màu thay nhau khịa bằng
         số liệu có nguồn, 4–8 lượt; giá phải kiểm trong 2 ngày; có hai vòng QC, thành viên phải xem và xác nhận trên trang của
-        tập (MCP không xác nhận thay): vòng 1 trước bản nháp và giọng, vòng 2 trước khi gửi duyệt.
+        tập, hoặc giao cho AI QC (template_video_confirm_qc): vòng 1 trước bản nháp và giọng, vòng 2 trước khi gửi duyệt.
         "review-3d": review một sản phẩm bất kỳ bằng 10–16 ảnh hãng, 3–6 ý khen chê, tối đa 90 giây; "voice" và "caption" chia
         bằng cùng số dấu "|" (đổi hình) và "/" (đổi phụ đề); ảnh chọn trên trang của tập; cũng có hai vòng QC như trên.
         "deal-tuan": 3–5 món kèm giá, mỗi món một câu giới thiệu; app tự đọc giá theo số trên màn; giá phải kiểm hôm nay hoặc
@@ -4683,6 +4692,54 @@ def create_mcp(app: FastAPI) -> FastMCP | None:
             own_template_video(db, me, template_video_id)
             job = mat_cat_ops.queue(db, me, template_video_id, "final")
             return {"job_run_id": job.id, "status": "queued"}
+
+        return await run_in_threadpool(invoke, operation, write=True)
+
+    @tool("Xem khung hình video mẫu", read=True)
+    async def template_video_frames(
+        template_video_id: int,
+        seconds: Annotated[list[Annotated[float, Field(ge=0, le=180)]], Field(min_length=1, max_length=8)],
+    ) -> list:
+        """Khung hình thật của bản cuối (chưa có thì của bản nháp) ở các giây chọn, tối đa 8 khung mỗi lần, để QC vòng 2:
+        xem giây 0,1 (sau khung bìa), giữa mỗi cảnh, và ngay trước, ngay sau mỗi chỗ chuyển cảnh (timeline trong
+        template_video_get)."""
+
+        def operation(db, me):
+            tv = mat_cat_ops.get(db, template_video_id)
+            key = tv.final_key or tv.draft_key
+            if not key or not get_storage().exists(key):
+                raise ApiError(404, "no_mp4", "Video này chưa có bản nháp hay bản cuối")
+            content: list = [f"{'Bản cuối' if tv.final_key else 'Bản nháp'} của kịch bản bản {tv.script_version}."]
+            for second in seconds:
+                try:
+                    frame = clips.frame_at(get_storage().path(key), second)
+                except clips.ClipError as err:
+                    raise ApiError(422, "frame_failed", f"Không lấy được khung ở giây {second:g}: {err}") from None
+                content += [f"Giây {second:g}", _jpeg(frame)]
+            return content
+
+        return await run_in_threadpool(invoke, operation)
+
+    @tool("Ghi kết quả AI QC video mẫu", read=False)
+    async def template_video_confirm_qc(
+        template_video_id: int,
+        round: Annotated[Literal[1, 2], Field(description="1: kịch bản và ảnh tĩnh; 2: hình và tiếng của bản cuối")],
+        report: Annotated[
+            list[QcAnswer],
+            Field(max_length=10, description="Mỗi mục trong qc[round].ask một câu trả lời, theo đúng thứ tự"),
+        ],
+    ) -> dict:
+        """Ghi kết quả một vòng QC do AI kiểm, chỉ khi người dùng đã giao việc QC cho AI. Kiểm thật rồi mới ghi: vòng 1 xem
+        từng ảnh tĩnh, đọc hết lời, mở link nguồn; vòng 2 xem khung hình thật (template_video_frames) và số máy đo. Nên
+        để một agent không làm video đó kiểm. Mục không kiểm được (AI không nghe được tiếng) ghi "unchecked", không ghi
+        "ok"; mục đó hiện trên trang và đi kèm video sang Chờ duyệt để người duyệt kiểm. Có mục "failed" thì bị từ chối:
+        sửa rồi QC lại. Trang ghi rõ là AI QC, không ghi là thành viên đã xem."""
+
+        def operation(db, me):
+            own_template_video(db, me, template_video_id)
+            answers = [answer.model_dump() for answer in report]
+            tv = mat_cat_ops.confirm_qc(db, me, template_video_id, round, answers)
+            return mat_cat_ops.payload(db, tv)["qc"]
 
         return await run_in_threadpool(invoke, operation, write=True)
 

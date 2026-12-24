@@ -20,6 +20,8 @@ export default function QcRoundBox({
   onConfirm: () => void;
 }) {
   const [ticked, setTicked] = useState<string[]>([]);
+  const byAi = round.confirmed?.by === "ai";
+  const left = round.confirmed?.report?.filter((row) => row.result === "unchecked") ?? [];
   const failed = round.measured.some((row) => !row.ok);
   return (
     <fieldset
@@ -52,7 +54,25 @@ export default function QcRoundBox({
           ))}
         </Flex>
       )}
-      {round.confirmed ? (
+      {round.confirmed && byAi && (
+        <Alert
+          type={left.length ? "warning" : "info"}
+          showIcon
+          style={{ marginBottom: 10 }}
+          message={`AI đã QC lúc ${confirmedAt(round.confirmed.at)}, theo yêu cầu của ${round.confirmed.name}`}
+          description={
+            <Flex vertical gap={4}>
+              {round.confirmed.report?.map((row) => (
+                <Typography.Text key={row.ask} style={{ fontSize: 13 }}>
+                  <strong>{row.result === "ok" ? "Đạt" : "Chưa kiểm được, cần người kiểm"}:</strong> {row.ask}.{" "}
+                  {row.note}
+                </Typography.Text>
+              ))}
+            </Flex>
+          }
+        />
+      )}
+      {round.confirmed && !byAi ? (
         <Alert
           type="success"
           showIcon
