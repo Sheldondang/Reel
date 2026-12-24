@@ -181,6 +181,14 @@ NAMES = {
     "name": "Tên",
     "image": "Ảnh",
     "price": "Giá",
+    "fan": "Quạt trên ảnh",
+    "x": "Tâm ngang",
+    "y": "Tâm dọc",
+    "w": "Bề ngang",
+    "h": "Bề cao",
+    "tilt": "Độ nghiêng",
+    "hub_x": "Trục ngang",
+    "hub_y": "Trục dọc",
     "checked": "Ngày kiểm giá",
     "url": "Link",
     "hook": "Mở đầu",
@@ -390,6 +398,7 @@ def prompt(topic: KnowledgeTopic, idea: str) -> str:
     example = json.loads((tool_dir() / "data" / EXAMPLE).read_text(encoding="utf-8"))
     for part in (example["product"], *example["checks"]):  # a member picks the photos
         part.pop("image", None)
+        part.pop("fan", None)
     banned = ", ".join(topic.banned_words or DEFAULT_BANNED_WORDS)
     return f"""Bạn viết dữ liệu cho một tập "Hàng rẻ có dùng được không" của nhóm "{topic.name}": video dọc 35–55 giây, kiểm một món giá
 rẻ xem có đáng mua không. Hình do code dựng sẵn; bạn chỉ điền dữ liệu, không viết code. Hôm nay là {today().isoformat()}.
@@ -417,7 +426,7 @@ app tự đọc các câu đó theo dữ liệu. Câu cuối hỏi anh em từng
 RTX = rờ tê ích, SSD = ét ét đê, main = men, card = cạc, Intel = In teo, AMD = A em đê, game = ghêm).
 CẤM: "rẻ nhất", "đỉnh cao", "vượt trội", "siêu phẩm", "không chỉ… mà còn".
 Tuyệt đối không dùng các từ cấm: {banned}.
-Không điền "image": người làm video tự chọn ảnh.
+Không điền "image" và "fan": người làm video tự chọn ảnh.
 
 Schema (giới hạn từng trường): {json.dumps(schema(), ensure_ascii=False)}
 

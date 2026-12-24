@@ -70,6 +70,53 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 400
+        },
+        "fan": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "x",
+            "y",
+            "w",
+            "h"
+          ],
+          "properties": {
+            "x": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "y": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "w": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "h": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "tilt": {
+              "type": "number",
+              "minimum": -90,
+              "maximum": 90
+            },
+            "hub_x": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "hub_y": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            }
+          }
         }
       }
     },
@@ -145,6 +192,53 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 200
+          },
+          "fan": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "x",
+              "y",
+              "w",
+              "h"
+            ],
+            "properties": {
+              "x": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "y": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "w": {
+                "type": "number",
+                "minimum": 1,
+                "maximum": 100
+              },
+              "h": {
+                "type": "number",
+                "minimum": 1,
+                "maximum": 100
+              },
+              "tilt": {
+                "type": "number",
+                "minimum": -90,
+                "maximum": 90
+              },
+              "hub_x": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "hub_y": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              }
+            }
           }
         }
       }

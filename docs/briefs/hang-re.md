@@ -39,6 +39,8 @@ Xưng mình, gọi anh em. Câu ngắn, giải thích thuật ngữ trong nửa 
 
 PNG nền trong, viền sạch, ưu tiên ảnh Gallery của hãng. Một ảnh chính, thêm ảnh riêng cho mục cần nhìn kỹ (đế tản, cổng cắm). Món đứng sát mặt bàn, nên ảnh bị cắt ngang ở cạnh dưới vẫn dùng được.
 
+Món có quạt thì điền `fan` để cánh quay trên ảnh; cần ảnh thấy trọn vòng cánh.
+
 ## 6. Tiêu đề, caption
 
 - Tiêu đề: `Hàng rẻ #01: Tản 490 nghìn dùng được không?`

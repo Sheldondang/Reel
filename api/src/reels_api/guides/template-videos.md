@@ -141,6 +141,7 @@ Mẫu làm video dọc 35–55 giây kiểm **một món giá rẻ**: món đặ
 
 - **Ý tưởng:** dán tên món, giá, ngày kiểm giá, link, thông số kèm link nguồn. AI chỉ được dùng số bạn dán vào và không chọn ảnh, nên kịch bản AI viết xong còn báo thiếu ảnh là đúng.
 - **Ảnh món:** khung ở đầu các ô dữ liệu, chọn từ **Kho tư liệu**. Cần một ảnh chính, PNG đã tách nền sạch. Mỗi mục kiểm có thể có ảnh riêng (ví dụ ảnh chụp phần đế), để trống thì dùng ảnh chính. Món tự đứng sát mặt bàn.
+- **Quạt quay:** món có quạt thì điền **Quạt trên ảnh** (tâm và cỡ vòng cánh, tính bằng % của ảnh) để cánh quạt quay ngay trên ảnh đó; để trống thì ảnh đứng yên. Chọn ảnh thấy trọn vòng cánh, rồi xem ảnh khung để chỉnh số.
 - **Nguồn:** mục nào cũng phải có, là link `https://` hoặc ghi `tự thử`. Lời đọc nói đã dùng thử mà không mục nào ghi `tự thử` thì không lưu được.
 - **Điểm trừ:** phải có ít nhất một mục **Không đạt**. Món thật sự không có điểm trừ thì điền ô **Vì sao không có điểm trừ**.
 - **Kết luận BỎ QUA:** caption không mời mua món đó. Nên điền **Món thay thế**, chỉ gắn link của món thay thế khi đăng.

@@ -162,6 +162,14 @@ def test_a_verdict_that_does_not_follow_from_the_points_is_pointed_out():
     assert codes(hang_re.validate(script, []), "warnings") == [("final.verdict", "verdict_mismatch")]
 
 
+def test_a_fan_is_optional_and_stays_on_the_photo():
+    script = sample()
+    script["product"]["fan"]["x"] = 140
+    assert codes(hang_re.validate(script, [])) == [("product.fan.x", "range")]
+    del script["product"]["fan"]
+    assert hang_re.validate(script, [])["errors"] == []
+
+
 def test_digits_in_a_voice_line_and_banned_words_stop_and_letters_only_remind():
     script = sample()
     script["checks"][0]["voice"] = "Có 4 ống đồng"
@@ -186,7 +194,7 @@ def test_the_caption_lists_each_point_with_its_mark():
 
 def test_the_prompt_asks_for_no_photo_and_carries_the_idea(topic):  # noqa: F811
     text = hang_re.prompt(topic, "Tản SE-214-XT giá 490000")
-    assert "Tản SE-214-XT giá 490000" in text and ".webp" not in text
+    assert "Tản SE-214-XT giá 490000" in text and ".webp" not in text and '"fan": {"x": 5' not in text
 
 
 # --- the template in the app ---
@@ -228,7 +236,7 @@ def test_photos_stand_on_the_bench_and_are_given_to_the_render(an, topic, db, st
     assert kept.size == (1400, 1000) and box == pytest.approx((50, 350, 1350, 1000), abs=3)
     script = sample()
     script["checks"][1]["image"] = ref
-    del script["checks"][2]["image"]
+    script["checks"][2].pop("image", None)
     row = db.get(TemplateVideoJob, tv["id"])
     given = hang_re._with_image_files(storage, row, script, tmp_path, relative=True)
     assert (tmp_path / given["product"]["image"]).is_file() and (tmp_path / given["checks"][1]["image"]).is_file()

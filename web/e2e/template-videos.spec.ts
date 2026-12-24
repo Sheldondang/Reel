@@ -456,7 +456,7 @@ test("Hàng rẻ: a point gets its own photo, a video without a weak point is re
   await page.getByRole("dialog", { name: "Kho tư liệu" }).getByRole("button", { name: "Dùng" }).first().click();
   await expect(photos.getByRole("img", { name: "Ảnh Mục 1" })).toHaveAttribute("src", /storage/);
   await photos.getByRole("button", { name: "Bỏ ảnh" }).nth(1).click();
-  await expect(photos.getByText("Dùng ảnh chính")).toHaveCount(2); // point 2 now, and point 4 from the start
+  await expect(photos.getByText("Dùng ảnh chính")).toHaveCount(2); // point 2 now, and point 3 from the start
   const reason = page.getByLabel(/^Vì sao không có điểm trừ/);
   await reason.fill("");
   await page.getByRole("button", { name: "Lưu kịch bản" }).click();

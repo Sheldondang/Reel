@@ -22,6 +22,9 @@ templates one at a time. Brief (Vietnamese): [docs/briefs/hang-re.md](../briefs/
 - **Look:** photos without a background and little motion, as the owner asked for Deal tuần on 2026-12-24. A yellow
   background, on which both black and white products stand out; photos stand on the bench and only cross-fade.
 - **A point may have its own photo**, so that what is being checked is what is seen.
+- **A fan turns on the photo itself** (`fan`, optional), the one lasting movement: the owner watched the first sample and
+  missed it. The sample's lit photo joins the maker's two renders from the same angle (blades of the unlit one, colours of the
+  lit one), because the lit render has no visible blades.
 - `ProductPhotos.tsx` replaces `DealTuanPhotos.tsx` and serves both templates.
 - **New environment variable `HANGRE_DIR`**, same role as `DEALTUAN_DIR`.
 
