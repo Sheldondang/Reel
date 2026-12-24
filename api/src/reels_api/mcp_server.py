@@ -76,6 +76,7 @@ from . import (
     shuffle,
     slot_comments,
     telegram,
+    template_kinds,
     title_motion,
     topic_docs,
     upload_mp4,
@@ -4533,9 +4534,8 @@ def create_mcp(app: FastAPI) -> FastMCP | None:
 
         def operation(db, me):
             voice = {k: v for k, v in (("voice_id", voice_id), ("voice_speed", voice_speed)) if v is not None}
-            tv = mat_cat_ops.create(
-                db, me, topic_id, idea, plan_item_id, script_json, template_key, voice=voice, auto=auto
-            )
+            mode = template_kinds.build_modes(template_kinds.get(template_key))[0]  # "ai" where a template has it
+            tv = mat_cat_ops.create(db, me, topic_id, idea, plan_item_id, script_json, template_key, voice, auto, mode)
             if generate_script and script_json is None and not auto:
                 mat_cat_ops.queue(db, me, tv.id, "script")
             return mat_cat_ops.payload(db, mat_cat_ops.get(db, tv.id))
