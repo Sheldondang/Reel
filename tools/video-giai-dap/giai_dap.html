@@ -10,7 +10,7 @@
 @font-face{font-family:TBungee;font-weight:400;src:url(fonts/bungee/bungee-latin-ext-400-normal.woff2);unicode-range:U+0100-02AF,U+1E00-1EFF}
 @font-face{font-family:TBungee;font-weight:400;src:url(fonts/bungee/bungee-vietnamese-400-normal.woff2);unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
 html,body{margin:0;width:540px;height:960px;overflow:hidden;background:#07060f}
-canvas{position:absolute;inset:0;width:540px;height:960px}
+canvas,#over{position:absolute;inset:0;width:540px;height:960px}
 #root{position:absolute;inset:0;font-family:BVP;font-weight:700;color:#fff}
 .sc{position:absolute;inset:0;display:none}.sc *{position:absolute;box-sizing:border-box}
 .sc span,.cap span{position:static}
@@ -23,10 +23,10 @@ canvas{position:absolute;inset:0;width:540px;height:960px}
 .nopic{border:4px solid #ffffff55;border-radius:18px;background:linear-gradient(150deg,#37306e,#15112f)}.nopic b{position:static;font:900 20px/1.2 BVP;text-align:center;padding:6px}
 .dots{inset:0;background-image:radial-gradient(#8f7bff 30%,transparent 34%)}
 .logo{position:absolute;right:22px;top:26px;width:58px;height:58px;object-fit:contain}
-</style></head><body><canvas id="bg" width="540" height="960"></canvas><div id="root"></div><canvas id="fx" width="1080" height="1920"></canvas>
+</style></head><body><canvas id="bg" width="540" height="960"></canvas><div id="root"></div><svg id="over" viewBox="0 0 1080 1920" width="540" height="960"><g id="rays"></g><g id="sweep"></g></svg>
 <script type="module">
 // Dựng một tập "Giải đáp" từ file dữ liệu (schema.json). Mỗi cảnh là một khối DOM dựng một lần, mỗi khung chỉ đổi vị trí;
-// nền, tia sáng và hai mảng quét đổi cảnh vẽ ở canvas. Mọi thứ tính từ thời gian T nên khung nào cũng dựng lại y hệt.
+// nền vẽ ở canvas, tia sáng và mảng quét đổi cảnh là SVG. Mọi thứ tính từ thời gian T nên khung nào cũng dựng lại y hệt.
 import {KEYS,BASE,LEAD,TAIL} from './config.js';
 const D=await(await fetch('/__data.json')).json();
 const R='#ff4b5c',G='#2be3a0',Y='#ffd23f',W='#ffffff',INK='#17122b';
@@ -158,7 +158,7 @@ const blob=c=>bake(512,512,g=>{const r=g.createRadialGradient(256,256,0,256,256,
 const BL={r:blob('#ff3d5a'),g:blob('#19d695'),v:blob('#6a4dff'),b:blob('#1f8bff')},base=bake(1080,1920,g=>{const l=g.createLinearGradient(0,0,0,1920);l.addColorStop(0,'#120e2c');l.addColorStop(.6,'#0a0819');l.addColorStop(1,'#150f35');g.fillStyle=l;g.fillRect(0,0,1080,1920)});
 const shot=bake(168,112,g=>{const s=g.createLinearGradient(0,0,0,112);s.addColorStop(0,'#5a7bff');s.addColorStop(1,'#ffb36b');g.fillStyle=s;g.beginPath();g.roundRect(4,4,160,104,14);g.fill();g.fillStyle='#ffe9a8';g.beginPath();g.arc(118,40,15,0,7);g.fill();g.fillStyle='#2c2460';g.beginPath();g.moveTo(6,100);g.lineTo(54,46);g.lineTo(88,82);g.lineTo(114,60);g.lineTo(162,100);g.fill();g.strokeStyle='#fff';g.lineWidth=6;g.beginPath();g.roundRect(4,4,160,104,14);g.stroke()});
 const TINT={hook:'rgv',how:'vbg',test1:'vrb',test2:'brv',twist:'vgr',wide:'gbg',tip:'vbr',verdict:'rgv',poll:'rgv'};
-const bg=$('bg').getContext('2d'),fx=$('fx').getContext('2d'),rnd=i=>{const x=Math.sin(i*127.1+3.7)*43758.5453;return x-Math.floor(x)};
+const bg=$('bg').getContext('2d'),rnd=i=>{const x=Math.sin(i*127.1+3.7)*43758.5453;return x-Math.floor(x)};
 // nền mềm nên vẽ ở nửa độ phân giải rồi để trang phóng lên: nhanh gấp mấy lần, mắt không phân biệt được
 bg.scale(.5,.5);
 function back(T,k,t){bg.globalCompositeOperation='source-over';bg.globalAlpha=1;bg.drawImage(base,0,0);if(k==='verdict'&&t>.5)return;bg.globalCompositeOperation='lighter';
@@ -169,11 +169,15 @@ function back(T,k,t){bg.globalCompositeOperation='source-over';bg.globalAlpha=1;
  if(k==='how'){ // băng chuyền: khung hình từ CPU sang card, chậm hẳn từ mốc "||"
   const m=M.how,go=t<m?t*330:m*330+(t-m)*62+(330-62)*(1-Math.exp(-(t-m)*4))/4,a=pr(t,.8,1.2);bg.globalAlpha=a;bg.fillStyle='#2a2455';bg.beginPath();bg.roundRect(60,1210,960,34,17);bg.fill();bg.fillStyle='#8c7bff';for(let i=0;i<14;i++){const x=80+((i*70+go)%940);bg.fillRect(x,1222,30,10)}
   for(let i=0;i<4;i++){const x=(i*245+go)%980;bg.globalAlpha=a*Math.min(1,x/90,(980-x)/90);bg.drawImage(shot,10+x*.93,1098)}bg.globalAlpha=1}}
-function front(T){const on=spark.some(s=>T>=s.T&&T<=s.T+.7)||ST.some((s,i)=>i&&T-s>=-.26&&T-s<=.3);$('fx').style.display=on?'block':'none';if(!on)return; // trống thì khỏi ghép lớp
- fx.clearRect(0,0,1080,1920);for(const s of spark){const d=T-s.T;if(d<0||d>.7)continue;const p=eo(d/.7);fx.globalAlpha=1-d/.7;fx.strokeStyle=s.c;fx.lineWidth=16*(1-p)+1;fx.beginPath();fx.arc(s.x*2,s.y*2,60+p*330,0,7);fx.stroke();
-  for(let i=0;i<22;i++){const a=i/22*6.283+rnd(i)*.3,r=70+p*(230+rnd(i+5)*330),L=52*(1-p);fx.lineWidth=7*(1-p)+1;fx.strokeStyle=i%2?s.c:'#fff';fx.beginPath();fx.moveTo(s.x*2+Math.cos(a)*r,s.y*2+Math.sin(a)*r);fx.lineTo(s.x*2+Math.cos(a)*(r+L),s.y*2+Math.sin(a)*(r+L));fx.stroke()}}
- fx.globalAlpha=1;for(let i=1;i<ST.length;i++){const d=T-ST[i];if(d<-.26||d>.3)continue; // mảng đỏ, tối, xanh quét chéo che lúc đổi cảnh
-  const y=lp(3100,-3300,eio((d+.26)/.56));[[R,-340,340],[INK,0,2140],[G,2140,340]].forEach(([c,o,h])=>{const a=y+o;fx.fillStyle=c;fx.beginPath();fx.moveTo(0,a+260);fx.lineTo(1080,a-160);fx.lineTo(1080,a+h-160);fx.lineTo(0,a+h+260);fx.fill()})}}
+$('rays').innerHTML='<circle fill="none"/>'+'<path/>'.repeat(22);$('sweep').innerHTML=[R,INK,G].map(c=>`<path fill="${c}"/>`).join('');
+// Tia sáng và mảng quét là SVG, không phải canvas: lớp canvas trên cùng từng bị kẹt hình cũ khi dựng trên máy chủ.
+const sweep=[...document.querySelectorAll('#sweep path')],rays=[...document.querySelectorAll('#rays path')],ring=document.querySelector('#rays circle');
+function front(T){const s=spark.find(s=>T>=s.T&&T<=s.T+.7);$('rays').style.opacity=s?1-(T-s.T)/.7:0;
+ if(s){const p=eo((T-s.T)/.7),x=s.x*2,y=s.y*2;ring.setAttribute('cx',x);ring.setAttribute('cy',y);ring.setAttribute('r',60+p*330);ring.setAttribute('stroke',s.c);ring.setAttribute('stroke-width',16*(1-p)+1);
+  rays.forEach((e,i)=>{const a=i/22*6.283+rnd(i)*.3,r=70+p*(230+rnd(i+5)*330),q=r+52*(1-p),c=Math.cos(a),n=Math.sin(a);e.setAttribute('d',`M${x+c*r} ${y+n*r}L${x+c*q} ${y+n*q}`);e.setAttribute('stroke',i%2?s.c:'#fff');e.setAttribute('stroke-width',7*(1-p)+1)})}
+ // mảng đỏ, tối, xanh quét chéo che lúc đổi cảnh; ngoài lúc đó thì đường vẽ rỗng
+ const n=ST.findIndex((s,i)=>i&&T-s>=-.26&&T-s<=.3),y=n<0?0:lp(3100,-3300,eio((T-ST[n]+.26)/.56));
+ [[-340,340],[0,2140],[2140,340]].forEach(([o,h],i)=>{const a=y+o;sweep[i].setAttribute('d',n<0?'':`M0 ${a+260}L1080 ${a-160}V${a+h-160}L0 ${a+h+260}Z`)})}
 // ---------- phụ đề: cụm theo mốc của giọng, chữ sáng dần trong cụm ----------
 const long=x=>x.length+(/[,.?!]$/.test(x)?2:0)+(/\d{3}/.test(x)?8:0)+(/^[A-Z0-9]{2,4}[,.?!]?$/.test(x)?4:0);
 const CAP=KEYS.map((k,i)=>{const p=String(D.captions[i]||'').split('|').map(x=>x.trim()),s=PLAN[i].phrases;return p.map((x,j)=>{const a=s[j]??0,b=s[j+1]??LEAD+PLAN[i].seconds,w=x.split(/\s+/),n=w.reduce((q,y)=>q+long(y),0);let c=0;
