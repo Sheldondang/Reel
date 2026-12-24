@@ -173,14 +173,12 @@ def _with_image_files(
     script: dict,
     folder: Path,
     relative: bool = False,
-    logo: Path | None = None,
 ) -> dict:
-    """The data for render.mjs: the photos and the brand's logo as files of the step, named by their absolute path, or
+    """The data for render.mjs: the photos as files of the step, named by their absolute path, or
     `images/<name>` (beside the data file) for a render machine's bundle. A photo used twice is one file."""
     from .mat_cat import MatCatError
 
     out = json.loads(json.dumps(script))
-    out.pop("brand_logo", None)
     kept: dict[str, str] = {}
 
     def put(source: Path, name: str) -> str:
@@ -189,8 +187,6 @@ def _with_image_files(
         target.write_bytes(source.read_bytes())
         return f"images/{name}" if relative else str(target.resolve())
 
-    if logo is not None:
-        out["brand_logo"] = put(logo, "brand_logo.png")
     for path, shot in _shots(out):
         ref = str(shot.get("photo") or "")
         if ref not in kept:

@@ -680,6 +680,12 @@ A scene may hold an uploaded video clip instead of a photo
   `LOGO_TOP_MIN` and the captions' floor. `layout_profile` is always sent
   to a render machine, so one on older code refuses the video. The api sends the page the video's `layout` and each
   scene's `text_area`, and QC warns when the logo covers a scene's text.
+- **PC Life's logo ([decision](decisions/2026-12-24-pc-life-logo.md)):** the PC channel's videos have a turning logo top left
+  in their first and last seconds instead of the badge. One picture, `tools/video-logo/pc-life.png` (five frames of the
+  fan), and one set of numbers in two places: [corner_logo.py](../worker/src/reels_render/corner_logo.py) for an ordinary
+  render (`RenderOptions.corner_logo`) and "Săn Sale" (`postfx.sh`), and `corner_logo.mjs`, which every PC template's
+  `render.mjs` calls on its frames and stills. [pc_life.py](../api/src/reels_api/pc_life.py) says which videos have it and
+  packs it for a render machine.
 - **Text box place:** a scene may carry `text_position` ([x, y], the box centre); `layout.place_box`
   centres the box there inside the profile's edges (the title only moves up and down), and without it the box
   starts at the top. The api writes each scene's effective place (its own, else the
@@ -1752,7 +1758,7 @@ in two styles, `tier` and `judge`; `auto` takes `judge` with two or more C/D ite
 C 35–49, D < 35 and reports a written tier that disagrees as an error (never corrected), besides the brief's rules (last item S,
 at least one C or D, at most 3 per row, a bad criterion for every C/D item, a source on every item, voice = 1 + items + 2 lines
 each at most 200 characters, a limit kept only in `tools/video-tier-list/schema.json` that the form and the checks both read (a line below 80 is a warning); an estimate over 90 s is an error, over 80 s a warning). The steps are the shared ones and run through `huyen_thoai_3d.run_step(kind=tier_list)`; photos
-(`items[i].image`) and the brand logo are handled as in Huyền thoại, and an item without a photo is drawn as a card.
+(`items[i].image`) are handled as in Huyền thoại, and an item without a photo is drawn as a card.
 The old `tier_list` series (the app's own scene format) only has its card hidden in the Video mẫu page; its data, videos and
 MCP tools stay.
 

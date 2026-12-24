@@ -15,7 +15,6 @@
 html,body{margin:0;width:540px;height:960px;overflow:hidden;background:#000}
 #pbg{position:absolute;left:0;top:0;width:540px;height:960px}
 #ov{position:absolute;inset:0;font-family:BVP;font-weight:700;color:#fff}
-.logo{position:absolute;right:22px;top:28px;width:58px;height:58px;object-fit:contain}
 </style></head><body><canvas id="pbg" width="1080" height="1920"></canvas><div id="ov"></div>
 <script type="module">
 // Dựng một tập "Tier list" từ file dữ liệu (schema.json). Hình (bảng, thẻ, hàng) vẽ ở canvas, chữ ở DOM để kiểm tràn chữ.
@@ -55,9 +54,7 @@ const tiers=TIERKEYS.map(k=>D.tiers.find(t=>t.key===k));
 const board={series:D.series,episode:D.episode,category:D.category,price_range:D.price_range,question:D.question,hook_text:D.hook_text,
  rubric:D.rubric,tiers,items,board:D.board,poll:D.poll,sources:D.sources,
  hookStart:0,hookDur:DUR[0],boardStart:STARTS[n+1],boardDur:DUR[n+1],pollStart:STARTS[n+2],pollDur:DUR[n+2]};
-// logo thương hiệu của series (D.brand_logo, từ Cài đặt › Kênh); không có thì không vẽ gì
-const logoTag=(st='')=>D.brand_logo?`<img class="logo" data-nocheck src="${D.brand_logo}" style="${st}">`:'';
-const ctx={core:K,data:D,theme:null,W:540,H:960,meta:{series:D.series,episode:D.episode,product:D.category,kind:'TIER',brand:'Săn Deal PC'},marks:{},logo:logoTag,board};
+const ctx={core:K,data:D,theme:null,W:540,H:960,meta:{series:D.series,episode:D.episode,product:D.category,kind:'TIER',brand:'PC Life'},marks:{},board};
 style.setup&&style.setup(ctx);
 const tb=style.tierBoard.board;
 window.CUES=tb.cues(board,ctx);

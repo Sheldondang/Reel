@@ -68,9 +68,8 @@ Studio không dùng cờ này.
 - Tập mẫu dùng `data/gtx1060_hop.png` và `data/gtx1060_mat_truoc.png`. Trên Studio, ảnh được chọn từ Kho tư liệu.
 
 ## Logo góc
-- `brand_logo` (do Studio điền, không nằm trong schema): huy hiệu tròn của Kênh của series (Cài đặt › Kênh), hiện ở góc phải
-  trên mọi cảnh, kiểu gốc và mọi phong cách. Không có logo thì không vẽ gì, không có logo tạm. Tự dựng bằng tay thì thêm
-  `"brand_logo": "<file PNG>"` vào file dữ liệu.
+- Logo PC LIFE ở góc trái trên, quạt quay, hiện mấy giây đầu và mấy giây cuối; `tools/video-logo` vẽ lên khung đã chụp nên
+  kiểu gốc và mọi phong cách như nhau. File dữ liệu không có ô nào cho logo.
 
 ## Luật tiếng (`cues.json`)
 Mốc tiếng = mốc chuyển động thật; tối đa 3 tiếng đập trầm; tiếng lặp nhỏ hơn tiếng chốt. Dòng ✓/✗ cảnh 6 dùng tên

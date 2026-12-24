@@ -48,14 +48,14 @@ export default {
       const tape = open < 1 ? `<div data-nocheck style="position:absolute;left:${246 - 30 * open}px;width:24px;top:130px;height:280px;background:${TAPE}"></div><div data-nocheck style="position:absolute;left:${270 + 30 * open}px;width:24px;top:130px;height:280px;background:${TAPE}"></div>
         <div data-nocheck style="position:absolute;left:268px;width:4px;top:130px;height:${280 * cut}px;background:rgba(60,35,10,.7)"></div>` : '';
       const flaps = open < 1 ? `<div data-nocheck style="position:absolute;left:45px;width:225px;top:130px;height:280px;background:#b98a55;transform-origin:left;transform:scaleX(${+(1 - open).toFixed(3)})"></div><div data-nocheck style="position:absolute;left:270px;width:225px;top:130px;height:280px;background:#b98a55;transform-origin:right;transform:scaleX(${(1 - open).toFixed(3)})"></div>` : '';
-      return ctx.logo() + top(ctx) + flaps + tape +
+      return top(ctx) + flaps + tape +
         at(470, `<div style="${HEAD};font-size:${K.fitSize(d.title.toUpperCase(), 'TBevn', 700, 62, 480)}px;line-height:1.05;color:${CARD};text-align:center;white-space:nowrap;text-shadow:0 4px 10px rgba(0,0,0,.5);opacity:${K.prog(t, 2.0, 2.4)}">${K.esc(d.title)}</div>`) +
         at(550, `<div style="text-align:center">${sticker(`<span style="${BODY};font-size:${K.fitSize(d.sub, 'BVP', 700, 22, 380, 12)}px;color:${INK};white-space:nowrap">${K.esc(d.sub)}</span>`, -2, K.backOut(K.prog(t, 2.4, 2.8)))}</div>`);
     },
     price(s, d, ctx) {
       const K = ctx.core, t = s.t, sw = Math.sin(s.t * 3) * 3 * (1 - K.prog(t, 0, 3));
       // nhãn giá treo bằng dây, lắc nhẹ rồi đứng yên
-      return ctx.logo() + top(ctx) +
+      return top(ctx) +
         `<svg data-nocheck style="position:absolute;left:0;top:0" width="540" height="960"><line x1="270" y1="400" x2="270" y2="470" stroke="${CARD}" stroke-width="2" opacity="${K.prog(t, 0.3, 0.5)}"/></svg>` +
         `<div style="position:absolute;left:105px;width:330px;top:470px;transform-origin:50% 0;transform:rotate(${sw.toFixed(2)}deg) scale(${+K.backOut(K.prog(t, 0.3, 0.7)).toFixed(3)});background:${CARD};border-radius:10px;padding:18px 20px;box-shadow:0 10px 20px rgba(0,0,0,.4);text-align:center">
            <div style="width:14px;height:14px;border-radius:50%;border:3px solid #a77a48;margin:-6px auto 8px"></div>
@@ -71,7 +71,7 @@ export default {
         const v = typeof q.value === 'number' ? K.fmt(q.value, 0, K.isYear(q.value, q.unit)) : q.value, k = K.backOut(K.prog(t, 0.3 + i * 0.5, 0.6 + i * 0.5));
         tags += `<div style="margin-bottom:10px;text-align:${i % 2 ? 'right' : 'left'}">${sticker(`<span style="${BODY};font-size:${K.fitSize(`${q.label} ${v}${q.unit}`, 'BVP', 700, 20, 390, 12)}px;color:${INK};white-space:nowrap">${K.esc(q.label)} <span style="color:${RED}">${K.esc(v)}${K.esc(q.unit)}</span></span>`, i % 2 ? 1.5 : -1.5, Math.max(0, k))}</div>`;
       });
-      return ctx.logo() + top(ctx) + at(440, tags) +
+      return top(ctx) + at(440, tags) +
         at(745, `<div style="${BODY};font-size:14px;color:${CARD};text-align:center;text-shadow:0 1px 3px rgba(0,0,0,.6);opacity:${K.prog(t, 4.0, 4.4)}">${K.esc(d.footer)}</div>`);
     },
     compare(s, d, ctx) {
@@ -81,14 +81,14 @@ export default {
         return `<div style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;${BODY};font-size:18px;color:${INK}"><span style="white-space:nowrap">${K.esc(q.name)}</span><span style="white-space:nowrap">${K.fmt(q.value, 0, K.isYear(q.value, d.unit))} ${K.esc(d.unit)}</span></div>
           <div style="height:14px;margin-top:5px;border-radius:7px;background:#eadfca"><div style="height:14px;border-radius:7px;width:${(q.value / mx) * 100 * p}%;background:${c}"></div></div></div>`;
       };
-      return ctx.logo() + top(ctx) +
+      return top(ctx) +
         at(440, sticker(`<div style="width:440px"><div style="${HEAD};font-size:${K.fitSize(d.kicker.toUpperCase(), 'TBevn', 700, 20, 440, 12)}px;color:${INK};white-space:nowrap;margin-bottom:12px">${K.esc(d.kicker)}</div>${side(d.a, 0.5, RED)}${side(d.b, 1.0, '#8c7a62')}
           <div style="${HEAD};font-size:${K.fitSize(d.verdict.toUpperCase(), 'TBevn', 700, 26, 440, 12)}px;color:${RED};white-space:nowrap;opacity:${K.prog(t, 2.0, 2.4)}">${K.esc(d.verdict)}</div></div>`, -1, K.backOut(K.prog(t, 0.2, 0.5)))) +
         at(690, `<div style="${BODY};font-size:13px;line-height:1.4;color:${CARD};text-align:center;text-shadow:0 1px 3px rgba(0,0,0,.6);opacity:${K.prog(t, 2.6, 3.0)}">${K.esc(d.note)}</div>`);
     },
     stat(s, d, ctx) {
       const K = ctx.core, t = s.t;
-      return ctx.logo() + top(ctx) +
+      return top(ctx) +
         at(430, `<div style="text-align:center">${sticker(`<div style="width:400px;text-align:center"><div style="${BODY};font-size:${K.fitSize(d.kicker, 'BVP', 700, 18, 400, 12)}px;color:#7a6a58;white-space:nowrap">${K.esc(d.kicker)}</div>
           <div style="${HEAD};font-size:110px;line-height:1;color:${RED}">${K.countUp(d.value, t, 0.4, 1.4)}</div>
           <div style="${HEAD};font-size:${K.fitSize(d.label.toUpperCase(), 'TBevn', 700, 26, 400, 12)}px;color:${INK};white-space:nowrap">${K.esc(d.label)}</div>
@@ -103,7 +103,7 @@ export default {
         const a = 1.6 + i * 0.6;
         rows += `<div style="display:flex;justify-content:space-between;align-items:center;padding:3px 0;opacity:${K.prog(t, a, a + 0.25)}"><span style="${BODY};font-size:${K.fitSize(r.label, 'BVP', 700, 20, 360, 12)}px;color:${INK};white-space:nowrap">${K.esc(r.label)}</span><span data-nocheck style="display:inline-block;width:30px;height:30px">${r.ok ? ctx.marks.ok : ctx.marks.no}</span></div>`;
       });
-      return ctx.logo() + top(ctx) +
+      return top(ctx) +
         at(430, sticker(`<div style="width:440px"><div style="display:flex;justify-content:space-between;align-items:baseline"><span style="${HEAD};font-size:${K.fitSize(d.kicker.toUpperCase(), 'TBevn', 700, 18, 230, 12)}px;color:${INK};white-space:nowrap">${K.esc(d.kicker)}</span><span style="${HEAD};font-size:${K.fitSize(pct + d.stat.unit, 'TBevn', 700, 40, 200, 16)}px;color:${RED};white-space:nowrap">${pct}${K.esc(d.stat.unit)}</span></div>
           <div style="${BODY};font-size:12px;line-height:1.35;color:#7a6a58;margin:4px 0 8px">${K.esc(d.stat.note)}</div>${rows}</div>`, -1, K.backOut(K.prog(t, 0.2, 0.5)))) +
         at(700, `<div style="text-align:center;opacity:${K.prog(t, 3.5, 3.8)}"><span style="display:inline-block;background:${RED};color:${CARD};${HEAD};font-size:${K.fitSize(d.verdict.toUpperCase(), 'TBevn', 700, 26, 420, 12)}px;padding:6px 18px;border-radius:6px;white-space:nowrap">${K.esc(d.verdict)}</span></div>`);
@@ -111,7 +111,7 @@ export default {
     outro(s, d, ctx) {
       const K = ctx.core, t = s.t;
       const opt = (x, c, st) => `<span style="display:inline-block;background:${c};color:${CARD};${HEAD};font-size:${K.fitSize(x.toUpperCase(), 'TBevn', 700, 24, 150, 12)}px;padding:8px 20px;border-radius:8px;margin:0 8px;white-space:nowrap;transform:scale(${+K.backOut(K.prog(t, st, st + 0.35)).toFixed(3)})">${K.esc(x)}</span>`;
-      return ctx.logo() + top(ctx) +
+      return top(ctx) +
         at(440, `<div style="${HEAD};font-size:42px;line-height:1.1;color:${CARD};text-align:center;text-shadow:0 4px 10px rgba(0,0,0,.5);opacity:${K.prog(t, 0.2, 0.5)}">${K.esc(d.title).replace(/\n/g, '<br>')}</div>`) +
         at(555, `<div style="${BODY};font-size:${K.fitSize(d.question, 'BVP', 700, 22, 480, 12)}px;color:${CARD};text-align:center;white-space:nowrap;text-shadow:0 1px 3px rgba(0,0,0,.6)">${K.esc(d.question)}</div>`) +
         at(600, `<div style="text-align:center">${opt(d.a, RED, 1.0)}${opt(d.b, INK, 1.3)}</div>`) +

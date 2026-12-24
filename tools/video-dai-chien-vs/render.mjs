@@ -10,7 +10,7 @@
 //           --fps 30 · --scale 2 (1080×1920; 1 = 540×960 cho bản nháp) · --no-music
 //           --audio-only --out tieng.wav: chỉ trộn lại tiếng (đổi nhạc/giọng không dựng lại hình)
 //           --bench 60: dựng thử 60 khung rải đều (không ghi file), in "BENCH <giây/khung>"
-// Ảnh hai phe (teams.a|b.front|back) và brand_logo là file có thật; data/<tên>.webp là ảnh mẫu của khuôn.
+// Ảnh hai phe (teams.a|b.front|back) là file có thật; data/<tên>.webp là ảnh mẫu của khuôn.
 // Dòng in ra cho máy đọc: "TIMELINE {json}", "LAYOUT [json]", "STILL <giây> <file>", "khung i/N".
 import http from 'node:http';
 import fs from 'node:fs';
@@ -18,10 +18,12 @@ import os from 'node:os';
 import path from 'node:path';
 import { LEAD, scenesOf } from './config.js';
 import { spawnSync, execFileSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { chromium } from 'playwright-core';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
+// logo PC LIFE góc trái: tools/video-logo của repo, hoặc video-logo/ cạnh file này (gói của máy render)
+const logo = await import(pathToFileURL([ROOT, path.dirname(ROOT)].map(d => path.join(d, 'video-logo', 'corner_logo.mjs')).find(p => fs.existsSync(p))).href);
 const args = process.argv.slice(2);
 const opt = (k, d) => { const i = args.indexOf('--' + k); return i >= 0 ? args[i + 1] : d; };
 const flag = k => args.includes('--' + k);
@@ -55,12 +57,6 @@ for (const side of ['a', 'b']) for (const face of ['front', 'back']) {
   const f = (path.isAbsolute(v) ? [v] : [path.resolve(path.dirname(path.resolve(dataPath)), v), path.resolve(ROOT, v)]).find(p => fs.existsSync(p) && fs.statSync(p).isFile());
   if (!f) { console.error(`LỖI ẢNH: không thấy ảnh «${v}» (phe ${side}, ${face})`); process.exit(2); }
   IMAGES[`${side}_${face}`] = f; team[face] = `/__img/${side}_${face}.png`;
-}
-// logo thương hiệu của series (brand_logo, huy hiệu tròn của Kênh): có file thì hiện ở góc, không có thì video không có logo
-if (data.brand_logo) {
-  const dir = path.dirname(path.resolve(dataPath)), v = data.brand_logo;
-  const f = (path.isAbsolute(v) ? [v] : [path.resolve(dir, v)]).find(p => fs.existsSync(p) && fs.statSync(p).isFile());
-  if (f) { IMAGES.brand = f; data.brand_logo = '/__img/brand.png'; } else delete data.brand_logo;
 }
 
 // ---------- 1c. nhạc nền của tập (--music): tuyệt đối, hoặc tính từ thư mục file dữ liệu ----------
@@ -133,6 +129,7 @@ if (STILLS) {
   for (const [i, t] of ts.entries()) {
     const f = path.join(dir, `still_${String(i).padStart(2, '0')}.jpg`);
     await shot(page, t, f);
+    logo.onStill(f, t, TOTAL, SCALE / 2);
     console.log(`STILL ${t} ${f}`);
   }
 }
@@ -232,7 +229,7 @@ console.log(`Tiếng: ${ev.length} tiếng động · ${vl.length} đoạn giọ
 if (AUDIO_ONLY) { fs.copyFileSync(AUDIO, path.resolve(OUT)); fs.rmSync(TMP, { recursive: true, force: true }); console.log('→', path.resolve(OUT)); process.exit(0); }
 
 // ---------- 7. ghép MP4 ----------
-run('ffmpeg', ['-v', 'error', '-y', '-framerate', String(FPS), '-i', path.join(TMP, 'f%05d.jpg'), '-i', AUDIO,
+run('ffmpeg', ['-v', 'error', '-y', '-framerate', String(FPS), '-i', path.join(TMP, 'f%05d.jpg'), '-i', AUDIO, ...logo.overlay(TOTAL, FPS, SCALE / 2, COVER_FRAMES),
   '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '19', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', path.resolve(OUT)]);
 fs.rmSync(TMP, { recursive: true, force: true });
 console.log('→', path.resolve(OUT));

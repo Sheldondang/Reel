@@ -37,9 +37,10 @@ The page serves this folder at `/__styles/` and loads a style with `core.loadSty
 | `encode` | Optional x264 settings for a style that is hard to compress: `{crf, tune, maxrate}` (VHS: grain, capped at 2.2 Mb/s); without it the template's own (crf 19) |
 
 `s = {kind, key, i, t, T, dur, total}`: the scene's kind, the template's own scene key, its index, the time in the scene,
-the video's time, the scene's length and the video's length. `ctx = {core, data, theme, W, H, meta, marks, logo}`:
-`meta = {series, episode, year, product, kind, brand}`, `marks.ok`/`marks.no` are the template's ✓/✗ SVGs and
-`logo(css)` is the channel's logo as HTML.
+the video's time, the scene's length and the video's length. `ctx = {core, data, theme, W, H, meta, marks}`:
+`meta = {series, episode, year, product, kind, brand}`, `marks.ok`/`marks.no` are the template's ✓/✗ SVGs. A style
+draws no channel logo: [video-logo](../video-logo/corner_logo.mjs) lays it on the finished frames, top left, for the
+first and the last seconds, so keep x 36–266, y 64–198 (of 1080×1920) free of words in the opening and closing scenes.
 
 `sfx.json`: `{"hook": [{"t", "name", "gain"}], "transition": "<name>"}`; every name is a sound of the template's `sfx/`.
 

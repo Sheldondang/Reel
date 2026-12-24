@@ -91,6 +91,8 @@ COPY --chown=app:app tools/video-huyen-thoai-3d/sfx tools/video-huyen-thoai-3d/s
 COPY --chown=app:app tools/video-huyen-thoai-3d/data tools/video-huyen-thoai-3d/data
 # The shared style library (data.style_pack): render.mjs finds it beside the tool folder.
 COPY --chown=app:app tools/video-styles tools/video-styles
+# PC Life's corner logo, found the same way (api/src/reels_api/pc_life.py).
+COPY --chown=app:app tools/video-logo tools/video-logo
 ENV HT3D_DIR=/app/tools/video-huyen-thoai-3d
 
 # "Video mẫu" › Tier list (api/src/reels_api/tier_list.py): the same without three.js (the page draws on a 2D canvas).

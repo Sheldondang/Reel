@@ -72,6 +72,9 @@ class RenderOptions:
     # The script carries a channel logo (`Script.logo`). Same reason: a machine on older code would render the video
     # without it, so it refuses the option instead.
     logo: bool = False
+    # That logo is PC Life's turning one, laid by corner_logo.py instead of as a round badge. Same reason: a machine on
+    # older code would lay the whole strip of frames as a badge, so it refuses the option.
+    corner_logo: bool = False
     # Some scene loops its clip ("video_loop"). Same reason: a machine on older code would hold the clip's last
     # frame instead, so it refuses the option.
     clip_loop: bool = False

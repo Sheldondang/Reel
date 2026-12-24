@@ -112,5 +112,6 @@
 !tools/video-hang-re/data
 !tools/video-hang-re/media
 !tools/video-styles
+!tools/video-logo
 **/__pycache__
 **/*.egg-info

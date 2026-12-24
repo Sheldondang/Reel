@@ -151,7 +151,7 @@ def options_dict(options) -> dict:
     values = asdict(options)
     # Each sent only when on, for the same reason: `clip_blur` (blurred boxes on a clip) and `clip_loop` (a
     # scene's "Lặp clip"), `text_shade` (the dark band behind the text) and `inset_layout` (full-width inset photos).
-    switches = ("backdrop", "clip_blur", "logo", "clip_loop", "text_shade", "text_hold", "title_effects")
+    switches = ("backdrop", "clip_blur", "logo", "corner_logo", "clip_loop", "text_shade", "text_hold", "title_effects")
     for name in (*switches, "inset_layout"):
         if not values[name]:
             del values[name]

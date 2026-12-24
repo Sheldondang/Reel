@@ -12,7 +12,8 @@ from test_sansale import BUILD, REVIEW_READY
 from worker_helpers import add_user, committed, job_row  # noqa: F401  (committed is a fixture)
 
 from reels_api import jobs, product_images, sansale, sansale_render
-from reels_api.models import AffiliateProduct, Job, Video
+from reels_api.models import AffiliateProduct, Brand, Job, Video
+from reels_api.series import PC_NEON
 
 
 @pytest.fixture
@@ -23,7 +24,8 @@ def remotion(tmp_path, monkeypatch):
     monkeypatch.setenv("REMOTION_DIR", str(root))
     seen: dict = {}
 
-    def fake_render(props, out, photo=None):
+    def fake_render(props, out, photo=None, corner_logo=False):
+        seen["corner_logo"] = corner_logo
         public = root / "sansale" / "public"
         seen["props"] = props
         seen["public"] = sorted(path.name for path in public.iterdir())
@@ -112,6 +114,33 @@ def test_the_job_renders_the_episode_and_keeps_the_mp4_with_its_fingerprint(comm
     props = remotion["props"]["ep"]
     assert props["id"] == f"Video{video_id}" and props["hook"] == BUILD["hook"] and "photo" not in props
     assert remotion["public"] == []
+
+
+@needs_ffmpeg
+def test_the_pc_channels_logo_is_asked_for_only_while_it_is_on(committed, storage, remotion):  # noqa: F811
+    video_id, job_id = queue(committed, storage)
+    jobs.run_job(job_id, committed, storage)
+    assert remotion["corner_logo"] is False  # no channel
+    with committed() as db:
+        video = db.get(Video, video_id)
+        db.add(
+            Brand(
+                id=PC_NEON["brand_id"],
+                name="PC",
+                slug="pc",
+                owner_id=video.created_by_id,
+                logo_badge_path="brands/9/badge.png",
+                logo_version="abc123",
+            )
+        )
+        db.flush()
+        video.options = {"brand_id": PC_NEON["brand_id"]}
+        job = Job(video_id=video_id, kind="sansale_render", status="running", created_by_id=video.created_by_id)
+        db.add(job)
+        db.commit()
+        again = job.id
+    jobs.run_job(again, committed, storage)
+    assert job_row(committed, again).status == "done" and remotion["corner_logo"] is True
 
 
 @needs_ffmpeg

@@ -134,8 +134,7 @@ export default {
 function frame(s, ctx, title) {
   const K = ctx.core;
   const icon = (top, txt) => `<div style="position:absolute;left:10px;width:90px;top:${top}px;text-align:center;${UI};font-size:12px;color:#fff;text-shadow:0 1px 2px #000">${txt}</div>`;
-  return icon(52, 'Máy tính') + icon(117, 'Thùng rác') + ctx.logo() +
-    `<div style="position:absolute;left:${WIN.left + 14}px;right:${WIN.right + 60}px;top:${WIN.top + 8}px;${UI};font-size:${K.fitSize(`${title} · ${ctx.meta.series} #${ctx.meta.episode}`, 'BVP', 700, 15, 400, 12)}px;color:${TXT};white-space:nowrap">${K.esc(title)} · ${K.esc(ctx.meta.series)} #${String(ctx.meta.episode).padStart(2, '0')}</div>` +
+  return icon(52, 'Máy tính') + icon(117, 'Thùng rác') + `<div style="position:absolute;left:${WIN.left + 14}px;right:${WIN.right + 60}px;top:${WIN.top + 8}px;${UI};font-size:${K.fitSize(`${title} · ${ctx.meta.series} #${ctx.meta.episode}`, 'BVP', 700, 15, 400, 12)}px;color:${TXT};white-space:nowrap">${K.esc(title)} · ${K.esc(ctx.meta.series)} #${String(ctx.meta.episode).padStart(2, '0')}</div>` +
     `<div style="position:absolute;right:${WIN.right + 13}px;top:${WIN.top + 5}px;width:35px;text-align:center;${UI};font-size:16px;color:#fff">x</div>` +
     `<div style="position:absolute;right:14px;top:917px;text-align:right;${UI};font-size:12px;line-height:1.25;color:#fff">21:14<br>07/${K.esc(ctx.meta.year)}</div>`;
 }

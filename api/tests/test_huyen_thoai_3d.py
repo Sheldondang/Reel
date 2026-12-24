@@ -15,8 +15,7 @@ from test_mcp import call, grant, mcp_client, payload  # noqa: F401  (mcp_client
 from test_upload_mp4 import make_mp4
 
 from reels_api import huyen_thoai_3d, mat_cat, template_kinds
-from reels_api.models import Brand, Job, TemplateVideoJob, Video
-from reels_api.series import PC_NEON
+from reels_api.models import Job, TemplateVideoJob, Video
 
 KEY = huyen_thoai_3d.TEMPLATE_KEY
 
@@ -377,7 +376,7 @@ def fake_render(monkeypatch, tmp_path, layout="[]", given: list[dict] | None = N
         calls.append(list(args))
         if given is not None:  # the data, and the photo files it names while they still exist
             data = json.loads(Path(args[0]).read_text(encoding="utf-8"))
-            photos = [data.get("hero_image"), (data.get("spec_image") or {}).get("src"), data.get("brand_logo")]
+            photos = [data.get("hero_image"), (data.get("spec_image") or {}).get("src")]
             photos += list((data.get("scene_images") or {}).values())
             data["_files"] = {p: Path(p).read_bytes() for p in photos if p and Path(p).is_absolute()}
             given.append(data)
@@ -712,32 +711,3 @@ def test_the_render_gets_each_scene_photo_as_a_file_and_names_the_scene_when_one
     assert an.post(f"/api/template-videos/{tv_id}/stills").status_code == 202
     failed = run_queued(db, "stills")
     assert failed.status == "failed" and "Ảnh cảnh Số liệu lớn" in failed.error
-
-
-# --- the corner logo is the series' real brand logo, never a stand-in ---
-
-
-def test_the_render_gets_the_series_brand_badge_and_none_when_it_has_no_logo(
-    an, db, me, storage, topic, monkeypatch, tmp_path
-):  # noqa: F811
-    seen: list[dict] = []
-    fake_render(monkeypatch, tmp_path, given=seen)
-    tv_id = made(an, topic, script_json=sample())["id"]
-    assert an.post(f"/api/template-videos/{tv_id}/stills").status_code == 202
-    assert run_queued(db, "stills").status == "done"
-    assert "brand_logo" not in seen[0]  # no brand, no logo: nothing is drawn in its place
-
-    brand = Brand(id=PC_NEON["brand_id"], name="Kênh thật", slug="kenh-that", owner_id=me.id)
-    db.add(brand)
-    db.commit()
-    assert an.post(f"/api/template-videos/{tv_id}/stills").status_code == 202
-    assert run_queued(db, "stills").status == "done"
-    assert "brand_logo" not in seen[1]  # a brand without a logo file is the same
-
-    brand.logo_badge_path = "brands/9/badge-x.png"
-    storage.save_bytes(brand.logo_badge_path, cutout_png((58, 58)))
-    db.commit()
-    assert an.post(f"/api/template-videos/{tv_id}/stills").status_code == 202
-    assert run_queued(db, "stills").status == "done"
-    given = seen[2]["brand_logo"]
-    assert Path(given).is_absolute() and seen[2]["_files"][given] == cutout_png((58, 58))

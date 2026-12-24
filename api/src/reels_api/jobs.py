@@ -52,6 +52,7 @@ from . import (
     metrics,
     motion,
     outro,
+    pc_life,
     pinned,
     plans,
     qc,
@@ -1044,8 +1045,13 @@ def run_render_job(db: DbSession, job: Job, storage: DirectoryStorage) -> None:
         signature = render_signature(video, title, scenes)
         options = render_options(video)
         if brands.badge_path(db, storage, video) is not None:
-            data["logo"] = storage.copy_to(brands.brand_of(db, video).logo_badge_path, folder / "logo.png").name
-            options = replace(options, logo=True)
+            brand = brands.brand_of(db, video)
+            if pc_life.is_pc(brand):
+                shutil.copyfile(pc_life.strip(), folder / "logo.png")
+            else:
+                storage.copy_to(brand.logo_badge_path, folder / "logo.png")
+            data["logo"] = "logo.png"
+            options = replace(options, logo=True, corner_logo=pc_life.is_pc(brand))
         if any("video_blur" in item for item in [data["title"], *data["scenes"]]):
             options = replace(options, clip_blur=True)
         if any(item.get("video_loop") for item in [data["title"], *data["scenes"]]):

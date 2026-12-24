@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from .blur import ffmpeg_blur
+from .corner_logo import chains as corner_chains
 from .effects import COLOR_PRESETS, SCENE_TRANSITIONS
 from .framing import BACKDROP_ZOOM_SHARE, PHOTO_ZOOM_SHARE
 from .grade import GRAIN_CRF, GRAIN_RATE_LIMIT, effects_filter
@@ -131,8 +132,18 @@ class LogoInput:
     start: float
 
 
-def _logo_chains(logo: LogoInput, source: int, previous: str) -> tuple[list[str], str]:
-    """The badge over everything else, still through transitions and zooms: it is laid on the joined video."""
+@dataclass(frozen=True)
+class CornerLogoInput:
+    """PC Life's turning logo (corner_logo.py) over a video of `total` seconds; `image` is its strip of frames."""
+
+    image: Path
+    total: float
+
+
+def _logo_chains(logo: LogoInput | CornerLogoInput, source: int, previous: str) -> tuple[list[str], str]:
+    """The logo over everything else, still through transitions and zooms: it is laid on the joined video."""
+    if isinstance(logo, CornerLogoInput):
+        return corner_chains(previous, f"{source}:v", logo.total, "lo1"), "lo1"
     return [
         f"[{source}:v]format=rgba,scale={logo.corner.width}:-1[lgc]",
         f"[{previous}][lgc]overlay=x={logo.corner.x}:y={logo.corner.y}:enable='gte(t,{logo.start:.3f})'[lo1]",
@@ -372,7 +383,7 @@ def build_filter_graph(
     spans: list[tuple[int, int] | None] | None = None,
     blurs: list[tuple] | None = None,
     insets: list[tuple[InsetInput, ...]] | None = None,
-    logo: LogoInput | None = None,
+    logo: LogoInput | CornerLogoInput | None = None,
     framed: list[FramedInput | None] | None = None,
     holds: list[float | None] | None = None,
     gammas: list[float] | None = None,
@@ -634,7 +645,7 @@ def build_ffmpeg_args(
     layers: list[LayerInput] | None = None,
     sounds: list[SoundInput] | None = None,
     music_start: float = 0.0,
-    logo: LogoInput | None = None,
+    logo: LogoInput | CornerLogoInput | None = None,
 ) -> list[str]:
     argv = [ffmpeg, "-hide_banner", "-nostdin", "-v", "error", "-y"]
     for index, (scene, frames) in enumerate(zip(scenes, timeline.scene_frames)):
@@ -666,7 +677,8 @@ def build_ffmpeg_args(
             # Looped up to where it leaves its scene's picture, which is drawn from its own second 0.
             argv += ["-loop", "1", "-framerate", str(FPS), "-t", f"{inset.end:.3f}", "-i", str(inset.image)]
     if logo is not None:
-        argv += ["-i", str(logo.image)]
+        looped = ["-loop", "1", "-framerate", str(FPS)] if isinstance(logo, CornerLogoInput) else []
+        argv += [*looped, "-i", str(logo.image)]
     graph = build_filter_graph(
         [(scene.box_x, scene.box_y) for scene in scenes],
         timeline,

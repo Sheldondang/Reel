@@ -134,7 +134,6 @@ window.render=t=>{
     }}
   R.render(S,C);tx.innerHTML=html;$('#w').style.transform=`translate(${shake}px,${shake*.7}px) scale(${1.012+Math.abs(shake)*.0022})`;
 };
-if(DATA.brand_logo){const l=$('#logo');l.src=DATA.brand_logo;await l.decode();l.style.display='block'}
 await document.fonts.load('100px Anton','ĐỘệ Ưă AZaz09');await document.fonts.load('800 30px "Be Vietnam Pro"','Độệ Ưă AZaz09');await document.fonts.load('700 30px "Be Vietnam Pro"','Độệ Ưă AZaz09');
 // ---------- kiểm bố cục: chữ ra ngoài lề an toàn, phông thiếu ký tự
 window.checkLayout=async()=>{const bad=[],SAFE=[24,1056],rng=document.createRange(),cv=document.createElement('canvas').getContext('2d');

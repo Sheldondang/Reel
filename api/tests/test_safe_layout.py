@@ -34,6 +34,7 @@ def test_the_page_is_sent_the_profiles_edges_and_the_logos_place():
         "subtitle_bottom": 1530,
         "logo_top_min": 120,
         "logo": {"x": 895, "y": 160, "size": 120, "own": False},
+        "corner_logo": False,
     }
     moved = Video(mode="slides", options={"layout_profile": "universal", "logo_position": [1000, 100]})
     payload = layout_payload(moved)

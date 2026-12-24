@@ -21,8 +21,7 @@ function frame(s, d, ctx, bar) {
   const K = ctx.core, m = ctx.meta;
   // ánh kim quét chéo qua ô ảnh, lặp mỗi 1,6 giây
   const hs = ((s.T * 0.6) % 1.6) - 0.3;
-  return ctx.logo() +
-    `<div style="position:absolute;left:0;right:0;top:80px;text-align:center;${LABEL};font-size:24px;color:${GOLD}">${K.esc(m.series)} #${String(m.episode).padStart(2, '0')}</div>` +
+  return `<div style="position:absolute;left:0;right:0;top:80px;text-align:center;${LABEL};font-size:24px;color:${GOLD}">${K.esc(m.series)} #${String(m.episode).padStart(2, '0')}</div>` +
     `<div style="position:absolute;left:${ARTBOX.x}px;top:${ARTBOX.y}px;width:${ARTBOX.w}px;height:${ARTBOX.h}px;overflow:hidden;border-radius:12px;pointer-events:none">
       <div style="position:absolute;top:-40px;bottom:-40px;width:150px;left:${(hs * ARTBOX.w).toFixed(1)}px;transform:skewX(-20deg);background:linear-gradient(90deg,rgba(255,255,255,0),rgba(180,255,255,.32),rgba(255,120,255,0))"></div></div>` +
     `<div style="position:absolute;left:${CARD.x + 30}px;width:290px;top:${CARD.y + 22}px;${TITLE};font-size:${K.fitSize(m.product.toUpperCase(), 'TBungee', 700, 30, 285)}px;line-height:1.1;color:${GOLD};white-space:nowrap;overflow:hidden">${K.esc(m.product)}</div>` +

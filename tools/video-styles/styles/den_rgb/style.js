@@ -114,5 +114,5 @@ export default {
 
 function top(ctx) {
   const K = ctx.core;
-  return ctx.logo('top:34px') + `<div style="position:absolute;left:30px;right:100px;top:52px;${BODY};font-size:${K.fitSize(`${ctx.meta.series} #${ctx.meta.episode}`, 'TLexend', 700, 20, 400, 12)}px;color:${WHITE};white-space:nowrap">${K.esc(ctx.meta.series)} #${String(ctx.meta.episode).padStart(2, '0')}</div>`;
+  return `<div style="position:absolute;left:146px;right:30px;top:52px;${BODY};font-size:${K.fitSize(`${ctx.meta.series} #${ctx.meta.episode}`, 'TLexend', 700, 20, 360, 12)}px;color:${WHITE};white-space:nowrap">${K.esc(ctx.meta.series)} #${String(ctx.meta.episode).padStart(2, '0')}</div>`;
 }

@@ -15,6 +15,7 @@ from .graph import (
     HOLD_FADE_SECONDS,
     MAX_CLIP_PIXELS,
     CaptionInput,
+    CornerLogoInput,
     FramedInput,
     InsetInput,
     LayerInput,
@@ -372,10 +373,14 @@ def on_even_pixels(picture: Image.Image, left: int, top: int) -> tuple[Image.Ima
     return padded, (left - across, top - down)
 
 
-def logo_input(badge: Path | None, timeline, options: RenderOptions = DEFAULT_OPTIONS) -> LogoInput | None:
-    """The channel badge at its place from the second the title scene ends; None without a logo."""
+def logo_input(
+    badge: Path | None, timeline, options: RenderOptions = DEFAULT_OPTIONS
+) -> LogoInput | CornerLogoInput | None:
+    """The channel badge at its place from the second the title scene ends, or PC Life's turning logo; None without one."""
     if badge is None:
         return None
+    if options.corner_logo:
+        return CornerLogoInput(badge, timeline.total_seconds)
     where = placement(options.profile, options.logo_position, options.logo_size)
     return LogoInput(badge, where, timeline.scene_frames[0] / FPS)
 

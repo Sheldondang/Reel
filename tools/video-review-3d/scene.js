@@ -183,7 +183,6 @@ function points(o, t) {
 }
 
 // ---------- lớp chữ của một khung ----------
-const LOGO = D.brand_logo ? await new Promise(ok => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = D.brand_logo; }) : null;
 function caption(s, l) {
   let j = -1; s.captions.forEach(([t], i) => { if (l >= t - .05) j = i; }); if (j < 0 || l >= s.dur - .1 && s !== END) return;
   const text = s.captions[j][1].replace(/,$/, ''); if (!text) return; const u = cl((l - s.captions[j][0] + .05) * 8), dy = -10 * (1 - u); g.save(); g.globalAlpha = u; font(48, 700);
@@ -194,14 +193,14 @@ function caption(s, l) {
 function hud(s, l, t) {
   const c = TONE[s.tone] || TONE.neutral, p = D.product;
   if (s === HOOK) {
-    pop(l, -OPEN, 540, 300, () => txt(p.name, 540, 340, 200, { max: LOGO ? 700 : 940, base: 130 })); pop(l, .1, 540, 420, () => txt(p.ask, 540, 425, 56, { c: TONE.neutral }));
+    pop(l, -OPEN, 540, 300, () => txt(p.name, 540, 340, 200, { max: 940, base: 130 })); pop(l, .1, 540, 420, () => txt(p.ask, 540, 425, 56, { c: TONE.neutral }));
     pop(l, Math.max(wallAt + 1, s.dur - 2.6), 540, 1500, () => txt(s.big, 540, 1540, 120));
   } else {
     const u = eo((l - .05) / .4), v = eo((l - .12) / .45); g.save(); g.globalAlpha = u; g.fillStyle = c; g.fillRect(70, 190, 10, 150); txt(s.label, 106, 226, 38, { al: 'left', w: 700, c, max: 880 }); g.restore();
-    g.save(); g.beginPath(); g.rect(0, 236, W, 150); g.clip(); g.globalAlpha = v; txt(s.title, 104, 326 + 90 * (1 - v), 78, { al: 'left', max: LOGO ? 800 : 900 }); g.restore();
+    g.save(); g.beginPath(); g.rect(0, 236, W, 150); g.clip(); g.globalAlpha = v; txt(s.title, 104, 326 + 90 * (1 - v), 78, { al: 'left', max: 900 }); g.restore();
   }
-  SCENES.forEach((_, i) => { const w = 940 / SCENES.length; box(70 + i * w, 112, w - 8, 5, 2, LINE); if (i <= s.i) box(70 + i * w, 112, (w - 8) * (i < s.i ? 1 : cl(l / s.dur)), 5, 2, TXT); });
-  if (LOGO) g.drawImage(LOGO, 930, 176, 84, 84);
+  // bên phải logo góc trái (tools/video-logo)
+  SCENES.forEach((_, i) => { const w = 730 / SCENES.length; box(290 + i * w, 112, w - 8, 5, 2, LINE); if (i <= s.i) box(290 + i * w, 112, (w - 8) * (i < s.i ? 1 : cl(l / s.dur)), 5, 2, TXT); });
   for (const o of ITEMS) if (o.G.visible && o.s === s && !o.no) points(o, t);
   panel(s, l);
   if (s.source) { const a = ss(.8, 1.1, l); g.save(); g.globalAlpha = a; txt('Nguồn: ' + s.source, 540, 1625, 28, { w: 700, c: SUB, max: 940 }); g.restore(); }

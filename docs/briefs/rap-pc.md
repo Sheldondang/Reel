@@ -131,7 +131,7 @@ Nằm trong `rap_pc.prompt`, như các khuôn Video mẫu khác. Nội dung lấ
 - Tìm mốc giọng (`sync.mjs`): ước theo tỉ lệ âm tiết trước dấu gạch đứng, rồi kéo về lúc giọng nói lại sau quãng nghỉ gần đó. Đo trên giọng thử: gần như không lệch khi giọng có nghỉ, lệch tối đa khoảng 0,2 giây khi đọc liền. Giọng tới quá sớm so với đường bay thì giọng vào trễ hơn một chút.
 - Mỗi cú lắp có quầng sáng ngay chỗ cắm, vòng tia và tiếng "tách".
 - Tiếng động tự tạo (`synth_sfx.py`), không dùng tiếng có bản quyền. Nhạc nền chọn từ Thư viện nhạc từng tập.
-- Logo góc phải trên là logo Kênh của series; chưa có logo thì không vẽ.
+- Logo PC LIFE góc trái trên, hiện mấy giây đầu và cuối (`tools/video-logo`), như mọi khuôn PC.
 
 ## Thêm một linh kiện
 
