@@ -1,0 +1,336 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Một tập Hàng rẻ có dùng được không",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "series",
+    "episode",
+    "title",
+    "product",
+    "hook",
+    "checks",
+    "final",
+    "end"
+  ],
+  "properties": {
+    "series": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40
+    },
+    "episode": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 999
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "product": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "name",
+        "image",
+        "price",
+        "checked",
+        "url"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 26
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 18
+        },
+        "image": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "price": {
+          "type": "integer",
+          "minimum": 1000,
+          "maximum": 200000000
+        },
+        "checked": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 10
+        },
+        "url": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "fan": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "x",
+            "y",
+            "w",
+            "h"
+          ],
+          "properties": {
+            "x": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "y": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "w": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "h": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "tilt": {
+              "type": "number",
+              "minimum": -90,
+              "maximum": 90
+            },
+            "hub_x": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "hub_y": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            }
+          }
+        }
+      }
+    },
+    "hook": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "caption",
+        "voice"
+      ],
+      "properties": {
+        "caption": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "voice": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      }
+    },
+    "checks": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "label",
+          "verdict",
+          "detail",
+          "source",
+          "caption",
+          "voice"
+        ],
+        "properties": {
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20
+          },
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "pass",
+              "fail"
+            ]
+          },
+          "detail": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 34
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          },
+          "image": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "caption": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "voice": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "fan": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "x",
+              "y",
+              "w",
+              "h"
+            ],
+            "properties": {
+              "x": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "y": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "w": {
+                "type": "number",
+                "minimum": 1,
+                "maximum": 100
+              },
+              "h": {
+                "type": "number",
+                "minimum": 1,
+                "maximum": 100
+              },
+              "tilt": {
+                "type": "number",
+                "minimum": -90,
+                "maximum": 90
+              },
+              "hub_x": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "hub_y": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              }
+            }
+          }
+        }
+      }
+    },
+    "no_fail_reason": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "final": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "verdict",
+        "who_for",
+        "not_for",
+        "caption",
+        "voice"
+      ],
+      "properties": {
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "ĐÁNG MUA",
+            "TẠM ĐƯỢC",
+            "BỎ QUA"
+          ]
+        },
+        "who_for": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 30
+        },
+        "not_for": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 30
+        },
+        "caption": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "voice": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      }
+    },
+    "replacement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "url": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        }
+      }
+    },
+    "end": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "question",
+        "caption",
+        "voice"
+      ],
+      "properties": {
+        "question": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 22
+        },
+        "caption": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "voice": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      }
+    }
+  }
+}

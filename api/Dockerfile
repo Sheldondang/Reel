@@ -62,6 +62,11 @@ COPY tools/video-deal-tuan/schema.json tools/video-deal-tuan/schema.json
 COPY tools/video-deal-tuan/data tools/video-deal-tuan/data
 COPY tools/video-deal-tuan/media tools/video-deal-tuan/media
 ENV DEALTUAN_DIR=/app/tools/video-deal-tuan
+# "Hàng rẻ" (hang_re.py): the schema, the sample episode with its photos, and the picker media.
+COPY tools/video-hang-re/schema.json tools/video-hang-re/schema.json
+COPY tools/video-hang-re/data tools/video-hang-re/data
+COPY tools/video-hang-re/media tools/video-hang-re/media
+ENV HANGRE_DIR=/app/tools/video-hang-re
 
 COPY api/alembic.ini ./
 COPY api/migrations ./migrations
