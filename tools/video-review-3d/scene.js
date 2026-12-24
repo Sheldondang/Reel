@@ -194,7 +194,7 @@ function caption(s, l) {
 function hud(s, l, t) {
   const c = TONE[s.tone] || TONE.neutral, p = D.product;
   if (s === HOOK) {
-    pop(l, -OPEN, 540, 300, () => txt(p.name, 540, 340, 200, { max: 940, base: 130 })); pop(l, .1, 540, 420, () => txt(p.ask, 540, 425, 56, { c: TONE.neutral }));
+    pop(l, -OPEN, 540, 300, () => txt(p.name, 540, 340, 200, { max: LOGO ? 700 : 940, base: 130 })); pop(l, .1, 540, 420, () => txt(p.ask, 540, 425, 56, { c: TONE.neutral }));
     pop(l, Math.max(wallAt + 1, s.dur - 2.6), 540, 1500, () => txt(s.big, 540, 1540, 120));
   } else {
     const u = eo((l - .05) / .4), v = eo((l - .12) / .45); g.save(); g.globalAlpha = u; g.fillStyle = c; g.fillRect(70, 190, 10, 150); txt(s.label, 106, 226, 38, { al: 'left', w: 700, c, max: 880 }); g.restore();

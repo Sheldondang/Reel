@@ -13,7 +13,7 @@ from test_mat_cat import sample
 from test_mcp import call, grant, mcp_client, payload, rpc  # noqa: F401  (mcp_client is a fixture)
 from test_upload_mp4 import make_mp4
 
-from reels_api import mat_cat, remote_media
+from reels_api import mat_cat, remote_media, template_kinds
 from reels_api.models import Job, McpConnection, TemplateVideoJob, Video
 
 TOOLS = {
@@ -317,3 +317,10 @@ def test_only_the_maker_changes_or_sends_a_template_video_but_anyone_reads_it(mc
     assert queued(db, tv_id) == []
     db.expire_all()
     assert db.get(TemplateVideoJob, tv_id).script_version == 1
+
+
+@pytest.mark.parametrize("key", ["dai-chien-vs", "review-3d", "tier-list"])
+def test_a_template_only_built_by_code_is_made_without_naming_the_mode(mcp_client, db, token, key):  # noqa: F811
+    """The tool has no build mode to pick: a template without AI pictures was refused ("chưa có cách dựng đã chọn")."""
+    tv = made(mcp_client, db, token, template_key=key, idea="RX 9060 XT đấu RTX 5060 Ti")
+    assert tv["build_mode"] == template_kinds.build_modes(template_kinds.get(key))[0]
