@@ -1792,7 +1792,8 @@ template's module (`template_key = "dai-chien-vs"`, `BUILD_MODES = ["code"]`); t
 are `hook`, `t1`…`t8`, `end`, one voice line each. The steps run through `huyen_thoai_3d.run_step(kind=dai_chien_vs)`.
 Photos (`teams.a|b.front`, `.back`) are centred and sized on a 1600×1600 canvas when picked.
 
-`template_qc.py` holds the two QC rounds a template opts into with `QC_ROUNDS`. `mat_cat_ops.queue` asks `ensure_step`
+`template_qc.py` holds the two QC rounds a template opts into with `QC_ROUNDS`; a member confirms them on the page, or leaves
+them to an AI reviewer through MCP `template_video_confirm_qc`, kept as the AI's report ([decision](decisions/2026-12-24-ai-qc.md)). `mat_cat_ops.queue` asks `ensure_step`
 before the draft, the voice and the final (round 1 confirmed, no blocking layout issue, the draft measured clean);
 `publish` and the end of an automatic run ask `publish_problem` (the final measured clean, round 2 confirmed). Results and
 who confirmed are in `template_video_jobs.qc_json`, for one script version; `POST /api/template-videos/<id>/qc` confirms.

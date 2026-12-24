@@ -191,11 +191,14 @@ def queue(
     return job
 
 
-def confirm_qc(db: DbSession, me: Session, tv_id: int, number: int) -> TemplateVideoJob:
+def confirm_qc(
+    db: DbSession, me: Session, tv_id: int, number: int, report: list[dict] | None = None
+) -> TemplateVideoJob:
+    """`report`: the round was reviewed by an AI at the member's request (template_qc.confirm)."""
     tv = get(db, tv_id, lock=True)
     if tv.status in mat_cat.BUSY or mat_cat.active_job(db, tv.id) is not None:
         raise ApiError(409, "template_video_busy", "Video này đang được dựng, hãy đợi xong rồi xác nhận")
-    template_qc.confirm(template_kinds.get(tv.template_key), tv, number, db.get(User, me.user_id))
+    template_qc.confirm(template_kinds.get(tv.template_key), tv, number, db.get(User, me.user_id), report)
     db.commit()
     return tv
 
@@ -360,6 +363,8 @@ def publish(
     from .routes_video_upload import UploadFields, create_from_path
 
     cover_at = template_kinds.cover_second(template_kinds.get(tv.template_key), tv.timeline_json)
+    left = template_qc.unchecked(tv)
+    note = f"Video mẫu {template_kinds.get(tv.template_key).TEMPLATE_NAME} #{tv.id}"
 
     fields = UploadFields(
         knowledge_topic_id=tv.topic_id,
@@ -368,7 +373,7 @@ def publish(
         caption=caption,
         hashtags=hashtags,
         pinned_comment_text=pinned_comment_text,
-        upload_note=f"Video mẫu {template_kinds.get(tv.template_key).TEMPLATE_NAME} #{tv.id}",
+        upload_note=note + (f". AI QC, người duyệt cần kiểm: {'; '.join(left)}" if left else ""),
         idempotency_key=f"{series_kinds.TEMPLATE_UPLOAD_KEY}{tv.id}-v{tv.script_version}",
         **({"thumbnail_at_s": cover_at} if cover_at is not None else {}),
     )

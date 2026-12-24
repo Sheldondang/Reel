@@ -5,6 +5,10 @@ without it neither the draft nor the voice (which costs money) is made. Round 2 
 are measured here on the draft and again on the final, then a member confirms having watched and listened; without it the
 video is not sent to Chờ duyệt. An error stops the next step, a warning is only shown.
 
+The owner may leave a round to an AI reviewer (docs/decisions/2026-12-24-ai-qc.md): `confirm` then takes its report, one
+answer for each thing a person would judge, and keeps it as the AI's, never as a member having watched. What the AI could
+not check (it hears nothing) stays visible on the page and goes with the video to Chờ duyệt, where a person decides.
+
 A template opts in with `QC_ROUNDS`: for each round, what a person has to judge. What was measured and who confirmed is
 `TemplateVideoJob.qc_json`, valid for one script version.
 """
@@ -207,8 +211,35 @@ def publish_problem(kind: ModuleType, tv: TemplateVideoJob) -> str | None:
     return None
 
 
-def confirm(kind: ModuleType, tv: TemplateVideoJob, number: int, user: User | None) -> None:
-    """A member says the part a machine cannot judge is right; the same member may do both rounds."""
+RESULTS = ("ok", "failed", "unchecked")
+
+
+def _report(ask: list[str], given: list[dict]) -> list[dict]:
+    """The AI reviewer's answers in the order of `ask`: every one answered with a reason, none of them failed."""
+    if len(given) != len(ask):
+        raise ApiError(422, "invalid_value", f"Báo cáo QC phải trả lời đủ {len(ask)} mục, theo đúng thứ tự")
+    rows = []
+    for text, answer in zip(ask, given, strict=True):
+        note = " ".join(str(answer.get("note") or "").split())
+        if answer.get("result") not in RESULTS or len(note) < 10:
+            raise ApiError(422, "invalid_value", f"Mục “{text}”: cần kết quả và ghi rõ đã kiểm thế nào")
+        rows.append({"ask": text, "result": answer["result"], "note": note[:500]})
+    if failed := [f"{r['ask']}: {r['note']}" for r in rows if r["result"] == "failed"]:
+        _refuse("AI QC chưa đạt, sửa rồi QC lại: " + "; ".join(failed[:3]))
+    return rows
+
+
+def unchecked(tv: TemplateVideoJob) -> list[str]:
+    """What an AI reviewer confirmed without being able to check it, for the person who approves the video."""
+    kept = _current(tv).get("confirmed") or {}
+    return [r["ask"] for n in sorted(kept) for r in kept[n].get("report") or [] if r["result"] == "unchecked"]
+
+
+def confirm(
+    kind: ModuleType, tv: TemplateVideoJob, number: int, user: User | None, report: list[dict] | None = None
+) -> None:
+    """A member says the part a machine cannot judge is right; the same member may do both rounds. With `report` it is an
+    AI reviewer asked by that member, kept as such."""
     rounds = state(kind, tv)
     if rounds is None:
         raise ApiError(400, "no_qc", "Mẫu này không có vòng QC")
@@ -217,7 +248,9 @@ def confirm(kind: ModuleType, tv: TemplateVideoJob, number: int, user: User | No
     if not rounds[number - 1]["can_confirm"]:
         _refuse("Vòng QC này chưa xác nhận được: cần dựng xong và hết lỗi máy đo trước")
     kept = _current(tv)
-    who = {"user_id": user.id if user else None, "name": user.name if user else ""}
+    who: dict = {"user_id": user.id if user else None, "name": user.name if user else ""}
+    if report is not None:
+        who |= {"by": "ai", "report": _report(rounds[number - 1]["ask"], report)}
     kept["confirmed"] = {
         **(kept.get("confirmed") or {}),
         str(number): {**who, "at": datetime.now(UTC).isoformat(timespec="seconds")},

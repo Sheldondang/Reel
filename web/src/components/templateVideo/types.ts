@@ -94,7 +94,13 @@ export type QcRound = {
   /** What the machine measured. */
   measured: { name: string; value: string; ok: boolean }[];
   can_confirm: boolean;
-  confirmed: { name: string; at: string } | null;
+  /** Who confirmed. `by: "ai"`: an AI reviewer that member asked, with its answer to each of `ask`. */
+  confirmed: {
+    name: string;
+    at: string;
+    by?: "ai";
+    report?: { ask: string; result: "ok" | "unchecked"; note: string }[];
+  } | null;
 };
 
 /** What "AI viết kịch bản" and "Tạo giọng" would cost (GET /template-videos/:id/cost); voice is null without a script. */
