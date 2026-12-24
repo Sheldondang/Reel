@@ -160,6 +160,17 @@ COPY --chown=app:app tools/video-deal-tuan/sfx tools/video-deal-tuan/sfx
 COPY --chown=app:app tools/video-deal-tuan/data tools/video-deal-tuan/data
 ENV DEALTUAN_DIR=/app/tools/video-deal-tuan
 
+# "Video mẫu" › Hàng rẻ (api/src/reels_api/hang_re.py): DOM only, no three.js.
+COPY --chown=app:app tools/video-hang-re/package.json tools/video-hang-re/package-lock.json tools/video-hang-re/
+USER app
+RUN cd tools/video-hang-re && npm_config_cache=/tmp/npm npm ci --no-fund --no-audit && rm -rf /tmp/npm
+USER root
+COPY --chown=app:app tools/video-hang-re/render.mjs tools/video-hang-re/hang_re.html tools/video-hang-re/scene.js tools/video-hang-re/config.js tools/video-hang-re/schema.json tools/video-hang-re/cues.json tools/video-hang-re/
+COPY --chown=app:app tools/video-hang-re/fonts tools/video-hang-re/fonts
+COPY --chown=app:app tools/video-hang-re/sfx tools/video-hang-re/sfx
+COPY --chown=app:app tools/video-hang-re/data tools/video-hang-re/data
+ENV HANGRE_DIR=/app/tools/video-hang-re
+
 COPY worker/pyproject.toml worker/
 COPY worker/src worker/src
 COPY api/pyproject.toml api/
@@ -197,6 +208,10 @@ RUN cd tools/video-review-3d && for data in aula-f75 rx-9060-xt; do \
     done
 # Deal tuần: the sample and the longest data every field allows, no text outside the frame.
 RUN cd tools/video-deal-tuan && for data in deal-tuan-01 dai-nhat; do \
+      HOME=/tmp node render.mjs data/$data.json --check | grep '^LAYOUT ' | grep -qv '"blocking"' || exit 1; \
+    done
+# Hàng rẻ: the sample and the longest data every field allows, no text outside the frame.
+RUN cd tools/video-hang-re && for data in hang-re-01 dai-nhat; do \
       HOME=/tmp node render.mjs data/$data.json --check | grep '^LAYOUT ' | grep -qv '"blocking"' || exit 1; \
     done
 

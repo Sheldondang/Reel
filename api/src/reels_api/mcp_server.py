@@ -4484,7 +4484,7 @@ def create_mcp(app: FastAPI) -> FastMCP | None:
             Field(
                 max_length=60,
                 description='Khuôn: "mat-cat-2d" (Mặt cắt 2D – Tèo Tự Chế, mặc định) "huyen-thoai-3d" (Huyền thoại '
-                'phần cứng 3D), "tier-list" (bảng xếp hạng S/A/B/C/D), "rap-pc" (ráp PC 3D cho game mới), "giai-dap" (giải đáp về cặp CPU và card) "dai-chien-vs" (hai sản phẩm khịa nhau), "review-3d" (review một sản phẩm bằng nhiều ảnh hãng) hoặc "deal-tuan" (3–5 món giảm giá trong tuần): script_json là dữ liệu một tập theo schema.json, '
+                'phần cứng 3D), "tier-list" (bảng xếp hạng S/A/B/C/D), "rap-pc" (ráp PC 3D cho game mới), "giai-dap" (giải đáp về cặp CPU và card) "dai-chien-vs" (hai sản phẩm khịa nhau), "review-3d" (review một sản phẩm bằng nhiều ảnh hãng), "deal-tuan" (3–5 món giảm giá trong tuần) hoặc "hang-re" (kiểm một món giá rẻ có đáng mua không): script_json là dữ liệu một tập theo schema.json, '
                 "mỗi cảnh một lời đọc",
             ),
         ] = "mat-cat-2d",
@@ -4526,6 +4526,8 @@ def create_mcp(app: FastAPI) -> FastMCP | None:
         bằng cùng số dấu "|" (đổi hình) và "/" (đổi phụ đề); ảnh chọn trên trang của tập; cũng có hai vòng QC như trên.
         "deal-tuan": 3–5 món kèm giá, mỗi món một câu giới thiệu; app tự đọc giá theo số trên màn; giá phải kiểm hôm nay hoặc
         hôm qua ("checked"), hạn deal chưa qua ("valid_until").
+        "hang-re": một món, 3–4 mục kiểm "pass"/"fail" có "source" là link hoặc "tự thử", ít nhất một mục "fail" hoặc ghi
+        "no_fail_reason"; app tự đọc giá, "Đạt"/"Không đạt" và dấu kết luận theo dữ liệu, nên không viết vào "voice".
         Có script_json thì kịch bản được kiểm tra ngay (sai thì báo đúng câu và
         từ khóa); không có thì dùng template_video_update_script hoặc generate_script. Luồng: kịch bản → template_video_stills
         → template_video_render (bản nháp) → template_video_attach_voice → template_video_render_final →

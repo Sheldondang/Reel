@@ -1828,6 +1828,18 @@ tag falls as the second starts, and that line is the shown price in words (`pric
 Photos (`items[].image`) are centred and sized on a 1400×1040 canvas when picked. A price looked up before yesterday or an
 offer past `valid_until` is an error, so it can be neither saved nor rendered. No QC rounds and no music of its own yet.
 
+### "Video mẫu" › Hàng rẻ
+
+A 1080×1920 video of about 35–55 s that checks one cheap product ([decision](decisions/2026-12-24-hang-re-template.md),
+[brief](briefs/hang-re.md)). `hang_re.py` is the template's module (`template_key = "hang-re"`, `BUILD_MODES = ["code"]`); the
+render core is `tools/video-hang-re` (same files as Deal tuần's). Scenes are `hook`, `c1`…`c4`, `final`, `end`. The app writes
+the lines `hook_price`, `cN_mark` and `final_mark` from the price and verdicts in the data, and the picture of each appears as
+its line starts. Photos (`product.image`, optional `checks[].image`) are sized on a 1400×1000 canvas, standing on its lower
+edge. `fan` beside a photo is the ellipse of a fan's blades: the page flattens it to a disc once (keeping the hub as the centre) and
+turns that disc in the photo's own perspective. Errors: a point without a source, no failed point and no `no_fail_reason`, a claim of having tried the product when no
+source is "tự thử", a price looked up before yesterday. A product to skip gets no link in the caption. No QC rounds and no
+music of its own yet.
+
 ### ChatGPT and Claude MCP connection
 
 The optional private MCP endpoint uses member-authorized OAuth delegation, stateless Streamable

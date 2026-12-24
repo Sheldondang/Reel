@@ -1,0 +1,5 @@
+{
+  "_doc": "Cách trộn tiếng. Tiếng động đặt theo mốc cảnh (config.js, cues). Khuôn không có nhạc riêng: không chọn bài thì chỉ có giọng và tiếng động. Mức dB.",
+  "music": { "library_lufs": -19, "library_gain": -6, "library_gain_with_voice": -12 },
+  "sfx_with_voice": -5
+}

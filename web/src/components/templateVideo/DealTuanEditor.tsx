@@ -3,7 +3,7 @@
 import { api, errorMessage } from "@/lib/api";
 import { Alert, Typography } from "antd";
 import { useEffect, useState } from "react";
-import DealTuanPhotos from "./DealTuanPhotos";
+import ProductPhotos from "./ProductPhotos";
 import { SchemaNode, type FormOptions, type Schema } from "./SchemaForm";
 import type { ScriptChecks, TemplateScript } from "./types";
 
@@ -63,13 +63,33 @@ export default function DealTuanEditor({
     options: {},
     disabled,
   };
+  const all = data as unknown as Record<string, unknown>;
+  const items = Array.isArray(all.items) ? (all.items as Record<string, unknown>[]) : [];
   return (
     <div style={{ maxWidth: 720 }}>
       <Typography.Paragraph type="secondary" style={{ fontSize: 12 }}>
         Mở trang từng món xem lại giá rồi ghi ngày kiểm: giá kiểm từ hôm kia trở về trước thì không lưu và không dựng
         được. App tự đọc giá theo đúng số trên màn.
       </Typography.Paragraph>
-      <DealTuanPhotos tvId={tvId} data={data} problems={problems} disabled={disabled} onChange={onChange} />
+      <ProductPhotos
+        tvId={tvId}
+        title="Ảnh từng món"
+        testId="deal-tuan-photos"
+        slots={items.map((item, n) => ({
+          path: `items[${n}].image`,
+          label: `Món ${n + 1}`,
+          name: String(item.name ?? ""),
+          image: item.image,
+        }))}
+        problems={problems}
+        disabled={disabled}
+        onPick={(index, image) =>
+          onChange({
+            ...all,
+            items: items.map((item, n) => (n === index ? { ...item, image } : item)),
+          } as unknown as TemplateScript)
+        }
+      />
       <SchemaNode
         schema={schema}
         name=""
