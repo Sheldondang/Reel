@@ -1799,6 +1799,25 @@ who confirmed are in `template_video_jobs.qc_json`, for one script version; `POS
 
 The old `so_sanh` series only has its card hidden in the Video mẫu page; its videos, tab and MCP tools stay.
 
+### "Video mẫu" › Review 3D
+
+A 1080×1920 video of about 45–80 s (never over 90) that reviews one product of any kind with the maker's own photos
+([decision](decisions/2026-12-24-review-3d-template.md), [brief](briefs/review-3d.md)). `review_3d.py` is the template's
+module (`template_key = "review-3d"`, `BUILD_MODES = ["code"]`); the render core is `tools/video-review-3d` (`scene.js`: three.js
+photos, text on a 2D canvas; `config.js`: lengths and when each phrase starts; `render.mjs`). Scenes are `hook`, `p1`…`p6`,
+`end`, one voice line each. The steps run through `huyen_thoai_3d.run_step(kind=review_3d)`.
+
+- A line and its caption are cut by the same marks: `|` moves to the next picture and caption, `/` to the next caption only.
+  Neither is read. `config.js` `marks` finds when each phrase starts from the pauses in the voice file.
+- `shots[].photo` is a photo kept by `keep_image`. One without a background stands alone (its empty border is cut, and an
+  edge that cuts through the product fades out); any other is a card with round corners. `thick` stacks darker copies behind a
+  cut-out so it has depth. `at` is the phrase it appears on; without it the photos share the phrases in order.
+- `points` are in per cent of the original photo: a label with a line, a turning ring or a red box.
+- `colors` (up to 6) is the wall of versions in the opening and, numbered, in the ending.
+- `QC_SECONDS` gives `template_qc.measure` this template's own length, 30–90 s.
+
+The old `review` form ("Review đơn") stays as it is.
+
 ### ChatGPT and Claude MCP connection
 
 The optional private MCP endpoint uses member-authorized OAuth delegation, stateless Streamable

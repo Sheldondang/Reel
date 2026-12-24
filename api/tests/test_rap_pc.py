@@ -290,6 +290,7 @@ def test_each_template_takes_its_cover_from_its_own_scene():
         "rap-pc": 2.1,
         "giai-dap": 2.1,
         "dai-chien-vs": 2.1,
+        "review-3d": 1.6,
     }
     assert template_kinds.cover_second(rap_pc, None) is None
 

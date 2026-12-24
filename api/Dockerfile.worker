@@ -138,6 +138,17 @@ COPY --chown=app:app tools/video-dai-chien-vs/sfx tools/video-dai-chien-vs/sfx
 COPY --chown=app:app tools/video-dai-chien-vs/data tools/video-dai-chien-vs/data
 ENV DAICHIEN_DIR=/app/tools/video-dai-chien-vs
 
+# "Video mẫu" › Review 3D (api/src/reels_api/review_3d.py): three.js photos with text on a 2D canvas.
+COPY --chown=app:app tools/video-review-3d/package.json tools/video-review-3d/package-lock.json tools/video-review-3d/
+USER app
+RUN cd tools/video-review-3d && npm_config_cache=/tmp/npm npm ci --no-fund --no-audit && rm -rf /tmp/npm
+USER root
+COPY --chown=app:app tools/video-review-3d/render.mjs tools/video-review-3d/review_3d.html tools/video-review-3d/scene.js tools/video-review-3d/config.js tools/video-review-3d/schema.json tools/video-review-3d/cues.json tools/video-review-3d/
+COPY --chown=app:app tools/video-review-3d/fonts tools/video-review-3d/fonts
+COPY --chown=app:app tools/video-review-3d/sfx tools/video-review-3d/sfx
+COPY --chown=app:app tools/video-review-3d/data tools/video-review-3d/data
+ENV REVIEW3D_DIR=/app/tools/video-review-3d
+
 COPY worker/pyproject.toml worker/
 COPY worker/src worker/src
 COPY api/pyproject.toml api/
@@ -167,6 +178,10 @@ RUN cd tools/video-rap-pc && HOME=/tmp node render.mjs data/phantom-blade-zero.j
 RUN cd tools/video-giai-dap && HOME=/tmp node render.mjs data/ryzen-5600-rtx-5070.json --check | grep '^LAYOUT ' | grep -qv '"blocking"'
 # Đại chiến VS: the sample and the longest data every field allows, no text outside the frame.
 RUN cd tools/video-dai-chien-vs && for data in amd-vs-rtx dai-nhat; do \
+      HOME=/tmp node render.mjs data/$data.json --check | grep '^LAYOUT ' | grep -qv '"blocking"' || exit 1; \
+    done
+# Review 3D: a keyboard and a graphics card, no text squeezed to fit.
+RUN cd tools/video-review-3d && for data in aula-f75 rx-9060-xt; do \
       HOME=/tmp node render.mjs data/$data.json --check | grep '^LAYOUT ' | grep -qv '"blocking"' || exit 1; \
     done
 

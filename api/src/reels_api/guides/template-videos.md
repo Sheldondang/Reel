@@ -108,6 +108,21 @@ Mẫu làm video dọc 35–45 giây cho hai sản phẩm cạnh tranh: hai phe 
 - **Nhạc nền:** mẫu có nhịp riêng; chọn bài từ Thư viện nhạc thì bài đó thay cho nhịp riêng.
 - **Dựng:** trên máy chủ không có card đồ họa, bản cuối mất khoảng 10–15 phút và các việc khác phải chờ, nên bật **Cài đặt › Máy render** trước.
 
+## Review 3D
+Mẫu làm video dọc 45–80 giây review **một** sản phẩm bất kỳ (bàn phím, chuột, card, màn hình, tai nghe…) bằng nhiều ảnh thật của hãng: ảnh bay vào, nghiêng, đổi góc trên nền tối, dưới ảnh là bảng số. Có điểm hay (xanh), điểm chưa ổn (đỏ) và kết bằng ai nên mua, ai nên tìm món khác. Chỉ **dựng bằng code**. Các bước giống Đại chiến VS, có cùng hai vòng QC; khác ở những chỗ sau:
+
+- **Ý tưởng:** nhập tên sản phẩm và dán luôn thông số của hãng, bài đánh giá kèm link. AI không tự tra mạng và chỉ được dùng điều bạn dán vào. AI cũng không chọn ảnh, nên kịch bản AI viết xong còn báo thiếu ảnh là đúng; chọn ảnh rồi lưu.
+- **Ảnh:** tải 10–16 ảnh từ trang của hãng vào **Kho tư liệu**, rồi mở từng cảnh bấm **Thêm ảnh**. Ảnh nền trong thì sản phẩm đứng riêng, bật thêm **Khối 3D** cho món dẹt như bàn phím để thấy bề dày; ảnh có nền thì thành thẻ bo góc. Dưới 8 ảnh khác nhau thì có cảnh báo vì hình sẽ lặp.
+- **Điểm chỉ trên ảnh:** bấm lên ảnh để đặt, chọn **Nhãn chữ** (cổng, nút), **Vòng xoay** (núm) hoặc **Ô đỏ** (chỗ chưa ổn).
+- **Màu và phiên bản:** từ 2 ảnh trở lên thì thành bức tường ở mở đầu và ở kết, có đánh số để người xem bình luận. Chỉ để loại shop đang bán.
+- **Ý:** 3–6 ý. Mỗi ý có lời đọc, phụ đề, 1–4 ảnh, và nếu cần thì một bảng: dòng tên và giá trị, thanh so độ dài (FPS), 2–3 số lớn, danh sách đánh số. Chưa có ý nào **Chê** thì có cảnh báo.
+- **Dấu trong lời đọc:** `|` là sang câu mới, đổi ảnh và đổi phụ đề; `/` chỉ đổi phụ đề. Hai dấu này không được đọc lên, và phụ đề phải có đúng các dấu đó theo cùng thứ tự. Ô **Hiện ở câu số** cho ảnh và dòng bảng xuất hiện đúng câu.
+- **Lời đọc:** nói thật là chưa cầm sản phẩm nếu chỉ gom thông tin; viết theo cách đọc, còn chữ số thì không lưu được.
+- **Giá:** có dòng tên bắt đầu bằng "Giá" thì phải có nguồn giá kèm **Ngày kiểm** trong vòng 2 ngày.
+- **Độ dài:** ước tính quá 80 giây thì có cảnh báo, quá 90 giây thì không lưu được (Chờ duyệt và Reels chỉ nhận tới 90 giây).
+- **Nhạc nền:** mẫu có nền nhẹ riêng; chọn bài từ Thư viện nhạc thì bài đó thay cho nền riêng.
+- **Dựng:** trên máy chủ không có card đồ họa, bản cuối mất khoảng 15 phút và các việc khác phải chờ, nên bật **Cài đặt › Máy render** trước.
+
 ## Tier list
 Mẫu **Tier list** dựng video xếp hạng 5–6 món, tối đa 7 (ví dụ VGA 15–20 triệu) lên bảng S/A/B/C/D: mở đầu, mỗi món một cảnh rồi rơi vào đúng hàng, cả bảng chốt, và câu hỏi bình chọn ở cuối.
 - **Nhập dữ liệu:** điền tên, giá, hãng, lý do, nguồn của từng món; chấm 5 tiêu chí **Tốt / Được / Kém** và ghi một dữ kiện ngắn cho mỗi tiêu chí. Mỗi món có thể chọn ảnh từ Thư viện; món không có ảnh thì video vẽ thẻ chữ, không báo lỗi.
@@ -117,4 +132,4 @@ Mẫu **Tier list** dựng video xếp hạng 5–6 món, tối đa 7 (ví dụ 
 - Các bước (ảnh xem thử, giọng đọc, bản nháp, bản cuối, gửi duyệt) giống mẫu Huyền thoại. Series Tier list cũ không còn thẻ ở đây nhưng video và dữ liệu cũ vẫn giữ nguyên.
 
 ## Trợ lý (Claude, Muse)
-Qua kết nối MCP có các công cụ `template_video_create` (có `template_key` để chọn mẫu: `mat-cat-2d`, `huyen-thoai-3d`, `tier-list`, `rap-pc` hoặc `giai-dap`; `auto` cho chế độ Tự động, chọn được giọng và tốc độ), `template_video_update_script`, `template_video_stills`, `template_video_render`, `template_video_generate_voice` (chọn được giọng và tốc độ), `template_video_attach_voice` (chỉ Mặt cắt 2D), `template_video_render_final`, `template_video_publish` và `template_video_get` để theo dõi.
+Qua kết nối MCP có các công cụ `template_video_create` (có `template_key` để chọn mẫu: `mat-cat-2d`, `huyen-thoai-3d`, `tier-list`, `rap-pc`, `giai-dap`, `dai-chien-vs` hoặc `review-3d`; `auto` cho chế độ Tự động, chọn được giọng và tốc độ), `template_video_update_script`, `template_video_stills`, `template_video_render`, `template_video_generate_voice` (chọn được giọng và tốc độ), `template_video_attach_voice` (chỉ Mặt cắt 2D), `template_video_render_final`, `template_video_publish` và `template_video_get` để theo dõi.
