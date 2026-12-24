@@ -79,6 +79,15 @@ def test_the_next_episode_owns_the_parts_before_it_and_looks_different(an, db):
     assert third["theme"] != second["theme"] and third["variants"] != second["variants"]
 
 
+def test_the_3d_look_goes_on_in_the_next_episode(an, db):
+    made = config(an, db)
+    choose(an, db, made, 1, "Main ASUS TUF B760M", 2_700_000, 3_400_000)
+    choose(an, db, made, 2, "CPU Intel Core i5-12400F", 2_350_000, 2_900_000)
+    first = episode(an, made, 1).json()
+    an.patch(f"/api/sansale/{first['id']}", json={"episode": {"engine": "3d"}})
+    assert episode(an, made, 2).json()["sansale"]["episode"]["engine"] == "3d"
+
+
 def episode_of(an, made, position, db, **extra) -> dict:
     choose(an, db, made, position, f"Linh kiện {position} model X{position}00", 1_000_000, 1_500_000)
     return episode(an, made, position, **extra).json()["sansale"]["episode"]

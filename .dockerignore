@@ -86,6 +86,7 @@
 !tools/video-review-3d/fonts
 !tools/video-review-3d/sfx
 !tools/video-review-3d/data
+!tools/video-review-3d/build-pc
 !tools/video-review-3d/media
 !tools/video-deal-tuan/package.json
 !tools/video-deal-tuan/package-lock.json

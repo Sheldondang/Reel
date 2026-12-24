@@ -33,6 +33,7 @@ from . import (
     page_queue,
     post_comments,
     product_images,
+    sansale_render,
     series_questions,
     sheet_sync,
     slot_comments,
@@ -46,7 +47,7 @@ from .jobs import (
     queue_youtube_auto_posts,
     work_dir,
 )
-from .models import Job
+from .models import Job, Video
 from .sessions import now
 
 log = logging.getLogger("reels_api.worker")
@@ -86,6 +87,12 @@ def allowed_seconds(factory: sessionmaker, job_id: int) -> float:
         return usual
     with factory() as db:
         job = db.get(Job, job_id)
+        if (
+            job is not None
+            and job.kind == sansale_render.JOB_KIND
+            and sansale_render.is_3d(db.get(Video, job.video_id))
+        ):
+            return max(usual, sansale_render.JOB_3D_SECONDS)
         if job is None or job.kind != mat_cat.JOB_KIND:
             return usual
         return max(usual, mat_cat.step_seconds(db, job))

@@ -751,7 +751,16 @@ export type SansaleIntro = {
   captions: Record<string, string>;
 };
 
+/** A fan marked on the main picture (percent of it); it turns in the 3D look. */
+export type SansaleFan = { x: number; y: number; w: number; h: number; tilt?: number; hub_x?: number; hub_y?: number };
+/** A part of the 3D library that can stand for the product (GET /sansale/models). */
+export type SansaleModel = { id: string; name: string; sub: string };
+
 export type SansaleEpisode = {
+  /** How a Build PC episode is drawn: "3d", or null for the Remotion look. `model` and `fans` are the 3D look's only. */
+  engine?: "3d" | null;
+  model?: string | null;
+  fans?: SansaleFan[] | null;
   /** The shop the video says it was hunted at (a Review): from the product, editable; only words use it. */
   shop?: string;
   /** "Nhà tài trợ" ticked: the closing words name the shop (a booking with it). */

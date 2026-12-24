@@ -83,6 +83,63 @@ test("a price not under the reference price is kept and named, and the template 
   await expect(page.getByTestId("sansale-template")).toContainText("Mẫu 03 · Hổ Phách");
 });
 
+test("a Build PC episode is switched to the 3D look, and a VGA one can take a 3D model", async ({ page }) => {
+  await loginAsSeed(page);
+  const id = await sansaleVideo(page, { ...EPISODE, slot: "GPU", art: "none" });
+  await page.goto(`/videos/${id}`);
+  const look = page.getByTestId("sansale-look-3d");
+  await expect(look.getByText("Mô hình 3D")).toHaveCount(0);
+  await look.getByText("3D", { exact: true }).click();
+  await look.getByRole("combobox").click();
+  await page.getByTitle("ASUS Dual RX 9060 XT 16GB").click();
+  await expect(page.getByTestId("sansale-save-status")).toHaveText("Đã lưu");
+  const saved = await (await page.request.get(`/api/videos/${id}`)).json();
+  expect(saved.sansale.episode).toMatchObject({ engine: "3d", model: "asus-dual-rx9060xt-16g" });
+  await page.reload();
+  await page.getByTestId("sansale-look-3d").getByText("Săn Sale cũ").click();
+  await expect(page.getByTestId("sansale-look-3d").getByText("Mô hình 3D")).toHaveCount(0);
+});
+
+test("two fans are marked on the product's picture of a 3D episode", async ({ page }) => {
+  await loginAsSeed(page);
+  const id = await sansaleVideo(page);
+  const headers = { Origin: new URL(page.url()).origin };
+  const picture = await page.evaluate(() => {
+    const canvas = document.createElement("canvas");
+    [canvas.width, canvas.height] = [1000, 500];
+    canvas.getContext("2d")!.fillRect(0, 0, 1000, 500);
+    return canvas.toDataURL("image/png").split(",")[1];
+  });
+  const file = { name: "card.png", mimeType: "image/png", buffer: Buffer.from(picture, "base64") };
+  const added = await page.request.post(`/api/sansale/${id}/photos`, { multipart: { file }, headers });
+  expect(added.ok(), await added.text()).toBe(true);
+  const body = await added.json();
+  const media = body.photo?.media_id ?? body.media_id ?? 1;
+  await page.request.patch(`/api/sansale/${id}`, { data: { episode: { engine: "3d", photo_media: media } }, headers });
+  await page.goto(`/videos/${id}`);
+  await page.getByTestId("sansale-line-product").click();
+  const fans = page.getByTestId("sansale-fans");
+  for (const [count, centre] of [0.3, 0.7].entries()) {
+    await fans.getByRole("button", { name: "Đặt quạt" }).click();
+    const picker = page.getByTestId("fan-picker");
+    const box = (await picker.boundingBox())!;
+    expect(box.width / box.height).toBeCloseTo(2, 1); // the photo's own shape
+    await picker.click({ position: { x: centre * box.width, y: box.height / 2 } });
+    for (let n = 0; n < 6; n++) {
+      const [x, y] = [Math.cos((n * Math.PI) / 3), Math.sin((n * Math.PI) / 3)];
+      const at = { x: centre * box.width + x * 0.15 * box.width, y: box.height / 2 + y * 0.3 * box.height };
+      await picker.click({ position: at });
+    }
+    await page.getByRole("button", { name: "Dùng", exact: true }).click();
+    await expect(fans).toContainText(`(${count + 1}/3)`);
+  }
+  await expect(page.getByTestId("sansale-save-status")).toHaveText("Đã lưu");
+  const { fans: kept } = (await (await page.request.get(`/api/videos/${id}`)).json()).sansale.episode;
+  expect(kept).toHaveLength(2);
+  expect(kept[1].x).toBeCloseTo(70, 0);
+  expect(kept[1].w).toBeCloseTo(30, 0);
+});
+
 test("a review (Review đơn) has the same main button, Render", async ({ page }) => {
   await loginAsSeed(page);
   const knowledge = await (await page.request.get("/api/knowledge")).json();

@@ -30,6 +30,11 @@ Dưới bốn ô tổng quan (**Ngân sách**, **Đã chi**, **Tiết kiệm so 
 
 Trong danh sách tám món, mỗi tập đã làm có các thẻ trạng thái: **Đã render** hay **Chưa render**, **MP4 cũ** (dữ liệu đã đổi sau lần render), **Giá quá 24 giờ**, **Thiếu tiêu đề** và **Đã đăng**. Thẻ cam là chỗ nên xem trước khi đăng.
 
+**Kiểu hình 3D:** trên trang video của tập, khối **Chung** có ô **Kiểu hình**: chọn **3D** thì món hàng xoay như khối thật, giá chạy số rồi nổ hạt, cuối tập món bay vào ô của nó trên bảng 8 món, tổng tiền cộng thêm và ô của tập sau sáng lên. Tập tạo sau tự theo kiểu của tập trước.
+- **Quạt quay:** ở cảnh **Sản phẩm**, bấm **Đặt quạt**, bấm giữa trục quạt rồi bấm ít nhất 5 điểm quanh mép cánh, xong bấm **Dùng**. Tối đa 3 quạt. Đổi ảnh thì đánh dấu lại.
+- **Mô hình 3D** (chỉ tập VGA): chọn đúng card của tập thì card xoay được cả mặt lưng, quạt tự quay. Không có đúng card thì để **Dùng ảnh sản phẩm**.
+- Nên dùng ảnh nền trong. Dựng 3D lâu hơn, khoảng 10–25 phút. Muốn về kiểu trước thì chọn **Săn Sale cũ** rồi render lại.
+
 Mọi người đều xem được cấu hình, chỉ người tạo mới sửa, chọn sản phẩm hoặc tạo tập.
 
 ## Tạo tập
