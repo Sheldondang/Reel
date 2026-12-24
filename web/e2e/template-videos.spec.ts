@@ -457,6 +457,29 @@ test("Hàng rẻ: a point gets its own photo, a video without a weak point is re
   await expect(photos.getByRole("img", { name: "Ảnh Mục 1" })).toHaveAttribute("src", /storage/);
   await photos.getByRole("button", { name: "Bỏ ảnh" }).nth(1).click();
   await expect(photos.getByText("Dùng ảnh chính")).toHaveCount(2); // point 2 now, and point 3 from the start
+  // The main photo's fan is marked again by its hub and six points on the sample's own ring.
+  const ring = sample.product.fan;
+  await photos.getByRole("button", { name: "Bỏ quạt" }).first().click();
+  await photos.getByRole("button", { name: "Đặt quạt" }).first().click();
+  const picker = page.getByTestId("fan-picker");
+  await expect(picker).toBeVisible();
+  const box = await picker.evaluate((e) => ({ width: e.clientWidth, height: e.clientHeight }));
+  const press = (x: number, y: number) =>
+    picker.click({ position: { x: (x / 100) * box.width, y: (y / 100) * box.height } });
+  await press(ring.hub_x, ring.hub_y);
+  const tilt = (ring.tilt * Math.PI) / 180;
+  for (const turn of [0, 1, 2, 3, 4, 5]) {
+    const [along, across] = [ring.w * 7 * Math.cos(turn), ring.h * 5 * Math.sin(turn)]; // of a 1400 × 1000 photo
+    await press(
+      ring.x + (along * Math.cos(tilt) - across * Math.sin(tilt)) / 14,
+      ring.y + (along * Math.sin(tilt) + across * Math.cos(tilt)) / 10,
+    );
+  }
+  await page
+    .getByRole("dialog", { name: /Đặt quạt quay/ })
+    .getByRole("button", { name: "Dùng" })
+    .click();
+  await expect(photos.getByRole("button", { name: "Sửa quạt" }).first()).toBeVisible();
   const reason = page.getByLabel(/^Vì sao không có điểm trừ/);
   await reason.fill("");
   await page.getByRole("button", { name: "Lưu kịch bản" }).click();
@@ -467,5 +490,11 @@ test("Hàng rẻ: a point gets its own photo, a video without a weak point is re
   const saved = (await (await page.request.get(`/api/template-videos/${tvId}`)).json()).script_json;
   expect(saved.checks[0].image).toMatch(/^storage:/);
   expect(saved.checks[1].image).toBeUndefined();
+  expect(saved.checks[1].fan).toBeUndefined();
+  for (const key of ["x", "y", "hub_x", "hub_y"]) expect(Math.abs(saved.product.fan[key] - ring[key])).toBeLessThan(1);
+  const turned = Math.abs(Math.sin(((saved.product.fan.tilt - ring.tilt) * Math.PI) / 180)) > 0.7; // the axes may swap
+  const [wide, tall] = [saved.product.fan.w * 14, saved.product.fan.h * 10];
+  expect(Math.abs((turned ? tall : wide) - ring.w * 14)).toBeLessThan(20);
+  expect(Math.abs((turned ? wide : tall) - ring.h * 10)).toBeLessThan(20);
   expect(saved.no_fail_reason).toBe("Đã kiểm đủ các điểm hay lỗi");
 });

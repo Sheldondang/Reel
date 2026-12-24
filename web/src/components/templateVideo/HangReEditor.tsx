@@ -3,6 +3,7 @@
 import { api, errorMessage } from "@/lib/api";
 import { Alert, Typography } from "antd";
 import { useEffect, useState } from "react";
+import FanPicker, { type Fan } from "./FanPicker";
 import ProductPhotos from "./ProductPhotos";
 import { SchemaNode, type FormOptions, type Schema } from "./SchemaForm";
 import type { ScriptChecks, TemplateScript } from "./types";
@@ -16,14 +17,6 @@ const LABELS: Record<string, string> = {
   price: "Giá (đồng)",
   checked: "Ngày kiểm giá (2026-12-24), hôm nay hoặc hôm qua",
   url: "Link",
-  fan: "Quạt trên ảnh (điền thì quạt quay, để trống thì đứng yên; số là % của ảnh)",
-  x: "Tâm vòng cánh, từ trái sang",
-  y: "Tâm vòng cánh, từ trên xuống",
-  w: "Bề ngang vòng cánh",
-  h: "Bề cao vòng cánh",
-  tilt: "Độ nghiêng (độ, theo chiều kim đồng hồ)",
-  hub_x: "Trục quạt, từ trái sang (để trống: giữa vòng cánh)",
-  hub_y: "Trục quạt, từ trên xuống",
   hook: "Mở đầu: món gì, dùng có được không",
   checks: "Mục kiểm",
   label: "Tên mục",
@@ -69,7 +62,7 @@ export default function HangReEditor({
     if (issue.keyword && !problems[issue.keyword]) problems[issue.keyword] = issue.message;
   const options: FormOptions = {
     labels: LABELS,
-    hidden: ["series", "image"], // the photos have their own picker
+    hidden: ["series", "image", "fan"], // the photos and the fans on them have their own pickers
     multiline: ["voice"],
     problems,
     options: { pass: "Đạt", fail: "Không đạt" },
@@ -78,15 +71,26 @@ export default function HangReEditor({
   const all = data as unknown as Record<string, unknown>;
   const product = (all.product ?? {}) as Record<string, unknown>;
   const checkList = Array.isArray(all.checks) ? (all.checks as Record<string, unknown>[]) : [];
-  const setImage = (index: number, image: string | undefined) =>
+  /** Changes the main photo's part (0) or a point's (1, 2, …). */
+  const change = (index: number, part: Record<string, unknown>) =>
     onChange(
       (index === 0
-        ? { ...all, product: { ...product, image } }
+        ? { ...all, product: { ...product, ...part } }
         : {
             ...all,
-            checks: checkList.map((c, n) => (n === index - 1 ? { ...c, image } : c)),
+            checks: checkList.map((c, n) => (n === index - 1 ? { ...c, ...part } : c)),
           }) as unknown as TemplateScript,
     );
+  const fanOf = (index: number, label: string, part: Record<string, unknown>) => (
+    <FanPicker
+      key={String(part.image)}
+      src={`/api/template-videos/${tvId}/image?ref=${encodeURIComponent(String(part.image))}`}
+      label={label}
+      fan={part.fan as Fan | undefined}
+      disabled={disabled}
+      onChange={(fan) => change(index, { fan })}
+    />
+  );
   return (
     <div style={{ maxWidth: 720 }}>
       <Typography.Paragraph type="secondary" style={{ fontSize: 12 }}>
@@ -98,18 +102,25 @@ export default function HangReEditor({
         title="Ảnh món"
         testId="hang-re-photos"
         slots={[
-          { path: "product.image", label: "Ảnh chính", name: String(product.name ?? ""), image: product.image },
+          {
+            path: "product.image",
+            label: "Ảnh chính",
+            name: String(product.name ?? ""),
+            image: product.image,
+            action: fanOf(0, "Ảnh chính", product),
+          },
           ...checkList.map((c, n) => ({
             path: `checks[${n}].image`,
             label: `Mục ${n + 1}`,
             name: String(c.label ?? ""),
             image: c.image,
             whenEmpty: "Dùng ảnh chính",
+            action: fanOf(n + 1, `Mục ${n + 1}`, c),
           })),
         ]}
         problems={problems}
         disabled={disabled}
-        onPick={setImage}
+        onPick={(index, image) => change(index, { image, fan: undefined })} // a fan belongs to its photo
       />
       <SchemaNode
         schema={schema}

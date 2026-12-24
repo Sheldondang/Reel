@@ -24,7 +24,8 @@ templates one at a time. Brief (Vietnamese): [docs/briefs/hang-re.md](../briefs/
 - **A point may have its own photo**, so that what is being checked is what is seen.
 - **A fan turns on the photo itself** (`fan`, optional), the one lasting movement: the owner watched the first sample and
   missed it. The sample's lit photo joins the maker's two renders from the same angle (blades of the unlit one, colours of the
-  lit one), because the lit render has no visible blades.
+  lit one), because the lit render has no visible blades. A member marks the fan by clicking its hub and five or more points
+  round the blades (`FanPicker.tsx` fits the ellipse); a changed photo loses its fan.
 - `ProductPhotos.tsx` replaces `DealTuanPhotos.tsx` and serves both templates.
 - **New environment variable `HANGRE_DIR`**, same role as `DEALTUAN_DIR`.
 

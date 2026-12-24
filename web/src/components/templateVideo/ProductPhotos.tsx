@@ -3,7 +3,7 @@
 import MediaLibraryPicker from "@/components/video/MediaLibraryPicker";
 import { api } from "@/lib/api";
 import { Button, Flex, Typography } from "antd";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 
 export type PhotoSlot = {
   /** Where the photo is in the data, as the checks name it (`items[0].image`). */
@@ -14,6 +14,8 @@ export type PhotoSlot = {
   image: unknown;
   /** The slot may stay empty, and what the video shows then. */
   whenEmpty?: string;
+  /** More to do with this photo, shown after its buttons. */
+  action?: ReactNode;
 };
 
 /** The cut-out product photos of a template drawn by code, picked from Kho tư liệu: the api sizes a copy and gives back its
@@ -81,6 +83,7 @@ export default function ProductPhotos({
                 Bỏ ảnh
               </Button>
             ) : null}
+            {slot.image ? slot.action : null}
             {slot.whenEmpty && !slot.image ? (
               <Typography.Text type="secondary" style={{ fontSize: 12 }}>
                 {slot.whenEmpty}
