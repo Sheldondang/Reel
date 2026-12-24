@@ -123,6 +123,19 @@ Mẫu làm video dọc 45–80 giây review **một** sản phẩm bất kỳ (b
 - **Nhạc nền:** mẫu có nền nhẹ riêng; chọn bài từ Thư viện nhạc thì bài đó thay cho nền riêng.
 - **Dựng:** trên máy chủ không có card đồ họa, bản cuối mất khoảng 15 phút và các việc khác phải chờ, nên bật **Cài đặt › Máy render** trước.
 
+## Deal tuần
+Mẫu làm video dọc 35–50 giây giới thiệu **3–5 món đang có giá tốt trong tuần**: mở đầu nói số món và hạn deal, từng món hiện dưới dây đèn, ảnh không nền nổi thẳng trên video, rồi **tem giá hiện đúng lúc đọc giá**, cuối cùng là bảng giá cả tuần và câu hỏi. Chỉ **dựng bằng code**. Các bước giống Huyền thoại 3D, khác ở những chỗ sau:
+
+- **Ý tưởng:** dán 3–5 món kèm tên, phân loại, giá, ngày kiểm giá, link và hạn deal. AI không tự tra giá và chỉ được dùng số bạn dán vào. AI cũng không chọn ảnh, nên kịch bản AI viết xong còn báo thiếu ảnh là đúng.
+- **Ảnh từng món:** khung ở đầu các ô dữ liệu, chọn từ **Kho tư liệu**. Phải là PNG đã tách nền sạch, vì ảnh nằm thẳng trên video, viền bẩn sẽ lộ ngay. Nên lấy ảnh của hãng, cạnh dài từ 1200 px, đúng phân loại đang bán. Video tự canh giữa và chỉnh cỡ.
+- **Ngày kiểm giá:** phải là hôm nay hoặc hôm qua, viết dạng `2026-12-24`. Giá cũ hơn thì không lưu và không dựng được: mở trang sản phẩm xem lại giá rồi sửa ngày. Deal quá hạn cũng bị chặn.
+- **Giá tham khảo:** chỉ điền khi có thật và phải cao hơn giá deal. Để trống thì video không hiện giá gạch ngang.
+- **Lời đọc:** mỗi món một câu giới thiệu, không đọc giá trong câu đó. App tự đọc giá theo đúng số trên màn; giá lẻ dưới một nghìn thì đọc "khoảng". Tự viết **Lời đọc giá** thì nhớ kiểm cho khớp.
+- **Nhạc nền:** mẫu không có nhạc riêng; không chọn bài thì video chỉ có giọng và tiếng động.
+- **Trước khi duyệt:** mở từng link, đối chiếu giá và phân loại với bảng giá ở cảnh cuối.
+
+Thẻ series **Deal tuần** cũ vẫn ở tab **Series** và dùng như trước.
+
 ## Tier list
 Mẫu **Tier list** dựng video xếp hạng 5–6 món, tối đa 7 (ví dụ VGA 15–20 triệu) lên bảng S/A/B/C/D: mở đầu, mỗi món một cảnh rồi rơi vào đúng hàng, cả bảng chốt, và câu hỏi bình chọn ở cuối.
 - **Nhập dữ liệu:** điền tên, giá, hãng, lý do, nguồn của từng món; chấm 5 tiêu chí **Tốt / Được / Kém** và ghi một dữ kiện ngắn cho mỗi tiêu chí. Mỗi món có thể chọn ảnh từ Thư viện; món không có ảnh thì video vẽ thẻ chữ, không báo lỗi.
@@ -132,4 +145,4 @@ Mẫu **Tier list** dựng video xếp hạng 5–6 món, tối đa 7 (ví dụ 
 - Các bước (ảnh xem thử, giọng đọc, bản nháp, bản cuối, gửi duyệt) giống mẫu Huyền thoại. Series Tier list cũ không còn thẻ ở đây nhưng video và dữ liệu cũ vẫn giữ nguyên.
 
 ## Trợ lý (Claude, Muse)
-Qua kết nối MCP có các công cụ `template_video_create` (có `template_key` để chọn mẫu: `mat-cat-2d`, `huyen-thoai-3d`, `tier-list`, `rap-pc`, `giai-dap`, `dai-chien-vs` hoặc `review-3d`; `auto` cho chế độ Tự động, chọn được giọng và tốc độ), `template_video_update_script`, `template_video_stills`, `template_video_render`, `template_video_generate_voice` (chọn được giọng và tốc độ), `template_video_attach_voice` (chỉ Mặt cắt 2D), `template_video_render_final`, `template_video_publish` và `template_video_get` để theo dõi.
+Qua kết nối MCP có các công cụ `template_video_create` (có `template_key` để chọn mẫu: `mat-cat-2d`, `huyen-thoai-3d`, `tier-list`, `rap-pc`, `giai-dap`, `dai-chien-vs`, `review-3d` hoặc `deal-tuan`; `auto` cho chế độ Tự động, chọn được giọng và tốc độ), `template_video_update_script`, `template_video_stills`, `template_video_render`, `template_video_generate_voice` (chọn được giọng và tốc độ), `template_video_attach_voice` (chỉ Mặt cắt 2D), `template_video_render_final`, `template_video_publish` và `template_video_get` để theo dõi.

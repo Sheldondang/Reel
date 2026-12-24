@@ -57,6 +57,11 @@ COPY tools/video-review-3d/schema.json tools/video-review-3d/schema.json
 COPY tools/video-review-3d/data tools/video-review-3d/data
 COPY tools/video-review-3d/media tools/video-review-3d/media
 ENV REVIEW3D_DIR=/app/tools/video-review-3d
+# "Deal tuần" (deal_tuan.py): the schema, the sample episode with its photos, and the picker media.
+COPY tools/video-deal-tuan/schema.json tools/video-deal-tuan/schema.json
+COPY tools/video-deal-tuan/data tools/video-deal-tuan/data
+COPY tools/video-deal-tuan/media tools/video-deal-tuan/media
+ENV DEALTUAN_DIR=/app/tools/video-deal-tuan
 
 COPY api/alembic.ini ./
 COPY api/migrations ./migrations

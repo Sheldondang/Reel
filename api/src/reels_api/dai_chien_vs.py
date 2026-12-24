@@ -110,17 +110,20 @@ FIT = (1490, 1120)  # the product's room in it: its width sets the size, a tall 
 _SAMPLE = re.compile(r"^data/[\w.-]+\.webp$")
 
 
-def normalized(picture: Image.Image) -> Image.Image:
-    """The cut-out product centred on a transparent square, always at the same size, so every pair looks balanced."""
+def normalized(
+    picture: Image.Image, canvas: tuple[int, int] = (CANVAS, CANVAS), fit: tuple[int, int] = FIT
+) -> Image.Image:
+    """The cut-out product centred on a transparent canvas, always at the same size, so products side by side look
+    balanced (also Deal tuần's, with its own canvas)."""
     picture = picture.convert("RGBA")
     box = picture.getchannel("A").point(lambda v: 255 if v > 8 else 0).getbbox()
     if box is None or box == (0, 0, *picture.size) and picture.getchannel("A").getextrema()[0] > 250:
         raise ImageError("Ảnh không có nền trong: hãy dùng ảnh PNG đã tách nền")
     cut = picture.crop(box)
-    scale = min(FIT[0] / cut.width, FIT[1] / cut.height)
+    scale = min(fit[0] / cut.width, fit[1] / cut.height)
     cut = cut.resize((max(1, round(cut.width * scale)), max(1, round(cut.height * scale))), Image.Resampling.LANCZOS)
-    out = Image.new("RGBA", (CANVAS, CANVAS))
-    out.paste(cut, ((CANVAS - cut.width) // 2, (CANVAS - cut.height) // 2))
+    out = Image.new("RGBA", canvas)
+    out.paste(cut, ((canvas[0] - cut.width) // 2, (canvas[1] - cut.height) // 2))
     return out
 
 
