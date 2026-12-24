@@ -344,3 +344,44 @@ test("Đại chiến VS: built by code only, photos with their fans are picked, 
   await page.getByRole("button", { name: "Dựng bản nháp" }).click();
   await expect(page.getByText(/xác nhận QC vòng 1/)).toBeVisible();
 });
+
+test("Deal tuần: a photo is picked for a product, an old price is refused, and the saved data keeps both", async ({
+  page,
+}) => {
+  // docs/decisions/2026-12-24-deal-tuan-template.md
+  await loginAsSeed(page);
+  const headers = { Origin: new URL(page.url()).origin };
+  const knowledge = await (await page.request.get("/api/knowledge")).json();
+  const sample = JSON.parse(readFileSync("../tools/video-deal-tuan/data/deal-tuan-01.json", "utf8"));
+  const day = (shift: number) =>
+    new Date(Date.now() + shift * 86_400_000).toLocaleDateString("sv-SE", { timeZone: "Asia/Ho_Chi_Minh" });
+  sample.valid_until = day(3);
+  for (const item of sample.items) item.checked = day(0);
+  const made = await page.request.post("/api/template-videos", {
+    data: { template_key: "deal-tuan", topic_id: knowledge.topics[0].id, build_mode: "code", script_json: sample },
+    headers,
+  });
+  expect(made.status()).toBe(201);
+  const tvId = (await made.json()).id;
+  const upload = await page.request.post("/api/media", {
+    multipart: { file: { name: "psu.png", mimeType: "image/png", buffer: CUTOUT }, folder: "" },
+    headers,
+  });
+  expect(upload.status()).toBe(201);
+
+  await page.goto(`/template-videos/${tvId}`);
+  const photos = page.getByTestId("deal-tuan-photos");
+  await photos.getByRole("button", { name: "Đổi ảnh" }).first().click();
+  await page.getByRole("dialog", { name: "Kho tư liệu" }).getByRole("button", { name: "Dùng" }).first().click();
+  await expect(photos.getByRole("img", { name: "Ảnh Món 1" })).toHaveAttribute("src", /storage/);
+  const checked = page.getByLabel(/^Ngày kiểm giá/).first();
+  await checked.fill(day(-3));
+  await page.getByRole("button", { name: "Lưu kịch bản" }).click();
+  await expect(page.getByText(/phải kiểm lại hôm nay hoặc hôm qua/).first()).toBeVisible();
+  await checked.fill(day(-1));
+  await page.getByRole("button", { name: "Lưu kịch bản" }).click();
+  await expect(page.getByText("Đã lưu kịch bản")).toBeVisible();
+  const saved = (await (await page.request.get(`/api/template-videos/${tvId}`)).json()).script_json;
+  expect(saved.items[0].image).toMatch(/^storage:/);
+  expect(saved.items[0].checked).toBe(day(-1));
+});

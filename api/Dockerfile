@@ -52,6 +52,11 @@ COPY tools/video-dai-chien-vs/schema.json tools/video-dai-chien-vs/schema.json
 COPY tools/video-dai-chien-vs/data tools/video-dai-chien-vs/data
 COPY tools/video-dai-chien-vs/media tools/video-dai-chien-vs/media
 ENV DAICHIEN_DIR=/app/tools/video-dai-chien-vs
+# "Deal tuần" (deal_tuan.py): the schema, the sample episode with its photos, and the picker media.
+COPY tools/video-deal-tuan/schema.json tools/video-deal-tuan/schema.json
+COPY tools/video-deal-tuan/data tools/video-deal-tuan/data
+COPY tools/video-deal-tuan/media tools/video-deal-tuan/media
+ENV DEALTUAN_DIR=/app/tools/video-deal-tuan
 
 COPY api/alembic.ini ./
 COPY api/migrations ./migrations

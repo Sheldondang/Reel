@@ -1799,6 +1799,16 @@ who confirmed are in `template_video_jobs.qc_json`, for one script version; `POS
 
 The old `so_sanh` series only has its card hidden in the Video mẫu page; its videos, tab and MCP tools stay.
 
+### "Video mẫu" › Deal tuần
+
+A 1080×1920 video of about 35–50 s with the week's 3–5 offers ([decision](decisions/2026-12-24-deal-tuan-template.md),
+[brief](briefs/deal-tuan.md)). `deal_tuan.py` is the template's module (`template_key = "deal-tuan"`,
+`BUILD_MODES = ["code"]`); the render core is `tools/video-deal-tuan` (`scene.js`: DOM only; `config.js`: scenes, lengths
+and sound cues; `render.mjs`). Scenes are `hook`, `i1`…`i5`, `end`. A product has two voice lines, `iN` and `iN_price`: the
+tag falls as the second starts, and that line is the shown price in words (`price_words`) unless the member writes one.
+Photos (`items[].image`) are centred and sized on a 1400×1040 canvas when picked. A price looked up before yesterday or an
+offer past `valid_until` is an error, so it can be neither saved nor rendered. No QC rounds and no music of its own yet.
+
 ### ChatGPT and Claude MCP connection
 
 The optional private MCP endpoint uses member-authorized OAuth delegation, stateless Streamable

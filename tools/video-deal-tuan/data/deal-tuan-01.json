@@ -1,0 +1,105 @@
+{
+  "series": "Deal tuần",
+  "episode": 1,
+  "title": "Deal tuần #01: 5 món ráp PC, đến hết 27/12",
+  "valid_until": "2026-12-27",
+  "hook": {
+    "caption": "Deal tuần này mình nhặt được 5 món, giá tới hết chủ nhật",
+    "voice": "Điu tuần này mình nhặt được năm món ráp máy, giá tới hết chủ nhật."
+  },
+  "items": [
+    {
+      "kind": "NGUỒN MSI MAG",
+      "name": "A650BN 650W",
+      "image": "data/msi-mag-a650bn.webp",
+      "price": 1179000,
+      "checked": "2026-12-04",
+      "url": "https://shopee.vn/product/1081691179/24061893498",
+      "chips": [
+        "650W",
+        "80 PLUS BRONZE"
+      ],
+      "caption": "Nguồn MSI 650W, chuẩn 80 Plus Bronze",
+      "voice": "Nguồn em ét i sáu trăm năm mươi oát, chuẩn tám mươi pờ lớt đồng."
+    },
+    {
+      "kind": "CPU INTEL",
+      "name": "CORE i5-14400F",
+      "image": "data/intel-i5-14400f.webp",
+      "price": 3290000,
+      "checked": "2026-12-04",
+      "url": "https://shopee.vn/product/1938237949/46271628063",
+      "chips": [
+        "10 NHÂN 16 LUỒNG",
+        "CẦN CARD RỜI"
+      ],
+      "caption": "i5-14400F, 10 nhân 16 luồng, phải có card rời",
+      "voice": "Co i năm mười bốn bốn trăm ép, mười nhân mười sáu luồng, mà nhớ là phải có cạc rời nhé."
+    },
+    {
+      "kind": "RAM CORSAIR",
+      "name": "VENGEANCE LPX",
+      "image": "data/corsair-vengeance-lpx.webp",
+      "price": 1469580,
+      "checked": "2026-12-04",
+      "url": "https://shopee.vn/product/1450547878/49713257942",
+      "chips": [
+        "DDR4",
+        "HỢP MAIN ĐỜI CŨ"
+      ],
+      "caption": "RAM Corsair DDR4 cho anh em còn dùng main đời cũ",
+      "voice": "Ram Co se đê đê rờ bốn, cho anh em còn dùng men đời cũ."
+    },
+    {
+      "kind": "SSD WD BLUE",
+      "name": "SN5000 1TB",
+      "image": "data/wd-blue-sn5000-1tb.webp",
+      "price": 3360000,
+      "checked": "2026-12-04",
+      "url": "https://shopee.vn/product/58376333/26933489828",
+      "chips": [
+        "NVMe GEN 4",
+        "ĐỌC 5.150 MB/S"
+      ],
+      "caption": "Ổ WD Blue 1TB, đọc hơn 5.000 MB mỗi giây",
+      "voice": "Ổ vê đê Blu một tê, đọc hơn năm nghìn mê ga mỗi giây."
+    },
+    {
+      "kind": "CASE XIGMATEK",
+      "name": "CLOUD M DGT",
+      "image": "data/xigmatek-cloud-m-dgt.webp",
+      "price": 804000,
+      "checked": "2026-12-04",
+      "url": "https://shopee.vn/product/1131061889/46856866012",
+      "chips": [
+        "CÓ MÀN HÌNH NHỎ",
+        "CHƯA KÈM QUẠT"
+      ],
+      "caption": "Case bể cá có màn hình nhỏ, chưa kèm quạt",
+      "voice": "Kết bể cá Xích ma tếch, có màn hình nhỏ ở dưới, chưa kèm quạt nhé."
+    }
+  ],
+  "end": {
+    "question": "TUẦN SAU SĂN GÌ?",
+    "caption": "Link ở bình luận. Tuần sau anh em muốn mình săn món gì?",
+    "voice": "Link mình để ở bình luận. Tuần sau anh em muốn mình săn điu món gì?"
+  },
+  "sources": [
+    {
+      "what": "Nguồn A650BN: 650W, 80 PLUS Bronze",
+      "url": "https://us.msi.com/Power-Supply/MAG-A650BN/Overview"
+    },
+    {
+      "what": "i5-14400F: 10 nhân, 16 luồng, không có nhân đồ họa",
+      "url": "https://www.intel.com/content/www/us/en/products/sku/236777/x/specifications.html"
+    },
+    {
+      "what": "SN5000 1TB: đọc 5.150 MB/s",
+      "url": "https://www.servethehome.com/wd-blue-sn5000-1tb-nvme-ssd-review/"
+    },
+    {
+      "what": "Cloud M DGT: màn hình LCD (bản của shop không kèm quạt)",
+      "url": "https://www.xigmatek.com/product/cloud-m-dgt"
+    }
+  ]
+}

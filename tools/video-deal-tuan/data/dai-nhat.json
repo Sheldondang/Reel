@@ -1,0 +1,107 @@
+{
+  "series": "Deal tuần",
+  "episode": 999,
+  "title": "Deal tuần #01: 5 món ráp PC, đến hết 27/12",
+  "valid_until": "2026-12-27",
+  "hook": {
+    "caption": "Deal tuần này mình nhặt được năm món ráp máy, giá tới hết CN",
+    "voice": "Điu tuần này mình nhặt được năm món ráp máy, giá tới hết chủ nhật."
+  },
+  "items": [
+    {
+      "kind": "BỘ NGUỒN MÁY TÍNH MSIW",
+      "name": "VENGEANCE LPX 32GB",
+      "image": "data/msi-mag-a650bn.webp",
+      "price": 128790000,
+      "checked": "2026-12-04",
+      "url": "https://shopee.vn/product/1081691179/24061893498",
+      "chips": [
+        "10 NHÂN 16 LUỒNGG",
+        "TƯƠNG THÍCH AM5 W"
+      ],
+      "caption": "Nguồn MSI 650W chuẩn 80 Plus Bronze, hợp máy chơi game tầm t",
+      "voice": "Nguồn em ét i sáu trăm năm mươi oát, chuẩn tám mươi pờ lớt đồng."
+    },
+    {
+      "kind": "BỘ NGUỒN MÁY TÍNH MSIW",
+      "name": "VENGEANCE LPX 32GB",
+      "image": "data/intel-i5-14400f.webp",
+      "price": 128790000,
+      "checked": "2026-12-04",
+      "url": "https://shopee.vn/product/1938237949/46271628063",
+      "chips": [
+        "10 NHÂN 16 LUỒNGG",
+        "TƯƠNG THÍCH AM5 W"
+      ],
+      "caption": "Nguồn MSI 650W chuẩn 80 Plus Bronze, hợp máy chơi game tầm t",
+      "voice": "Co i năm mười bốn bốn trăm ép, mười nhân mười sáu luồng, mà nhớ là phải có cạc rời nhé.",
+      "price_ref": 139990000
+    },
+    {
+      "kind": "BỘ NGUỒN MÁY TÍNH MSIW",
+      "name": "VENGEANCE LPX 32GB",
+      "image": "data/corsair-vengeance-lpx.webp",
+      "price": 128790000,
+      "checked": "2026-12-04",
+      "url": "https://shopee.vn/product/1450547878/49713257942",
+      "chips": [
+        "10 NHÂN 16 LUỒNGG",
+        "TƯƠNG THÍCH AM5 W"
+      ],
+      "caption": "Nguồn MSI 650W chuẩn 80 Plus Bronze, hợp máy chơi game tầm t",
+      "voice": "Ram Co se đê đê rờ bốn, cho anh em còn dùng men đời cũ."
+    },
+    {
+      "kind": "BỘ NGUỒN MÁY TÍNH MSIW",
+      "name": "VENGEANCE LPX 32GB",
+      "image": "data/wd-blue-sn5000-1tb.webp",
+      "price": 128790000,
+      "checked": "2026-12-04",
+      "url": "https://shopee.vn/product/58376333/26933489828",
+      "chips": [
+        "10 NHÂN 16 LUỒNGG",
+        "TƯƠNG THÍCH AM5 W"
+      ],
+      "caption": "Nguồn MSI 650W chuẩn 80 Plus Bronze, hợp máy chơi game tầm t",
+      "voice": "Ổ vê đê Blu một tê, đọc hơn năm nghìn mê ga mỗi giây.",
+      "price_ref": 139990000
+    },
+    {
+      "kind": "BỘ NGUỒN MÁY TÍNH MSIW",
+      "name": "VENGEANCE LPX 32GB",
+      "image": "data/xigmatek-cloud-m-dgt.webp",
+      "price": 128790000,
+      "checked": "2026-12-04",
+      "url": "https://shopee.vn/product/1131061889/46856866012",
+      "chips": [
+        "10 NHÂN 16 LUỒNGG",
+        "TƯƠNG THÍCH AM5 W"
+      ],
+      "caption": "Nguồn MSI 650W chuẩn 80 Plus Bronze, hợp máy chơi game tầm t",
+      "voice": "Kết bể cá Xích ma tếch, có màn hình nhỏ ở dưới, chưa kèm quạt nhé."
+    }
+  ],
+  "end": {
+    "question": "TUẦN SAU SĂN MÓN GÌ??",
+    "caption": "Link ở bình luận. Tuần sau anh em muốn mình săn deal món gì?",
+    "voice": "Link mình để ở bình luận. Tuần sau anh em muốn mình săn điu món gì?"
+  },
+  "sources": [
+    {
+      "what": "Nguồn A650BN: 650W, 80 PLUS Bronze",
+      "url": "https://us.msi.com/Power-Supply/MAG-A650BN/Overview"
+    },
+    {
+      "what": "i5-14400F: 10 nhân, 16 luồng, không có nhân đồ họa",
+      "url": "https://www.intel.com/content/www/us/en/products/sku/236777/x/specifications.html"
+    },
+    {
+      "what": "SN5000 1TB: đọc 5.150 MB/s",
+      "url": "https://www.servethehome.com/wd-blue-sn5000-1tb-nvme-ssd-review/"
+    },
+    {
+      "what": "Cloud M DGT: màn hình LCD (bản của shop không kèm quạt)",
+      "url": "https://www.xigmatek.com/product/cloud-m-dgt"
+    }
+  ]
+}

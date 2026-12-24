@@ -138,6 +138,17 @@ COPY --chown=app:app tools/video-dai-chien-vs/sfx tools/video-dai-chien-vs/sfx
 COPY --chown=app:app tools/video-dai-chien-vs/data tools/video-dai-chien-vs/data
 ENV DAICHIEN_DIR=/app/tools/video-dai-chien-vs
 
+# "Video mẫu" › Deal tuần (api/src/reels_api/deal_tuan.py): DOM only, no three.js.
+COPY --chown=app:app tools/video-deal-tuan/package.json tools/video-deal-tuan/package-lock.json tools/video-deal-tuan/
+USER app
+RUN cd tools/video-deal-tuan && npm_config_cache=/tmp/npm npm ci --no-fund --no-audit && rm -rf /tmp/npm
+USER root
+COPY --chown=app:app tools/video-deal-tuan/render.mjs tools/video-deal-tuan/deal_tuan.html tools/video-deal-tuan/scene.js tools/video-deal-tuan/config.js tools/video-deal-tuan/schema.json tools/video-deal-tuan/cues.json tools/video-deal-tuan/
+COPY --chown=app:app tools/video-deal-tuan/fonts tools/video-deal-tuan/fonts
+COPY --chown=app:app tools/video-deal-tuan/sfx tools/video-deal-tuan/sfx
+COPY --chown=app:app tools/video-deal-tuan/data tools/video-deal-tuan/data
+ENV DEALTUAN_DIR=/app/tools/video-deal-tuan
+
 COPY worker/pyproject.toml worker/
 COPY worker/src worker/src
 COPY api/pyproject.toml api/
@@ -167,6 +178,10 @@ RUN cd tools/video-rap-pc && HOME=/tmp node render.mjs data/phantom-blade-zero.j
 RUN cd tools/video-giai-dap && HOME=/tmp node render.mjs data/ryzen-5600-rtx-5070.json --check | grep '^LAYOUT ' | grep -qv '"blocking"'
 # Đại chiến VS: the sample and the longest data every field allows, no text outside the frame.
 RUN cd tools/video-dai-chien-vs && for data in amd-vs-rtx dai-nhat; do \
+      HOME=/tmp node render.mjs data/$data.json --check | grep '^LAYOUT ' | grep -qv '"blocking"' || exit 1; \
+    done
+# Deal tuần: the sample and the longest data every field allows, no text outside the frame.
+RUN cd tools/video-deal-tuan && for data in deal-tuan-01 dai-nhat; do \
       HOME=/tmp node render.mjs data/$data.json --check | grep '^LAYOUT ' | grep -qv '"blocking"' || exit 1; \
     done
 

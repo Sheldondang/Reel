@@ -1,0 +1,231 @@
+// Dựng một tập "Deal tuần" từ file dữ liệu (schema.json).
+// Cách dùng:
+//   node render.mjs data/deal-tuan-01.json --check                        kiểm bố cục, in TIMELINE và LAYOUT
+//   node render.mjs data/deal-tuan-01.json --stills auto --out-dir out/s  ảnh tĩnh mỗi cảnh một tấm (hoặc --stills 3,12.5)
+//   node render.mjs data/deal-tuan-01.json --out out/tap.mp4              render đủ (khung + tiếng)
+// Tuỳ chọn: --gpu: Chrome vẽ bằng card đồ họa (máy render); mặc định bằng CPU.
+//           --voice-dir <thư mục>: giọng từng câu (hook, i1, i1_price, …, end; .mp3|.wav), cảnh dài theo giọng.
+//           --music <file>: bài từ Thư viện nhạc; không có thì video chỉ có giọng và tiếng động
+//           --workers N: số Chrome dựng song song (mặc định: 1 với --gpu, 2 khi dựng bằng CPU có từ 2 nhân)
+//           --fps 30 · --scale 2 (1080×1920; 1 = 540×960 cho bản nháp) · --no-music
+//           --audio-only --out tieng.wav: chỉ trộn lại tiếng (đổi nhạc/giọng không dựng lại hình)
+//           --bench 60: dựng thử 60 khung rải đều (không ghi file), in "BENCH <giây/khung>"
+// Ảnh từng món (items[].image) và brand_logo là file có thật; data/<tên>.webp là ảnh mẫu của khuôn.
+// Dòng in ra cho máy đọc: "TIMELINE {json}", "LAYOUT [json]", "STILL <giây> <file>", "khung i/N".
+import http from 'node:http';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { scenesOf } from './config.js';
+import { spawnSync, execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { chromium } from 'playwright-core';
+
+const ROOT = path.dirname(fileURLToPath(import.meta.url));
+const args = process.argv.slice(2);
+const opt = (k, d) => { const i = args.indexOf('--' + k); return i >= 0 ? args[i + 1] : d; };
+const flag = k => args.includes('--' + k);
+const dataPath = args.find(a => a.endsWith('.json'));
+if (!dataPath) { console.error('Thiếu file dữ liệu .json'); process.exit(2); }
+const data = JSON.parse(fs.readFileSync(dataPath, 'utf8'));
+const FPS = +opt('fps', 30), SCALE = +opt('scale', 2);
+const KEYS = scenesOf(data).flatMap(s => Object.keys(s.voice));
+
+function duration(f) { return +execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]).toString().trim(); }
+function run(cmd, a) { const r = spawnSync(cmd, a, { encoding: 'utf8', maxBuffer: 64 << 20 }); if (r.status !== 0) { console.error(r.stderr || r.stdout); throw new Error(`${cmd} lỗi (mã ${r.status})`); } return r; }
+
+// ---------- 1. giọng từng câu → giây của giọng (trang tự tính thời lượng cảnh) ----------
+const voices = {};
+const VOICE_DIR = opt('voice-dir', null);
+if (VOICE_DIR) {
+  const seconds = {};
+  KEYS.forEach((k) => {
+    const f = ['.mp3', '.wav', '.m4a'].map(e => path.join(VOICE_DIR, k + e)).find(p => fs.existsSync(p));
+    if (!f) return;
+    const d = duration(f); voices[k] = { file: path.resolve(f), seconds: d }; seconds[k] = d;
+  });
+  data.voice_seconds = seconds;
+}
+
+const IMAGES = {};
+// ---------- 1b. ảnh từng món: tuyệt đối, tính từ file dữ liệu, hoặc ảnh mẫu trong data/ của khuôn ----------
+data.items.forEach((item, n) => {
+  const v = item.image;
+  const f = (path.isAbsolute(v) ? [v] : [path.resolve(path.dirname(path.resolve(dataPath)), v), path.resolve(ROOT, v)]).find(p => fs.existsSync(p) && fs.statSync(p).isFile());
+  if (!f) { console.error(`LỖI ẢNH: không thấy ảnh «${v}» (món ${n + 1})`); process.exit(2); }
+  IMAGES[`item${n + 1}`] = f; item.image = `/__img/item${n + 1}.png`;
+});
+// logo thương hiệu của series (brand_logo, huy hiệu tròn của Kênh): có file thì hiện ở góc, không có thì video không có logo
+if (data.brand_logo) {
+  const dir = path.dirname(path.resolve(dataPath)), v = data.brand_logo;
+  const f = (path.isAbsolute(v) ? [v] : [path.resolve(dir, v)]).find(p => fs.existsSync(p) && fs.statSync(p).isFile());
+  if (f) { IMAGES.brand = f; data.brand_logo = '/__img/brand.png'; } else delete data.brand_logo;
+}
+
+// ---------- 1c. nhạc nền của tập (--music): tuyệt đối, hoặc tính từ thư mục file dữ liệu ----------
+const MUSIC_ARG = opt('music', null);
+let MUSIC_FILE = null;
+if (MUSIC_ARG) {
+  const dir = path.dirname(path.resolve(dataPath));
+  MUSIC_FILE = (path.isAbsolute(MUSIC_ARG) ? [MUSIC_ARG] : [path.resolve(dir, MUSIC_ARG), path.resolve(MUSIC_ARG)])
+    .find(p => fs.existsSync(p) && fs.statSync(p).isFile()) || null;
+  if (!MUSIC_FILE) { console.error(`LỖI NHẠC: không thấy file nhạc «${MUSIC_ARG}»`); process.exit(2); }
+}
+
+// ---------- 2. trang dựng qua máy chủ tĩnh trên máy ----------
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.woff2': 'font/woff2', '.ttf': 'font/ttf', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp' };
+const server = http.createServer((req, res) => {
+  const u = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+  if (u === '/favicon.ico') { res.writeHead(204); res.end(); return; }
+  const img = /^\/__img\/(\w+)\.png$/.exec(u);
+  if (img && IMAGES[img[1]]) { res.writeHead(200, { 'content-type': TYPES[path.extname(IMAGES[img[1]])] || 'image/png' }); fs.createReadStream(IMAGES[img[1]]).pipe(res); return; }
+  if (u === '/__data.json') { res.writeHead(200, { 'content-type': 'application/json' }); res.end(JSON.stringify(data)); return; }
+  const f = path.join(ROOT, path.normalize(u).replace(/^([/\\])+/, ''));
+  if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; }
+  res.writeHead(200, { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res);
+});
+await new Promise(r => server.listen(0, '127.0.0.1', r));
+const port = server.address().port;
+const exe = [process.env.CHROME_PATH, 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe', '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'].find(p => p && fs.existsSync(p));
+// --gpu (máy render): Chrome vẽ 3D bằng card đồ họa; mặc định vẽ bằng CPU (SwiftShader) như trên VPS.
+const GPU = flag('gpu');
+const GL = GPU
+  ? ['--use-gl=angle', `--use-angle=${process.platform === 'win32' ? 'd3d11' : 'default'}`, '--ignore-gpu-blocklist', '--enable-gpu-rasterization']
+  : ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
+async function open() { // mỗi Chrome một tiến trình vẽ riêng, nên dựng song song được
+  const browser = await chromium.launch({ executablePath: exe, args: [...GL, '--force-color-profile=srgb'] });
+  const page = await browser.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: SCALE / 2 });
+  page.on('pageerror', e => console.log('[lỗi trang]', e.message));
+  page.on('console', m => { if (m.type() === 'error') console.log('[trang]', m.text()); });
+  await page.goto(`http://127.0.0.1:${port}/deal_tuan.html`);
+  await page.waitForFunction('window.ready===true', null, { timeout: 120000 });
+  return { browser, page };
+}
+async function shot(page, t, file) {
+  await page.evaluate(t => window.render(t), t);
+  await page.screenshot({ type: 'jpeg', quality: 92, ...(file ? { path: file } : {}) });
+}
+const { browser, page } = await open();
+const gpuName = await page.evaluate(`(() => { const g = document.createElement('canvas').getContext('webgl'); const x = g && g.getExtension('WEBGL_debug_renderer_info'); return g ? (x ? g.getParameter(x.UNMASKED_RENDERER_WEBGL) : g.getParameter(g.RENDERER)) : 'không có WebGL'; })()`);
+console.log('GPU ' + gpuName);
+if (GPU && /swiftshader/i.test(gpuName)) console.log('CẢNH BÁO: đã yêu cầu card đồ họa nhưng Chrome vẫn vẽ bằng CPU');
+const scenes = await page.evaluate('window.SCENES');
+const TOTAL = await page.evaluate('window.TOTAL');
+const VOICE_AT = await page.evaluate('window.VOICE_AT'); // mỗi câu đọc ở giây nào của video
+console.log('TIMELINE ' + JSON.stringify({ total: TOTAL, scenes, voices }));
+console.log(`Thời lượng: ${TOTAL.toFixed(1)}s · ` + scenes.map(s => `${s.key} ${s.dur.toFixed(1)}s`).join(' · '));
+
+async function finish(code = 0) { await browser.close(); server.close(); process.exit(code); }
+
+// ---------- 3. kiểm bố cục ----------
+if (flag('check') || opt('stills', null)) {
+  const issues = await page.evaluate('window.checkLayout()');
+  console.log('LAYOUT ' + JSON.stringify(issues));
+  for (const it of issues) console.log((it.level === 'blocking' ? 'LỖI ' : 'CẢNH BÁO ') + `${it.scene}: ${it.issue} «${it.text}»`);
+}
+
+// ---------- 4. ảnh tĩnh ----------
+const STILLS = opt('stills', null);
+if (STILLS) {
+  const dir = opt('out-dir', path.join(ROOT, 'out', 'stills')); fs.mkdirSync(dir, { recursive: true });
+  const ts = STILLS === 'auto' ? scenes.map(s => +(s.start + s.dur * 0.75).toFixed(2)) : STILLS.split(',').map(Number);
+  for (const [i, t] of ts.entries()) {
+    const f = path.join(dir, `still_${String(i).padStart(2, '0')}.jpg`);
+    await shot(page, t, f);
+    console.log(`STILL ${t} ${f}`);
+  }
+}
+if (flag('check') || STILLS) await finish(0);
+
+// ---------- 4b. đo tốc độ: N khung rải đều, cùng cách chụp như khi render ----------
+const BENCH = +opt('bench', 0);
+if (BENCH > 0) {
+  const b0 = Date.now();
+  for (let i = 0; i < BENCH; i++) await shot(page, (i + 0.5) * TOTAL / BENCH, null);
+  const per = (Date.now() - b0) / 1000 / BENCH;
+  console.log(`BENCH ${per.toFixed(3)} giây/khung · ${BENCH} khung · 60 giây video ≈ ${(per * 60 * FPS / 60).toFixed(1)} phút`);
+  await finish(0);
+}
+
+// ---------- 5. render đủ ----------
+const OUT = opt('out', path.join(ROOT, 'out', path.basename(dataPath, '.json') + '.mp4'));
+fs.mkdirSync(path.dirname(path.resolve(OUT)), { recursive: true });
+const TMP = fs.mkdtempSync(path.join(path.dirname(path.resolve(OUT)), '.deal-'));
+const AUDIO_ONLY = flag('audio-only');
+const N = AUDIO_ONLY ? 0 : Math.round(TOTAL * FPS); const t0 = Date.now();
+// Hai khung đầu là ảnh bìa (khung đã hiện đủ chữ và ảnh) thay cho khung đen lúc sáng dần: nơi nào lấy khung đầu làm bìa cũng
+// có bìa đúng. Thay chứ không chèn nên tiếng không lệch. Cùng số với COVER và COVER_SHARE của api (template_kinds.cover_second).
+const COVER = ['hook', 3], COVER_SHARE = 0.7, COVER_FRAMES = 2;
+const coverScene = scenes.find(s => s.key === COVER[0]);
+const coverAt = coverScene ? coverScene.start + Math.min(COVER[1], coverScene.dur * COVER_SHARE) : 0;
+const second = i => i < COVER_FRAMES ? coverAt : i / FPS;
+const WORKERS = Math.max(1, +opt('workers', GPU ? 1 : Math.min(2, os.cpus().length)));
+let made = 0;
+async function film(p, from) {
+  for (let i = from; i < N; i += WORKERS) {
+    await shot(p, second(i), path.join(TMP, `f${String(i).padStart(5, '0')}.jpg`));
+    made++;
+    if (made % 15 === 1 || made === N) console.log(`khung ${made}/${N}`);
+  }
+}
+if (N) {
+  const more = await Promise.all(Array.from({ length: WORKERS - 1 }, open));
+  await Promise.all([film(page, 0), ...more.map((m, i) => film(m.page, i + 1))]);
+  await Promise.all(more.map(m => m.browser.close()));
+}
+const CUES = await page.evaluate('window.CUES');
+await browser.close(); server.close();
+if (!AUDIO_ONLY) console.log(`Đã dựng hình trong ${((Date.now() - t0) / 1000).toFixed(0)}s (${((Date.now() - t0) / 1000 / Math.max(N, 1)).toFixed(3)} giây/khung)`);
+
+// ---------- 6. tiếng: cues.json + nhạc + giọng, −14 LUFS ----------
+const cues = JSON.parse(fs.readFileSync(path.join(ROOT, 'cues.json'), 'utf8'));
+const ev = CUES.map(c => [c.name, c.t, c.gain ?? -6]);
+ev.sort((a, b) => a[1] - b[1]);
+const sfx = n => path.join(ROOT, 'sfx', n + '.wav');
+const vlist = KEYS.filter(k => voices[k]);
+const M = cues.music, voiced = vlist.length > 0;
+const music = !flag('no-music') && Boolean(MUSIC_FILE);
+const ins = [], fl = [], labs = [];
+let idx = 0;
+if (music) {
+  // Bài của tập được đưa về library_lufs trước khi chỉnh gain, nên bài nào cũng nằm dưới giọng như nhau.
+  ins.push('-stream_loop', '-1', '-i', MUSIC_FILE);
+  fl.push(`[0:a]aresample=48000,aformat=channel_layouts=stereo,loudnorm=I=${M.library_lufs}:TP=-2:LRA=11,aresample=48000,volume=${voiced ? M.library_gain_with_voice : M.library_gain}dB,atrim=0:${TOTAL}[mus]`); idx = 1;
+  console.log('Nhạc: ' + path.basename(MUSIC_FILE));
+} else console.log('Nhạc: không có (chỉ tiếng động)');
+for (const [name, t, g] of ev) {
+  ins.push('-i', sfx(name)); const ms = Math.round(t * 1000);
+  fl.push(`[${idx}:a]aresample=48000,aformat=channel_layouts=stereo,adelay=${ms}|${ms},volume=${g + (voiced ? cues.sfx_with_voice : 0)}dB[s${idx}]`); labs.push(`[s${idx}]`); idx++;
+}
+const vl = [];
+for (const k of vlist) {
+  ins.push('-i', voices[k].file); const ms = Math.round(VOICE_AT[k] * 1000);
+  fl.push(`[${idx}:a]aresample=48000,aformat=channel_layouts=stereo,adelay=${ms}|${ms}[v${idx}]`); vl.push(`[v${idx}]`); idx++;
+}
+fl.push(labs.join('') + `amix=inputs=${labs.length}:normalize=0[sfx]`);
+let mixIn;
+if (vl.length) {
+  fl.push(vl.join('') + `amix=inputs=${vl.length}:normalize=0,apad=whole_dur=${TOTAL}[voice]`, '[voice]asplit=2[vk][vm]');
+  if (music) { fl.push('[mus][vk]sidechaincompress=threshold=0.03:ratio=6:attack=20:release=300[musd]'); mixIn = '[musd][sfx][vm]amix=inputs=3:normalize=0[mix]'; }
+  else { fl.push('[vk]anullsink'); mixIn = '[sfx][vm]amix=inputs=2:normalize=0[mix]'; }
+} else mixIn = (music ? '[mus][sfx]amix=inputs=2:normalize=0' : '[sfx]anull') + ',volume=6dB,asoftclip=type=tanh[mix]';
+// apad: tập không giọng, không nhạc thì tiếng hết sớm hơn hình, -shortest sẽ cắt mất cảnh cuối
+fl.push(mixIn, `[mix]apad=whole_dur=${TOTAL},afade=t=out:st=${Math.max(0, TOTAL - 0.7)}:d=0.7,atrim=0:${TOTAL}[out]`);
+const RAW = path.join(TMP, 'raw.wav'), AUDIO = path.join(TMP, 'audio.wav');
+run('ffmpeg', ['-v', 'error', '-y', ...ins, '-filter_complex', fl.join(';'), '-map', '[out]', '-ar', '48000', RAW]);
+// chuẩn hoá −14 LUFS hai lượt: đo rồi chỉnh tuyến tính (một lượt không tới đích với bản ngắn, nhiều tiếng chốt)
+// Chặn đỉnh ở −3,3 dB sau cùng: AAC đẩy đỉnh lên lại 1–2 dB, bản giao phải dưới −1 dBFS (QC vòng 2).
+const LN = 'loudnorm=I=-14:TP=-1.5:LRA=11';
+const meas = run('ffmpeg', ['-hide_banner', '-i', RAW, '-af', LN + ':print_format=json', '-f', 'null', '-']).stderr;
+const m = JSON.parse(meas.slice(meas.lastIndexOf('{'), meas.lastIndexOf('}') + 1));
+run('ffmpeg', ['-v', 'error', '-y', '-i', RAW, '-af', `${LN}:measured_I=${m.input_i}:measured_TP=${m.input_tp}:measured_LRA=${m.input_lra}:measured_thresh=${m.input_thresh}:offset=${m.target_offset}:linear=true,aresample=48000,alimiter=limit=0.68:attack=2:release=60:level=false`, '-ar', '48000', AUDIO]);
+console.log(`Tiếng: ${ev.length} tiếng động · ${vl.length} đoạn giọng`);
+
+if (AUDIO_ONLY) { fs.copyFileSync(AUDIO, path.resolve(OUT)); fs.rmSync(TMP, { recursive: true, force: true }); console.log('→', path.resolve(OUT)); process.exit(0); }
+
+// ---------- 7. ghép MP4 ----------
+run('ffmpeg', ['-v', 'error', '-y', '-framerate', String(FPS), '-i', path.join(TMP, 'f%05d.jpg'), '-i', AUDIO,
+  '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '19', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', path.resolve(OUT)]);
+fs.rmSync(TMP, { recursive: true, force: true });
+console.log('→', path.resolve(OUT));
+process.exit(0);
