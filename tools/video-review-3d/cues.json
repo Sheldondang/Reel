@@ -1,0 +1,4 @@
+{
+  "_doc": "Cách trộn tiếng. Tiếng động đặt theo mốc hình (scene.js, SOUND). Khuôn có nền nhẹ riêng (nen.flac); bài chọn từ Thư viện nhạc (--music) thay cho nền đó. Mức dB.",
+  "music": { "file": "nen.flac", "gain": -8, "gain_with_voice": -14, "library_lufs": -19, "library_gain": -12 }
+}

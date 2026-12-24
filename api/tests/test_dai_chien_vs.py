@@ -162,7 +162,10 @@ def test_the_prompt_asks_for_no_photo_and_carries_the_idea(topic):  # noqa: F811
 def test_the_template_is_only_built_by_code_and_plays_its_own_beat(an, topic):  # noqa: F811
     cards = {c["key"]: c for c in an.get("/api/template-videos/templates").json()["items"]}
     assert cards[KEY]["build_modes"] == ["code"]
-    assert [key for key, card in cards.items() if card["has_qc"]] == [KEY]  # the tick says where a run stops
+    assert [key for key, card in cards.items() if card["has_qc"]] == [
+        KEY,
+        "review-3d",
+    ]  # the tick says where a run stops
     refused = an.post(
         "/api/template-videos", json={"template_key": KEY, "topic_id": topic.id, "idea": "x", "build_mode": "ai"}
     )
@@ -252,7 +255,7 @@ def engine_fake(monkeypatch):
 
     monkeypatch.setattr(mat_cat, "run_render", render)
     monkeypatch.setattr(huyen_thoai_3d, "_make_voice", voice)
-    monkeypatch.setattr(template_qc, "measure", lambda file, step: list(state["measured"]))
+    monkeypatch.setattr(template_qc, "measure", lambda file, step, length: list(state["measured"]))
     return state
 
 
@@ -347,7 +350,9 @@ def test_a_video_is_measured_before_it_is_said_to_be_ready(an, topic, db, engine
     step(an, db, tv_id, "stills", "stills")
     confirm(an, tv_id, 1)
     monkeypatch.setattr(
-        template_qc, "measure", lambda file, step: seen.append(db.get(TemplateVideoJob, tv_id).status) or GOOD[:]
+        template_qc,
+        "measure",
+        lambda file, step, length: seen.append(db.get(TemplateVideoJob, tv_id).status) or GOOD[:],
     )
     commits = []
     monkeypatch.setattr(db, "commit", lambda original=db.commit: (commits.append(len(seen)), original())[1])

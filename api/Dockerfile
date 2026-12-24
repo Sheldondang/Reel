@@ -52,6 +52,11 @@ COPY tools/video-dai-chien-vs/schema.json tools/video-dai-chien-vs/schema.json
 COPY tools/video-dai-chien-vs/data tools/video-dai-chien-vs/data
 COPY tools/video-dai-chien-vs/media tools/video-dai-chien-vs/media
 ENV DAICHIEN_DIR=/app/tools/video-dai-chien-vs
+# "Review 3D" (review_3d.py): the schema, the sample episodes with their photos, and the picker media.
+COPY tools/video-review-3d/schema.json tools/video-review-3d/schema.json
+COPY tools/video-review-3d/data tools/video-review-3d/data
+COPY tools/video-review-3d/media tools/video-review-3d/media
+ENV REVIEW3D_DIR=/app/tools/video-review-3d
 
 COPY api/alembic.ini ./
 COPY api/migrations ./migrations

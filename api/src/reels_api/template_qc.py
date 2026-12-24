@@ -26,7 +26,7 @@ from .models import TemplateVideoJob, User
 
 SIZES = {"draft": (540, 960), "final": (1080, 1920)}
 FPS = "30/1"
-SECONDS = (30, 60)
+SECONDS = (30, 60)  # a template with another length passes its own
 LOUDNESS = (-16.0, -13.0)  # LUFS, around the -14 the render aims at
 PEAK = -1.0  # dBFS
 FIRST_LOOK = 0.1  # seconds; the first two frames are the cover (render.mjs), so the opening itself starts after them
@@ -50,7 +50,7 @@ def _number(pattern: str, text: str) -> float | None:
     return float(found.group(1)) if found else None
 
 
-def measure(file: Path, step: str) -> list[dict]:
+def measure(file: Path, step: str, length: tuple[int, int] = SECONDS) -> list[dict]:
     """What is measured on a rendered MP4: [{name, value, ok}]."""
     tools = find_tools()
     info = probe(tools.ffprobe, file)
@@ -64,7 +64,7 @@ def measure(file: Path, step: str) -> list[dict]:
 
     row("Khung hình", f"{size[0]}×{size[1]}", size == SIZES[step])
     row("Số hình mỗi giây", str(video.get("r_frame_rate", "")).removesuffix("/1"), video.get("r_frame_rate") == FPS)
-    row("Thời lượng 30–60 giây", f"{seconds:.1f} giây", SECONDS[0] <= seconds <= SECONDS[1])
+    row(f"Thời lượng {length[0]}–{length[1]} giây", f"{seconds:.1f} giây", length[0] <= seconds <= length[1])
     if not any(s["codec_type"] == "audio" for s in info["streams"]):
         row("Có tiếng", "không", False)
         return rows
@@ -115,11 +115,17 @@ def _current(tv: TemplateVideoJob) -> dict:
     return dict(kept) if kept.get("version") == tv.script_version else {"version": tv.script_version}
 
 
-def record(tv: TemplateVideoJob, step: str, file: Path, extra: list[dict] | None = None) -> str:
+def record(
+    tv: TemplateVideoJob,
+    step: str,
+    file: Path,
+    extra: list[dict] | None = None,
+    seconds: tuple[int, int] = SECONDS,
+) -> str:
     """Measures the draft or the final and keeps the result; a new final has not been watched yet, so round 2 is asked
     again. Never loses the render: a file that cannot be measured is itself an error of the round. The log's lines."""
     try:
-        rows = measure(file, step)
+        rows = measure(file, step, seconds)
     except (FFmpegError, OSError, subprocess.SubprocessError, KeyError, ValueError) as err:
         rows = [{"name": "Đo hình và tiếng", "value": f"không đo được ({type(err).__name__})", "ok": False}]
     rows += extra or []

@@ -1,0 +1,214 @@
+{
+ "series": "review-3d",
+ "episode": 2,
+ "title": "Review ASUS Dual RX 9060 XT 16GB: card 1080p, 2K có đáng mua?",
+ "product": {
+  "name": "RX 9060 XT",
+  "ask": "16GB, đủ chơi 2K?"
+ },
+ "hook": {
+  "voice": "Card mười sáu gờ bộ nhớ,/ mà thân chỉ dài hai mươi xăng ti.| Mình chưa cầm con này, nhưng đã đọc trang hãng với mấy bài đo,/ để xem nó hợp với ai.",
+  "caption": "Card 16GB bộ nhớ,/mà thân chỉ dài 20 cm|Mình chưa cầm con này, đã đọc trang hãng và các bài đo,/để xem nó hợp với ai",
+  "big": "Hợp với ai?",
+  "shots": [
+   {
+    "photo": "data/rx-9060-xt-truoc.webp",
+    "at": 1
+   },
+   {
+    "photo": "data/rx-9060-xt-tren.webp",
+    "at": 2
+   }
+  ]
+ },
+ "parts": [
+  {
+   "tone": "good",
+   "label": "Kích thước, tản nhiệt",
+   "title": "Ngắn, dễ lắp",
+   "voice": "Thân card dài hai mươi xăng ti, dày hai khe rưỡi,/ nên thùng máy nhỏ vẫn lắp được.| Hai quạt dùng ổ bi kép,/ hãng nói bền gấp đôi loại ổ trượt.",
+   "caption": "Dài 20,2 cm, dày 2,5 khe,/thùng máy nhỏ vẫn lắp được|2 quạt dùng ổ bi kép,/hãng nói bền gấp đôi loại ổ trượt",
+   "source": "ASUS",
+   "shots": [
+    {
+     "photo": "data/rx-9060-xt-truoc.webp",
+     "at": 1
+    },
+    {
+     "photo": "data/rx-9060-xt-quat.webp",
+     "at": 2
+    }
+   ],
+   "panel": {
+    "kind": "rows",
+    "items": [
+     {
+      "label": "Chiều dài",
+      "value": 20.2,
+      "unit": "cm",
+      "at": 1
+     },
+     {
+      "label": "Độ dày",
+      "value": "2,5 khe",
+      "at": 1
+     },
+     {
+      "label": "Quạt",
+      "value": "2 quạt, ổ bi kép",
+      "tone": "good",
+      "at": 2
+     }
+    ]
+   }
+  },
+  {
+   "tone": "good",
+   "label": "Chơi game 1080p",
+   "title": "Dư sức ở 1080p",
+   "voice": "Ở độ phân giải mười tám mươi pê thì con này dư sức.| Trang Cờ lúp ba tám sáu đo Rên bâu Xích được hai trăm bốn mươi khung hình,| còn A sát xin Mi ra được một trăm ba mươi ba.",
+   "caption": "Ở 1080p, con này dư sức|Club386 đo Rainbow Six: 240 FPS|Assassin's Creed Mirage: 133 FPS",
+   "source": "Club386, 1080p",
+   "shots": [
+    {
+     "photo": "data/rx-9060-xt-quat.webp"
+    },
+    {
+     "photo": "data/rx-9060-xt-lung.webp"
+    }
+   ],
+   "panel": {
+    "kind": "bars",
+    "items": [
+     {
+      "label": "Rainbow Six Siege",
+      "value": 240,
+      "unit": "FPS",
+      "tone": "good",
+      "at": 2
+     },
+     {
+      "label": "Assassin's Creed Mirage",
+      "value": 133,
+      "unit": "FPS",
+      "tone": "good",
+      "at": 3
+     }
+    ]
+   }
+  },
+  {
+   "tone": "good",
+   "label": "Lắp vào máy",
+   "title": "1 đầu nguồn 8 chân",
+   "voice": "Lắp cũng dễ, chỉ cần một đầu nguồn tám chân.| Hãng khuyên dùng nguồn từ năm trăm năm mươi oát,/ nguồn yếu hơn thì nhớ tính thêm tiền thay.",
+   "caption": "Chỉ cần 1 đầu nguồn 8 chân|Hãng khuyên nguồn từ 550W,/nguồn yếu hơn thì tính thêm tiền thay",
+   "source": "ASUS",
+   "shots": [
+    {
+     "photo": "data/rx-9060-xt-tren.webp",
+     "at": 1
+    },
+    {
+     "photo": "data/rx-9060-xt-sau.webp",
+     "at": 2
+    }
+   ],
+   "panel": {
+    "kind": "numbers",
+    "items": [
+     {
+      "label": "Bộ nhớ",
+      "value": 16,
+      "unit": "GB",
+      "tone": "good",
+      "at": 1
+     },
+     {
+      "label": "Đầu nguồn",
+      "value": 8,
+      "unit": "chân",
+      "at": 1
+     },
+     {
+      "label": "Nguồn từ",
+      "value": 550,
+      "unit": "W",
+      "tone": "neutral",
+      "at": 2
+     }
+    ]
+   }
+  },
+  {
+   "tone": "bad",
+   "label": "Trước khi mua",
+   "title": "2 điểm cần biết",
+   "voice": "Nhưng có hai điểm nên biết trước.| Bật dò tia là tụt mạnh,/ Sai bờ păng ở mười tám mươi pê chỉ còn bốn mươi bốn khung hình.| Và trang Tếch Ra đa không khuyên mua để dựng ba đê chuyên nghiệp.",
+   "caption": "Nhưng có 2 điểm nên biết trước|Bật ray tracing là tụt mạnh,/Cyberpunk 1080p chỉ còn 44 FPS|TechRadar: không hợp dựng 3D chuyên nghiệp",
+   "source": "Club386, TechRadar",
+   "shots": [
+    {
+     "photo": "data/rx-9060-xt-sau.webp"
+    },
+    {
+     "photo": "data/rx-9060-xt-lung.webp"
+    },
+    {
+     "photo": "data/rx-9060-xt-truoc.webp"
+    }
+   ],
+   "panel": {
+    "kind": "rows",
+    "items": [
+     {
+      "label": "Cyberpunk, bật RT",
+      "value": "44 FPS",
+      "tone": "bad",
+      "at": 2
+     },
+     {
+      "label": "Dựng 3D",
+      "value": "Không hợp",
+      "tone": "bad",
+      "at": 3
+     }
+    ]
+   }
+  }
+ ],
+ "end": {
+  "title": "Có nên mua không?",
+  "voice": "Vậy có nên mua không?| Nếu chơi ở mười tám mươi pê hoặc hai ca, thùng máy nhỏ, thì đáng cân nhắc.| Còn mê dò tia, hay dựng ba đê, thì nên xem con khác.| Máy anh em đang chạy card gì, bình luận cho mình biết nhé.",
+  "caption": "Vậy có nên mua không?|Chơi 1080p hoặc 2K, thùng máy nhỏ: đáng cân nhắc|Mê ray tracing, dựng 3D: xem con khác|Máy anh em đang chạy card gì?",
+  "shots": [
+   {
+    "photo": "data/rx-9060-xt-truoc.webp"
+   }
+  ],
+  "yes": [
+   "Chơi 1080p, 2K",
+   "Thùng máy nhỏ",
+   "Nguồn 550W"
+  ],
+  "no": [
+   "Mê ray tracing",
+   "Dựng 3D"
+  ],
+  "ask": "Bạn đang dùng gì?"
+ },
+ "sources": [
+  {
+   "what": "Kích thước, quạt, đầu nguồn, nguồn khuyên dùng, ảnh",
+   "url": "https://www.asus.com/motherboards-components/graphics-cards/dual/dual-rx9060xt-16g/"
+  },
+  {
+   "what": "FPS 1080p và khi bật ray tracing",
+   "url": "https://www.club386.com/amd-radeon-rx-9060-xt-16gb-vs-nvidia-geforce-rtx-5060-ti-16gb/"
+  },
+  {
+   "what": "Hợp 1440p, không hợp dựng 3D chuyên nghiệp",
+   "url": "https://www.techradar.com/computing/gpu/amd-radeon-rx-9060-xt"
+  }
+ ]
+}
