@@ -68,7 +68,7 @@ Studio không dùng cờ này.
 - Tập mẫu dùng `data/gtx1060_hop.png` và `data/gtx1060_mat_truoc.png`. Trên Studio, ảnh được chọn từ Kho tư liệu.
 
 ## Logo góc
-- Logo PC LIFE ở góc trái trên, quạt quay, hiện mấy giây đầu và mấy giây cuối; `tools/video-logo` vẽ lên khung đã chụp nên
+- Logo PC LIFE ở góc trái trên, quạt quay, hiện mấy giây đầu và mấy giây cuối; `tools/video-styles/logo` vẽ lên khung đã chụp nên
   kiểu gốc và mọi phong cách như nhau. File dữ liệu không có ô nào cho logo.
 
 ## Luật tiếng (`cues.json`)

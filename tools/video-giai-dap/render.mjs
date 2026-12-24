@@ -23,8 +23,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { chromium } from 'playwright-core';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
-// logo PC LIFE góc trái: tools/video-logo của repo, hoặc video-logo/ cạnh file này (gói của máy render)
-const logo = await import(pathToFileURL([ROOT, path.dirname(ROOT)].map(d => path.join(d, 'video-logo', 'corner_logo.mjs')).find(p => fs.existsSync(p))).href);
+// logo PC LIFE góc trái: tools/video-styles/logo của repo, hoặc video-styles/logo cạnh file này (gói của máy render)
+const logo = await import(pathToFileURL([ROOT, path.dirname(ROOT)].map(d => path.join(d, 'video-styles', 'logo', 'corner_logo.mjs')).find(p => fs.existsSync(p))).href);
 const args = process.argv.slice(2);
 const opt = (k, d) => { const i = args.indexOf('--' + k); return i >= 0 ? args[i + 1] : d; };
 const flag = k => args.includes('--' + k);

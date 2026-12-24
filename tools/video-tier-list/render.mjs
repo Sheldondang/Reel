@@ -22,8 +22,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { chromium } from 'playwright-core';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
-// logo PC LIFE góc trái: tools/video-logo của repo, hoặc video-logo/ cạnh file này (gói của máy render)
-const logo = await import(pathToFileURL([ROOT, path.dirname(ROOT)].map(d => path.join(d, 'video-logo', 'corner_logo.mjs')).find(p => fs.existsSync(p))).href);
+// logo PC LIFE góc trái: tools/video-styles/logo của repo, hoặc video-styles/logo cạnh file này (gói của máy render)
+const logo = await import(pathToFileURL([ROOT, path.dirname(ROOT)].map(d => path.join(d, 'video-styles', 'logo', 'corner_logo.mjs')).find(p => fs.existsSync(p))).href);
 const STYLES_DIR = [process.env.TIERLIST_STYLES_DIR, path.join(ROOT, 'video-styles'), path.resolve(ROOT, '..', 'video-styles')]
   .find(p => p && fs.existsSync(path.join(p, 'core', 'core.js'))) || null;
 if (!STYLES_DIR) { console.error('Không thấy thư viện phong cách tools/video-styles'); process.exit(2); }

@@ -681,7 +681,7 @@ A scene may hold an uploaded video clip instead of a photo
   to a render machine, so one on older code refuses the video. The api sends the page the video's `layout` and each
   scene's `text_area`, and QC warns when the logo covers a scene's text.
 - **PC Life's logo ([decision](decisions/2026-12-24-pc-life-logo.md)):** the PC channel's videos have a turning logo top left
-  in their first and last seconds instead of the badge. One picture, `tools/video-logo/pc-life.png` (five frames of the
+  in their first and last seconds instead of the badge. One picture, `tools/video-styles/logo/pc-life.png` (five frames of the
   fan), and one set of numbers in two places: [corner_logo.py](../worker/src/reels_render/corner_logo.py) for an ordinary
   render (`RenderOptions.corner_logo`) and "Săn Sale" (`postfx.sh`), and `corner_logo.mjs`, which every PC template's
   `render.mjs` calls on its frames and stills. [pc_life.py](../api/src/reels_api/pc_life.py) says which videos have it and

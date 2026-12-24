@@ -198,7 +198,7 @@ function hud(s, l, t) {
     const u = eo((l - .05) / .4), v = eo((l - .12) / .45); g.save(); g.globalAlpha = u; g.fillStyle = c; g.fillRect(70, 190, 10, 150); txt(s.label, 106, 226, 38, { al: 'left', w: 700, c, max: 880 }); g.restore();
     g.save(); g.beginPath(); g.rect(0, 236, W, 150); g.clip(); g.globalAlpha = v; txt(s.title, 104, 326 + 90 * (1 - v), 78, { al: 'left', max: 900 }); g.restore();
   }
-  // bên phải logo góc trái (tools/video-logo)
+  // bên phải logo góc trái (tools/video-styles/logo)
   SCENES.forEach((_, i) => { const w = 730 / SCENES.length; box(290 + i * w, 112, w - 8, 5, 2, LINE); if (i <= s.i) box(290 + i * w, 112, (w - 8) * (i < s.i ? 1 : cl(l / s.dur)), 5, 2, TXT); });
   for (const o of ITEMS) if (o.G.visible && o.s === s && !o.no) points(o, t);
   panel(s, l);

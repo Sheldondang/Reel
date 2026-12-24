@@ -2,7 +2,7 @@
 
 It slides in at the start, leaves after a few seconds so it covers no words, and is back for the last seconds. Its
 picture is a strip of `FRAMES` frames side by side: the fan has seven blades, so a seventh of a turn loops. The PC
-templates draw it with the same numbers (tools/video-logo/corner_logo.mjs, `PLACE`): change both, a test compares them.
+templates draw it with the same numbers (tools/video-styles/logo/corner_logo.mjs, `PLACE`): change both, a test compares them.
 """
 
 X, Y, WIDTH = 36, 64, 230  # on the 1080×1920 frame

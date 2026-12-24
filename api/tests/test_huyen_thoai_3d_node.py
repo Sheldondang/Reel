@@ -106,7 +106,7 @@ def test_the_final_waits_for_a_machine_which_renders_it_on_its_graphics_card_and
         "corner_logo.mjs",
         "pc-life.png",
     ):  # PC Life's logo: render.mjs lays it, no picture comes with the data
-        assert (folder / "tool" / "video-logo" / name).is_file(), name
+        assert (folder / "tool" / "video-styles" / "logo" / name).is_file(), name
     assert not (folder / "tool" / "node_modules").exists()
     sent = json.loads((folder / "data.json").read_text(encoding="utf-8"))
     assert "brand_logo" not in sent

@@ -13,7 +13,7 @@ from reels_render.options import RenderOptions
 from reels_render.render import render_video
 from reels_render.script import load_script
 
-TOOL = Path(__file__).resolve().parents[2] / "tools" / "video-logo"
+TOOL = Path(__file__).resolve().parents[2] / "tools" / "video-styles" / "logo"
 MIDDLE = (corner_logo.X + 115, corner_logo.Y + 60)
 
 

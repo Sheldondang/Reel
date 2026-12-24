@@ -727,7 +727,7 @@ def _hand_off(
     bundle = folder / "bundle"
     (bundle / "tool").mkdir(parents=True)
     read = []
-    for name, file in [*kind.tool_files(), *pc_life.tool_files()]:
+    for name, file in (dict(kind.tool_files()) | dict(pc_life.tool_files())).items():
         if not file.is_file():
             raise MatCatError(f"Máy dựng thiếu tools/{kind.tool_dir().name}/{name}")
         target = bundle / "tool" / name

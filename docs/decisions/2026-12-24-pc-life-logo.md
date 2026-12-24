@@ -16,7 +16,7 @@ a demo of it on 2026-12-24.
 
 - **Place and time:** 230 px wide at (36, 64) of 1080×1920. It slides in from the left edge at 0.3 s, leaves at 3.2 s, and is
   back for the last 3.4 s. A video under 8 s keeps it all along. The cover frames of a template hold it still.
-- **One picture:** `tools/video-logo/pc-life.png`, five frames side by side. The fan has seven blades, so a seventh of a turn
+- **One picture:** `tools/video-styles/logo/pc-life.png`, five frames side by side. The fan has seven blades, so a seventh of a turn
   loops.
 - **Laid by FFmpeg on finished frames,** not by each template's page, so every look is the same and a new template gets it
   with two lines. `corner_logo.mjs` and `reels_render/corner_logo.py` hold the same numbers; a worker test compares them.
