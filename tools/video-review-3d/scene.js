@@ -1,7 +1,7 @@
 // Trang dựng của khuôn "Review 3D": ảnh thật của một sản phẩm bay vào, nghiêng, đổi góc trong studio tối; chữ vẽ trên canvas 2D.
 // Mọi thứ là hàm của thời gian: window.frame(t) trả về một khung JPEG. Không có gì riêng cho một loại sản phẩm.
 import * as THREE from 'three';
-import { isCutout, scenesOf, shotTimes, timing } from './config.js';
+import { FLOOR, isCutout, scenesOf, shotTimes, timing } from './config.js';
 
 const W = 1080, H = 1920, D = await (await fetch('__data.json')).json();
 const QS = new URLSearchParams(location.search), Q = +(QS.get('q') || 1.5);
@@ -88,9 +88,9 @@ const MOVES = [
   [LEFT, RIGHT, [-.4, .3, -.05], [-.2, -.2, 0], [.05, .25, 0], [0, -.08, 0]],
   [FAR, UP, [-.55, .4, .12], [-.34, -.24, .04], [0, -.35, -.08], [0, .22, .03]],
 ];
-const ROW = 96, BAR = 112, CHIP = 92, PANEL_Y = 1200;
+const ROW = 96, BAR = 112, CHIP = 92, PANEL_Y = 1030;
 function panelHeight(p) { const n = p.items.length; return p.kind === 'numbers' ? 250 : p.kind === 'big' ? 200 : p.kind === 'bars' ? n * BAR + 36 : p.kind === 'steps' ? Math.ceil(n / 2) * CHIP : n * ROW + 36; }
-function panelY(p) { return Math.min(PANEL_Y, 1590 - panelHeight(p)); }
+function panelY(p) { return Math.min(PANEL_Y, 1350 - panelHeight(p)); }
 function panelTop(p) { return (960 - panelY(p)) / 30.4 + .4; }
 const TOP = 19.2; // mép trên vùng ảnh, dưới tiêu đề
 const OPEN = .4; // giây sản phẩm đã bay trước khung đầu: video mở ra là thấy ngay, không có nền trống
@@ -98,7 +98,7 @@ let turn = 0;
 for (const s of SCENES) {
   const wallEnds = s === HOOK && WALL.length > 1 ? wallAt : s === END && WALL.length > 1 ? askAt : s.dur;
   const shots = (s.shots || []).filter(x => x.photo), panel = s.panel?.items?.length ? s.panel : null;
-  const floor = s === HOOK ? -11 : s === END ? -4.5 : panel ? panelTop(panel) : -11, room = [32.4, TOP - floor - .6], mid = (TOP + floor) / 2;
+  const floor = s === HOOK ? -11 : s === END ? .8 : panel ? panelTop(panel) : -11, room = [32.4, TOP - floor - .6], mid = (TOP + floor) / 2;
   const times = shotTimes(shots, s.phrases.filter(p => p < wallEnds - .2 || p === s.phrases[0]), wallEnds);
   for (const [i, shot] of shots.entries()) {
     const [from, to, p0, p1, c0, c1] = MOVES[turn++ % MOVES.length], thick = shot.thick && (await load(shot.photo)).cut;
@@ -106,7 +106,7 @@ for (const s of SCENES) {
     await put(shot, room, a, b, [0, y, 0, ...(thick ? p0 : c0)], [0, y, 2.5, ...(thick ? p1 : c1)], s === HOOK && !i ? FAR : from, s === HOOK && i === shots.length - 1 && WALL.length > 1 ? NEAR : to, { s });
   }
   if ((s === HOOK || s === END) && WALL.length > 1) {
-    const rows = Math.ceil(WALL.length / 2), top = s === HOOK ? 15.5 : 18.5, low = s === HOOK ? -14.5 : -17.5, cell = (top - low) / rows, tag = s === END ? 2.6 : .6;
+    const rows = Math.ceil(WALL.length / 2), top = s === HOOK ? 15.5 : 18.5, low = s === HOOK ? -9.2 : -10.2, cell = (top - low) / rows, tag = s === END ? 2.6 : .6;
     for (const [i, c] of WALL.entries()) {
       const col = i % 2, alone = i === WALL.length - 1 && !col, x = alone ? 0 : col ? 8.7 : -8.7, y = top - cell * ((i >> 1) + .5) + (s === END ? 1.1 : 0), side = col ? RIGHT : LEFT;
       await put(c, [16.6, cell - tag], s.t + wallEnds - .05 + i * .12, s === END ? 1e9 : s.t + s.dur + .05 - (WALL.length - i) * .02, [x, y, -2, -.28, col ? -.28 : .28, 0], [x * .975, y, 0, -.14, col ? -.08 : .08, 0], side, side, { s, no: s === END ? i + 1 : 0 });
@@ -127,7 +127,7 @@ function txt(s, x, y, z, o = {}) {
   s = String(s ?? ''); if (!s) return;
   g.save(); const max = o.max || 960, w = o.w || 900, full = z; font(z, w); const need = g.measureText(s).width;
   if (need > max) { z *= max / need; font(z, w); }
-  if (LOG) LOG.push({ text: s, share: Math.min(1, z / (o.base || full)), size: z });
+  if (LOG) LOG.push({ text: s, share: Math.min(1, z / (o.base || full)), size: z, low: y + z * .25 });
   g.textAlign = o.al || 'center'; if (o.shadow !== false) { g.shadowColor = 'rgba(0,0,0,.75)'; g.shadowBlur = z * .35; g.shadowOffsetY = 2; }
   g.fillStyle = o.c || TXT; g.fillText(s, x, y); g.restore();
 }
@@ -174,7 +174,7 @@ function points(o, t) {
     if (p.style === 'box') { const w = (p.w || 10) / 2, h = (p.h || 10) / 2, q = [[-w, -h], [w, -h], [w, h], [-w, h]].map(([dx, dy]) => spot(o, p.x + dx, p.y + dy)); g.globalAlpha = al * (.5 + .16 * Math.sin(t * 7)); g.fillStyle = '#ff3b2a'; g.beginPath(); q.forEach((c, j) => j ? g.lineTo(...c) : g.moveTo(...c)); g.closePath(); g.fill(); }
     else if (p.style === 'ring') { const e = spot(o, p.x + (p.w || 12) / 2, p.y), r = Math.hypot(e[0] - x, e[1] - y), s = -2.2 + (t - o.a) * 1.5; g.strokeStyle = TONE.neutral; g.lineWidth = 9; g.lineCap = 'round'; g.beginPath(); g.arc(x, y, r, s, s + 2.4); g.stroke(); g.translate(x + r * Math.cos(s + 2.4), y + r * Math.sin(s + 2.4)); g.rotate(s + 2.4 + Math.PI / 2); g.beginPath(); g.moveTo(-14, -14); g.lineTo(8, 0); g.lineTo(-14, 14); g.stroke(); }
     else { // nhãn nằm dưới ảnh, so le hai hàng để không đè nhau
-      const k = labels.indexOf(p), n = labels.length, low = project(o, 0, -o.h / 2)[1]; g.font = '700 34px BVP'; const bw = Math.min(460, g.measureText(p.text || '').width + 48), lx = cl(n === 1 ? x : 540 + (k - (n - 1) / 2) * 320, bw / 2 + 40, W - bw / 2 - 40), ly = Math.min(low + 62 + (n > 2 && k % 2 ? 84 : 0), 1560);
+      const k = labels.indexOf(p), n = labels.length, low = project(o, 0, -o.h / 2)[1]; g.font = '700 34px BVP'; const bw = Math.min(460, g.measureText(p.text || '').width + 48), lx = cl(n === 1 ? x : 540 + (k - (n - 1) / 2) * 320, bw / 2 + 40, W - bw / 2 - 40), ly = Math.min(low + 62 + (n > 2 && k % 2 ? 84 : 0), 1330);
       g.strokeStyle = '#fff'; g.lineWidth = 3; g.beginPath(); g.moveTo(lx, ly); g.lineTo(x, y); g.stroke(); g.fillStyle = '#fff'; g.beginPath(); g.arc(x, y, 8, 0, 7); g.fill(); box(lx - bw / 2, ly - 32, bw, 64, 16, 'rgba(16,17,21,.94)', LINE); txt(p.text, lx, ly + 12, 34, { ...flat, w: 700, max: 412 });
     }
     g.restore();
@@ -186,15 +186,15 @@ const LOGO = D.brand_logo ? await new Promise(ok => { const im = new Image(); im
 function caption(s, l) {
   let j = -1; s.captions.forEach(([t], i) => { if (l >= t - .05) j = i; }); if (j < 0 || l >= s.dur - .1 && s !== END) return;
   const text = s.captions[j][1].replace(/,$/, ''); if (!text) return; const u = cl((l - s.captions[j][0] + .05) * 8), dy = -10 * (1 - u); g.save(); g.globalAlpha = u; font(48, 700);
-  if (g.measureText(text).width <= 950) txt(text, 540, 1752 + dy, 48, { w: 700 });
-  else { const w = text.split(' '); let cut = 1, best = 1e9; for (let i = 1; i < w.length; i++) { const e = Math.abs(g.measureText(w.slice(0, i).join(' ')).width - g.measureText(w.slice(i).join(' ')).width) - (/[,:]$/.test(w[i - 1]) ? 260 : 0); if (e < best) { best = e; cut = i; } } txt(w.slice(0, cut).join(' '), 540, 1728 + dy, 48, { w: 700, max: 950 }); txt(w.slice(cut).join(' '), 540, 1790 + dy, 48, { w: 700, max: 950 }); }
+  if (g.measureText(text).width <= 790) txt(text, 540, 1500 + dy, 48, { w: 700 });
+  else { const w = text.split(' '); let cut = 1, best = 1e9; for (let i = 1; i < w.length; i++) { const e = Math.abs(g.measureText(w.slice(0, i).join(' ')).width - g.measureText(w.slice(i).join(' ')).width) - (/[,:]$/.test(w[i - 1]) ? 260 : 0); if (e < best) { best = e; cut = i; } } txt(w.slice(0, cut).join(' '), 540, 1462 + dy, 48, { w: 700, max: 790 }); txt(w.slice(cut).join(' '), 540, 1518 + dy, 48, { w: 700, max: 790 }); }
   g.restore();
 }
 function hud(s, l, t) {
   const c = TONE[s.tone] || TONE.neutral, p = D.product;
   if (s === HOOK) {
     pop(l, -OPEN, 540, 300, () => txt(p.name, 540, 340, 200, { max: LOGO ? 700 : 940, base: 130 })); pop(l, .1, 540, 420, () => txt(p.ask, 540, 425, 56, { c: TONE.neutral }));
-    pop(l, Math.max(wallAt + 1, s.dur - 2.6), 540, 1500, () => txt(s.big, 540, 1540, 120));
+    pop(l, Math.max(wallAt + 1, s.dur - 2.6), 540, 1335, () => txt(s.big, 540, 1375, 120));
   } else {
     const u = eo((l - .05) / .4), v = eo((l - .12) / .45); g.save(); g.globalAlpha = u; g.fillStyle = c; g.fillRect(70, 190, 10, 150); txt(s.label, 106, 226, 38, { al: 'left', w: 700, c, max: 880 }); g.restore();
     g.save(); g.beginPath(); g.rect(0, 236, W, 150); g.clip(); g.globalAlpha = v; txt(s.title, 104, 326 + 90 * (1 - v), 78, { al: 'left', max: LOGO ? 800 : 900 }); g.restore();
@@ -203,11 +203,11 @@ function hud(s, l, t) {
   if (LOGO) g.drawImage(LOGO, 930, 176, 84, 84);
   for (const o of ITEMS) if (o.G.visible && o.s === s && !o.no) points(o, t);
   panel(s, l);
-  if (s.source) { const a = ss(.8, 1.1, l); g.save(); g.globalAlpha = a; txt('Nguồn: ' + s.source, 540, 1625, 28, { w: 700, c: SUB, max: 940 }); g.restore(); }
+  if (s.source) { const a = ss(.8, 1.1, l); g.save(); g.globalAlpha = a; txt('Nguồn: ' + s.source, 540, 1380, 28, { w: 700, c: SUB, max: 940 }); g.restore(); }
   if (s === END) {
-    const f = 1 - ss(askAt - .35, askAt - .1, l); if (f > 0) { g.save(); g.globalAlpha = f; [[s.phrases[1] ?? .8, 70, TONE.good, 'Nên xem nếu', s.yes], [s.phrases[2] ?? 1.6, 550, TONE.bad, 'Tìm món khác nếu', s.no]].forEach(([a, x, cc, head, list]) => { pop(l, a, x + 230, 1310, () => { box(x, 1130, 460, 372, 28, PANEL, LINE); box(x + 36, 1206, 60, 6, 3, cc); txt(head, x + 36, 1190, 44, { al: 'left', ...flat, c: cc, max: 400 }); }); (list || []).slice(0, 3).forEach((q, i) => { const u = eo((l - a - .25 - i * .25) / .4); if (u <= 0) return; g.save(); g.globalAlpha *= u; txt(q, x + 36 + 24 * (1 - u), 1275 + i * 80, 40, { al: 'left', ...flat, w: 700, max: 396 }); g.restore(); }); }); g.restore(); }
+    const f = 1 - ss(askAt - .35, askAt - .1, l); if (f > 0) { g.save(); g.globalAlpha = f; [[s.phrases[1] ?? .8, 70, TONE.good, 'Nên xem nếu', s.yes], [s.phrases[2] ?? 1.6, 550, TONE.bad, 'Tìm món khác nếu', s.no]].forEach(([a, x, cc, head, list]) => { pop(l, a, x + 230, 1130, () => { box(x, 950, 460, 372, 28, PANEL, LINE); box(x + 36, 1026, 60, 6, 3, cc); txt(head, x + 36, 1010, 44, { al: 'left', ...flat, c: cc, max: 400 }); }); (list || []).slice(0, 3).forEach((q, i) => { const u = eo((l - a - .25 - i * .25) / .4); if (u <= 0) return; g.save(); g.globalAlpha *= u; txt(q, x + 36 + 24 * (1 - u), 1095 + i * 80, 40, { al: 'left', ...flat, w: 700, max: 396 }); g.restore(); }); }); g.restore(); }
     for (const o of ITEMS) if (o.no && o.G.visible) { const [x, y] = project(o, 0, -o.h / 2); pop(t, o.a + .5, x, y + 46, () => { g.fillStyle = TONE.neutral; g.beginPath(); g.arc(x, y + 46, 36, 0, 7); g.fill(); txt(o.no, x, y + 62, 46, { ...flat, c: '#15161a' }); }); }
-    pop(l, askAt + (WALL.length > 1 ? .8 : .2), 540, 1580, () => txt(s.ask, 540, WALL.length > 1 ? 1610 : 1400, 90));
+    pop(l, askAt + (WALL.length > 1 ? .8 : .2), 540, 1355, () => txt(s.ask, 540, WALL.length > 1 ? 1372 : 1250, 90));
   }
   caption(s, l);
 }
@@ -232,7 +232,7 @@ function draw(t) {
   for (let i = 0; i < n; i++) { if (i) world(t - i / n / 65); g.globalAlpha = 1 / (i + 1); g.drawImage(R.domElement, 0, 0, W, H); } g.globalAlpha = 1; if (n > 1) world(t);
   pg.drawImage(out, 0, 0, pad.width, pad.height); pg.drawImage(out, 40, 40, W / 4, H / 4); sg.filter = 'contrast(1.7) brightness(.62) blur(9px)'; sg.drawImage(pad, 0, 0); g.save(); g.globalCompositeOperation = 'screen'; g.globalAlpha = .1; g.drawImage(soft, 40, 40, W / 4, H / 4, 0, 0, W, H); g.restore();
   let q = g.createLinearGradient(0, 0, 0, 460); q.addColorStop(0, 'rgba(0,0,0,.72)'); q.addColorStop(.75, 'rgba(0,0,0,.45)'); q.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = q; g.fillRect(0, 0, W, 460);
-  q = g.createLinearGradient(0, 1420, 0, H); q.addColorStop(0, 'rgba(0,0,0,0)'); q.addColorStop(1, 'rgba(0,0,0,.75)'); g.fillStyle = q; g.fillRect(0, 1420, W, 500);
+  q = g.createLinearGradient(0, 1220, 0, H); q.addColorStop(0, 'rgba(0,0,0,0)'); q.addColorStop(1, 'rgba(0,0,0,.75)'); g.fillStyle = q; g.fillRect(0, 1220, W, 700);
   const [s, l] = at(t); hud(s, l, t); const f = cl((TOTAL - t) / .35); if (f < 1) { g.fillStyle = `rgba(0,0,0,${1 - f})`; g.fillRect(0, 0, W, H); }
 }
 window.frame = (t, scale = 2, q = .94) => { draw(t); if (scale >= 2) return out.toDataURL('image/jpeg', q); small.width = W * scale / 2; small.height = H * scale / 2; mg.drawImage(out, 0, 0, small.width, small.height); return small.toDataURL('image/jpeg', q); };
@@ -247,10 +247,10 @@ for (const s of SCENES) {
 for (const o of ITEMS) if (WALL.includes(o.shot)) SOUND.push(['go' + (1 + ITEMS.indexOf(o) % 3), o.a + .35, -24]);
 window.CUES = SOUND.filter(c => c[1] < TOTAL - .2).map(([name, t, gain]) => ({ name, t, gain }));
 
-/** Chữ nào phải thu nhỏ quá mức thì báo: dưới 62% cỡ gốc là lỗi, dưới 78% là cảnh báo. */
+/** Chữ nào phải thu nhỏ quá mức thì báo: dưới 62% cỡ gốc là lỗi, dưới 78% là cảnh báo. Chữ thấp hơn vùng an toàn là lỗi. */
 window.checkLayout = () => {
   const found = [], seen = new Set();
-  for (const s of SCENES) for (let k = .12; k <= .96; k += .07) { LOG = []; world(s.t + s.dur * k); hud(s, s.dur * k, s.t + s.dur * k); for (const x of LOG) { const id = s.id + x.text; if (seen.has(id) || x.share >= .78) continue; seen.add(id); found.push({ scene: s.id, level: x.share < .62 ? 'blocking' : 'warning', issue: `Chữ dài quá, bị thu còn ${Math.round(x.share * 100)}%`, text: x.text }); } LOG = null; }
+  for (const s of SCENES) for (let k = .12; k <= .96; k += .07) { LOG = []; world(s.t + s.dur * k); hud(s, s.dur * k, s.t + s.dur * k); for (const x of LOG) { const id = s.id + x.text; if (seen.has(id)) continue; if (x.low > FLOOR) { seen.add(id); found.push({ scene: s.id, level: 'blocking', issue: `Chữ nằm dưới vùng an toàn (y ${Math.round(x.low)} > ${FLOOR})`, text: x.text }); continue; } if (x.share >= .78) continue; seen.add(id); found.push({ scene: s.id, level: x.share < .62 ? 'blocking' : 'warning', issue: `Chữ dài quá, bị thu còn ${Math.round(x.share * 100)}%`, text: x.text }); } LOG = null; }
   return found;
 };
 // Ảnh tĩnh để duyệt: mỗi ảnh sản phẩm một khung, lúc bảng và nhãn của nó đã hiện; thêm bức tường màu.
