@@ -145,7 +145,7 @@ def test_a_year_among_the_specs_has_no_separator(style, tmp_path):
 
 @pytest.mark.parametrize("style", STYLES)
 def test_a_style_draws_no_channel_logo_of_its_own(style):
-    # PC Life's logo is laid on the finished frames (tools/video-logo, decision 2026-12-24-pc-life-logo): a style that
+    # PC Life's logo is laid on the finished frames (tools/video-styles/logo, decision 2026-12-24-pc-life-logo): a style that
     # drew one too would show two, and `ctx.logo` is gone, so asking for it would stop the page.
     source = (STYLES_DIR / "styles" / style / "style.js").read_text(encoding="utf-8")
     assert "ctx.logo" not in source, f"{style} still asks for ctx.logo"
