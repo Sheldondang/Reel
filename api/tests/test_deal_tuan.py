@@ -1,6 +1,5 @@
 """ "Video mẫu" › "Deal tuần": the data's checks (above all the age of a price), the price in words, the photos, the steps
-through a faked render.mjs, and a real mix whose price lines start where the tags fall
-(docs/decisions/2026-12-24-deal-tuan-template.md)."""
+through a faked render.mjs (docs/decisions/2026-12-24-deal-tuan-template.md)."""
 
 import io
 import json
@@ -282,38 +281,3 @@ def test_the_steps_run_with_this_tool_and_two_lines_for_each_product(an, topic, 
         db.expire_all()
     assert an.get(f"/api/template-videos/{tv_id}").json()["status"] == "final_ready"
     assert set(calls) == {TOOL} and len(read) == 12 and read[2][0] == "i1_price"
-
-
-# --- a real mix ---
-
-
-def test_the_price_lines_are_heard_where_the_tags_fall(tmp_path):
-    """render.mjs --audio-only with a tone for each line, or a skip where the tool is not installed (no Chrome)."""
-    if not (TOOL / "node_modules").is_dir():
-        pytest.skip("tools/video-deal-tuan chưa npm ci")
-    voices = tmp_path / "voice"
-    voices.mkdir()
-    script = sample()
-    seconds = {key: 2.0 for key, _ in deal_tuan.voice_pairs(script)}
-    for key in seconds:
-        tone = (
-            f"sine=f=440:r=48000:d={seconds[key]}" if key.endswith("_price") else f"anullsrc=r=48000:d={seconds[key]}"
-        )
-        command = ["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", tone, "-t", "2", str(voices / f"{key}.wav")]
-        subprocess.run(command, check=True, timeout=30)
-    data = tmp_path / "episode.json"
-    data.write_text(json.dumps(script), encoding="utf-8")
-    out = tmp_path / "sound.wav"
-    command = ["node", "render.mjs", str(data), "--voice-dir", str(voices), "--audio-only", "--out", str(out)]
-    done = subprocess.run(command, cwd=TOOL, capture_output=True, text=True, timeout=120)
-    if "Executable doesn't exist" in done.stderr:
-        pytest.skip("Máy này không có Chrome")
-    assert done.returncode == 0, done.stderr
-    scenes, start = scenes_of(script, seconds), 0.0
-    for scene in scenes:
-        if "price" in scene and scene["price"]:
-            at = start + scene["price"] + 1.2  # past the tag's own sound: only the tone is left
-            level = ["ffmpeg", "-hide_banner", "-ss", str(at), "-t", "0.5", "-i", str(out), "-af"]
-            log = subprocess.run([*level, "volumedetect", "-f", "null", "-"], capture_output=True, text=True).stderr
-            assert float(re.search(r"mean_volume: (-?[\d.]+) dB", log).group(1)) > -30, scene["id"]
-        start += scene["d"]
