@@ -1,0 +1,106 @@
+{
+  "series": "Đoán giá linh kiện",
+  "episode": 999,
+  "title": "Đoán giá linh kiện #999: dữ liệu dài nhất",
+  "hook": {
+    "caption": "Phụ đề dài đúng sáu mươi ký tự để kiểm chữ không tràn dòng..",
+    "voice": "Đoán giá linh kiện nhé anh em. Đúng cả ba món thì vào bình luận khoe."
+  },
+  "items": [
+    {
+      "name": "NGƯỜI MUỐN THƯỞNG THỨC H",
+      "hint": "Người muốn thưởng thức hương vườ",
+      "image": "data/rx-9060-xt.webp",
+      "fans": [
+        {
+          "x": 32.3,
+          "y": 50.4,
+          "w": 37.4,
+          "h": 52.4
+        },
+        {
+          "x": 74.3,
+          "y": 50.3,
+          "w": 37.4,
+          "h": 52.4
+        }
+      ],
+      "price": 188888888,
+      "checked": "2026-12-04",
+      "url": "https://shopee.vn/0",
+      "choices": [
+        128880000,
+        158880000,
+        189000000
+      ],
+      "caption": "Phụ đề dài đúng sáu mươi ký tự để kiểm chữ không tràn dòng..",
+      "voice": "Món này khó hơn.",
+      "reveal": {
+        "caption": "Phụ đề dài đúng sáu mươi ký tự để kiểm chữ không tràn dòng..",
+        "voice": "Bất ngờ chưa."
+      }
+    },
+    {
+      "name": "NGƯỜI MUỐN THƯỞNG THỨC H",
+      "hint": "Người muốn thưởng thức hương vườ",
+      "image": "data/msi-mag-a650bn.webp",
+      "price": 1890000,
+      "checked": "2026-12-04",
+      "url": "https://shopee.vn/1",
+      "choices": [
+        1200000,
+        1900000,
+        2600000
+      ],
+      "caption": "Phụ đề dài đúng sáu mươi ký tự để kiểm chữ không tràn dòng..",
+      "voice": "Món này khó hơn.",
+      "reveal": {
+        "caption": "Phụ đề dài đúng sáu mươi ký tự để kiểm chữ không tràn dòng..",
+        "voice": "Bất ngờ chưa."
+      }
+    },
+    {
+      "name": "NGƯỜI MUỐN THƯỞNG THỨC H",
+      "hint": "Người muốn thưởng thức hương vườ",
+      "image": "data/wd-blue-sn5000-1tb.webp",
+      "price": 17390000,
+      "checked": "2026-12-04",
+      "url": "https://shopee.vn/2",
+      "choices": [
+        17000000,
+        22000000,
+        28000000
+      ],
+      "caption": "Phụ đề dài đúng sáu mươi ký tự để kiểm chữ không tràn dòng..",
+      "voice": "Món này khó hơn.",
+      "reveal": {
+        "caption": "Phụ đề dài đúng sáu mươi ký tự để kiểm chữ không tràn dòng..",
+        "voice": "Bất ngờ chưa."
+      }
+    },
+    {
+      "name": "NGƯỜI MUỐN THƯỞNG THỨC H",
+      "hint": "Người muốn thưởng thức hương vườ",
+      "image": "data/msi-mag-a650bn.webp",
+      "price": 88000,
+      "checked": "2026-12-04",
+      "url": "https://shopee.vn/3",
+      "choices": [
+        90000,
+        120000,
+        150000
+      ],
+      "caption": "Phụ đề dài đúng sáu mươi ký tự để kiểm chữ không tràn dòng..",
+      "voice": "Món này khó hơn.",
+      "reveal": {
+        "caption": "Phụ đề dài đúng sáu mươi ký tự để kiểm chữ không tràn dòng..",
+        "voice": "Bất ngờ chưa."
+      }
+    }
+  ],
+  "end": {
+    "question": "NGƯỜI MUỐN THƯỞNG THỨC",
+    "caption": "Phụ đề dài đúng sáu mươi ký tự để kiểm chữ không tràn dòng..",
+    "voice": "Anh em đoán đúng mấy món? Bình luận điểm nhé."
+  }
+}

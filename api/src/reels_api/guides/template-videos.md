@@ -152,6 +152,19 @@ Mẫu làm video dọc 35–55 giây kiểm **một món giá rẻ**: món đặ
 
 Thẻ series **Hàng rẻ** cũ vẫn ở tab **Series** và dùng như trước.
 
+## Đoán giá linh kiện
+Mẫu làm video dọc 35–60 giây, trò **đoán giá 2–4 món** để kéo bình luận: món đứng trên sân khấu, ba lựa chọn A, B, C hiện theo lời đọc, **đếm ngược 3-2-1**, rồi số giá quay và dừng, cuối cùng là bảng đáp án. Chỉ **dựng bằng code**. Các bước giống Huyền thoại 3D, khác ở những chỗ sau:
+
+- **Ý tưởng:** dán 2–4 món (nên là 3) kèm tên, phân loại, giá, ngày kiểm giá, link và một thông số để gợi ý. AI không tự tra giá và không chọn ảnh.
+- **Lựa chọn:** ba số bằng đồng. Một số là giá thật làm tròn: món từ 5 triệu làm tròn tới triệu, món rẻ hơn làm tròn tới trăm nghìn. Các số cách nhau ít nhất 15% giá thật. Đáp án không được món nào cũng cùng một chữ.
+- **Không lộ giá:** tiêu đề, phụ đề, gợi ý hay lời đọc nhắc giá trước lúc mở thì không lưu được. Caption tự ghép cũng không ghi giá, ảnh bìa hiện dấu hỏi.
+- **Lời đọc:** chỉ viết câu giới thiệu món và một câu bình sau khi mở giá. App tự đọc ba lựa chọn, đáp án và giá theo đúng số trên màn.
+- **Ảnh và quạt:** ảnh PNG đã tách nền, chọn từ **Kho tư liệu**. Card, tản có quạt thì bấm **Đặt quạt** cho từng quạt, tối đa 3 quạt mỗi ảnh.
+- **Ngày kiểm giá:** phải là hôm nay hoặc hôm qua, viết dạng `2026-12-24`.
+- **Nhạc nền:** mẫu không có nhạc riêng; không chọn bài thì video chỉ có giọng và tiếng động.
+
+Thẻ series **Đoán giá** cũ vẫn ở tab **Series** và dùng như trước.
+
 ## Tier list
 Mẫu **Tier list** dựng video xếp hạng 5–6 món, tối đa 7 (ví dụ VGA 15–20 triệu) lên bảng S/A/B/C/D: mở đầu, mỗi món một cảnh rồi rơi vào đúng hàng, cả bảng chốt, và câu hỏi bình chọn ở cuối.
 - **Nhập dữ liệu:** điền tên, giá, hãng, lý do, nguồn của từng món; chấm 5 tiêu chí **Tốt / Được / Kém** và ghi một dữ kiện ngắn cho mỗi tiêu chí. Mỗi món có thể chọn ảnh từ Thư viện; món không có ảnh thì video vẽ thẻ chữ, không báo lỗi.
@@ -161,4 +174,4 @@ Mẫu **Tier list** dựng video xếp hạng 5–6 món, tối đa 7 (ví dụ 
 - Các bước (ảnh xem thử, giọng đọc, bản nháp, bản cuối, gửi duyệt) giống mẫu Huyền thoại. Series Tier list cũ không còn thẻ ở đây nhưng video và dữ liệu cũ vẫn giữ nguyên.
 
 ## Trợ lý (Claude, Muse)
-Qua kết nối MCP có các công cụ `template_video_create` (có `template_key` để chọn mẫu: `mat-cat-2d`, `huyen-thoai-3d`, `tier-list`, `rap-pc`, `giai-dap`, `dai-chien-vs`, `review-3d`, `deal-tuan` hoặc `hang-re`; `auto` cho chế độ Tự động, chọn được giọng và tốc độ), `template_video_update_script`, `template_video_stills`, `template_video_render`, `template_video_generate_voice` (chọn được giọng và tốc độ), `template_video_attach_voice` (chỉ Mặt cắt 2D), `template_video_render_final`, `template_video_publish` và `template_video_get` để theo dõi.
+Qua kết nối MCP có các công cụ `template_video_create` (có `template_key` để chọn mẫu: `mat-cat-2d`, `huyen-thoai-3d`, `tier-list`, `rap-pc`, `giai-dap`, `dai-chien-vs`, `review-3d`, `deal-tuan`, `hang-re` hoặc `doan-gia`; `auto` cho chế độ Tự động, chọn được giọng và tốc độ), `template_video_update_script`, `template_video_stills`, `template_video_render`, `template_video_generate_voice` (chọn được giọng và tốc độ), `template_video_attach_voice` (chỉ Mặt cắt 2D), `template_video_render_final`, `template_video_publish` và `template_video_get` để theo dõi.

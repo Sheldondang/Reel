@@ -24,7 +24,18 @@ A new template is a module with these names and a line in KINDS.
 
 from types import ModuleType
 
-from . import dai_chien_vs, deal_tuan, giai_dap, hang_re, huyen_thoai_3d, mat_cat, rap_pc, review_3d, tier_list
+from . import (
+    dai_chien_vs,
+    deal_tuan,
+    doan_gia,
+    giai_dap,
+    hang_re,
+    huyen_thoai_3d,
+    mat_cat,
+    rap_pc,
+    review_3d,
+    tier_list,
+)
 from .errors import ApiError
 
 KINDS: dict[str, ModuleType] = {
@@ -37,6 +48,7 @@ KINDS: dict[str, ModuleType] = {
     review_3d.TEMPLATE_KEY: review_3d,
     deal_tuan.TEMPLATE_KEY: deal_tuan,
     hang_re.TEMPLATE_KEY: hang_re,
+    doan_gia.TEMPLATE_KEY: doan_gia,
 }
 
 SAMPLE_VIDEO, SAMPLE_POSTER = "sample.mp4", "poster.jpg"

@@ -271,7 +271,9 @@ export default function CreateTemplateVideoForm({
                     ? "Dán 3–5 món: tên, phân loại, giá, ngày kiểm giá, link; ghi thêm hạn deal"
                     : template.key === "hang-re"
                       ? "Dán một món: tên, giá, ngày kiểm giá, link, thông số kèm link nguồn, điểm yếu nếu biết"
-                      : 'Ví dụ: "GTX 1060, card của cả một thế hệ game thủ"'
+                      : template.key === "doan-gia"
+                        ? "Dán 2–4 món: tên, phân loại, giá, ngày kiểm giá, link, một thông số để gợi ý"
+                        : 'Ví dụ: "GTX 1060, card của cả một thế hệ game thủ"'
           }
         />
       </Form.Item>

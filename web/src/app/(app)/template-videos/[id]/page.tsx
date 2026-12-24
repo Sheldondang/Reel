@@ -8,6 +8,7 @@ import HuyenThoaiEditor from "@/components/templateVideo/HuyenThoaiEditor";
 import GiaiDapEditor from "@/components/templateVideo/GiaiDapEditor";
 import DaiChienEditor from "@/components/templateVideo/DaiChienEditor";
 import DealTuanEditor from "@/components/templateVideo/DealTuanEditor";
+import DoanGiaEditor from "@/components/templateVideo/DoanGiaEditor";
 import HangReEditor from "@/components/templateVideo/HangReEditor";
 import Review3dEditor from "@/components/templateVideo/Review3dEditor";
 import QcRoundBox from "@/components/templateVideo/QcRoundBox";
@@ -103,6 +104,12 @@ function sceneName(templateKey: string, scene: string): string {
   if (templateKey === "deal-tuan") {
     const item = /^i(\d+)(_price)?$/.exec(scene);
     return item ? `Món ${item[1]}${item[2] ? ", giá" : ""}` : ({ hook: "Mở đầu", end: "Bảng giá" }[scene] ?? scene);
+  }
+  if (templateKey === "doan-gia") {
+    const item = /^g(\d+)(?:_(\w+))?$/.exec(scene);
+    const part = { choices: ", lựa chọn", price: ", mở giá", after: ", câu bình" };
+    if (item) return `Món ${item[1]}${part[item[2] as keyof typeof part] ?? ""}`;
+    return { hook: "Mở đầu", end: "Bảng đáp án" }[scene] ?? scene;
   }
   if (templateKey === "hang-re") {
     const check = /^c(\d+)(_mark)?$/.exec(scene);
@@ -381,6 +388,8 @@ export default function TemplateVideoPage() {
           <DealTuanEditor {...editorProps} />
         ) : tv.template_key === "hang-re" ? (
           <HangReEditor {...editorProps} />
+        ) : tv.template_key === "doan-gia" ? (
+          <DoanGiaEditor {...editorProps} />
         ) : tv.template_key === "rap-pc" ? (
           <RapPcEditor
             tvId={tv.id}

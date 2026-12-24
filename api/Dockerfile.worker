@@ -171,6 +171,17 @@ COPY --chown=app:app tools/video-hang-re/sfx tools/video-hang-re/sfx
 COPY --chown=app:app tools/video-hang-re/data tools/video-hang-re/data
 ENV HANGRE_DIR=/app/tools/video-hang-re
 
+# "Video mẫu" › Đoán giá (api/src/reels_api/doan_gia.py): DOM only, no three.js.
+COPY --chown=app:app tools/video-doan-gia/package.json tools/video-doan-gia/package-lock.json tools/video-doan-gia/
+USER app
+RUN cd tools/video-doan-gia && npm_config_cache=/tmp/npm npm ci --no-fund --no-audit && rm -rf /tmp/npm
+USER root
+COPY --chown=app:app tools/video-doan-gia/render.mjs tools/video-doan-gia/doan_gia.html tools/video-doan-gia/scene.js tools/video-doan-gia/config.js tools/video-doan-gia/schema.json tools/video-doan-gia/cues.json tools/video-doan-gia/
+COPY --chown=app:app tools/video-doan-gia/fonts tools/video-doan-gia/fonts
+COPY --chown=app:app tools/video-doan-gia/sfx tools/video-doan-gia/sfx
+COPY --chown=app:app tools/video-doan-gia/data tools/video-doan-gia/data
+ENV DOANGIA_DIR=/app/tools/video-doan-gia
+
 COPY worker/pyproject.toml worker/
 COPY worker/src worker/src
 COPY api/pyproject.toml api/
@@ -212,6 +223,10 @@ RUN cd tools/video-deal-tuan && for data in deal-tuan-01 dai-nhat; do \
     done
 # Hàng rẻ: the sample and the longest data every field allows, no text outside the frame.
 RUN cd tools/video-hang-re && for data in hang-re-01 dai-nhat; do \
+      HOME=/tmp node render.mjs data/$data.json --check | grep '^LAYOUT ' | grep -qv '"blocking"' || exit 1; \
+    done
+# Đoán giá: the sample and the longest data every field allows, no text outside the frame.
+RUN cd tools/video-doan-gia && for data in doan-gia-01 dai-nhat; do \
       HOME=/tmp node render.mjs data/$data.json --check | grep '^LAYOUT ' | grep -qv '"blocking"' || exit 1; \
     done
 
