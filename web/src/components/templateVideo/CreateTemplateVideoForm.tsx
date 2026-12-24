@@ -265,9 +265,11 @@ export default function CreateTemplateVideoForm({
               ? 'Ví dụ: "Bếp Hoàng Cầm" cho nhà không có gas'
               : template.key === "dai-chien-vs"
                 ? 'Ví dụ: "RX 9060 XT đấu RTX 5060 Ti", rồi dán số liệu kèm link nguồn'
-                : template.key === "deal-tuan"
-                  ? "Dán 3–5 món: tên, phân loại, giá, ngày kiểm giá, link; ghi thêm hạn deal"
-                  : 'Ví dụ: "GTX 1060, card của cả một thế hệ game thủ"'
+                : template.key === "review-3d"
+                  ? 'Ví dụ: "Review chuột Logitech G304", rồi dán thông số hãng và bài đánh giá kèm link'
+                  : template.key === "deal-tuan"
+                    ? "Dán 3–5 món: tên, phân loại, giá, ngày kiểm giá, link; ghi thêm hạn deal"
+                    : 'Ví dụ: "GTX 1060, card của cả một thế hệ game thủ"'
           }
         />
       </Form.Item>

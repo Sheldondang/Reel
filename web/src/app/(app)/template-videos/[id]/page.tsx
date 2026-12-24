@@ -8,6 +8,7 @@ import HuyenThoaiEditor from "@/components/templateVideo/HuyenThoaiEditor";
 import GiaiDapEditor from "@/components/templateVideo/GiaiDapEditor";
 import DaiChienEditor from "@/components/templateVideo/DaiChienEditor";
 import DealTuanEditor from "@/components/templateVideo/DealTuanEditor";
+import Review3dEditor from "@/components/templateVideo/Review3dEditor";
 import QcRoundBox from "@/components/templateVideo/QcRoundBox";
 import RapPcEditor from "@/components/templateVideo/RapPcEditor";
 import TierListEditor from "@/components/templateVideo/TierListEditor";
@@ -93,6 +94,10 @@ function sceneName(templateKey: string, scene: string): string {
   if (templateKey === "dai-chien-vs") {
     const turn = /^t(\d+)$/.exec(scene);
     return turn ? `Lượt ${turn[1]}` : ({ hook: "Mở đầu", end: "Kết" }[scene] ?? scene);
+  }
+  if (templateKey === "review-3d") {
+    const part = /^p(\d+)$/.exec(scene);
+    return part ? `Ý ${part[1]}` : ({ hook: "Mở đầu", end: "Kết luận" }[scene] ?? scene);
   }
   if (templateKey === "deal-tuan") {
     const item = /^i(\d+)(_price)?$/.exec(scene);
@@ -364,6 +369,8 @@ export default function TemplateVideoPage() {
           <GiaiDapEditor {...editorProps} />
         ) : tv.template_key === "dai-chien-vs" ? (
           <DaiChienEditor {...editorProps} />
+        ) : tv.template_key === "review-3d" ? (
+          <Review3dEditor {...editorProps} />
         ) : tv.template_key === "deal-tuan" ? (
           <DealTuanEditor {...editorProps} />
         ) : tv.template_key === "rap-pc" ? (

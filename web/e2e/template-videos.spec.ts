@@ -345,6 +345,47 @@ test("Đại chiến VS: built by code only, photos with their fans are picked, 
   await expect(page.getByText(/xác nhận QC vòng 1/)).toBeVisible();
 });
 
+test("Review 3D: a photo and a point on it are picked for a scene, and the data is saved", async ({ page }) => {
+  // docs/decisions/2026-12-24-review-3d-template.md
+  await loginAsSeed(page);
+  await page.goto("/template-videos?mau=review-3d");
+  await expect(page.getByRole("button", { name: /Dựng bằng code/ })).toHaveAttribute("aria-pressed", "true");
+
+  const headers = { Origin: new URL(page.url()).origin };
+  const knowledge = await (await page.request.get("/api/knowledge")).json();
+  const sample = JSON.parse(readFileSync("../tools/video-review-3d/data/aula-f75.json", "utf8"));
+  const made = await page.request.post("/api/template-videos", {
+    data: { template_key: "review-3d", topic_id: knowledge.topics[0].id, build_mode: "code", script_json: sample },
+    headers,
+  });
+  expect(made.status()).toBe(201);
+  const tvId = (await made.json()).id;
+  const upload = await page.request.post("/api/media", {
+    multipart: { file: { name: "phim.png", mimeType: "image/png", buffer: CUTOUT }, folder: "" },
+    headers,
+  });
+  expect(upload.status()).toBe(201);
+
+  await page.goto(`/template-videos/${tvId}`);
+  await page.getByRole("button", { name: /Ý 2/ }).first().click();
+  const photos = page.getByTestId("photos-parts[1].shots");
+  await photos.getByRole("button", { name: "Đổi ảnh 1" }).click();
+  await page.getByRole("dialog", { name: "Kho tư liệu" }).getByRole("button", { name: "Dùng" }).first().click();
+  const picture = photos.getByRole("img", { name: "Ảnh ý 2 1" });
+  await expect(picture).toHaveAttribute("src", /storage/);
+  const box = (await picture.boundingBox())!;
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 4);
+  await photos.getByLabel("Chữ của điểm 1").fill("Cổng Type-C");
+  await page.getByRole("button", { name: "Lưu kịch bản" }).click();
+  await expect(page.getByText("Đã lưu kịch bản")).toBeVisible();
+  const saved = (await (await page.request.get(`/api/template-videos/${tvId}`)).json()).script_json;
+  const shot = saved.parts[1].shots[0];
+  expect(shot.photo).toMatch(/^storage:/);
+  expect(shot.points[0]).toMatchObject({ style: "label", text: "Cổng Type-C" });
+  expect(Math.abs(shot.points[0].x - 50)).toBeLessThan(2);
+  expect(Math.abs(shot.points[0].y - 25)).toBeLessThan(2);
+});
+
 test("Deal tuần: a photo is picked for a product, an old price is refused, and the saved data keeps both", async ({
   page,
 }) => {

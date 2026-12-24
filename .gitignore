@@ -70,6 +70,7 @@ data/
 !tools/video-rap-pc/data/
 !tools/video-giai-dap/data/
 !tools/video-dai-chien-vs/data/
+!tools/video-review-3d/data/
 !tools/video-deal-tuan/data/
 
 # Web build and test outputs (.open-next/.wrangler: Cloudflare build)

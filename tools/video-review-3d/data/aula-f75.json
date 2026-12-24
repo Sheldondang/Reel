@@ -1,0 +1,338 @@
+{
+ "series": "review-3d",
+ "episode": 1,
+ "title": "Review AULA F75: phím cơ quốc dân có đáng mua?",
+ "product": {
+  "name": "AULA F75",
+  "ask": "Phím cơ quốc dân?"
+ },
+ "hook": {
+  "voice": "Bàn phím cơ tầm hơn một triệu,/ con này đang được nhiều người gọi là bàn phím quốc dân.| Mình chưa cầm tận tay, nhưng đã gom thông số hãng với các bài đánh giá,/ để xem nó có đáng mua không.",
+  "caption": "Bàn phím cơ tầm hơn 1 triệu,/được nhiều người gọi là bàn phím quốc dân|Mình chưa cầm tận tay, đã gom thông số hãng và bài đánh giá,/để xem nó có đáng mua không",
+  "big": "Có đáng mua?",
+  "shots": [
+   {
+    "photo": "data/aula-f75-rgb.webp",
+    "thick": true
+   }
+  ]
+ },
+ "colors": [
+  {
+   "photo": "data/aula-f75-trang.webp",
+   "thick": true
+  },
+  {
+   "photo": "data/aula-f75-den.webp",
+   "thick": true
+  },
+  {
+   "photo": "data/aula-f75-reu.webp",
+   "thick": true
+  },
+  {
+   "photo": "data/aula-f75-tim.webp",
+   "thick": true
+  },
+  {
+   "photo": "data/aula-f75-xanh.webp",
+   "thick": true
+  },
+  {
+   "photo": "data/aula-f75-hong.webp",
+   "thick": true
+  }
+ ],
+ "parts": [
+  {
+   "tone": "good",
+   "label": "Kích thước, nắp phím",
+   "title": "Gọn mà vẫn đủ phím",
+   "voice": "Phím dài ba mươi hai xăng ti, chỉ bỏ cụm phím số,/ còn hàng phím ép và mũi tên vẫn đủ, nên bàn nhỏ để rất gọn.| Nắp phím hãng ghi là nhựa pê bê tê, chữ đúc bằng lớp nhựa riêng, nên khó mờ.",
+   "caption": "Dài 32 cm, chỉ bỏ cụm phím số,/hàng phím F và mũi tên vẫn đủ|Nắp phím nhựa PBT, chữ đúc riêng nên khó mờ",
+   "source": "AULA, EPOMAKER",
+   "shots": [
+    {
+     "photo": "data/aula-f75-trang.webp",
+     "thick": true,
+     "at": 1
+    },
+    {
+     "photo": "data/aula-f75-canh.webp",
+     "at": 1
+    },
+    {
+     "photo": "data/aula-f75-cap.webp",
+     "at": 2
+    },
+    {
+     "photo": "data/aula-f75-goc.webp",
+     "at": 2
+    }
+   ],
+   "panel": {
+    "kind": "rows",
+    "items": [
+     {
+      "label": "Chiều dài",
+      "value": "32 cm",
+      "at": 1
+     },
+     {
+      "label": "Cụm phím số",
+      "value": "Không có",
+      "tone": "bad",
+      "at": 1
+     },
+     {
+      "label": "Nắp phím",
+      "value": "PBT, chữ đúc riêng",
+      "tone": "good",
+      "at": 2
+     }
+    ]
+   }
+  },
+  {
+   "tone": "good",
+   "label": "Cảm giác gõ",
+   "title": "Nhẹ, trơn, dễ thay switch",
+   "voice": "Cảm giác gõ thì nhẹ và trơn.| Suýt Ri pờ được hãng bôi trơn sẵn,/ nhấn khoảng bốn mươi lăm gam là xuống, không có khấc.| Gõ không hợp thì nhổ suýt ra thay, khỏi cần hàn.",
+   "caption": "Cảm giác gõ nhẹ và trơn|Switch Reaper được bôi trơn sẵn,/nhấn khoảng 45 gam, không có khấc|Không hợp thì nhổ switch ra thay, khỏi cần hàn",
+   "source": "AULA, EPOMAKER",
+   "shots": [
+    {
+     "photo": "data/aula-f75-nhac.webp"
+    },
+    {
+     "photo": "data/aula-f75-switch.webp"
+    },
+    {
+     "photo": "data/aula-f75-thay.webp"
+    }
+   ],
+   "panel": {
+    "kind": "numbers",
+    "items": [
+     {
+      "label": "Lực nhấn",
+      "value": 45,
+      "unit": "gf",
+      "tone": "neutral",
+      "at": 2
+     },
+     {
+      "label": "Nhận phím",
+      "value": 1.8,
+      "unit": "mm",
+      "tone": "good",
+      "at": 2
+     },
+     {
+      "label": "Chạm đáy",
+      "value": 3.6,
+      "unit": "mm",
+      "tone": "neutral",
+      "at": 2
+     }
+    ]
+   }
+  },
+  {
+   "tone": "good",
+   "label": "Tiếng gõ",
+   "title": "5 lớp đệm bên trong",
+   "voice": "Bên trong lót tới năm lớp đệm, để giảm tiếng vang của vỏ nhựa.| Theo trang Ki bo Ét vai dơ, phím này đủ êm để dùng ở văn phòng chung.",
+   "caption": "Bên trong lót 5 lớp đệm, giảm tiếng vang của vỏ|Keyboard Advisor: đủ êm cho văn phòng chung",
+   "source": "EPOMAKER, Keyboard Advisor",
+   "shots": [
+    {
+     "photo": "data/aula-f75-lop.webp"
+    },
+    {
+     "photo": "data/aula-f75-den.webp",
+     "thick": true
+    }
+   ],
+   "panel": {
+    "kind": "steps",
+    "items": [
+     {
+      "label": "Silicone đáy",
+      "at": 1
+     },
+     {
+      "label": "Mút Poron",
+      "at": 1
+     },
+     {
+      "label": "Tấm PET",
+      "at": 1
+     },
+     {
+      "label": "Lót switch IXPE",
+      "at": 1
+     },
+     {
+      "label": "Mút Poron",
+      "at": 1
+     }
+    ]
+   }
+  },
+  {
+   "tone": "good",
+   "label": "Tiện dụng",
+   "title": "3 kết nối, có núm xoay",
+   "voice": "Phía sau có cổng tai xi,/ và công tắc gạt để đổi giữa dây, đầu thu và blu tút.| Góc phải có núm xoay, vặn một cái là chỉnh được âm lượng.",
+   "caption": "Phía sau có cổng Type-C,/gạt để đổi giữa dây, đầu thu 2.4G và Bluetooth|Góc phải có núm xoay chỉnh âm lượng",
+   "source": "AULA, EPOMAKER",
+   "shots": [
+    {
+     "photo": "data/aula-f75-cong.webp",
+     "points": [
+      {
+       "style": "label",
+       "text": "Đầu thu 2.4G",
+       "x": 12.5,
+       "y": 59
+      },
+      {
+       "style": "label",
+       "text": "Gạt đổi kết nối",
+       "x": 30,
+       "y": 60.5
+      },
+      {
+       "style": "label",
+       "text": "Type-C",
+       "x": 47,
+       "y": 62.5
+      }
+     ]
+    },
+    {
+     "photo": "data/aula-f75-num.webp",
+     "points": [
+      {
+       "style": "ring",
+       "x": 81.5,
+       "y": 26.2,
+       "w": 21
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "tone": "bad",
+   "label": "Trước khi mua",
+   "title": "3 điểm cần biết",
+   "voice": "Nhưng có ba điểm anh em nên biết trước.| Vỏ là nhựa, trang Rờ tinh chê cảm giác hơi rẻ, và mặt phím bị võng.| Phần mềm chỉ chạy trên Uyn đâu.| Và có người gặp phím dài kêu lạch cạch, nên nhận hàng nhớ gõ thử.",
+   "caption": "Nhưng có 3 điểm nên biết trước|Vỏ nhựa: RTINGS chê hơi rẻ, mặt phím bị võng|Phần mềm chỉ chạy trên Windows|Có người gặp phím dài kêu, nhận hàng nhớ gõ thử",
+   "source": "RTINGS, GamingTechZone, Vivid Repairs",
+   "shots": [
+    {
+     "photo": "data/aula-f75-day.webp",
+     "thick": true
+    },
+    {
+     "photo": "data/aula-f75-chan.webp"
+    },
+    {
+     "photo": "data/aula-f75-hong.webp",
+     "thick": true
+    },
+    {
+     "photo": "data/aula-f75-trang.webp",
+     "thick": true,
+     "points": [
+      {
+       "style": "box",
+       "x": 80.4,
+       "y": 72.7,
+       "w": 9.8,
+       "h": 12.5
+      },
+      {
+       "style": "box",
+       "x": 43.4,
+       "y": 86.8,
+       "w": 36.5,
+       "h": 13.3
+      },
+      {
+       "style": "box",
+       "x": 85.3,
+       "y": 31.8,
+       "w": 11.5,
+       "h": 12.7
+      },
+      {
+       "style": "box",
+       "x": 84.7,
+       "y": 59.2,
+       "w": 12.9,
+       "h": 12.4
+      }
+     ]
+    }
+   ],
+   "panel": {
+    "kind": "rows",
+    "items": [
+     {
+      "label": "Vỏ nhựa",
+      "value": "Hơi rẻ, bị võng",
+      "tone": "bad",
+      "at": 2
+     },
+     {
+      "label": "Phần mềm",
+      "value": "Chỉ có Windows",
+      "tone": "bad",
+      "at": 3
+     },
+     {
+      "label": "Phím dài",
+      "value": "Có thể kêu lạch cạch",
+      "tone": "bad",
+      "at": 4
+     }
+    ]
+   }
+  }
+ ],
+ "end": {
+  "title": "Có nên mua không?",
+  "voice": "Vậy có nên mua không?| Nếu là phím cơ đầu tiên, dùng để làm việc và chơi game giải trí, thì đáng cân nhắc.| Còn cần phím số, dùng mác, hay bắn súng thi đấu, thì nên tìm con khác.| Anh em thích màu nào, bình luận số cho mình biết nhé.",
+  "caption": "Vậy có nên mua không?|Phím cơ đầu tiên, làm việc, game giải trí: đáng cân nhắc|Cần phím số, dùng Mac, FPS thi đấu: tìm con khác|Anh em thích màu nào? Bình luận số nhé",
+  "shots": [
+   {
+    "photo": "data/aula-f75-rgb.webp",
+    "thick": true
+   }
+  ],
+  "yes": [
+   "Phím cơ đầu tiên",
+   "Làm việc",
+   "Game giải trí"
+  ],
+  "no": [
+   "Cần phím số",
+   "Dùng Mac",
+   "Bắn súng thi đấu"
+  ],
+  "ask": "Bạn chọn số mấy?"
+ },
+ "sources": [
+  {
+   "what": "Ảnh, kích thước, switch, 5 lớp đệm, nắp phím",
+   "url": "https://epomaker.com/products/epomaker-aula-f75"
+  },
+  {
+   "what": "Vỏ nhựa hơi rẻ, mặt phím võng",
+   "url": "https://www.rtings.com/keyboard/reviews/aula/f99-f75"
+  }
+ ]
+}

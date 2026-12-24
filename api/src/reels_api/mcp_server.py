@@ -4484,7 +4484,7 @@ def create_mcp(app: FastAPI) -> FastMCP | None:
             Field(
                 max_length=60,
                 description='Khuôn: "mat-cat-2d" (Mặt cắt 2D – Tèo Tự Chế, mặc định) "huyen-thoai-3d" (Huyền thoại '
-                'phần cứng 3D), "tier-list" (bảng xếp hạng S/A/B/C/D), "rap-pc" (ráp PC 3D cho game mới), "giai-dap" (giải đáp về cặp CPU và card) "dai-chien-vs" (hai sản phẩm khịa nhau) hoặc "deal-tuan" (3–5 món giảm giá trong tuần): script_json là dữ liệu một tập theo schema.json, '
+                'phần cứng 3D), "tier-list" (bảng xếp hạng S/A/B/C/D), "rap-pc" (ráp PC 3D cho game mới), "giai-dap" (giải đáp về cặp CPU và card) "dai-chien-vs" (hai sản phẩm khịa nhau), "review-3d" (review một sản phẩm bằng nhiều ảnh hãng) hoặc "deal-tuan" (3–5 món giảm giá trong tuần): script_json là dữ liệu một tập theo schema.json, '
                 "mỗi cảnh một lời đọc",
             ),
         ] = "mat-cat-2d",
@@ -4522,6 +4522,8 @@ def create_mcp(app: FastAPI) -> FastMCP | None:
         "dai-chien-vs": hai phe hai màu thay nhau khịa bằng
         số liệu có nguồn, 4–8 lượt; giá phải kiểm trong 2 ngày; có hai vòng QC, thành viên phải xem và xác nhận trên trang của
         tập (MCP không xác nhận thay): vòng 1 trước bản nháp và giọng, vòng 2 trước khi gửi duyệt.
+        "review-3d": review một sản phẩm bất kỳ bằng 10–16 ảnh hãng, 3–6 ý khen chê, tối đa 90 giây; "voice" và "caption" chia
+        bằng cùng số dấu "|" (đổi hình) và "/" (đổi phụ đề); ảnh chọn trên trang của tập; cũng có hai vòng QC như trên.
         "deal-tuan": 3–5 món kèm giá, mỗi món một câu giới thiệu; app tự đọc giá theo số trên màn; giá phải kiểm hôm nay hoặc
         hôm qua ("checked"), hạn deal chưa qua ("valid_until").
         Có script_json thì kịch bản được kiểm tra ngay (sai thì báo đúng câu và
