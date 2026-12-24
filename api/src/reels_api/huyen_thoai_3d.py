@@ -691,8 +691,16 @@ def run_step(
     else:
         tv.final_key, tv.status = key, "final_ready"
     tv.error = None
+    noted = _rendered(kind, tv, step, out)
     db.commit()
-    return output[-3000:]
+    return output[-3000:] + noted
+
+
+def _rendered(kind: ModuleType, tv: TemplateVideoJob, step: str, file: Path) -> str:
+    """The template's look at a video just made, before it is said to be ready (Đại chiến VS measures it: template_qc.py);
+    lines for the log."""
+    hook = getattr(kind, "on_rendered", None)
+    return f"\n{hook(tv, step, file)}" if hook else ""
 
 
 # ---------- on a render machine (render_nodes.py) ----------
@@ -857,6 +865,7 @@ def _remix(
         key = f"template-videos/{tv.id}/{step}-v{tv.script_version}-{uuid.uuid4().hex[:8]}.mp4"
         _store(storage, key, mixed)
         setattr(tv, field, key)
+        logs.append(_rendered(kind, tv, step, mixed))
         storage.delete(old)
         done.append("bản nháp" if step == "draft" else "bản cuối")
     if not done:

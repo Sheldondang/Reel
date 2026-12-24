@@ -283,7 +283,14 @@ def test_the_cover_is_a_settled_frame_and_not_the_black_first_one(an, topic, db,
 def test_each_template_takes_its_cover_from_its_own_scene():
     scenes = [{"key": "hook", "start": 0, "dur": 3}, {"key": "board", "start": 50, "dur": 8.7}]
     seconds = {key: template_kinds.cover_second(kind, {"scenes": scenes}) for key, kind in template_kinds.KINDS.items()}
-    assert seconds == {"mat-cat-2d": None, "huyen-thoai-3d": 2.1, "tier-list": 56.0, "rap-pc": 2.1, "giai-dap": 2.1}
+    assert seconds == {
+        "mat-cat-2d": None,
+        "huyen-thoai-3d": 2.1,
+        "tier-list": 56.0,
+        "rap-pc": 2.1,
+        "giai-dap": 2.1,
+        "dai-chien-vs": 2.1,
+    }
     assert template_kinds.cover_second(rap_pc, None) is None
 
 

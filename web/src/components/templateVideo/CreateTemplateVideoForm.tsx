@@ -229,15 +229,16 @@ export default function CreateTemplateVideoForm({
         Cách dựng
       </Typography.Text>
       <Flex gap={12} style={{ marginBottom: 16 }} role="group" aria-label="Cách dựng">
-        <ModeButton
-          on={mode === "ai"}
-          disabled={!template.build_modes.includes("ai")}
-          icon={<StarOutlined />}
-          title="Dựng bằng AI"
-          hint={template.build_modes.includes("ai") ? "AI tạo ảnh mới, nhiều phong cách" : "Sắp có"}
-          tip={template.build_modes.includes("ai") ? undefined : "Mẫu này chưa có bản dựng bằng AI"}
-          onClick={() => choose("ai")}
-        />
+        {template.build_modes.includes("ai") && (
+          <ModeButton
+            on={mode === "ai"}
+            disabled={false}
+            icon={<StarOutlined />}
+            title="Dựng bằng AI"
+            hint="AI tạo ảnh mới, nhiều phong cách"
+            onClick={() => choose("ai")}
+          />
+        )}
         <ModeButton
           on={mode === "code"}
           disabled={!template.build_modes.includes("code")}
@@ -262,7 +263,9 @@ export default function CreateTemplateVideoForm({
           placeholder={
             template.key === MAT_CAT_KEY
               ? 'Ví dụ: "Bếp Hoàng Cầm" cho nhà không có gas'
-              : 'Ví dụ: "GTX 1060, card của cả một thế hệ game thủ"'
+              : template.key === "dai-chien-vs"
+                ? 'Ví dụ: "RX 9060 XT đấu RTX 5060 Ti", rồi dán số liệu kèm link nguồn'
+                : 'Ví dụ: "GTX 1060, card của cả một thế hệ game thủ"'
           }
         />
       </Form.Item>
@@ -371,7 +374,7 @@ export default function CreateTemplateVideoForm({
             store(AUTO_KEY, event.target.checked ? "1" : "0");
           }}
         >
-          Chạy tự động đến Chờ duyệt
+          {template.has_qc ? "Chạy tự động đến bản cuối, chờ xác nhận QC" : "Chạy tự động đến Chờ duyệt"}
         </Checkbox>
       </Flex>
     </Form>

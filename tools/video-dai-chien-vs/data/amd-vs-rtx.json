@@ -1,0 +1,234 @@
+{
+  "series": "dai-chien-vs",
+  "episode": 1,
+  "title": "AMD RX 9060 XT đấu RTX 5060 Ti",
+  "teams": {
+    "a": {
+      "color": "do",
+      "name": "AMD RX 9060 XT",
+      "tag": "PHE ĐỎ: RX 9060 XT 16GB",
+      "camp": "PHE ĐỎ AMD",
+      "front": "data/rx-9060-xt-front.webp",
+      "back": "data/rx-9060-xt-back.webp",
+      "fans": [
+        {
+          "x": 261,
+          "y": 349,
+          "r": 144
+        },
+        {
+          "x": 602,
+          "y": 349,
+          "r": 144
+        }
+      ]
+    },
+    "b": {
+      "color": "xanh_la",
+      "name": "RTX 5060 Ti",
+      "tag": "PHE XANH: RTX 5060 Ti 16GB",
+      "camp": "PHE XANH RTX",
+      "front": "data/rtx-5060-ti-front.webp",
+      "back": "data/rtx-5060-ti-back.webp",
+      "fans": [
+        {
+          "x": 258,
+          "y": 355,
+          "r": 132
+        },
+        {
+          "x": 599,
+          "y": 355,
+          "r": 132
+        }
+      ]
+    }
+  },
+  "hook": {
+    "line1": "Cùng 16GB mà",
+    "line2": "chênh 9,4 triệu!",
+    "voice": "Cùng mười sáu gờ mà chênh chín triệu tư, anh em về phe nào?",
+    "seconds": 3.6
+  },
+  "turns": [
+    {
+      "side": "a",
+      "line1": "CÙNG 16GB VRAM MÀ",
+      "line2": "ĐẮT HƠN 9,4 TRIỆU?",
+      "bars": [
+        {
+          "label": "VRAM",
+          "a": 16,
+          "b": 16,
+          "unit": "GB",
+          "style": "o"
+        },
+        {
+          "label": "GIÁ",
+          "a": 15.59,
+          "b": 24.99,
+          "unit": "triệu",
+          "decimals": 2,
+          "low_wins": true
+        }
+      ],
+      "badge1": "RẺ HƠN",
+      "badge2": "9,4 TRIỆU",
+      "source": "Nguồn: giá bản ASUS Dual tại Hotgear",
+      "voice": "Phe đỏ: cùng mười sáu gờ bộ nhớ, đắt hơn chín triệu tư để làm gì?",
+      "seconds": 4.6
+    },
+    {
+      "side": "b",
+      "line1": "RẺ LÀ CÓ LÝ DO!",
+      "line2": "SO BĂNG THÔNG ĐI?",
+      "bars": [
+        {
+          "label": "TỐC ĐỘ NHỚ",
+          "a": 20,
+          "b": 28,
+          "unit": "Gbps"
+        },
+        {
+          "label": "BĂNG THÔNG",
+          "a": 320,
+          "b": 448,
+          "unit": "GB/s"
+        }
+      ],
+      "badge1": "NHANH HƠN",
+      "badge2": "40%",
+      "source": "Nguồn thông số: Club386",
+      "voice": "Phe xanh: rẻ là có lý do cả, so băng thông đi rồi nói chuyện.",
+      "seconds": 4.2
+    },
+    {
+      "side": "a",
+      "line1": "THÔNG SỐ ĐỂ NGẮM,",
+      "line2": "FPS MỚI LÀ ĐỂ CHƠI!",
+      "bars": [
+        {
+          "label": "RAINBOW SIX",
+          "a": 240,
+          "b": 230,
+          "unit": "FPS"
+        },
+        {
+          "label": "AC MIRAGE",
+          "a": 133,
+          "b": 131,
+          "unit": "FPS"
+        }
+      ],
+      "badge1": "RẺ HƠN VẪN",
+      "badge2": "THẮNG",
+      "source": "FPS trung bình 1080p. Nguồn: Club386",
+      "voice": "Phe đỏ: thông số để ngắm, ép pê ét mới là thứ để chơi.",
+      "seconds": 4.4
+    },
+    {
+      "side": "b",
+      "line1": "TOÀN LỰA GAME DỄ!",
+      "line2": "BẬT RAY TRACING XEM?",
+      "bars": [
+        {
+          "label": "FORZA",
+          "a": 67,
+          "b": 77,
+          "unit": "FPS"
+        },
+        {
+          "label": "CYBERPUNK",
+          "a": 44,
+          "b": 57,
+          "unit": "FPS",
+          "max": 100
+        }
+      ],
+      "badge1": "NHANH HƠN",
+      "badge2": "15–30%",
+      "source": "1080p, bật ray tracing. Nguồn: Club386",
+      "voice": "Phe xanh: toàn lựa ghêm dễ, bật rây trây xing lên xem ai hụt hơi?",
+      "seconds": 4.5
+    },
+    {
+      "side": "a",
+      "line1": "TRẢ THÊM 9,4 TRIỆU",
+      "line2": "ĐỂ NGẮM BÓNG NƯỚC?",
+      "bars": [
+        {
+          "label": "18 GAME 2K",
+          "a": 99,
+          "b": 100,
+          "unit": "%"
+        }
+      ],
+      "badge1": "CHỈ KÉM",
+      "badge2": "1%",
+      "source": "FPS trung bình 18 game ở 1440p. Nguồn: TechSpot",
+      "voice": "Phe đỏ: trả thêm chín triệu tư chỉ để ngắm bóng nước à?",
+      "seconds": 4.3
+    },
+    {
+      "side": "b",
+      "line1": "BẬT TẠO KHUNG HÌNH",
+      "line2": "LÀ BỎ XA GẤP ĐÔI!",
+      "bars": [
+        {
+          "label": "CYBERPUNK",
+          "a": 85,
+          "b": 181,
+          "unit": "FPS"
+        }
+      ],
+      "badge1": "GẤP",
+      "badge2": "2,1 LẦN",
+      "source": "Cyberpunk 1080p, RT, tạo khung hình. Nguồn: Club386",
+      "voice": "Phe xanh: bật tạo khung hình lên là bỏ xa gấp đôi luôn.",
+      "seconds": 4.4
+    },
+    {
+      "side": "a",
+      "line1": "KHUNG HÌNH AI VẼ RA",
+      "line2": "CŨNG TÍNH LÀ FPS À?",
+      "bars": [
+        {
+          "label": "FPS GỐC",
+          "a": 23,
+          "b": 30,
+          "unit": "FPS"
+        }
+      ],
+      "badge1": "GỐC CHỈ CÓ",
+      "badge2": "30 FPS",
+      "source": "Cyberpunk 1080p, RT, FPS gốc. Nguồn: Club386",
+      "voice": "Phe đỏ: khung hình máy tự vẽ ra mà cũng tính là ép pê ét à?",
+      "seconds": 4.8
+    }
+  ],
+  "end": {
+    "line1": "Phe nào đang",
+    "line2": "tự an ủi mình?",
+    "voice": "Phe nào đang tự an ủi mình? Anh em vào bình luận cãi tiếp đi.",
+    "seconds": 4.8
+  },
+  "sources": [
+    {
+      "what": "Băng thông, tốc độ nhớ, FPS từng game",
+      "url": "https://www.club386.com/amd-radeon-rx-9060-xt-16gb-vs-nvidia-geforce-rtx-5060-ti-16gb/"
+    },
+    {
+      "what": "Giá RX 9060 XT",
+      "url": "https://hotgear.vn/products/card-man-hinh-asus-dual-radeon-rx-9060-xt-16gb-gddr6",
+      "checked": "2026-12-04"
+    },
+    {
+      "what": "Giá RTX 5060 Ti",
+      "url": "https://hotgear.vn/products/card-man-hinh-asus-dual-geforce-rtx-5060-ti-16gb-gddr7-oc-edition"
+    },
+    {
+      "what": "Kém 1% ở 1440p, 18 game (dẫn lại TechSpot, cần mở bài gốc)",
+      "url": "https://www.flowup.shop/en_GB/blog/blog-news-12/rx-9060-xt-review-vs-rtx-5060-ti-349"
+    }
+  ]
+}

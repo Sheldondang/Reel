@@ -21,7 +21,7 @@ test("the Mẫu tab shows the templates and the picked template's form; Series h
   await expect(mat).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByRole("textbox", { name: /Ý tưởng/ })).toBeVisible();
   await page.locator(".ant-segmented").getByText("Series", { exact: true }).click();
-  for (const name of ["Săn sale build PC", "So sánh 2 sản phẩm", "Giải đáp thắc mắc Build PC"]) {
+  for (const name of ["Săn sale build PC", "Giải đáp thắc mắc Build PC"]) {
     await expect(page.getByRole("button", { name: new RegExp(name) })).toBeVisible();
   }
 });
@@ -78,13 +78,14 @@ test("the Series tab keeps only series; Săn sale links to the Build PC screen",
   await expect(page.getByRole("link", { name: "Mở Cấu hình Build PC" })).toHaveAttribute("href", "/buildpc");
 });
 
-test("So sánh opens the compare dialog", async ({ page }) => {
+test("So sánh 2 sản phẩm has no card any more: Đại chiến VS took its place", async ({ page }) => {
   await loginAsSeed(page);
   await page.goto("/template-videos");
   await page.locator(".ant-segmented").getByText("Series", { exact: true }).click();
-  await page.getByRole("button", { name: /So sánh 2 sản phẩm/ }).click();
-  await page.getByRole("button", { name: "Tạo video so sánh" }).click();
-  await expect(page.getByRole("dialog")).toBeVisible();
+  await expect(page.getByRole("button", { name: /Săn sale build PC/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /So sánh 2 sản phẩm/ })).toHaveCount(0);
+  await page.locator(".ant-segmented").getByText("Mẫu", { exact: true }).click();
+  await expect(page.getByRole("button", { name: /Đại chiến VS/ })).toBeVisible();
 });
 
 test("a series card makes a video, and its switch turns the series off and on", async ({ page }) => {
@@ -290,4 +291,56 @@ test("the maker deletes a video from the table and from its page, after a confir
   await expect(page).toHaveURL(/\/template-videos$/);
   await expect(page.getByRole("link", { name: /Vườn|ao/i })).toHaveCount(0);
   expect((await page.request.get(`/api/template-videos/${ids[0]}`)).status()).toBe(404);
+});
+
+test("Đại chiến VS: built by code only, photos with their fans are picked, and round 1 of QC comes before the draft", async ({
+  page,
+}) => {
+  // docs/decisions/2026-12-23-dai-chien-vs-template.md
+  await loginAsSeed(page);
+  await page.goto("/template-videos?mau=dai-chien-vs");
+  await expect(page.getByRole("button", { name: /Dựng bằng code/ })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("button", { name: /Dựng bằng AI/ })).toHaveCount(0);
+
+  const headers = { Origin: new URL(page.url()).origin };
+  const knowledge = await (await page.request.get("/api/knowledge")).json();
+  const sample = JSON.parse(readFileSync("../tools/video-dai-chien-vs/data/amd-vs-rtx.json", "utf8"));
+  const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Ho_Chi_Minh" });
+  for (const source of sample.sources) if (source.what.startsWith("Giá")) source.checked = today;
+  const made = await page.request.post("/api/template-videos", {
+    data: { template_key: "dai-chien-vs", topic_id: knowledge.topics[0].id, build_mode: "code", script_json: sample },
+    headers,
+  });
+  expect(made.status()).toBe(201);
+  const tvId = (await made.json()).id;
+  const upload = await page.request.post("/api/media", {
+    multipart: { file: { name: "card.png", mimeType: "image/png", buffer: CUTOUT }, folder: "" },
+    headers,
+  });
+  expect(upload.status()).toBe(201);
+
+  await page.goto(`/template-videos/${tvId}`);
+  const photos = page.getByTestId("dai-chien-photos");
+  await photos.getByRole("button", { name: "Đổi ảnh mặt trước" }).first().click();
+  await page.getByRole("dialog", { name: "Kho tư liệu" }).getByRole("button", { name: "Dùng" }).first().click();
+  await expect(photos.getByLabel("Bán kính quạt 1 Phe A")).toHaveCount(0); // the old photo's fans are gone
+  const box = (await photos.getByRole("img", { name: "Mặt trước Phe A" }).boundingBox())!;
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 4);
+  await expect(photos.getByLabel("Bán kính quạt 1 Phe A")).toHaveValue("130");
+  await page.getByRole("button", { name: /Lượt 1, phe A/ }).click();
+  await page.getByLabel("Số của phe A").first().fill("17");
+  await page.getByRole("button", { name: "Lưu kịch bản" }).click();
+  await expect(page.getByText("Đã lưu kịch bản")).toBeVisible();
+  const saved = (await (await page.request.get(`/api/template-videos/${tvId}`)).json()).script_json;
+  expect(saved.teams.a.front).toMatch(/^storage:/);
+  expect(Math.abs(saved.teams.a.fans[0].x - 400)).toBeLessThan(5);
+  expect(Math.abs(saved.teams.a.fans[0].y - 200)).toBeLessThan(5);
+  expect(saved.turns[0].bars[0]).toMatchObject({ label: "VRAM", a: 17, b: 16 });
+  expect(Object.keys(saved.turns[0].bars[0])).not.toContain("figure_a");
+
+  await page.getByRole("button", { name: "Xem trước" }).click();
+  await expect(page.getByTestId("qc-round-1")).toContainText("Dựng ảnh tĩnh xong thì xác nhận ở đây.");
+  await page.getByRole("button", { name: "Bản nháp" }).click();
+  await page.getByRole("button", { name: "Dựng bản nháp" }).click();
+  await expect(page.getByText(/xác nhận QC vòng 1/)).toBeVisible();
 });
