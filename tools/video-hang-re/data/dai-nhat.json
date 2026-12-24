@@ -1,0 +1,66 @@
+{
+  "series": "Hàng rẻ có dùng được không",
+  "episode": 999,
+  "title": "Hàng rẻ #999: dữ liệu dài nhất",
+  "product": {
+    "kind": "NGƯỜI MUỐN THƯỞNG THỨC HƯƠ",
+    "name": "NGƯỜI MUỐN THƯỞNGM",
+    "image": "data/se-214-xt-argb.webp",
+    "price": 188888888,
+    "checked": "2026-12-04",
+    "url": "https://shopee.vn/product/15279325/18545437206"
+  },
+  "hook": {
+    "caption": "Phụ đề dài đúng sáu mươi ký tự để kiểm chữ không tràn dòng..",
+    "voice": "Quả tản khí bốn ống đồng này, rẻ vậy thì dùng có được không anh em?"
+  },
+  "checks": [
+    {
+      "label": "NGƯỜI MUỐN THƯỞNG TH",
+      "verdict": "fail",
+      "detail": "Người muốn thưởng thức hương vườnm",
+      "source": "https://www.idcooling.com/product/detail?id=276&name=SE-214-XT+ARGB",
+      "image": "data/se-214-xt-de.webp",
+      "caption": "Phụ đề dài đúng sáu mươi ký tự để kiểm chữ không tràn dòng..",
+      "voice": "Mục đầu là phần đế. Bốn ống đồng áp thẳng vào mặt xê pê u, nhiệt đi lên lá tản luôn."
+    },
+    {
+      "label": "NGƯỜI MUỐN THƯỞNG TH",
+      "verdict": "fail",
+      "detail": "Người muốn thưởng thức hương vườnm",
+      "source": "https://www.idcooling.com/product/detail?id=276&name=SE-214-XT+ARGB",
+      "image": "data/se-214-xt-truoc.webp",
+      "caption": "Phụ đề dài đúng sáu mươi ký tự để kiểm chữ không tràn dòng..",
+      "voice": "Lắp men nào? Hãng ghi có đủ ngàm cho In teo lẫn A em đê đời mới."
+    },
+    {
+      "label": "NGƯỜI MUỐN THƯỞNG TH",
+      "verdict": "fail",
+      "detail": "Người muốn thưởng thức hương vườnm",
+      "source": "https://www.idcooling.com/product/detail?id=276&name=SE-214-XT+ARGB",
+      "image": "data/se-214-xt-tren.webp",
+      "caption": "Phụ đề dài đúng sáu mươi ký tự để kiểm chữ không tràn dòng..",
+      "voice": "Độ ồn thì hãng ghi tối đa chưa tới hai mươi bảy đề xi ben, thế là khá êm."
+    },
+    {
+      "label": "NGƯỜI MUỐN THƯỞNG TH",
+      "verdict": "fail",
+      "detail": "Người muốn thưởng thức hương vườnm",
+      "source": "https://www.intel.com/content/www/us/en/products/sku/236773/intel-core-i9-processor-14900k-36m-cache-up-to-6-00-ghz/specifications.html",
+      "caption": "Phụ đề dài đúng sáu mươi ký tự để kiểm chữ không tràn dòng..",
+      "voice": "Còn xê pê u đầu bảng thì thua. Tản mức một trăm tám mươi oát, mà con i chín lên tới hơn hai trăm năm mươi."
+    }
+  ],
+  "final": {
+    "verdict": "TẠM ĐƯỢC",
+    "who_for": "Người muốn thưởng thức hương v",
+    "not_for": "Người muốn thưởng thức hương v",
+    "caption": "Phụ đề dài đúng sáu mươi ký tự để kiểm chữ không tràn dòng..",
+    "voice": "Hợp với máy chơi ghêm tầm trung. Anh em chạy i chín hay ép xung thì bỏ qua nhé."
+  },
+  "end": {
+    "question": "NGƯỜI MUỐN THƯỞNG THỨC",
+    "caption": "Phụ đề dài đúng sáu mươi ký tự để kiểm chữ không tràn dòng..",
+    "voice": "Anh em từng mua món nào rẻ mà xịn bất ngờ? Kể mình nghe với."
+  }
+}

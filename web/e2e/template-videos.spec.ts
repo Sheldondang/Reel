@@ -426,3 +426,46 @@ test("Deal tuần: a photo is picked for a product, an old price is refused, and
   expect(saved.items[0].image).toMatch(/^storage:/);
   expect(saved.items[0].checked).toBe(day(-1));
 });
+
+test("Hàng rẻ: a point gets its own photo, a video without a weak point is refused, and the saved data keeps both", async ({
+  page,
+}) => {
+  // docs/decisions/2026-12-24-hang-re-template.md
+  await loginAsSeed(page);
+  const headers = { Origin: new URL(page.url()).origin };
+  const knowledge = await (await page.request.get("/api/knowledge")).json();
+  const sample = JSON.parse(readFileSync("../tools/video-hang-re/data/hang-re-01.json", "utf8"));
+  sample.product.checked = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Ho_Chi_Minh" });
+  for (const check of sample.checks) check.verdict = "pass";
+  sample.no_fail_reason = "Lý do tạm";
+  const made = await page.request.post("/api/template-videos", {
+    data: { template_key: "hang-re", topic_id: knowledge.topics[0].id, build_mode: "code", script_json: sample },
+    headers,
+  });
+  expect(made.status()).toBe(201);
+  const tvId = (await made.json()).id;
+  const upload = await page.request.post("/api/media", {
+    multipart: { file: { name: "cooler.png", mimeType: "image/png", buffer: CUTOUT }, folder: "" },
+    headers,
+  });
+  expect(upload.status()).toBe(201);
+
+  await page.goto(`/template-videos/${tvId}`);
+  const photos = page.getByTestId("hang-re-photos");
+  await photos.getByRole("button", { name: "Đổi ảnh" }).nth(1).click();
+  await page.getByRole("dialog", { name: "Kho tư liệu" }).getByRole("button", { name: "Dùng" }).first().click();
+  await expect(photos.getByRole("img", { name: "Ảnh Mục 1" })).toHaveAttribute("src", /storage/);
+  await photos.getByRole("button", { name: "Bỏ ảnh" }).nth(1).click();
+  await expect(photos.getByText("Dùng ảnh chính")).toHaveCount(2); // point 2 now, and point 4 from the start
+  const reason = page.getByLabel(/^Vì sao không có điểm trừ/);
+  await reason.fill("");
+  await page.getByRole("button", { name: "Lưu kịch bản" }).click();
+  await expect(page.getByText(/Chưa có mục nào không đạt/).first()).toBeVisible();
+  await reason.fill("Đã kiểm đủ các điểm hay lỗi");
+  await page.getByRole("button", { name: "Lưu kịch bản" }).click();
+  await expect(page.getByText("Đã lưu kịch bản")).toBeVisible();
+  const saved = (await (await page.request.get(`/api/template-videos/${tvId}`)).json()).script_json;
+  expect(saved.checks[0].image).toMatch(/^storage:/);
+  expect(saved.checks[1].image).toBeUndefined();
+  expect(saved.no_fail_reason).toBe("Đã kiểm đủ các điểm hay lỗi");
+});

@@ -269,7 +269,9 @@ export default function CreateTemplateVideoForm({
                   ? 'Ví dụ: "Review chuột Logitech G304", rồi dán thông số hãng và bài đánh giá kèm link'
                   : template.key === "deal-tuan"
                     ? "Dán 3–5 món: tên, phân loại, giá, ngày kiểm giá, link; ghi thêm hạn deal"
-                    : 'Ví dụ: "GTX 1060, card của cả một thế hệ game thủ"'
+                    : template.key === "hang-re"
+                      ? "Dán một món: tên, giá, ngày kiểm giá, link, thông số kèm link nguồn, điểm yếu nếu biết"
+                      : 'Ví dụ: "GTX 1060, card của cả một thế hệ game thủ"'
           }
         />
       </Form.Item>

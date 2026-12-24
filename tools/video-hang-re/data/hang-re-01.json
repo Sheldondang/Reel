@@ -1,0 +1,66 @@
+{
+  "series": "Hàng rẻ có dùng được không",
+  "episode": 1,
+  "title": "Hàng rẻ #01: Tản 490 nghìn dùng được không?",
+  "product": {
+    "kind": "TẢN NHIỆT ID-COOLING",
+    "name": "SE-214-XT ARGB",
+    "image": "data/se-214-xt-argb.webp",
+    "price": 490000,
+    "checked": "2026-12-04",
+    "url": "https://shopee.vn/product/15279325/18545437206"
+  },
+  "hook": {
+    "caption": "Tản khí bốn ống đồng, rẻ vậy dùng được không?",
+    "voice": "Quả tản khí bốn ống đồng này, rẻ vậy thì dùng có được không anh em?"
+  },
+  "checks": [
+    {
+      "label": "4 ỐNG ĐỒNG",
+      "verdict": "pass",
+      "detail": "Áp thẳng mặt CPU",
+      "source": "https://www.idcooling.com/product/detail?id=276&name=SE-214-XT+ARGB",
+      "image": "data/se-214-xt-de.webp",
+      "caption": "Bốn ống đồng áp thẳng mặt CPU, hút nhiệt nhanh",
+      "voice": "Mục đầu là phần đế. Bốn ống đồng áp thẳng vào mặt xê pê u, nhiệt đi lên lá tản luôn."
+    },
+    {
+      "label": "LẮP MAIN ĐỜI MỚI",
+      "verdict": "pass",
+      "detail": "Intel 1700, 1851 · AMD AM4, AM5",
+      "source": "https://www.idcooling.com/product/detail?id=276&name=SE-214-XT+ARGB",
+      "image": "data/se-214-xt-truoc.webp",
+      "caption": "Lắp được cả Intel lẫn AMD đời mới",
+      "voice": "Lắp men nào? Hãng ghi có đủ ngàm cho In teo lẫn A em đê đời mới."
+    },
+    {
+      "label": "ĐỘ ỒN",
+      "verdict": "pass",
+      "detail": "Hãng ghi tối đa 26,6 dB",
+      "source": "https://www.idcooling.com/product/detail?id=276&name=SE-214-XT+ARGB",
+      "image": "data/se-214-xt-tren.webp",
+      "caption": "Hãng ghi ồn tối đa 26,6 dB, khá êm",
+      "voice": "Độ ồn thì hãng ghi tối đa chưa tới hai mươi bảy đề xi ben, thế là khá êm."
+    },
+    {
+      "label": "KÉO CPU ĐẦU BẢNG",
+      "verdict": "fail",
+      "detail": "Tản 180W, i9-14900K tới 253W",
+      "source": "https://www.intel.com/content/www/us/en/products/sku/236773/intel-core-i9-processor-14900k-36m-cache-up-to-6-00-ghz/specifications.html",
+      "caption": "Tản mức 180W, i9 lên tới 253W là quá sức",
+      "voice": "Còn xê pê u đầu bảng thì thua. Tản mức một trăm tám mươi oát, mà con i chín lên tới hơn hai trăm năm mươi."
+    }
+  ],
+  "final": {
+    "verdict": "ĐÁNG MUA",
+    "who_for": "Máy chơi game tầm trung",
+    "not_for": "i9, CPU ép xung",
+    "caption": "Hợp máy tầm trung, đừng lắp cho i9",
+    "voice": "Hợp với máy chơi ghêm tầm trung. Anh em chạy i chín hay ép xung thì bỏ qua nhé."
+  },
+  "end": {
+    "question": "MÓN RẺ MÀ XỊN?",
+    "caption": "Anh em từng mua món nào rẻ mà xịn bất ngờ?",
+    "voice": "Anh em từng mua món nào rẻ mà xịn bất ngờ? Kể mình nghe với."
+  }
+}
