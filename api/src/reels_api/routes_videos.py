@@ -16,6 +16,7 @@ from pydantic import BaseModel
 from sqlalchemy import delete, func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session as DbSession
+from sqlalchemy.orm import selectinload
 
 from reels_render.blur import parse_blur
 from reels_render.effects import COLOR_PRESETS, SCENE_TRANSITIONS
@@ -144,6 +145,7 @@ from .videos import (
     layer_photo_key,
     list_extras,
     list_payload,
+    list_rows,
     lock_scene,
     lock_video,
     made_from,
@@ -415,7 +417,7 @@ def list_videos(
 ) -> list[dict]:
     """Every video, newest first; `q` searches the name, the topic and the title, `knowledge_topic_id` keeps one topic group's
     (its "Video" tab in Kho kiến thức) and `fanpage_id` the ones posted on, or waiting in the queue of, one Page."""
-    query = select(Video).order_by(Video.created_at.desc(), Video.id.desc())
+    query = select(Video).options(selectinload(Video.created_by)).order_by(Video.created_at.desc(), Video.id.desc())
     if knowledge_topic_id is not None:
         query = query.where(Video.knowledge_topic_id == knowledge_topic_id)
     if fanpage_id is not None:
@@ -440,7 +442,8 @@ def list_videos(
     family = made_from(db)
     videos = db.scalars(query).all()
     extras = list_extras(db, videos)
-    return [list_payload(db, video, family, extras[video.id]) for video in videos]
+    rows = list_rows(db, videos)
+    return [list_payload(video, family, extras[video.id], rows) for video in videos]
 
 
 @router.get("/video-content-types")
