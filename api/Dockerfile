@@ -72,6 +72,11 @@ COPY tools/video-meo-30s/schema.json tools/video-meo-30s/schema.json
 COPY tools/video-meo-30s/data tools/video-meo-30s/data
 COPY tools/video-meo-30s/media tools/video-meo-30s/media
 ENV MEO30S_DIR=/app/tools/video-meo-30s
+# "Cấu hình bẩn" (cau_hinh_ban.py): the schema, the sample episode, and the picker media.
+COPY tools/video-cau-hinh-ban/schema.json tools/video-cau-hinh-ban/schema.json
+COPY tools/video-cau-hinh-ban/data tools/video-cau-hinh-ban/data
+COPY tools/video-cau-hinh-ban/media tools/video-cau-hinh-ban/media
+ENV CAUHINHBAN_DIR=/app/tools/video-cau-hinh-ban
 
 COPY api/alembic.ini ./
 COPY api/migrations ./migrations

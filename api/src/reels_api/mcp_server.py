@@ -4494,7 +4494,7 @@ def create_mcp(app: FastAPI) -> FastMCP | None:
             Field(
                 max_length=60,
                 description='Khuôn: "mat-cat-2d" (Mặt cắt 2D – Tèo Tự Chế, mặc định) "huyen-thoai-3d" (Huyền thoại '
-                'phần cứng 3D), "tier-list" (bảng xếp hạng S/A/B/C/D), "rap-pc" (ráp PC 3D cho game mới), "giai-dap" (giải đáp về cặp CPU và card) "dai-chien-vs" (hai sản phẩm khịa nhau), "review-3d" (review một sản phẩm bằng nhiều ảnh hãng), "deal-tuan" (3–5 món giảm giá trong tuần), "hang-re" (kiểm một món giá rẻ có đáng mua không) hoặc "meo-30s" (một vấn đề PC: vì sao, cách sửa, kết quả bằng số): script_json là dữ liệu một tập theo schema.json, '
+                'phần cứng 3D), "tier-list" (bảng xếp hạng S/A/B/C/D), "rap-pc" (ráp PC 3D cho game mới), "giai-dap" (giải đáp về cặp CPU và card) "dai-chien-vs" (hai sản phẩm khịa nhau), "review-3d" (review một sản phẩm bằng nhiều ảnh hãng), "deal-tuan" (3–5 món giảm giá trong tuần), "hang-re" (kiểm một món giá rẻ có đáng mua không), "meo-30s" (một vấn đề PC: vì sao, cách sửa, kết quả bằng số) hoặc "cau-hinh-ban" (bộ PC giá rẻ từ đồ cũ, kể kiểu troll): script_json là dữ liệu một tập theo schema.json, '
                 "mỗi cảnh một lời đọc",
             ),
         ] = "mat-cat-2d",
@@ -4540,6 +4540,8 @@ def create_mcp(app: FastAPI) -> FastMCP | None:
         "no_fail_reason"; app tự đọc giá, "Đạt"/"Không đạt" và dấu kết luận theo dữ liệu, nên không viết vào "voice".
         "meo-30s": một vấn đề, 1–2 nguyên nhân, 1–3 cách sửa, kết quả, khảo sát; "stage" là "khe_ram" (main 3D, RAM đổi khe) hoặc
         "anh" (ảnh sản phẩm, chọn trên trang của tập); "sources" là các link lấy số; không đưa giọng thì đọc bằng Hải Đăng 1.25.
+        "cau-hinh-ban": 3–9 món, giá tính bằng nghìn đồng, tổng nhỏ hơn "budget"; lời đọc dùng được [cười], [thở dài],
+        [hắng giọng]; ảnh nền trắng chọn trên trang của tập; không đưa giọng thì đọc bằng Adam (VieNeu) 1.35.
         Có script_json thì kịch bản được kiểm tra ngay (sai thì báo đúng câu và
         từ khóa); không có thì dùng template_video_update_script hoặc generate_script. Luồng: kịch bản → template_video_stills
         → template_video_render (bản nháp) → template_video_attach_voice → template_video_render_final →

@@ -27,6 +27,7 @@ export default function ProductPhotos({
   problems,
   disabled,
   testId,
+  hint,
   onPick,
 }: {
   tvId: number;
@@ -35,6 +36,8 @@ export default function ProductPhotos({
   problems: Record<string, string>;
   disabled: boolean;
   testId: string;
+  /** What photos the template takes, when not only cut-out PNGs. */
+  hint?: string;
   onPick: (index: number, ref: string | undefined) => void;
 }) {
   const [picking, setPicking] = useState<number | null>(null);
@@ -57,8 +60,8 @@ export default function ProductPhotos({
     >
       <legend style={{ fontSize: 13, padding: "0 6px", width: "auto" }}>{title}</legend>
       <Typography.Paragraph type="secondary" style={{ fontSize: 12, marginBottom: 8 }}>
-        Ảnh PNG đã tách nền, chọn từ Kho tư liệu, ưu tiên ảnh của hãng, đúng phân loại đang bán. Video tự canh và chỉnh
-        cỡ.
+        {hint ??
+          "Ảnh PNG đã tách nền, chọn từ Kho tư liệu, ưu tiên ảnh của hãng, đúng phân loại đang bán. Video tự canh và chỉnh cỡ."}
       </Typography.Paragraph>
       {slots.map((slot, n) => (
         <div key={slot.path} style={{ margin: "6px 0" }}>

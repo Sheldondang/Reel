@@ -1857,6 +1857,15 @@ is the template's module (`template_key = "meo-30s"`, `BUILD_MODES = ["code"]`);
 line each. `stage` picks the 3D scene: `khe_ram` or `anh` (photos, `keep_image`). `DEFAULT_VOICE` and `DEFAULT_MUSIC` are what a new
 episode starts with: `catalog()` gives them to the form, and `mat_cat_ops.create` applies what the request does not name.
 
+### "Video mẫu" › Cấu hình bẩn
+
+A cheap PC from old parts, told as a joke in 35–45 s ([decision](decisions/2026-12-25-cau-hinh-ban-template.md)). `cau_hinh_ban.py`
+is the template's module (`template_key = "cau-hinh-ban"`, `BUILD_MODES = ["code"]`); the render core is
+`tools/video-cau-hinh-ban`, built like Mẹo 30 giây's. Scenes are `hook`, then for each part `g<n>` (guess), `p<n>`, `k<n>` (one
+price for several parts), then `total`, `games`, `ask`, one voice line each. `without_white` takes a shop photo's white backdrop
+away; a part without a photo gets a 3D model by `kind`. `OWN_MUSIC` is `music/sneaky-snitch.mp3` (CC BY 4.0), credited on the last
+scene and in the caption. `render.mjs` looks for the pauses in each voice line, so the subtitle changes where the voice does.
+
 ### ChatGPT and Claude MCP connection
 
 The optional private MCP endpoint uses member-authorized OAuth delegation, stateless Streamable
