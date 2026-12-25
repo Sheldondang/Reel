@@ -1,5 +1,5 @@
 // Phong cách · Bản tin thời sự: phòng tin xanh đậm, nhãn TRỰC TIẾP, khung màn hình lớn, dải chữ dưới (lower third),
-// dải TIN NÓNG chữ chạy. Thương hiệu của kênh ("PC TV" của Săn Deal PC), không giả kênh truyền hình thật.
+// dải TIN NÓNG chữ chạy. Thương hiệu của kênh ("PC TV" của PC Life), không giả kênh truyền hình thật.
 // Ý tưởng theo demo đã duyệt (demo_8_kieu_b.html?style=news), viết lại.
 
 const HEAD = 'font-family:Osw;font-weight:700';
@@ -114,8 +114,7 @@ function chrome(s, ctx, d) {
   const crawl = [d.note, d.footer, d.sub, ctx.meta.series].filter(Boolean).join('   ·   ') || ctx.meta.series;
   const x = 540 - ((s.T * 60) % (crawl.length * 9 + 540));
   return `<div style="position:absolute;left:30px;top:44px;display:flex;gap:0;${HEAD};font-size:20px"><span style="background:${RED};color:${WHITE};padding:3px 12px">HUYỀN THOẠI</span><span style="background:${WHITE};color:${INK};padding:3px 12px">PC TV</span></div>` +
-    `<div style="position:absolute;left:270px;top:48px;display:flex;align-items:center;gap:8px;${HEAD};font-size:18px;color:${WHITE}"><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${on ? RED : 'rgba(214,32,42,.3)'}"></span>TRỰC TIẾP</div>` + ctx.logo('top:30px') +
-    `<div style="position:absolute;left:0;width:110px;top:915px;height:45px;display:flex;align-items:center;justify-content:center;${HEAD};font-size:16px;color:${WHITE}">TIN NÓNG</div>` +
+    `<div style="position:absolute;left:270px;top:48px;display:flex;align-items:center;gap:8px;${HEAD};font-size:18px;color:${WHITE}"><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${on ? RED : 'rgba(214,32,42,.3)'}"></span>TRỰC TIẾP</div>` + `<div style="position:absolute;left:0;width:110px;top:915px;height:45px;display:flex;align-items:center;justify-content:center;${HEAD};font-size:16px;color:${WHITE}">TIN NÓNG</div>` +
     `<div data-nocheck style="position:absolute;left:110px;right:0;top:915px;height:45px;overflow:hidden"><div style="position:absolute;left:${x.toFixed(0)}px;top:11px;white-space:nowrap;${BODY};font-size:16px;color:${WHITE}">${K.esc(crawl)}</div></div>` +
     `<div style="position:absolute;right:30px;top:${SCREEN.y + SCREEN.h + 14}px;${HEAD};font-size:16px;color:${DIM}">${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}</div>`;
 }

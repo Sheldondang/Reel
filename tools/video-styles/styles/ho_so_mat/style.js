@@ -128,8 +128,8 @@ export default {
 // đầu hồ sơ: số hồ sơ trên tab, mục, kẹp giấy giữ ảnh
 function file(s, ctx, section) {
   const K = ctx.core;
-  return `<div style="position:absolute;left:44px;top:50px;${MONO};font-size:16px;color:${INK}">HỒ SƠ #${String(ctx.meta.episode).padStart(2, '0')}</div>` +
+  return `<div style="position:absolute;right:64px;top:108px;${MONO};font-size:16px;color:${INK}">HỒ SƠ #${String(ctx.meta.episode).padStart(2, '0')}</div>` +
     `<div style="position:absolute;left:64px;top:110px;${MONO};font-size:13px;color:${INK};opacity:.75">${K.esc(ctx.meta.series)} · ${K.esc(ctx.meta.year)}</div>` +
     `<div data-nocheck style="position:absolute;left:150px;top:150px;width:18px;height:56px;border:3px solid #8a8f96;border-radius:9px;transform:rotate(-8deg)"></div>` +
-    `<div style="position:absolute;left:64px;top:380px;${MONO};font-size:${K.fitSize(`MỤC: ${section}`, 'SMono', 700, 16, 410, 12)}px;color:${RED};white-space:nowrap">MỤC: ${K.esc(section)}</div>` + ctx.logo('top:60px;right:60px');
+    `<div style="position:absolute;left:64px;top:380px;${MONO};font-size:${K.fitSize(`MỤC: ${section}`, 'SMono', 700, 16, 410, 12)}px;color:${RED};white-space:nowrap">MỤC: ${K.esc(section)}</div>`;
 }

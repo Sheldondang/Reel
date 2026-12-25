@@ -102,8 +102,14 @@ def test_the_final_waits_for_a_machine_which_renders_it_on_its_graphics_card_and
     for name in ("render.mjs", "huyen_thoai.html", "cues.json", "package-lock.json", "data/gtx1060_hop.png"):
         assert (folder / "tool" / name).is_file(), name
     assert list((folder / "tool" / "fonts").rglob("*.woff2")) and list((folder / "tool" / "sfx").glob("*.wav"))
+    for name in (
+        "corner_logo.mjs",
+        "pc-life.png",
+    ):  # PC Life's logo: render.mjs lays it, no picture comes with the data
+        assert (folder / "tool" / "video-styles" / "logo" / name).is_file(), name
     assert not (folder / "tool" / "node_modules").exists()
     sent = json.loads((folder / "data.json").read_text(encoding="utf-8"))
+    assert "brand_logo" not in sent
     assert sent["spec_image"]["src"].startswith("images/")  # beside the data, wherever the machine unpacks it
     assert (folder / sent["spec_image"]["src"]).read_bytes() == cutout_png()
     assert sent["hero_image"] == "data/gtx1060_hop.png"  # the tool's sample, found in the tool folder

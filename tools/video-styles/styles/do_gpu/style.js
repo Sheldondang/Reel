@@ -116,8 +116,7 @@ export default {
 // thanh tiêu đề, tab, đồng hồ chạy (thời gian của video, không phải số đo)
 function chrome(s, ctx) {
   const K = ctx.core, sec = Math.floor(s.T), clock = `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
-  return ctx.logo('top:28px') +
-    `<div style="position:absolute;left:30px;right:100px;top:${PANEL.top + 7}px;${UI};font-size:${K.fitSize(`Thông tin GPU · ${ctx.meta.series} #${ctx.meta.episode}`, 'TChakra', 700, 15, 400, 12)}px;color:${TXT};white-space:nowrap">Thông tin GPU · ${K.esc(ctx.meta.series)} #${String(ctx.meta.episode).padStart(2, '0')}</div>` +
+  return `<div style="position:absolute;left:30px;right:100px;top:${PANEL.top + 7}px;${UI};font-size:${K.fitSize(`Thông tin GPU · ${ctx.meta.series} #${ctx.meta.episode}`, 'TChakra', 700, 15, 400, 12)}px;color:${TXT};white-space:nowrap">Thông tin GPU · ${K.esc(ctx.meta.series)} #${String(ctx.meta.episode).padStart(2, '0')}</div>` +
     `<div style="position:absolute;right:34px;top:${PANEL.top + 7}px;${MONO};font-size:14px;color:${WARN}">${clock}</div>` +
     ['Card', 'Cảm biến', 'Kiểm tra'].map((n, i) => `<div style="position:absolute;left:${PANEL.left + 8 + i * 100}px;width:94px;top:${PANEL.top + 42}px;text-align:center;${UI};font-size:13px;color:${i === 0 ? TXT : DIM}">${n}</div>`).join('');
 }

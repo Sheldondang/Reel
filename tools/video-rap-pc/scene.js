@@ -232,7 +232,6 @@ function camera(t,hk){if(hk){const a=-.25+t*.2;cam.position.set(8.1+Math.sin(a)*
 // ---- lớp chữ
 const out=document.createElement('canvas');out.width=W;out.height=H;document.body.append(out);const g=out.getContext('2d',{willReadFrequently:true});
 const KIND_LABEL={main:'MAIN',cpu:'CPU',ram:'RAM',ssd:'SSD',cooler:'TẢN NHIỆT',case:'VỎ CASE',psu:'NGUỒN',gpu:'CARD'};
-const LOGO=D.brand_logo?await new Promise(ok=>{const im=new Image();im.onload=()=>ok(im);im.onerror=()=>ok(null);im.src=D.brand_logo}):null;
 // Ảnh game (D.game.images): nền cảnh mở đầu và câu hỏi (sau lớp 3D), nền bảng cấu hình, khung nhỏ ở cảnh SSD. Không có thì cảnh như cũ.
 const PIC={};await Promise.all(Object.entries(D.game.images||{}).filter(([k])=>k!=='credit').map(([k,u])=>new Promise(ok=>{const im=new Image();im.onload=()=>{const x=new THREE.Texture(im);x.colorSpace=THREE.SRGBColorSpace;x.needsUpdate=true;PIC[k]={im,x};ok()};im.onerror=()=>ok();im.src=u})));
 // phần ảnh lấp đầy khung tỉ lệ r, trôi ngang chậm (u từ 0 đến 1)
@@ -253,7 +252,6 @@ function hud(t,s){
  const gr=g.createLinearGradient(0,0,0,620);gr.addColorStop(0,`${C.veil},.85)`);gr.addColorStop(1,`${C.veil},0)`);g.fillStyle=gr;g.fillRect(0,0,W,620);
  const g2=g.createLinearGradient(0,1300,0,H);g2.addColorStop(0,`${C.veil},0)`);g2.addColorStop(1,`${C.veil},.8)`);g.fillStyle=g2;g.fillRect(0,1300,W,620);
  for(const[a,p,z]of HIT){const d=t-a;if(d<0||d>.55||hooked(t))continue;const v=new V(...p);rig.localToWorld(v);v.project(cam);const x=(v.x+1)*540,y=(1-v.y)*960,k=d/.55;g.save();g.globalAlpha=1-k;g.strokeStyle=C.accent;g.lineWidth=9*(1-k)+1;g.beginPath();g.arc(x,y,(40+230*(1-(1-k)**3))*Math.sqrt(z),0,7);g.stroke();g.lineCap='round';for(let i=0;i<14;i++){const an=i/14*6.283+a,r0=(60+260*(1-(1-k)**2))*Math.sqrt(z);g.beginPath();g.moveTo(x+Math.cos(an)*r0,y+Math.sin(an)*r0);g.lineTo(x+Math.cos(an)*(r0+46*(1-k)),y+Math.sin(an)*(r0+46*(1-k)));g.stroke()}g.restore()}
- if(LOGO)g.drawImage(LOGO,962,54,96,96);
  const E=D.game,ink='#14101f',key=KEYS[s.i];
  if(key==='hook'){g.save();g.globalCompositeOperation='lighter';for(let i=0;i<34;i++){const a=(i*.618)%1,b=(i*.377+s.l*(.05+.05*(i%3)))%1,z=2+i%4;g.globalAlpha=.55*Math.sin(Math.PI*b)*(.6+.4*Math.sin(s.l*5+i));g.fillStyle=i%3?C.accent:'#fff';g.beginPath();g.arc(a*W,(1-b)*H,z,0,7);g.fill()}g.restore();pops(t,-.4,540,240,()=>{rr(300,190,480,92,18,C.accent);txt('GAME MỚI #'+String(D.episode).padStart(2,'0'),540,256,56,{al:'center',c:ink,b:1,st:0,max:440})});
   pops(t,-.3,540,400,()=>txt(E.line1,540,410,128,{al:'center',b:1,max:930}));if(E.line2)pops(t,-.2,540,520,()=>txt(E.line2,540,535,128,{al:'center',b:1,max:930}));

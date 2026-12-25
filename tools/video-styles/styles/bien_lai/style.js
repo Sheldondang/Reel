@@ -132,6 +132,5 @@ export default {
 function receipt(s, ctx, rows) {
   const K = ctx.core, t = s.t, step = Math.min(0.22, Math.max(0.12, (s.dur - 1.2) / Math.max(1, rows.length)));
   const shown = Math.min(rows.length, Math.floor(t / step) + 1);
-  return ctx.logo('top:24px;right:24px') +
-    `<div style="position:absolute;left:${R.left}px;right:${R.right}px;top:${R.top}px;background:${PAPER};box-shadow:0 10px 24px rgba(0,0,0,.45);padding:14px 16px 22px;${MONO};color:${INK};overflow:hidden;clip-path:polygon(0 0,100% 0,100% calc(100% - 8px),95% 100%,90% calc(100% - 8px),85% 100%,80% calc(100% - 8px),75% 100%,70% calc(100% - 8px),65% 100%,60% calc(100% - 8px),55% 100%,50% calc(100% - 8px),45% 100%,40% calc(100% - 8px),35% 100%,30% calc(100% - 8px),25% 100%,20% calc(100% - 8px),15% 100%,10% calc(100% - 8px),5% 100%,0 calc(100% - 8px))">${rows.slice(0, shown).join('')}</div>`;
+  return `<div style="position:absolute;left:${R.left}px;right:${R.right}px;top:${R.top}px;background:${PAPER};box-shadow:0 10px 24px rgba(0,0,0,.45);padding:14px 16px 22px;${MONO};color:${INK};overflow:hidden;clip-path:polygon(0 0,100% 0,100% calc(100% - 8px),95% 100%,90% calc(100% - 8px),85% 100%,80% calc(100% - 8px),75% 100%,70% calc(100% - 8px),65% 100%,60% calc(100% - 8px),55% 100%,50% calc(100% - 8px),45% 100%,40% calc(100% - 8px),35% 100%,30% calc(100% - 8px),25% 100%,20% calc(100% - 8px),15% 100%,10% calc(100% - 8px),5% 100%,0 calc(100% - 8px))">${rows.slice(0, shown).join('')}</div>`;
 }

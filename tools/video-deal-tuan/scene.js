@@ -73,7 +73,6 @@ const $ = (q, from = W) => from.querySelector(q), $$ = (q, from = W) => [...from
 const E = { world: $('#world'), bulbs: $$('.bulb'), end: $('#end'), cap: $('.cap b'), t: ['.t1', '.t2', '.t3'].map((q) => $(q)), rows: $$('.row'), ask: $('.ask') };
 const parts = items.map((s) => { const g = document.getElementById(s.id); return { g, img: $('.pic', g), kind: $('.kind', g), name: $('.name', g), chips: $$('.chip', g), price: $('.price', g) }; });
 await Promise.all([...document.images].filter((i) => i.getAttribute('src')).map((i) => i.decode()));
-if (DATA.brand_logo) { const logo = document.getElementById('logo'); logo.src = DATA.brand_logo; await logo.decode(); logo.style.display = 'block'; }
 
 // ---------- vẽ khung tại giây t ----------
 const caption = (s) => (s.item || DATA[s.id]).caption;

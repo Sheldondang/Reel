@@ -1,5 +1,7 @@
 # Huyền thoại 3D: the corner logo is the series' real brand logo
 
+> Replaced for the PC channel by [2026-12-24-pc-life-logo](2026-12-24-pc-life-logo.md).
+
 **Decision.** The round logo in the top corner of every scene (the original look and every style of the style
 library) is the badge of the brand the Huyền thoại series is made for (`series.PC_NEON["brand_id"]`, Cài đặt › Kênh).
 The render data carries it as `brand_logo` (a file, like the product photos). A brand that is gone or has no logo file

@@ -14,14 +14,13 @@ const cursor = (s) => (cursorOn(s) ? `<span style="display:inline-block;width:14
 
 function post(s, ctx) {
   const K = ctx.core;
-  return ctx.logo() +
-    line(52, `${K.esc(ctx.meta.series)} BIOS v${K.esc(ctx.meta.year)}`, 20, FG) +
-    line(80, `Copyright (C) ${K.esc(ctx.meta.brand)}`, 16, DIM) +
+  return line(108, `${K.esc(ctx.meta.series)} BIOS v${K.esc(ctx.meta.year)}`, 20, FG) +
+    line(136, `Copyright (C) ${K.esc(ctx.meta.brand)}`, 16, DIM) +
     line(900, 'Nhấn DEL để vào SETUP', 18, DIM);
 }
 function setup(s, ctx, title) {
   const K = ctx.core;
-  return `<div style="position:absolute;left:0;right:0;top:14px;text-align:center;${MONO};font-size:22px;color:${BLUE}">${K.esc(title)}</div>` + ctx.logo('top:70px');
+  return `<div style="position:absolute;left:140px;right:0;top:14px;text-align:center;${MONO};font-size:22px;color:${BLUE}">${K.esc(title)}</div>`;
 }
 // một dòng "nhãn ..... giá trị" (nhãn dài thì xuống dòng, chấm nối co lại)
 const row = (label, value, color = FG, valueColor = BRIGHT) => `<div style="display:flex;align-items:flex-end;gap:6px;margin-bottom:12px;color:${color}">

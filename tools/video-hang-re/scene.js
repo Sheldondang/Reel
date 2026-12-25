@@ -61,7 +61,6 @@ const $ = (q, from = W) => from.querySelector(q), $$ = (q, from = W) => [...from
 const E = { asks: $$('.ask'), pics: $$('.pic'), scan: $('.scan'), hook: $('#hook'), checks: $('#checks'), final: $('#final'), price: $('.price'), big: $('.big'), fors: $$('.for'), cap: $('.cap b') };
 const rows = $$('.row').map((r) => ({ r, lb: $('.lb', r), dt: $('.dt', r), mk: $('.mk', r) }));
 await Promise.all([...document.images].filter((i) => i.getAttribute('src')).map((i) => i.decode()));
-if (DATA.brand_logo) { const logo = document.getElementById('logo'); logo.src = DATA.brand_logo; await logo.decode(); logo.style.display = 'block'; }
 
 // ---------- quạt quay ngay trên ảnh ----------
 const TURN = -420, SMEAR = 14, COPIES = 7; // độ mỗi giây (quạt PC nhìn từ mặt trước quay ngược chiều kim đồng hồ), độ nhoè của một khung

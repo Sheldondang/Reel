@@ -126,8 +126,7 @@ export default {
 // khung tên: series, sản phẩm, năm, số tờ
 function sheet(s, ctx) {
   const K = ctx.core;
-  return ctx.logo('top:30px;right:30px') +
-    `<div style="position:absolute;left:28px;width:270px;top:858px;${UI};font-size:${K.fitSize(ctx.meta.series, 'TChakra', 700, 15, 270, 12)}px;color:${LINE};white-space:nowrap">${K.esc(ctx.meta.series)}</div>` +
+  return `<div style="position:absolute;left:28px;width:270px;top:858px;${UI};font-size:${K.fitSize(ctx.meta.series, 'TChakra', 700, 15, 270, 12)}px;color:${LINE};white-space:nowrap">${K.esc(ctx.meta.series)}</div>` +
     `<div style="position:absolute;left:28px;width:270px;top:910px;${MONO};font-size:12px;color:${DIM}">TỈ LỆ 1:1 · TỜ ${String(s.i + 1).padStart(2, '0')}/07</div>` +
     `<div style="position:absolute;left:320px;width:195px;top:858px;${UI};font-size:${K.fitSize(ctx.meta.product, 'TChakra', 700, 15, 195, 12)}px;color:${LINE};white-space:nowrap;text-align:right">${K.esc(ctx.meta.product)}</div>` +
     `<div style="position:absolute;left:320px;width:195px;top:910px;${MONO};font-size:12px;color:${DIM};text-align:right">${K.esc(ctx.meta.kind)} · ${K.esc(ctx.meta.year)}</div>`;

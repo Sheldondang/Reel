@@ -149,19 +149,12 @@ def _with_image_files(
     script: dict,
     folder: Path,
     relative: bool = False,
-    logo: Path | None = None,
 ) -> dict:
     """The data for render.mjs: the brand's logo and the game's pictures are files of the video (the parts are in the tool
     folder), named by their absolute path, or `images/<name>` (beside the data file) for a render machine's bundle."""
     from .mat_cat import MatCatError
 
     out = json.loads(json.dumps(script))
-    out.pop("brand_logo", None)
-    if logo is not None:
-        target = folder / "images" / "brand_logo.png"
-        target.parent.mkdir(exist_ok=True)
-        target.write_bytes(logo.read_bytes())
-        out["brand_logo"] = "images/brand_logo.png" if relative else str(target.resolve())
     images = out["game"].get("images") or {}
     for key, name in GAME_IMAGES.items():
         if key not in images:
