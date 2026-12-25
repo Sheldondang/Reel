@@ -122,6 +122,14 @@ test("two fans are marked on the product's picture of a 3D episode", async ({ pa
   for (const [count, centre] of [0.3, 0.7].entries()) {
     await fans.getByRole("button", { name: "Đặt quạt" }).click();
     const picker = page.getByTestId("fan-picker");
+    // The dialog is drawn once at its full size, then zooms in from a fifth of it: a size read on the way puts the
+    // clicks elsewhere. It has settled when it is full size now and still is after the zoom's 0.2 s.
+    await expect(async () => {
+      for (const wait of [0, 300]) {
+        await page.waitForTimeout(wait);
+        expect((await picker.boundingBox())!.width).toBe(712);
+      }
+    }).toPass();
     const box = (await picker.boundingBox())!;
     expect(box.width / box.height).toBeCloseTo(2, 1); // the photo's own shape
     await picker.click({ position: { x: centre * box.width, y: box.height / 2 } });
@@ -136,8 +144,10 @@ test("two fans are marked on the product's picture of a 3D episode", async ({ pa
   await expect(page.getByTestId("sansale-save-status")).toHaveText("Đã lưu");
   const { fans: kept } = (await (await page.request.get(`/api/videos/${id}`)).json()).sansale.episode;
   expect(kept).toHaveLength(2);
-  expect(kept[1].x).toBeCloseTo(70, 0);
-  expect(kept[1].w).toBeCloseTo(30, 0);
+  for (const [index, x] of [30, 70].entries()) {
+    expect(kept[index].x).toBeCloseTo(x, 0);
+    expect(kept[index].w).toBeCloseTo(30, 0);
+  }
 });
 
 test("a review (Review đơn) has the same main button, Render", async ({ page }) => {
