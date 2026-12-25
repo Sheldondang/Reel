@@ -1847,6 +1847,15 @@ turns that disc in the photo's own perspective. Errors: a point without a source
 source is "tự thử", a price looked up before yesterday. A product to skip gets no link in the caption. No QC rounds and no
 music of its own yet.
 
+### "Video mẫu" › Mẹo 30 giây
+
+One PC problem answered in 30–40 s ([decision](decisions/2026-12-25-meo-30s-template.md), [brief](briefs/meo-30s.md)). `meo_30s.py`
+is the template's module (`template_key = "meo-30s"`, `BUILD_MODES = ["code"]`); the render core is `tools/video-meo-30s`:
+`config.js` (scenes, the RAM's moves, sound cues), `scene.js` (three.js and the 2D text layer, `window.frame(t, scale)`),
+`render.mjs`, `parts/` (the mainboard, RAM and CPU of Ráp PC). Scenes are `hook`, `c1`–`c2`, `f1`–`f3`, `result`, `survey`, one voice
+line each. `stage` picks the 3D scene: `khe_ram` or `anh` (photos, `keep_image`). `DEFAULT_VOICE` and `DEFAULT_MUSIC` are what a new
+episode starts with: `catalog()` gives them to the form, and `mat_cat_ops.create` applies what the request does not name.
+
 ### ChatGPT and Claude MCP connection
 
 The optional private MCP endpoint uses member-authorized OAuth delegation, stateless Streamable

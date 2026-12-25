@@ -3,6 +3,7 @@
 
 import tempfile
 from pathlib import Path
+from types import ModuleType
 
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session as DbSession
@@ -50,9 +51,11 @@ def create(
     voice: dict | None = None,
     auto: bool = False,
     build_mode: str = "ai",
+    storage: DirectoryStorage | None = None,
 ) -> TemplateVideoJob:
     """Step 1 (spec section 2): the idea, group, plan idea and voice. `auto` ("Tự động") starts the whole run at once,
-    from the AI script (or the stills, when a script is given) to Chờ duyệt; see advance."""
+    from the AI script (or the stills, when a script is given) to Chờ duyệt; see advance. A voice or speed not given
+    is the template's own default, as is its music (`storage` keeps the copy)."""
     kind = template_kinds.get(template_key)  # 422 for a template that does not exist
     if build_mode not in template_kinds.build_modes(kind):
         raise invalid("Mẫu này chưa có cách dựng đã chọn")
@@ -82,11 +85,25 @@ def create(
     db.flush()
     if script_json is not None:
         save_script(db, tv, script_json)
-    set_voice(tv, voice or {})
+    set_voice(tv, {**getattr(kind, "DEFAULT_VOICE", {}), **(voice or {})})
+    if storage is not None:
+        _default_music(db, storage, kind, tv)
     if auto:
         mat_cat.enqueue(db, tv, me.user_id, "script" if script_json is None else "stills", auto=True)
     db.commit()
     return tv
+
+
+def _default_music(db: DbSession, storage: DirectoryStorage, kind: ModuleType, tv: TemplateVideoJob) -> None:
+    """The template's usual track (DEFAULT_MUSIC, by name; the newest of that name). A library without it, or with it
+    claimed on YouTube, leaves the episode without music, as before: nothing else is ever picked for the member."""
+    name = getattr(kind, "DEFAULT_MUSIC", None)
+    if not name:
+        return
+    named = select(MusicTrack).where(MusicTrack.name == name, MusicTrack.claimed_on_youtube.is_(False))
+    track = db.scalar(named.order_by(MusicTrack.id.desc()).limit(1))
+    if track is not None and storage.exists(track.storage_key):
+        kind.set_music(db, storage, tv, track)
 
 
 # "Tự động" (spec section 2): each step done queues the next; the draft is skipped and the final render is sent to Chờ

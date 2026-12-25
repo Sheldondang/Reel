@@ -128,6 +128,9 @@ export type TemplateKind = {
   build_modes: BuildMode[];
   /** The name of the group the form picks for it ("theo mẫu"), if any. */
   default_topic_name: string | null;
+  /** The voice and speed a new episode of it starts with, and its usual background track (by name). */
+  default_voice: { voice_id: string; voice_speed: number } | null;
+  default_music: string | null;
   upload_voice: boolean;
   /** It has QC rounds a member confirms: an automatic run stops at the final. */
   has_qc?: boolean;

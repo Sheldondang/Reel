@@ -1,0 +1,127 @@
+{
+  "series": "meo-30s",
+  "episode": 888,
+  "title": "Mẹo #888: dài nhất dài nhất dài nhất dài nhất dài nhất dài nhất dài nhất dài nhất dài nhất",
+  "tip": "Nương đậm rộng mãi Nương đậm rộng mãi Nương đậm rộng mãi Nương đậm rộn",
+  "stage": "anh",
+  "problem": {
+    "line1": "NƯỜNG ĐẬM RỘNG",
+    "line2": "NƯỜNG ĐẬM RỘNG NƯỜ",
+    "from": 88888,
+    "to": 66666,
+    "unit": "Nương đậ",
+    "caption": "Mười chữ *đậm rộng* dài nhất|dòng hai *đậm rộng* dài nhất|dòng ba *đậm* dài nhất đó",
+    "voice": "Lời đọc của cảnh này vừa phải để đo thời lượng."
+  },
+  "causes": [
+    {
+      "title": "NƯỜNG ĐẬM RỘNG NƯỜ",
+      "note": "Nương đậm rộng mãi Nương đậm rộng mãi NươngM",
+      "stat": {
+        "label": "Nương đậm rộng mãi Nương đ",
+        "value": 88888.8,
+        "unit": "Nương đậ"
+      },
+      "caption": "Mười chữ *đậm rộng* dài nhất|dòng hai *đậm rộng* dài nhất|dòng ba *đậm* dài nhất đó",
+      "voice": "Lời đọc của cảnh này vừa phải để đo thời lượng."
+    },
+    {
+      "title": "NƯỜNG ĐẬM RỘNG NƯỜ",
+      "note": "Nương đậm rộng mãi Nương đậm rộng mãi NươngM",
+      "specs": [
+        {
+          "label": "NƯỜNG ĐẬM RỘNG NƯỜNG",
+          "value": "Nương đậ",
+          "unit": "NươngM",
+          "sub": "Nương đậm rộng"
+        },
+        {
+          "label": "NƯỜNG ĐẬM RỘNG NƯỜNG",
+          "value": "Nương đậ",
+          "unit": "NươngM",
+          "sub": "Nương đậm rộng"
+        }
+      ],
+      "caption": "Mười chữ *đậm rộng* dài nhất|dòng hai *đậm rộng* dài nhất|dòng ba *đậm* dài nhất đó",
+      "voice": "Lời đọc của cảnh này vừa phải để đo thời lượng."
+    }
+  ],
+  "fixes": [
+    {
+      "title": "NƯỜNG ĐẬM RỘNG NƯỜ",
+      "note": "Nương đậm rộng mãi Nương đậm rộng mãi NươngM",
+      "warning": "Nương đậm rộng mãi Nương đậm rộng mãi NươngM",
+      "key": "NƯỜNGM",
+      "toggle": {
+        "label": "NƯỜNG ĐẬM RỘ",
+        "on": "Nương đậm rộng mãi Nương đ",
+        "tip": "Nương đậm rộng mãi Nương đậm rộngM"
+      },
+      "caption": "Mười chữ *đậm rộng* dài nhất|dòng hai *đậm rộng* dài nhất|dòng ba *đậm* dài nhất đó",
+      "voice": "Lời đọc của cảnh này vừa phải để đo thời lượng."
+    },
+    {
+      "title": "NƯỜNG ĐẬM RỘNG NƯỜ",
+      "note": "Nương đậm rộng mãi Nương đậm rộng mãi NươngM",
+      "warning": "Nương đậm rộng mãi Nương đậm rộng mãi NươngM",
+      "stat": {
+        "label": "Nương đậm rộng mãi Nương đ",
+        "value": 88888.8,
+        "unit": "Nương đậ"
+      },
+      "caption": "Mười chữ *đậm rộng* dài nhất|dòng hai *đậm rộng* dài nhất|dòng ba *đậm* dài nhất đó",
+      "voice": "Lời đọc của cảnh này vừa phải để đo thời lượng."
+    },
+    {
+      "title": "NƯỜNG ĐẬM RỘNG NƯỜ",
+      "note": "Nương đậm rộng mãi Nương đậm rộng mãi NươngM",
+      "warning": "Nương đậm rộng mãi Nương đậm rộng mãi NươngM",
+      "key": "NƯỜNGM",
+      "toggle": {
+        "label": "NƯỜNG ĐẬM RỘ",
+        "on": "Nương đậm rộng mãi Nương đ",
+        "tip": "Nương đậm rộng mãi Nương đậm rộngM"
+      },
+      "caption": "Mười chữ *đậm rộng* dài nhất|dòng hai *đậm rộng* dài nhất|dòng ba *đậm* dài nhất đó",
+      "voice": "Lời đọc của cảnh này vừa phải để đo thời lượng."
+    }
+  ],
+  "result": {
+    "headline": "88888 WWW",
+    "unit": "Nương đậ",
+    "bars": [
+      {
+        "label": "Nương đậm rộng mãi Nương đ",
+        "value": 88888.8
+      },
+      {
+        "label": "Nương đậm rộng mãi Nương đ",
+        "value": 88888.8
+      },
+      {
+        "label": "Nương đậm rộng mãi Nương đ",
+        "value": 88888.8
+      }
+    ],
+    "bar_unit": "Nương đậ",
+    "stamp": "NƯỜNG ĐẬM RỘNG",
+    "note": "Nương đậm rộng mãi Nương đậm rộng mãi Nương đậm rộng mãi Nương đậm rộng mãi Nươn",
+    "caption": "Mười chữ *đậm rộng* dài nhất|dòng hai *đậm rộng* dài nhất|dòng ba *đậm* dài nhất đó",
+    "voice": "Lời đọc của cảnh này vừa phải để đo thời lượng."
+  },
+  "survey": {
+    "line1": "NƯỜNG ĐẬM RỘNG N",
+    "line2": "NƯỜNG ĐẬM RỘNG NƯỜNG Đ",
+    "yes": "NƯỜNG ĐẬMM",
+    "no": "NƯỜNG ĐẬMM",
+    "hint": "Nương đậm rộng mãi Nương đậm rộng mãi Nương đậm rộng mãi",
+    "caption": "Mười chữ *đậm rộng* dài nhất|dòng hai *đậm rộng* dài nhất|dòng ba *đậm* dài nhất đó",
+    "voice": "Lời đọc của cảnh này vừa phải để đo thời lượng."
+  },
+  "sources": [
+    "https://www.corsair.com/us/en/p/memory/cmk16gx4m2b3200c16/",
+    "https://www.corsair.com/ca/en/explorer/diy-builder/memory/which-ram-slots-should-i-use/",
+    "https://www.corsair.com/uk/en/explorer/diy-builder/memory/how-to-enable-xmpexpo-in-bios/"
+  ],
+  "image": "data/ram-kit.webp"
+}
