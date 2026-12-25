@@ -5,14 +5,14 @@ import json
 import re
 import secrets
 import unicodedata
-from dataclasses import asdict
+from dataclasses import asdict, dataclass
 from datetime import UTC, date, datetime
 from pathlib import Path
 
 from PIL import Image, ImageOps
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session as DbSession
-from sqlalchemy.orm import object_session
+from sqlalchemy.orm import object_session, selectinload
 
 from reels_render.blur import blur_image
 from reels_render.errors import FFmpegError
@@ -77,6 +77,7 @@ from .frames import (
 )
 from .models import (
     ACTIVE_JOB_STATUSES,
+    Brand,
     Fanpage,
     Job,
     KnowledgeTopic,
@@ -1219,6 +1220,45 @@ def post_stage(extras: dict) -> str:
     return "scheduled" if post and post.get("state") == "scheduled" else "ready"
 
 
+# The key of a job's `params` that holds its "Đăng lên N nền tảng" round (routes_post_rounds.py).
+POST_ROUND = "post_round"
+
+
+def post_round(db: DbSession, video_id: int) -> dict | None:
+    """The video's newest round: the platforms still to go and how each one tried ended; None when it never had one."""
+    newest = db.scalar(
+        select(Job.params)
+        .where(Job.video_id == video_id, Job.params.has_key(POST_ROUND))
+        .order_by(Job.id.desc())
+        .limit(1)
+    )
+    if newest is None:
+        return None
+    round_id = newest[POST_ROUND]["id"]
+    jobs = db.scalars(
+        select(Job)
+        .where(Job.video_id == video_id, Job.params[POST_ROUND]["id"].as_string() == round_id)
+        .order_by(Job.id)
+    )
+    pending, outcomes = [], []
+    for job in jobs:
+        state = job.params[POST_ROUND]
+        sent = state["sent"]
+        outcomes += [{**settled, "retry_job_id": None} for settled in state["earlier"]]
+        if job.status in ACTIVE_JOB_STATUSES:
+            pending.append(sent["platform"])
+        else:
+            ok = job.status == "done"
+            error = None if ok else job.error or ("Đã hủy" if job.status == "cancelled" else "Lỗi khi đăng")
+            retry = job.id if job.status == "failed" else None
+            outcomes.append(
+                {**sent, "ok": ok, "scheduled": ok and sent["scheduled"], "error": error, "retry_job_id": retry}
+            )
+        outcomes += [{**settled, "retry_job_id": None} for settled in state["settled"]]
+        pending += [step["platform"] for step in state["left"]]
+    return {"id": round_id, "pending": pending, "outcomes": outcomes}
+
+
 def _with_post_stage(status: dict, extras: dict) -> dict:
     """The status of a "done" video named by its posting, with `post_stage` (None while not done)."""
     if status["status"] != "done":
@@ -1227,9 +1267,10 @@ def _with_post_stage(status: dict, extras: dict) -> dict:
     return {**status, "status_label": POST_STAGE_LABELS[stage], "post_stage": stage}
 
 
-def _status(db: DbSession, video: Video, job: Job | None, failed: Job | None) -> dict:
+def _status(video: Video, job: Job | None, failed: Job | None, place: int | None) -> dict:
+    """`place`: the job's queue_position while it waits."""
     if job is not None and job.status == "queued":
-        code, label = "queued", f"Chờ thứ {queue_position(db, job)}"
+        code, label = "queued", f"Chờ thứ {place}"
     elif job is not None:
         code = {
             "render": "rendering",
@@ -2129,7 +2170,7 @@ def video_payload(db: DbSession, video: Video) -> dict:
         # Only its maker deletes it, or its scenes (ownership.py).
         "created_by_id": video.created_by_id,
         "created_at": video.created_at.isoformat(),
-        **_with_post_stage(_status(db, video, job, failed), extras),
+        **_with_post_stage(_status(video, job, failed, queue_position(db, job) if job is not None else None), extras),
         **_labels(video, title, scenes, job, failed),
         # The day its media files will be deleted, shown only in the last days before.
         "media_due_at": _media_due_at(db, video),
@@ -2140,6 +2181,7 @@ def video_payload(db: DbSession, video: Video) -> dict:
         "queue": extras.get("queue"),
         "suggested_post_at": extras.get("suggested_post_at"),
         "active_job": _job_payload(job),
+        "post_round": post_round(db, video.id),
         "failed_job": _job_payload(failed) if job is None else None,
         "mp4": {
             "url": f"/api/videos/{video.id}/video.mp4?v={_version(video.mp4_key)}",
@@ -2449,25 +2491,52 @@ def _post_summary(
     }
 
 
-def list_payload(
-    db: DbSession, video: Video, family: tuple[set[int], set[int]] = (set(), set()), extras: dict | None = None
-) -> dict:
-    """`family`: made_from, and `extras`: this video's list_extras, both read once per list."""
-    extras = extras or {
-        "knowledge_topic": None,
-        "plan_day": None,
-        "suggested_post_at": None,
-        "queue": None,
-        "post": None,
-        "tiktok_posted": False,
-        "posted_on": [],
-        "posted_links": {},
-        "posted_states": {},
-        "product_count": 0,
-    }
-    title, scenes = split_scenes(db, video)
-    job = active_job(db, video.id)
-    failed = _last_failed(db, video.id)
+@dataclass(frozen=True)
+class ListRows:
+    """What list_payload reads of each video, by video id, read once for a whole list (list_rows)."""
+
+    scenes: dict[int, list[Scene]]  # the title scene included, in split_scenes' order
+    jobs: dict[int, Job]  # the job queued or running
+    failed: dict[int, Job]  # _last_failed
+    places: dict[int, int]  # queue_position, by job id
+    brands: list[Brand]  # held so that brands.brand_of finds them in the session instead of reading one per video
+
+
+def list_rows(db: DbSession, videos: list[Video]) -> ListRows:
+    """The scenes (with their layers and sounds), jobs and brands of a list of videos in a fixed number of queries: read
+    per video, and per scene, they made the list hang once the team had many videos."""
+    ids = [video.id for video in videos]
+    scenes: dict[int, list[Scene]] = {}
+    for scene in db.scalars(
+        select(Scene)
+        .where(Scene.video_id.in_(ids))
+        .order_by(Scene.position, Scene.id)
+        .options(selectinload(Scene.layers), selectinload(Scene.sounds))
+        .execution_options(populate_existing=True)
+    ):
+        scenes.setdefault(scene.video_id, []).append(scene)
+    active = db.scalars(select(Job).where(Job.video_id.in_(ids), Job.status.in_(ACTIVE_JOB_STATUSES)))
+    newest = (
+        select(func.max(Job.id)).where(Job.video_id.in_(ids), Job.status.in_(("done", "failed"))).group_by(Job.video_id)
+    )
+    finished = db.scalars(select(Job).where(Job.id.in_(newest), Job.status == "failed"))
+    waiting = db.scalars(select(Job.id).where(Job.status == "queued").order_by(Job.id))
+    return ListRows(
+        scenes=scenes,
+        jobs={job.video_id: job for job in active},
+        failed={job.video_id: job for job in finished},
+        places={job_id: place for place, job_id in enumerate(waiting, start=1)},
+        brands=list(db.scalars(select(Brand))),
+    )
+
+
+def list_payload(video: Video, family: tuple[set[int], set[int]], extras: dict, rows: ListRows) -> dict:
+    """`family`: made_from, `extras`: this video's list_extras, and `rows`: list_rows, all read once per list."""
+    every = rows.scenes.get(video.id, [])
+    title = next((scene for scene in every if scene.is_title), None)
+    scenes = [scene for scene in every if not scene.is_title]
+    job, failed = rows.jobs.get(video.id), rows.failed.get(video.id)
+    place = rows.places.get(job.id, len(rows.places) + 1) if job is not None else None
     return {
         "id": video.id,
         "topic": video.topic,
@@ -2496,5 +2565,5 @@ def list_payload(
         **_review_fields(video),
         "thumbnail_url": thumbnail_url(video),
         **extras,
-        **_with_post_stage(_status(db, video, job, failed), extras),
+        **_with_post_stage(_status(video, job, failed, place), extras),
     }

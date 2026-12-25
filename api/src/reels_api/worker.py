@@ -33,6 +33,7 @@ from . import (
     page_queue,
     post_comments,
     product_images,
+    routes_post_rounds,
     series_questions,
     sheet_sync,
     slot_comments,
@@ -198,6 +199,8 @@ def claim_next(factory: sessionmaker) -> int | None:
 
 def queue_checks(factory: sessionmaker) -> None:
     """A database hiccup here must not stop the queue: the next round tries again."""
+    # First, so a platform a member picked goes before the automatic posts below look for one to send.
+    routes_post_rounds.send_due(factory)
     try:
         with factory() as db:
             queue_post_checks(db)
@@ -250,6 +253,7 @@ def serve(factory: sessionmaker, lock: Connection) -> None:
             time.sleep(POLL_SECONDS)
             continue
         run_in_child(factory, job_id)
+        routes_post_rounds.send_due(factory)
 
 
 def _child_options() -> dict:
