@@ -1,6 +1,8 @@
 // Mốc thời gian của kiểu hình "3D" cho tập Săn sale Build PC. Dữ liệu là `Episode` của khuôn Săn Sale (remotion/sansale/src/episodes.ts),
 // nên độ dài từng cảnh phải bằng `layout` ở đó và `timeline` của api/src/reels_api/sansale_voice.py (có test so).
 export const FPS = 30;
+// Đáy của mọi chữ: thấp hơn thì tên trang và chú thích của Reels, TikTok che mất (reels_render/layout.py, có test so).
+export const FLOOR = 1530;
 export const FRAMES = { intro1: 90, intro2: 96, intro3: 108, intro: 90, hook: 77, product: 103, price: 120, feature: 96, featureLong: 120, fit: 90, outro: 150 };
 /** Tám ô của bộ máy: mã ô → chữ trên bảng, chữ ngắn trên dải. */
 export const SLOTS = { MAINBOARD: ['MAIN', 'MAIN'], CPU: ['CPU', 'CPU'], RAM: ['RAM', 'RAM'], SSD: ['SSD', 'SSD'], CASE: ['VỎ CASE', 'CASE'], GPU: ['VGA', 'VGA'], PSU: ['NGUỒN', 'PSU'], COOLER: ['TẢN NHIỆT', 'TẢN'] };
@@ -32,7 +34,7 @@ export function wordTimes(scene) {
   return list.map((w, i) => [w, 0.15 + (scene.dur * 0.8 * i) / Math.max(1, list.length)]);
 }
 
-const LINE = 34; // ký tự trên một cụm phụ đề
+const LINE = 26; // ký tự trên một cụm phụ đề: rộng khoảng 700 px, tránh cột nút bên phải của Reels, TikTok
 /** Phụ đề thành từng cụm [giây, chữ], ngắt ở dấu câu hoặc khi đủ dài. */
 export function phrases(scene) {
   const out = []; let text = '', from = 0;

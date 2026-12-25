@@ -28,6 +28,8 @@ closing build).
   the next part's place lit at the end.
 - **Same scenes, lengths and voice files as Remotion** (a test compares them), so the two looks can be compared on one video.
 - **Sound** is finished by the tool at the levels of `postfx.sh`; without a chosen track it plays Review 3D's quiet bed.
+- **No text goes lower than y 1530**, the captions' floor of [2026-11-28-safe-layout](2026-11-28-safe-layout.md); the tool's layout
+  check stops on one that does.
 - **Time:** without a graphics card a frame takes about half a second, so a 3D render may run 40 minutes (45 for the job).
 
 ## Not done

@@ -15,6 +15,7 @@ from worker_helpers import committed, job_row  # noqa: F401  (committed is a fix
 
 from reels_api import jobs, review_3d, sansale, sansale_buildpc, sansale_render, sansale_voice, worker
 from reels_api.models import Video
+from reels_render import layout
 
 TOOL = review_3d.tool_dir() / "build-pc"
 FAN = {"x": 31, "y": 39.7, "w": 39.4, "h": 62.8, "tilt": 3, "hub_x": 31, "hub_y": 40}
@@ -79,6 +80,10 @@ def test_the_scenes_last_as_long_as_the_api_says(over):
     want = [item["frames"] for item in plan["intro"]] + [plan["hook"], plan["product"], plan["price"]]
     want += [item["frames"] for item in plan["extras"]] + [plan["outro"]]
     assert in_node("c.scenesOf(JSON.parse(process.argv[1])).map(s => s.frames)", episode) == want
+
+
+def test_no_text_goes_lower_than_the_captions_floor_of_every_video():
+    assert in_node("c.FLOOR") == layout.PROFILES["balanced"].subtitle_bottom
 
 
 def test_the_board_is_the_configurations_order_with_the_next_part_named():
