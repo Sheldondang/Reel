@@ -9,6 +9,7 @@ import GiaiDapEditor from "@/components/templateVideo/GiaiDapEditor";
 import DaiChienEditor from "@/components/templateVideo/DaiChienEditor";
 import DealTuanEditor from "@/components/templateVideo/DealTuanEditor";
 import HangReEditor from "@/components/templateVideo/HangReEditor";
+import Meo30sEditor from "@/components/templateVideo/Meo30sEditor";
 import Review3dEditor from "@/components/templateVideo/Review3dEditor";
 import QcRoundBox from "@/components/templateVideo/QcRoundBox";
 import RapPcEditor from "@/components/templateVideo/RapPcEditor";
@@ -108,6 +109,13 @@ function sceneName(templateKey: string, scene: string): string {
     const check = /^c(\d+)(_mark)?$/.exec(scene);
     const named = { hook: "Mở đầu", hook_price: "Giá", final_mark: "Dấu kết luận", final: "Kết luận", end: "Câu hỏi" };
     return check ? `Mục ${check[1]}${check[2] ? ", kết quả" : ""}` : (named[scene as keyof typeof named] ?? scene);
+  }
+  if (templateKey === "meo-30s") {
+    const step = /^([cf])(\d+)$/.exec(scene);
+    const named = { hook: "Vấn đề", result: "Kết quả", survey: "Khảo sát" };
+    return step
+      ? `${step[1] === "c" ? "Vì sao" : "Cách sửa"} ${step[2]}`
+      : (named[scene as keyof typeof named] ?? scene);
   }
   if (templateKey === "rap-pc") return RAP_PC_SCENES[scene] ?? scene;
   if (templateKey === "giai-dap") return GIAI_DAP_SCENES[scene] ?? scene;
@@ -381,6 +389,8 @@ export default function TemplateVideoPage() {
           <DealTuanEditor {...editorProps} />
         ) : tv.template_key === "hang-re" ? (
           <HangReEditor {...editorProps} />
+        ) : tv.template_key === "meo-30s" ? (
+          <Meo30sEditor {...editorProps} />
         ) : tv.template_key === "rap-pc" ? (
           <RapPcEditor
             tvId={tv.id}

@@ -171,6 +171,18 @@ COPY --chown=app:app tools/video-hang-re/sfx tools/video-hang-re/sfx
 COPY --chown=app:app tools/video-hang-re/data tools/video-hang-re/data
 ENV HANGRE_DIR=/app/tools/video-hang-re
 
+# "Video mẫu" › Mẹo 30 giây (api/src/reels_api/meo_30s.py): three.js again, with its own mainboard and RAM (parts).
+COPY --chown=app:app tools/video-meo-30s/package.json tools/video-meo-30s/package-lock.json tools/video-meo-30s/
+USER app
+RUN cd tools/video-meo-30s && npm_config_cache=/tmp/npm npm ci --no-fund --no-audit && rm -rf /tmp/npm
+USER root
+COPY --chown=app:app tools/video-meo-30s/render.mjs tools/video-meo-30s/meo_30s.html tools/video-meo-30s/scene.js tools/video-meo-30s/config.js tools/video-meo-30s/schema.json tools/video-meo-30s/cues.json tools/video-meo-30s/
+COPY --chown=app:app tools/video-meo-30s/fonts tools/video-meo-30s/fonts
+COPY --chown=app:app tools/video-meo-30s/sfx tools/video-meo-30s/sfx
+COPY --chown=app:app tools/video-meo-30s/parts tools/video-meo-30s/parts
+COPY --chown=app:app tools/video-meo-30s/data tools/video-meo-30s/data
+ENV MEO30S_DIR=/app/tools/video-meo-30s
+
 COPY worker/pyproject.toml worker/
 COPY worker/src worker/src
 COPY api/pyproject.toml api/
@@ -212,6 +224,10 @@ RUN cd tools/video-deal-tuan && for data in deal-tuan-01 dai-nhat; do \
     done
 # Hàng rẻ: the sample and the longest data every field allows, no text outside the frame.
 RUN cd tools/video-hang-re && for data in hang-re-01 dai-nhat; do \
+      HOME=/tmp node render.mjs data/$data.json --check | grep '^LAYOUT ' | grep -qv '"blocking"' || exit 1; \
+    done
+# Mẹo 30 giây: the mainboard scene, and the photo scene with the longest data every field allows; no text outside the frame.
+RUN cd tools/video-meo-30s && for data in meo-01 dai-nhat; do \
       HOME=/tmp node render.mjs data/$data.json --check | grep '^LAYOUT ' | grep -qv '"blocking"' || exit 1; \
     done
 

@@ -67,6 +67,11 @@ COPY tools/video-hang-re/schema.json tools/video-hang-re/schema.json
 COPY tools/video-hang-re/data tools/video-hang-re/data
 COPY tools/video-hang-re/media tools/video-hang-re/media
 ENV HANGRE_DIR=/app/tools/video-hang-re
+# "Mẹo 30 giây" (meo_30s.py): the schema, the sample episode with its photo, and the picker media.
+COPY tools/video-meo-30s/schema.json tools/video-meo-30s/schema.json
+COPY tools/video-meo-30s/data tools/video-meo-30s/data
+COPY tools/video-meo-30s/media tools/video-meo-30s/media
+ENV MEO30S_DIR=/app/tools/video-meo-30s
 
 COPY api/alembic.ini ./
 COPY api/migrations ./migrations

@@ -1,0 +1,445 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Một tập Mẹo 30 giây",
+  "type": "object",
+  "properties": {
+    "series": {
+      "type": "string",
+      "enum": [
+        "meo-30s"
+      ]
+    },
+    "episode": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 999
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "tip": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 70
+    },
+    "stage": {
+      "type": "string",
+      "enum": [
+        "khe_ram",
+        "anh"
+      ]
+    },
+    "image": {
+      "type": "string",
+      "description": "Ảnh sản phẩm chính, PNG nền trong (chỉ khi stage là anh)"
+    },
+    "problem": {
+      "type": "object",
+      "properties": {
+        "line1": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 14
+        },
+        "line2": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 18
+        },
+        "from": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "to": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 8
+        },
+        "caption": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 90
+        },
+        "voice": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 230
+        }
+      },
+      "required": [
+        "line1",
+        "line2",
+        "caption",
+        "voice"
+      ]
+    },
+    "causes": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 2,
+      "items": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 18
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 44
+          },
+          "slots": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 4
+            },
+            "description": "Hai khe đang cắm RAM, đếm từ CPU ra (chỉ khi stage là khe_ram)"
+          },
+          "specs": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 20
+                },
+                "value": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 8
+                },
+                "unit": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 6
+                },
+                "sub": {
+                  "type": "string",
+                  "minLength": 0,
+                  "maxLength": 14
+                }
+              },
+              "required": [
+                "label",
+                "value"
+              ]
+            }
+          },
+          "stat": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 26
+              },
+              "value": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1000000
+              },
+              "unit": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 8
+              }
+            },
+            "required": [
+              "label",
+              "value",
+              "unit"
+            ],
+            "description": "Thanh số liệu dưới hình (không bắt buộc). Cùng đơn vị với các thanh ở cảnh kết quả thì dài theo cùng một thang."
+          },
+          "image": {
+            "type": "string",
+            "description": "Ảnh riêng của cảnh (chỉ khi stage là anh); để trống thì dùng ảnh chính"
+          },
+          "caption": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 90
+          },
+          "voice": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 230
+          }
+        },
+        "required": [
+          "title",
+          "note",
+          "caption",
+          "voice"
+        ]
+      }
+    },
+    "fixes": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 18
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 44
+          },
+          "warning": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 44
+          },
+          "slots": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 4
+            },
+            "description": "Hai khe đang cắm RAM, đếm từ CPU ra (chỉ khi stage là khe_ram)"
+          },
+          "key": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 6
+          },
+          "toggle": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 12
+              },
+              "on": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 26
+              },
+              "tip": {
+                "type": "string",
+                "minLength": 0,
+                "maxLength": 34
+              }
+            },
+            "required": [
+              "label",
+              "on"
+            ]
+          },
+          "stat": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 26
+              },
+              "value": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1000000
+              },
+              "unit": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 8
+              }
+            },
+            "required": [
+              "label",
+              "value",
+              "unit"
+            ],
+            "description": "Thanh số liệu dưới hình (không bắt buộc). Cùng đơn vị với các thanh ở cảnh kết quả thì dài theo cùng một thang."
+          },
+          "image": {
+            "type": "string",
+            "description": "Ảnh riêng của cảnh (chỉ khi stage là anh); để trống thì dùng ảnh chính"
+          },
+          "caption": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 90
+          },
+          "voice": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 230
+          }
+        },
+        "required": [
+          "title",
+          "note",
+          "caption",
+          "voice"
+        ]
+      }
+    },
+    "result": {
+      "type": "object",
+      "properties": {
+        "headline": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 10
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 8
+        },
+        "bars": {
+          "type": "array",
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 26
+              },
+              "value": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1000000
+              }
+            },
+            "required": [
+              "label",
+              "value"
+            ]
+          }
+        },
+        "bar_unit": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 8
+        },
+        "stamp": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 14
+        },
+        "note": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 80
+        },
+        "caption": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 90
+        },
+        "voice": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 230
+        }
+      },
+      "required": [
+        "headline",
+        "caption",
+        "voice"
+      ]
+    },
+    "survey": {
+      "type": "object",
+      "properties": {
+        "line1": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16
+        },
+        "line2": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 22
+        },
+        "yes": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 10
+        },
+        "no": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 10
+        },
+        "hint": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 56
+        },
+        "caption": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 90
+        },
+        "voice": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 230
+        }
+      },
+      "required": [
+        "line1",
+        "line2",
+        "yes",
+        "no",
+        "caption",
+        "voice"
+      ]
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 6,
+      "items": {
+        "type": "string",
+        "minLength": 8,
+        "maxLength": 300
+      }
+    }
+  },
+  "required": [
+    "episode",
+    "title",
+    "tip",
+    "stage",
+    "problem",
+    "causes",
+    "fixes",
+    "result",
+    "survey",
+    "sources"
+  ]
+}

@@ -15,6 +15,8 @@
 - optional `attach(db, storage, tv, manifest, made, result)`: keep an MP4 a render machine made, for a template whose
   `run_step` hands its renders to one (render_nodes.py; Huyền thoại 3D);
 - optional `keep_image(db, storage, tv, media_id)` and `image_file(storage, tv, ref)`: photos of Kho tư liệu in the data;
+- optional `DEFAULT_VOICE = {voice_id, voice_speed}` and `DEFAULT_MUSIC` (a Thư viện nhạc track's name): what a new episode
+  starts with; the form shows the voice filled in, and a member changes either for the episode;
 - optional `OWN_MUSIC = True`: the template plays a beat of its own when the episode has no track;
 - optional `on_rendered(tv, step, file)`: looks at a draft or a final just made, before it is said to be ready;
 - optional `QC_ROUNDS`: the two QC rounds that stop a step until they pass and a member confirms (template_qc.py).
@@ -24,7 +26,7 @@ A new template is a module with these names and a line in KINDS.
 
 from types import ModuleType
 
-from . import dai_chien_vs, deal_tuan, giai_dap, hang_re, huyen_thoai_3d, mat_cat, rap_pc, review_3d, tier_list
+from . import dai_chien_vs, deal_tuan, giai_dap, hang_re, huyen_thoai_3d, mat_cat, meo_30s, rap_pc, review_3d, tier_list
 from .errors import ApiError
 
 KINDS: dict[str, ModuleType] = {
@@ -37,6 +39,7 @@ KINDS: dict[str, ModuleType] = {
     review_3d.TEMPLATE_KEY: review_3d,
     deal_tuan.TEMPLATE_KEY: deal_tuan,
     hang_re.TEMPLATE_KEY: hang_re,
+    meo_30s.TEMPLATE_KEY: meo_30s,
 }
 
 SAMPLE_VIDEO, SAMPLE_POSTER = "sample.mp4", "poster.jpg"
@@ -82,6 +85,8 @@ def catalog() -> list[dict]:
                 "tags": list(kind.TAGS),
                 "build_modes": build_modes(kind),
                 "default_topic_name": getattr(kind, "DEFAULT_TOPIC", None),
+                "default_voice": getattr(kind, "DEFAULT_VOICE", None),
+                "default_music": getattr(kind, "DEFAULT_MUSIC", None),
                 "upload_voice": kind.UPLOAD_VOICE,
                 "has_qc": hasattr(kind, "QC_ROUNDS"),
                 "sample_url": f"{base}/{SAMPLE_VIDEO}" if kind.sample_file(SAMPLE_VIDEO) else None,
