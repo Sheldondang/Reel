@@ -83,6 +83,13 @@ def test_photos_share_the_phrases_unless_told_when_to_appear():
 # --- QC round 1: the data ---
 
 
+def test_no_text_goes_lower_than_the_captions_floor_of_every_video():
+    """The first episodes had their captions at y 1790, behind the page name and caption of Reels and TikTok."""
+    from reels_render import layout
+
+    assert in_node("c.FLOOR") == layout.PROFILES["balanced"].subtitle_bottom
+
+
 def test_a_photo_cut_close_to_a_rectangular_product_is_not_framed():
     """A keyboard cut to its edge is clear only at its round corners (0.2%): framed, it lost its outer keys."""
     keyboard = "c.isCutout((x, y) => (x + y < 30 ? 0 : 255), 1800, 760)"

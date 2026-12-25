@@ -2,6 +2,8 @@
 // giữ cùng các số này (có test so).
 export const BASE = { hook: 4, part: 4, end: 6 };
 export const LEAD = 0.3, HOOK_LEAD = 0.5, TAIL = 0.25, END_TAIL = 1.2;
+// Đáy của mọi chữ: thấp hơn thì tên trang và chú thích của Reels, TikTok che mất (reels_render/layout.py, có test so).
+export const FLOOR = 1530;
 export const SYLLABLES = 4.5; // âm tiết mỗi giây, để ước tính khi chưa có giọng
 
 /** Các cảnh theo thứ tự: hook, p1…p6, end. */
