@@ -113,7 +113,7 @@ export default {
 
 function head(ctx, title) {
   const K = ctx.core;
-  return ctx.logo() + `<div style="position:absolute;left:30px;right:100px;top:40px;${TITLE};font-size:${K.fitSize(String(title).toUpperCase(), 'TBungee', 700, 26, 400, 12)}px;color:${WHITE};white-space:nowrap">${K.esc(title)}</div>` +
+  return `<div style="position:absolute;left:146px;right:30px;top:40px;${TITLE};font-size:${K.fitSize(String(title).toUpperCase(), 'TBungee', 700, 26, 360, 12)}px;color:${WHITE};white-space:nowrap">${K.esc(title)}</div>` +
     `<div style="position:absolute;left:30px;top:78px;${BODY};font-size:14px;color:${DIM}">${K.esc(ctx.meta.series)} #${String(ctx.meta.episode).padStart(2, '0')}</div>`;
 }
 // hàng ô chọn ở đáy: ô giữa là card (P1, viền vàng nhấp nháy), các ô khác "?"

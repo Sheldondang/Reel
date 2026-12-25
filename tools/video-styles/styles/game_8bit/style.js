@@ -125,6 +125,6 @@ export default {
 // thanh trên: HP đầy, cấp = năm ra mắt, tên series
 function hud(s, ctx) {
   const K = ctx.core;
-  return `<div style="position:absolute;left:24px;top:30px;display:flex;align-items:center;gap:8px;${PX};font-size:20px;color:${WHITE}">HP <span style="white-space:nowrap">${blocks(10, 10, RED)}</span></div>` +
-    `<div style="position:absolute;left:24px;top:62px;${PX};font-size:18px;color:${YEL}">LV ${K.esc(ctx.meta.year)} · ${K.esc(ctx.meta.series)} #${String(ctx.meta.episode).padStart(2, '0')}</div>` + ctx.logo();
+  return `<div style="position:absolute;left:146px;top:34px;display:flex;align-items:center;gap:8px;${PX};font-size:20px;color:${WHITE}">HP <span style="white-space:nowrap">${blocks(10, 10, RED)}</span></div>` +
+    `<div style="position:absolute;left:146px;top:66px;${PX};font-size:18px;color:${YEL}">LV ${K.esc(ctx.meta.year)} · ${K.esc(ctx.meta.series)} #${String(ctx.meta.episode).padStart(2, '0')}</div>`;
 }

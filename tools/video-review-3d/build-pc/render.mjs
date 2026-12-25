@@ -3,7 +3,7 @@
 //   node render.mjs props.json --public <thư mục ảnh, giọng, nhạc> --parts <video-rap-pc/parts> --out tap.mp4
 //   node render.mjs data/tap-6-vga.json --check                     kiểm chữ, in TIMELINE và LAYOUT
 //   node render.mjs data/tap-6-vga.json --stills auto --out-dir out ảnh tĩnh (hoặc --stills 1,3.5)
-// Tuỳ chọn: --gpu (Chrome vẽ bằng card đồ họa) · --fps 30 · --workers 2 · --bench 24
+// Tuỳ chọn: --logo (logo PC LIFE góc trái, tools/video-styles/logo) · --gpu (Chrome vẽ bằng card đồ họa) · --fps 30 · --workers 2 · --bench 24
 // Âm thanh theo mức api đã tính (voiceClips, music.volume/duck); −14 LUFS, đỉnh −3 dBTP như postfx.sh.
 import http from 'node:http';
 import fs from 'node:fs';
@@ -12,6 +12,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
+import { onStill, overlay } from '../../video-styles/logo/corner_logo.mjs';
 import { FPS as BASE_FPS, scenesOf } from './config.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), TOOL = path.dirname(HERE);
@@ -20,7 +21,7 @@ const dataPath = args[0];
 if (!dataPath?.endsWith('.json')) { console.error('Thiếu file dữ liệu .json'); process.exit(2); }
 const data = JSON.parse(fs.readFileSync(dataPath, 'utf8')), ep = data.ep;
 const PUBLIC = path.resolve(opt('public', path.dirname(dataPath))), PARTS = path.resolve(opt('parts', path.join(TOOL, '..', 'video-rap-pc', 'parts')));
-const FPS = +opt('fps', 30), GPU = flag('gpu');
+const FPS = +opt('fps', 30), GPU = flag('gpu'), LOGO = flag('logo');
 function run(cmd, a) { const r = spawnSync(cmd, a, { encoding: 'utf8', maxBuffer: 64 << 20 }); if (r.status !== 0) { console.error(r.stderr || r.stdout || r.error); throw new Error(`${cmd} lỗi (mã ${r.status})`); } return r; }
 const inside = (root, name) => { const f = path.join(root, path.basename(String(name))); if (!fs.existsSync(f)) { console.error(`LỖI FILE: không thấy «${name}»`); process.exit(2); } return f; };
 if (data.model && !fs.existsSync(path.join(PARTS, path.basename(data.model), 'part.json'))) { console.error(`LỖI MÔ HÌNH: không có «${data.model}»`); process.exit(2); }
@@ -59,7 +60,7 @@ console.log('TIMELINE ' + JSON.stringify({ total: TOTAL, scenes }));
 const STILLS = opt('stills', null);
 if (flag('check') || STILLS) {
   const issues = await page.evaluate('window.checkLayout()'); console.log('LAYOUT ' + JSON.stringify(issues));
-  if (STILLS) { const dir = opt('out-dir', path.join(HERE, 'out')); fs.mkdirSync(dir, { recursive: true }); const ts = STILLS === 'auto' ? await page.evaluate('window.STILLS') : STILLS.split(',').map(Number); for (const [i, t] of ts.entries()) { const f = path.join(dir, `still_${String(i).padStart(2, '0')}.jpg`); await shot(page, t, f); console.log(`STILL ${t} ${f}`); } }
+  if (STILLS) { const dir = opt('out-dir', path.join(HERE, 'out')); fs.mkdirSync(dir, { recursive: true }); const ts = STILLS === 'auto' ? await page.evaluate('window.STILLS') : STILLS.split(',').map(Number); for (const [i, t] of ts.entries()) { const f = path.join(dir, `still_${String(i).padStart(2, '0')}.jpg`); await shot(page, t, f); if (LOGO) onStill(f, t, TOTAL, 1); console.log(`STILL ${t} ${f}`); } }
   await browser.close(); process.exit(0);
 }
 const BENCH = +opt('bench', 0);
@@ -87,5 +88,5 @@ for (const s of scenesOf(ep)) if (s.feature?.sound && s.feature.video) lay(insid
 fl.push(`${labs.join('')}amix=inputs=${n}:normalize=0,apad=whole_dur=${TOTAL},atrim=0:${TOTAL}[out]`);
 const RAW = path.join(TMP, 'raw.wav'), LN = 'acompressor=threshold=0.1:ratio=4:attack=3:release=60,loudnorm=I=-14:TP=-3:LRA=11';
 run('ffmpeg', ['-v', 'error', '-y', ...ins, '-filter_complex', fl.join(';'), '-map', '[out]', '-ar', '48000', RAW]);
-run('ffmpeg', ['-v', 'error', '-y', '-framerate', String(FPS), '-i', path.join(TMP, 'f%05d.jpg'), '-i', RAW, '-af', LN, '-ar', '48000', '-c:v', 'libx264', '-preset', 'medium', '-crf', '20', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', OUT]);
+run('ffmpeg', ['-v', 'error', '-y', '-framerate', String(FPS), '-i', path.join(TMP, 'f%05d.jpg'), '-i', RAW, ...(LOGO ? overlay(TOTAL, FPS, 1, 0) : []), '-af', LN, '-ar', '48000', '-c:v', 'libx264', '-preset', 'medium', '-crf', '20', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', OUT]);
 console.log('→', OUT); process.exit(0);

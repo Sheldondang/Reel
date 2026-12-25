@@ -144,11 +144,11 @@ def test_a_year_among_the_specs_has_no_separator(style, tmp_path):
 
 
 @pytest.mark.parametrize("style", STYLES)
-def test_a_style_shows_the_channels_logo_through_the_page_and_not_a_stand_in(style):
-    # The corner logo is the series' brand badge (`ctx.logo`, nothing when it has none): every style asks the page for
-    # it, and none draws its own disc. A style that forgot it would show no logo on the Page's videos.
+def test_a_style_draws_no_channel_logo_of_its_own(style):
+    # PC Life's logo is laid on the finished frames (tools/video-styles/logo, decision 2026-12-24-pc-life-logo): a style that
+    # drew one too would show two, and `ctx.logo` is gone, so asking for it would stop the page.
     source = (STYLES_DIR / "styles" / style / "style.js").read_text(encoding="utf-8")
-    assert "ctx.logo(" in source, f"{style} never draws ctx.logo()"
+    assert "ctx.logo" not in source, f"{style} still asks for ctx.logo"
     assert "SĂN DEAL<br>" not in source
 
 

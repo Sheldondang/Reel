@@ -26,9 +26,9 @@ from sqlalchemy.orm import Session as DbSession
 
 from reels_render.ffmpeg import find_tools
 
-from . import config, render_nodes, tts
+from . import config, pc_life, render_nodes, tts
 from .claude import ClaudeError, ScriptOutputError, json_object
-from .models import Brand, Job, KnowledgeTopic, MediaItem, MusicTrack, TemplateVideoJob
+from .models import Job, KnowledgeTopic, MediaItem, MusicTrack, TemplateVideoJob
 from .script_rules import DEFAULT_BANNED_WORDS, banned_hits
 from .storage import DirectoryStorage
 
@@ -153,37 +153,18 @@ def keep_image(db: DbSession, storage: DirectoryStorage, tv: TemplateVideoJob, m
     return STORED + key
 
 
-def series_brand_logo(db: DbSession, storage: DirectoryStorage) -> Path | None:
-    """The round badge of the series' brand (Cài đặt › Kênh; the brand the Huyền thoại series is made for), or None when
-    the brand or its logo is gone: the video then shows no logo at all, never a stand-in."""
-    from .series import PC_NEON
-
-    brand = db.get(Brand, PC_NEON["brand_id"])
-    if brand is None or not brand.logo_badge_path or not storage.exists(brand.logo_badge_path):
-        return None
-    return storage.path(brand.logo_badge_path)
-
-
 def _with_image_files(
     storage: DirectoryStorage,
     tv: TemplateVideoJob,
     script: dict,
     folder: Path,
     relative: bool = False,
-    logo: Path | None = None,
 ) -> dict:
     """The data for render.mjs: each photo kept for the video as a file in the step's folder (a sample stays as it is),
-    named by its absolute path, or `images/<name>` (beside the data file) for a render machine's bundle. `logo` (the
-    brand's badge) becomes `brand_logo` the same way; without it the key is absent and the video has no logo."""
+    named by its absolute path, or `images/<name>` (beside the data file) for a render machine's bundle."""
     from .mat_cat import MatCatError
 
     out = json.loads(json.dumps(script))
-    out.pop("brand_logo", None)
-    if logo is not None:
-        target = folder / "images" / "brand_logo.png"
-        target.parent.mkdir(exist_ok=True)
-        target.write_bytes(logo.read_bytes())
-        out["brand_logo"] = "images/brand_logo.png" if relative else str(target.resolve())
     for field, name in IMAGE_FIELDS:
         ref = _image_ref(out, field)
         if not ref or not ref.startswith(STORED):
@@ -612,11 +593,7 @@ def run_step(
     if report["errors"]:
         raise MatCatError("Dữ liệu chưa qua kiểm tra: " + check_message(report))
     data = folder / f"{name}.json"
-    rendered = (
-        kind._with_image_files(storage, tv, script, folder, logo=series_brand_logo(db, storage))
-        if step != "voice"
-        else script
-    )
+    rendered = kind._with_image_files(storage, tv, script, folder) if step != "voice" else script
     data.write_text(json.dumps(rendered, ensure_ascii=False), encoding="utf-8")
     base = f"template-videos/{tv.id}"
     tool = kind.tool_dir()
@@ -750,14 +727,14 @@ def _hand_off(
     bundle = folder / "bundle"
     (bundle / "tool").mkdir(parents=True)
     read = []
-    for name, file in kind.tool_files():
+    for name, file in (dict(kind.tool_files()) | dict(pc_life.tool_files())).items():
         if not file.is_file():
             raise MatCatError(f"Máy dựng thiếu tools/{kind.tool_dir().name}/{name}")
         target = bundle / "tool" / name
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(file, target)
         read.append((name, file.read_bytes()))
-    data = kind._with_image_files(storage, tv, script, bundle, relative=True, logo=series_brand_logo(db, storage))
+    data = kind._with_image_files(storage, tv, script, bundle, relative=True)
     (bundle / "data.json").write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
     if voices:
         shutil.copytree(voices, bundle / "voice")

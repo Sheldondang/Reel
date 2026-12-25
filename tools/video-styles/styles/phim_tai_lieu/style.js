@@ -36,14 +36,14 @@ export default {
   scene: {
     hook(s, d, ctx) {
       const K = ctx.core, t = s.t;
-      return ctx.logo(`top:${BAR + 12}px`) + chapter(s, K, d.kicker) +
+      return chapter(s, K, d.kicker) +
         at(BAR + 410, `<div style="${SERIF};font-weight:700;font-style:italic;font-size:${K.fitSize(d.title, 'SSerif', 700, 64, 460)}px;line-height:1.1;color:${CREAM};text-align:center;white-space:nowrap;opacity:${K.prog(t, 0.5, 1.3)}">${K.esc(d.title)}</div>`) +
         rule(BAR + 500, K, s) +
         at(BAR + 518, `<div style="${SERIF};font-weight:400;font-size:${K.fitSize(d.sub, 'SSerif', 400, 24, 460, 14)}px;color:${DIM};text-align:center;white-space:nowrap;letter-spacing:1px;opacity:${K.prog(t, 1.2, 1.9)}">${K.esc(d.sub)}</div>`);
     },
     price(s, d, ctx) {
       const K = ctx.core, t = s.t;
-      return ctx.logo(`top:${BAR + 12}px`) + chapter(s, K, d.kicker) +
+      return chapter(s, K, d.kicker) +
         at(BAR + 405, `<div style="${SERIF};font-weight:700;font-size:96px;line-height:1;color:${CREAM};text-align:center;opacity:${K.prog(t, 0.3, 1.0)}">${K.countUp(d.year, t, 0.3, 1.4, d.year - 12)}</div>`) +
         at(BAR + 520, `<div style="${SERIF};font-weight:400;font-style:italic;font-size:22px;color:${DIM};text-align:center;opacity:${K.prog(t, 1.2, 1.7)}">${K.esc(d.priceLabel)}</div>`) +
         at(BAR + 550, `<div style="${SERIF};font-weight:700;font-size:${K.fitSize(d.price, 'SSerif', 700, 44, 460)}px;color:${GOLD};text-align:center;white-space:nowrap;opacity:${K.prog(t, 1.6, 2.2)}">${K.esc(d.price)}</div>`) +
@@ -58,7 +58,7 @@ export default {
           <span style="${SERIF};font-weight:400;font-style:italic;font-size:${K.fitSize(q.label, 'SSerif', 400, 20, 290, 12)}px;color:${CREAM};flex:1;white-space:nowrap;overflow:hidden">${K.esc(q.label)}</span>
           <span style="${SERIF};font-weight:700;font-size:24px;color:${GOLD};white-space:nowrap">${K.esc(v)}${K.esc(q.unit)}</span></div>`;
       });
-      return ctx.logo(`top:${BAR + 12}px`) + chapter(s, K, d.kicker) + at(BAR + 410, rows) +
+      return chapter(s, K, d.kicker) + at(BAR + 410, rows) +
         at(BAR + 680, `<div style="${SERIF};font-weight:400;font-size:14px;letter-spacing:2px;color:${DIM};text-align:center;opacity:${K.prog(t, 4.0, 4.6)}">${K.esc(d.footer)}</div>`);
     },
     compare(s, d, ctx) {
@@ -69,14 +69,14 @@ export default {
           <div style="display:flex;justify-content:space-between;${SERIF};font-size:20px;color:${CREAM}"><span style="font-style:italic;white-space:nowrap">${K.esc(q.name)}</span><span style="font-weight:700;white-space:nowrap">${K.fmt(Math.round(q.value * p), 0, K.isYear(q.value, d.unit))} ${K.esc(d.unit)}</span></div>
           <div style="height:3px;margin-top:8px;background:rgba(255,255,255,.12)"><div style="height:3px;width:${(q.value / mx) * 100 * p}%;background:${color}"></div></div></div>`;
       };
-      return ctx.logo(`top:${BAR + 12}px`) + chapter(s, K, d.kicker) +
+      return chapter(s, K, d.kicker) +
         at(BAR + 420, side(d.a, 0.5, GOLD) + side(d.b, 1.0, DIM)) +
         at(BAR + 560, `<div style="${SERIF};font-weight:700;font-style:italic;font-size:${K.fitSize(d.verdict, 'SSerif', 700, 30, 460)}px;color:${CREAM};text-align:center;white-space:nowrap;opacity:${K.prog(t, 2.2, 2.8)}">${K.esc(d.verdict)}</div>`) +
         at(BAR + 615, `<div style="${SERIF};font-weight:400;font-style:italic;font-size:14px;line-height:1.35;color:${DIM};text-align:center;opacity:${K.prog(t, 2.8, 3.3)}">${K.esc(d.note)}</div>`);
     },
     stat(s, d, ctx) {
       const K = ctx.core, t = s.t;
-      return ctx.logo(`top:${BAR + 12}px`) + chapter(s, K, d.kicker) +
+      return chapter(s, K, d.kicker) +
         at(BAR + 400, `<div style="${SERIF};font-weight:700;font-size:130px;line-height:1;color:${CREAM};text-align:center">${K.countUp(d.value, t, 0.3, 1.6)}</div>`) +
         at(BAR + 545, `<div style="${SERIF};font-weight:400;font-style:italic;font-size:${K.fitSize(d.label, 'SSerif', 400, 28, 460)}px;color:${GOLD};text-align:center;white-space:nowrap;opacity:${K.prog(t, 0.9, 1.4)}">${K.esc(d.label)}</div>`) +
         rule(BAR + 592, K, s) +
@@ -93,7 +93,7 @@ export default {
           <span style="${SERIF};font-style:italic;font-size:${K.fitSize(r.label, 'SSerif', 400, 22, 360, 13)}px;color:${CREAM};white-space:nowrap">${K.esc(r.label)}</span>
           <span data-nocheck style="display:inline-block;width:30px;height:30px">${r.ok ? ctx.marks.ok : ctx.marks.no}</span></div>`;
       });
-      return ctx.logo(`top:${BAR + 12}px`) + chapter(s, K, d.kicker) +
+      return chapter(s, K, d.kicker) +
         at(BAR + 405, `<div style="${SERIF};font-weight:700;font-size:${K.fitSize(pct + d.stat.unit, 'SSerif', 700, 64, 460, 24)}px;line-height:1;color:${GOLD};text-align:center;white-space:nowrap">${pct}${K.esc(d.stat.unit)}</div>`) +
         at(BAR + 480, `<div style="${SERIF};font-style:italic;font-size:14px;line-height:1.3;color:${DIM};text-align:center">${K.esc(d.stat.note)}</div>`) +
         at(BAR + 530, rows) +
@@ -102,8 +102,7 @@ export default {
     outro(s, d, ctx) {
       const K = ctx.core, t = s.t;
       const opt = (x, st) => `<span style="display:inline-block;border:1px solid ${GOLD};padding:6px 22px;margin:0 8px;${SERIF};font-size:${K.fitSize(x, 'SSerif', 700, 22, 150, 13)}px;font-weight:700;color:${CREAM};white-space:nowrap;opacity:${K.prog(t, st, st + 0.4)}">${K.esc(x)}</span>`;
-      return ctx.logo(`top:${BAR + 12}px`) +
-        at(BAR + 395, `<div style="${SERIF};font-weight:700;font-style:italic;font-size:40px;line-height:1.15;color:${CREAM};text-align:center;opacity:${K.prog(t, 0.2, 0.9)}">${K.esc(d.title).replace(/\n/g, '<br>')}</div>`) +
+      return at(BAR + 395, `<div style="${SERIF};font-weight:700;font-style:italic;font-size:40px;line-height:1.15;color:${CREAM};text-align:center;opacity:${K.prog(t, 0.2, 0.9)}">${K.esc(d.title).replace(/\n/g, '<br>')}</div>`) +
         at(BAR + 510, `<div style="${SERIF};font-size:${K.fitSize(d.question, 'SSerif', 400, 22, 460, 13)}px;color:${DIM};text-align:center;white-space:nowrap;opacity:${K.prog(t, 0.8, 1.3)}">${K.esc(d.question)}</div>`) +
         at(BAR + 555, `<div style="text-align:center">${opt(d.a, 1.1)}${opt(d.b, 1.4)}</div>`) +
         at(BAR + 625, `<div style="${SERIF};font-style:italic;font-size:14px;color:${DIM};text-align:center;opacity:${K.prog(t, 1.8, 2.3)}">${K.esc(d.note)}</div>`);

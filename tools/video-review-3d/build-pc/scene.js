@@ -214,7 +214,8 @@ function hud(s, l) {
   else if (s.kind === 'feature') { const f = s.feature; heading(l, f.star ? 'Tính năng ăn tiền' : 'Tính năng', f.label); if (f.sub) pop(l, .5, 540, 1190, () => { box(70, 1080, 940, f.star ? 260 : 220, 32, PANEL, f.star ? HOT : LINE, f.star ? 5 : 2); two(f.sub, 540, f.star ? 1240 : 1216, f.star ? 88 : 74, { ...flat, max: 860, c: GREEN }); }); if (s.own) pointer(s.own, f.point, f.sub, l); }
   else if (s.kind === 'fit') { heading(l, 'Hợp với ai', 'Dành cho anh em'); rows(l, EP.fit.tags, 1050, s.dur); if (EP.fit.note) pop(l, .9, 540, 1410, () => txt(EP.fit.note, 540, 1424, 42, { w: 700, c: AMBER, max: 900 })); }
   else { heading(l, 'Tiến độ bộ máy', EP.tap === 8 ? 'Đủ bộ 8 món' : `Mở khóa món thứ ${EP.tap}`); finale(s, l); front(); }
-  SCENES.forEach((x, i) => { const w = 940 / SCENES.length; box(70 + i * w, 112, w - 8, 5, 2, LINE); if (i <= s.i) box(70 + i * w, 112, (w - 8) * (i < s.i ? 1 : cl(l / s.dur)), 5, 2, '#fff'); });
+  // bên phải logo góc trái (tools/video-styles/logo)
+  SCENES.forEach((x, i) => { const w = 730 / SCENES.length; box(290 + i * w, 112, w - 8, 5, 2, LINE); if (i <= s.i) box(290 + i * w, 112, (w - 8) * (i < s.i ? 1 : cl(l / s.dur)), 5, 2, '#fff'); });
   let text = null, from = 0; for (const [t, x] of s.phrases) if (l >= t - .05) { text = x; from = t; } if (text) { const u = cl((l - from + .05) * 8); g.save(); g.globalAlpha = u; txt(text, 540, FLOOR - 16 - 10 * (1 - u), 50, { w: 700, base: 50 }); g.restore(); }
 }
 

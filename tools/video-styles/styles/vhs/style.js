@@ -14,10 +14,9 @@ function osd(s, ctx) {
   const K = ctx.core, sec = Math.floor(s.T);
   const clock = `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
   const rec = Math.floor(s.T * 1.6) % 2 === 0;
-  return ctx.logo() +
-    `<div style="position:absolute;left:22px;top:30px;${MONO};font-size:26px;color:${CREAM}"><span style="display:inline-block;width:0;height:0;border-left:16px solid ${CREAM};border-top:10px solid transparent;border-bottom:10px solid transparent;margin-right:8px"></span>PLAY</div>` +
-    `<div style="position:absolute;left:180px;top:30px;${MONO};font-size:26px;color:${CREAM}"><span style="display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:6px;background:${rec ? RED : 'transparent'}"></span>REC</div>` +
-    `<div style="position:absolute;left:22px;top:66px;${MONO};font-size:18px;color:${AMBER}">${K.esc(ctx.meta.year)} · ${clock}</div>` +
+  return `<div style="position:absolute;left:150px;top:30px;${MONO};font-size:26px;color:${CREAM}"><span style="display:inline-block;width:0;height:0;border-left:16px solid ${CREAM};border-top:10px solid transparent;border-bottom:10px solid transparent;margin-right:8px"></span>PLAY</div>` +
+    `<div style="position:absolute;left:290px;top:30px;${MONO};font-size:26px;color:${CREAM}"><span style="display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:6px;background:${rec ? RED : 'transparent'}"></span>REC</div>` +
+    `<div style="position:absolute;left:150px;top:66px;${MONO};font-size:18px;color:${AMBER}">${K.esc(ctx.meta.year)} · ${clock}</div>` +
     `<div style="position:absolute;left:22px;top:900px;${MONO};font-size:18px;color:${CREAM}">SP · ${K.esc(ctx.meta.series)}</div>`;
 }
 const kicker = (text) => at(112, `<span style="${MONO};font-size:22px;color:${AMBER};border:2px solid ${AMBER};padding:3px 12px">${text}</span>`);

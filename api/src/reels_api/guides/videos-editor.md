@@ -48,6 +48,7 @@ Nếu một cảnh không dựng được (ví dụ cảnh **tính năng** quá 
 Mọi video dùng chung các mốc này khi bạn chưa tự kéo: **tiêu đề và chữ cảnh** bắt đầu cách mép trên 290 px, **phụ đề** nằm gần mép dưới, **logo** ở góc trên bên phải, phía trên chữ. Cỡ chữ, phông và kiểu chữ vẫn theo cài đặt của video và của nhóm chủ đề.
 - **Vùng an toàn** (tab Thiết lập): **TikTok, Facebook** (mặc định) cho bài đăng thường; **Mọi nền tảng** khi đăng cả YouTube Shorts, Instagram hoặc chạy quảng cáo (phụ đề cao hơn, lề phải rộng hơn).
 - **Dời logo:** ở thẻ **Logo**, bấm **Vị trí & cỡ**, kéo logo, chỉnh **Cỡ** rồi **Lưu**. **Đặt lại vị trí** đưa về chỗ mặc định. Một vị trí dùng cho cả video; cảnh tiêu đề không có logo. QC nhắc khi logo đè lên chữ.
+- **Video của kênh PC** (kể cả Săn Sale) dùng logo **PC LIFE** có quạt quay ở góc trái trên: hiện khoảng 3 giây đầu và 3 giây cuối, ở giữa ẩn đi để không che chữ. Chỗ và cỡ cố định nên không có **Vị trí & cỡ**; công tắc **Logo** vẫn tắt được.
 - **Kéo chữ** như trước (**Vị trí chữ**); chữ luôn được giữ trong vùng an toàn.
 - Video đã render giữ nguyên MP4. Render lại thì chữ, phụ đề và logo theo chỗ mới.
 

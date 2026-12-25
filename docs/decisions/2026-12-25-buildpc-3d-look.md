@@ -27,6 +27,7 @@ closing build).
 - **Episodes are linked by data they already have:** a strip of the eight parts in the hook, the total of the parts hunted so far,
   the next part's place lit at the end.
 - **Same scenes, lengths and voice files as Remotion** (a test compares them), so the two looks can be compared on one video.
+- **PC Life's corner logo** ([2026-12-24-pc-life-logo](2026-12-24-pc-life-logo.md)) is laid by the tool when the PC channel's logo is on.
 - **Sound** is finished by the tool at the levels of `postfx.sh`; without a chosen track it plays Review 3D's quiet bed.
 - **No text goes lower than y 1530**, the captions' floor of [2026-11-28-safe-layout](2026-11-28-safe-layout.md); the tool's layout
   check stops on one that does.

@@ -1556,9 +1556,16 @@ export default function VideoPreview({
                       listen={listen}
                     />
                   )}
-                  {scene && !scene.is_title && video.logo_enabled && video.brand?.logo_badge_url && (
-                    <LogoBadge url={video.brand.logo_badge_url} logo={video.layout.logo} />
+                  {scene && video.logo_enabled && video.layout.corner_logo && (
+                    <CornerLogo shown={phase.index === 0 || phase.index === scenes.length - 1} />
                   )}
+                  {scene &&
+                    !scene.is_title &&
+                    video.logo_enabled &&
+                    !video.layout.corner_logo &&
+                    video.brand?.logo_badge_url && (
+                      <LogoBadge url={video.brand.logo_badge_url} logo={video.layout.logo} />
+                    )}
                   {guide && <SafeZone layout={video.layout} />}
                 </div>
               </Phone>
@@ -1972,6 +1979,27 @@ function LogoBadge({ url, logo }: { url: string; logo: VideoLayout["logo"] }) {
   return (
     // eslint-disable-next-line @next/next/no-img-element -- the api's badge picture, laid by css
     <img src={url} alt="Logo kênh" data-testid="preview-logo" style={{ ...badgeStyle(logo), pointerEvents: "none" }} />
+  );
+}
+
+/** PC Life's logo where the renderer lays it (reels_render.corner_logo): the video's first and last seconds, shown here
+ * on its first and last scene, the fan still. */
+function CornerLogo({ shown }: { shown: boolean }) {
+  if (!shown) return null;
+  return (
+    // eslint-disable-next-line @next/next/no-img-element -- a small static picture, laid by css
+    <img
+      src="/pc-life-logo.png"
+      alt="Logo PC Life"
+      data-testid="preview-logo"
+      style={{
+        position: "absolute",
+        left: percent(36, FRAME_WIDTH),
+        top: percent(64, FRAME_HEIGHT),
+        width: percent(230, FRAME_WIDTH),
+        pointerEvents: "none",
+      }}
+    />
   );
 }
 

@@ -154,7 +154,7 @@ def test_a_3d_episode_is_rendered_by_the_tool_and_remotion_never_runs(committed,
     assert job_row(committed, job_id).status == "done", job_row(committed, job_id).error_detail
     [(argv, cwd, limit)] = ran
     assert argv[:2] == ["node", "build-pc/render.mjs"] and cwd == TOOL.parent and "props" not in remotion
-    assert limit == sansale_render.RENDER_3D_SECONDS
+    assert limit == sansale_render.RENDER_3D_SECONDS and "--logo" not in argv  # no channel, so no logo
     with committed() as db:
         video = db.get(Video, video_id)
         assert video.thumbnail_key and video.rendered_signature == sansale.signature(
@@ -171,6 +171,13 @@ def test_a_3d_render_gets_more_time_on_the_worker(committed, storage, monkeypatc
         video.sansale = {**video.sansale, "episode": {**video.sansale["episode"], "engine": "3d"}}
         db.commit()
     assert worker.allowed_seconds(committed, job_id) == sansale_render.JOB_3D_SECONDS > sansale_render.RENDER_3D_SECONDS
+
+
+def test_the_pc_channels_logo_is_drawn_by_the_tool(tmp_path, monkeypatch):
+    ran = []
+    monkeypatch.setattr(sansale_render, "_run", lambda argv, *_: (ran.append(argv), (tmp_path / "out.mp4").touch()))
+    sansale_render.render_3d({"ep": {}}, tmp_path / "out.mp4", corner_logo=True)
+    assert "--logo" in ran[0]
 
 
 def test_a_model_that_left_the_library_stops_the_render_with_the_way_out(tmp_path):

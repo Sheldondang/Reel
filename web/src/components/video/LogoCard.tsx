@@ -69,7 +69,11 @@ export default function LogoCard({
             disabled={disabled || !badge}
             onChange={(logo_enabled) => onSave({ logo_enabled })}
           />
-          {on ? (
+          {on && video.layout.corner_logo ? (
+            <Typography.Text type="secondary" ellipsis style={{ fontSize: 12, minWidth: 0 }}>
+              PC Life góc trái, mấy giây đầu và cuối
+            </Typography.Text>
+          ) : on ? (
             <Button
               type="link"
               size="small"

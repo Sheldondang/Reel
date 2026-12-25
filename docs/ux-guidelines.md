@@ -725,7 +725,7 @@ steps open the status card or the products block on its tab, the QC chip its pop
     The choice is remembered in the browser. The switch "Hiện vùng an toàn" (remembered in the browser) shades what the apps cover in
     translucent red (top 190 px, bottom from 1480 px, the button column x ≥ 900, y 850–1600) and adds the video's safe zone as a
     yellow dashed box. While the video's logo is on, the channel's badge is laid over each scene by css where the renderer
-    puts it (the content scenes; the title scene has none). The timeline has a ruler in whole seconds ("00:07"), one segment per scene as long
+    puts it (the content scenes; the title scene has none); PC Life's logo is shown top left on the first and the last scene instead. The timeline has a ruler in whole seconds ("00:07"), one segment per scene as long
     as the scene with its picture repeated along it and "Cảnh N, Xs" on it (the current one
     outlined), and a playhead that follows the preview. A click on a segment plays that scene; a
     press or drag on the ruler or the playhead goes to that second and pauses there (← → on the
@@ -872,7 +872,7 @@ steps open the status card or the products block on its tab, the QC chip its pop
   - once a render has made a scene's narration, its player, length, and the lengthened scene;
   - the "Thiết lập" tab, every change saved at once. "Logo" comes first, two rows on a light brand tint: "Logo", the
     "Gắn logo vào video" switch (greyed until the channel has a logo), then "Vị trí & cỡ" while the logo is on (else
-    "Trừ cảnh tiêu đề" in grey, or "Chọn kênh để gắn logo" until a channel is chosen) and "Đang gắn"/"Chưa gắn" at the
+    "Trừ cảnh tiêu đề" in grey, "PC Life góc trái, mấy giây đầu và cuối" for the PC channel, whose logo has a fixed place, or "Chọn kênh để gắn logo" until a channel is chosen) and "Đang gắn"/"Chưa gắn" at the
     right. "Vị trí & cỡ" opens a dialog: the first content scene with its text at a quarter size, the safe zone dashed,
     the badge dragged (mouse, touch or arrow keys, 10 px a press) inside it, a "Cỡ" slider (80–240 px), "Đặt lại vị
     trí" (back to the usual place and size) and "Lưu"; one place for the whole video. Under the Logo card, "Vùng an
@@ -1589,7 +1589,8 @@ with named presets a video can switch (its "Thiết lập" tab, defaults on Cài
   - A text nobody placed (title or scene) starts at y 290, centred across (moved left only when the right edge asks);
     captions are at most 696 px wide in the middle; the logo's ring is 120 px in the top right corner, over the text
     (y 160–280, its right side on the zone's: x 895 or 768), unless the video moves it, anywhere from y 120 down
-    ([decision](decisions/2026-11-28-logo-top-corner.md)).
+    ([decision](decisions/2026-11-28-logo-top-corner.md)). The PC channel's videos have PC Life's logo instead: 230 px wide
+    at x 36, y 64, for the first and the last three seconds or so ([decision](decisions/2026-12-24-pc-life-logo.md)).
   - Sizes, fonts and styles are each video's and its topic group's own.
 - **Motion:** every scene zooms in linearly around the centre, from 1.00 to 1.12. Scenes are
   joined by a 0.4 s crossfade centred on the boundary, so the total length equals the summed
