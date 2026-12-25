@@ -51,10 +51,10 @@ export default {
     return { x: S_CELL.x, y: S_CELL.y, w: 96 };
   },
   scene: {
-    tier_board: (s, d, ctx) => ctx.logo() + tierListBoard.scene(s, d, ctx),
+    tier_board: (s, d, ctx) => tierListBoard.scene(s, d, ctx),
     hook(s, d, ctx) {
       const K = ctx.core, t = s.t;
-      return ctx.logo() + at(60, `<div style="${HEAD};font-size:24px;color:${TXT};text-align:center;letter-spacing:1px">BẢNG XẾP HẠNG ${K.esc(ctx.meta.series)}</div>`) +
+      return at(108, `<div style="${HEAD};font-size:24px;color:${TXT};text-align:center;letter-spacing:1px">BẢNG XẾP HẠNG ${K.esc(ctx.meta.series)}</div>`) +
         at(500, `<div style="${HEAD};font-size:18px;color:${DIM};text-align:center">${K.esc(d.kicker)}</div>`) +
         at(530, `<div style="${HEAD};font-size:${K.fitSize(d.title.toUpperCase(), 'Osw', 700, 76, 470)}px;line-height:1.05;color:${TXT};text-align:center;white-space:nowrap;opacity:${K.prog(t, 0.4, 0.8)}">${K.esc(d.title)}</div>`) +
         at(630, `<div style="${BODY};font-size:${K.fitSize(d.sub, 'BVP', 700, 26, 470, 13)}px;color:#ffb84a;text-align:center;white-space:nowrap;opacity:${K.prog(t, 1.0, 1.4)}">${K.esc(d.sub)}</div>`) +
@@ -136,8 +136,7 @@ export default {
 
 // chữ S/A/B/C và các ô "?" (trừ ô card đậu)
 function board(s, ctx) {
-  let h = ctx.logo('top:30px');
-  h += `<div style="position:absolute;left:24px;right:100px;top:44px;${HEAD};font-size:${ctx.core.fitSize(`BẢNG XẾP HẠNG ${ctx.meta.series}`, 'Osw', 700, 22, 400, 12)}px;color:${TXT};white-space:nowrap">BẢNG XẾP HẠNG ${ctx.core.esc(ctx.meta.series)}</div>`;
+  let h = `<div style="position:absolute;left:146px;right:24px;top:52px;${HEAD};font-size:${ctx.core.fitSize(`BẢNG XẾP HẠNG ${ctx.meta.series}`, 'Osw', 700, 22, 368, 12)}px;color:${TXT};white-space:nowrap">BẢNG XẾP HẠNG ${ctx.core.esc(ctx.meta.series)}</div>`;
   TIERS.forEach(([n], r) => {
     const y = BOARD.top + r * BOARD.row;
     h += `<div style="position:absolute;left:${BOARD.left}px;width:${BOARD.label}px;top:${y}px;height:${BOARD.row - 6}px;display:flex;align-items:center;justify-content:center;${HEAD};font-size:40px;color:#111">${n}</div>`;

@@ -51,6 +51,7 @@ from . import (
     llm,
     media_cleanup,
     metrics,
+    pc_life,
     pinned,
     plans,
     post_comments,
@@ -1131,11 +1132,17 @@ def run_checks(db: DbSession, video: Video, title: Scene | None, scenes: list[Sc
 LOGO_ON_TEXT = "Logo đè lên chữ của cảnh: dời logo (thẻ “Logo”) hoặc dời chữ"
 
 
+def corner_logo(video: Video) -> bool:
+    """The video's logo is PC Life's turning one, top left (pc_life.py), not a round badge a member may move."""
+    db = object_session(video)
+    return db is not None and pc_life.is_pc(brands.brand_of(db, video))
+
+
 def logo_warnings(video: Video, scenes: list[Scene]) -> list[Issue]:
     """A yellow warning for each content scene whose text the channel logo covers, where both are really drawn (the
     render keeps each inside the layout profile's edges by itself, so only an overlap can be wrong)."""
-    if brands.logo_signature(video) is None:
-        return []
+    if brands.logo_signature(video) is None or corner_logo(video):
+        return []  # PC Life's logo sits over every text's highest place and leaves after a few seconds
     options = render_options(video)
     x, y, size = logo_box(options.profile, options.logo_position, options.logo_size)
     warnings = []
@@ -1943,6 +1950,7 @@ def layout_payload(video: Video) -> dict:
             "size": size,
             "own": options.logo_position is not None or options.logo_size is not None,
         },
+        "corner_logo": corner_logo(video),
     }
 
 

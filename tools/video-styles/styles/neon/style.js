@@ -119,5 +119,5 @@ export default {
 
 function top(ctx) {
   const K = ctx.core;
-  return ctx.logo() + `<div style="position:absolute;left:30px;right:100px;top:44px;${BODY};font-size:${K.fitSize(`${ctx.meta.series} #${ctx.meta.episode}`, 'TChakra', 700, 22, 400, 12)}px;color:${PINK};white-space:nowrap;${glow(PINK, 0.6)}">${K.esc(ctx.meta.series)} #${String(ctx.meta.episode).padStart(2, '0')}</div>`;
+  return `<div style="position:absolute;left:146px;right:30px;top:44px;${BODY};font-size:${K.fitSize(`${ctx.meta.series} #${ctx.meta.episode}`, 'TChakra', 700, 22, 360, 12)}px;color:${PINK};white-space:nowrap;${glow(PINK, 0.6)}">${K.esc(ctx.meta.series)} #${String(ctx.meta.episode).padStart(2, '0')}</div>`;
 }

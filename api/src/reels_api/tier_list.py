@@ -162,20 +162,12 @@ def _with_image_files(
     script: dict,
     folder: Path,
     relative: bool = False,
-    logo: Path | None = None,
 ) -> dict:
     """The data for render.mjs: each item's photo kept for the video as a file in the step's folder, named by its absolute
-    path, or `images/<name>` (beside the data file) for a render machine's bundle. `logo` (the brand's badge) becomes
-    `brand_logo` the same way; without it the key is absent and the video has no logo."""
+    path, or `images/<name>` (beside the data file) for a render machine's bundle."""
     from .mat_cat import MatCatError
 
     out = json.loads(json.dumps(script))
-    out.pop("brand_logo", None)
-    if logo is not None:
-        target = folder / "images" / "brand_logo.png"
-        target.parent.mkdir(exist_ok=True)
-        target.write_bytes(logo.read_bytes())
-        out["brand_logo"] = "images/brand_logo.png" if relative else str(target.resolve())
     for item in out.get("items") or []:
         ref = item.get("image")
         if not ref or not str(ref).startswith(STORED):
@@ -273,7 +265,6 @@ def _texts(script: dict) -> list[tuple[str, str]]:
                     "style_pack",
                     "image",
                     "product_ref",
-                    "brand_logo",
                     "tiers",
                     "tier",
                 ):

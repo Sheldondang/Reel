@@ -93,5 +93,5 @@ export default {
   fonts: ['900 40px BVP', '700 40px BVP', '400 40px TBungee', '700 40px Osw'],
   tierBoard: { base: P.base, board: tierBoard, params: P },
   backdrop: (g, T, s, ctx) => (s.kind === 'tier_board' ? tierBoard.backdrop(g, T, s, ctx) : tier.backdrop(g, T, s, ctx)),
-  scene: { ...tier.scene, tier_board: (s, d, ctx) => ctx.logo() + tierBoard.scene(s, d, ctx) },
+  scene: { ...tier.scene, tier_board: (s, d, ctx) => tierBoard.scene(s, d, ctx) },
 };

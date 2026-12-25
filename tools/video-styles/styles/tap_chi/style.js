@@ -22,9 +22,8 @@ const center = (top, html) => `<div style="position:absolute;left:20px;right:20p
 
 function page(s, ctx) {
   const K = ctx.core, m = ctx.meta;
-  return ctx.logo() +
-    `<div style="position:absolute;left:35px;right:35px;top:54px;height:3px;background:${INK}"></div>` +
-    `<div style="position:absolute;left:35px;top:58px;${HEAD};font-size:46px;color:${RED}">${K.esc(m.series)}</div>` +
+  return `<div style="position:absolute;left:35px;right:35px;top:54px;height:3px;background:${INK}"></div>` +
+    `<div style="position:absolute;left:146px;top:58px;${HEAD};font-size:46px;color:${RED}">${K.esc(m.series)}</div>` +
     `<div style="position:absolute;left:35px;right:35px;top:120px;height:1px;background:${INK}"></div>` +
     `<div style="position:absolute;left:35px;top:126px;${HEAD};font-size:16px;color:${INK}">SỐ ${String(m.episode).padStart(2, '0')} · ${K.esc(m.kind)} · ${K.esc(m.year)}</div>` +
     `<div style="position:absolute;left:35px;right:35px;top:900px;height:1px;background:${INK}"></div>` +

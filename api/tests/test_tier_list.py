@@ -361,7 +361,7 @@ def fake_render(monkeypatch, tmp_path, layout="[]", given: list[dict] | None = N
         calls.append(list(args))
         if given is not None:
             script = json.loads(Path(args[0]).read_text(encoding="utf-8"))
-            files = [i.get("image") for i in script["items"]] + [script.get("brand_logo")]
+            files = [i.get("image") for i in script["items"]]
             script["_files"] = {p: Path(p).read_bytes() for p in files if p and Path(p).is_absolute()}
             given.append(script)
         assert folder == TOOL  # this template's folder, not Huyền thoại's

@@ -1598,6 +1598,8 @@ export type VideoLayout = {
   subtitle_bottom: number;
   logo_top_min: number;
   logo: { x: number; y: number; size: number; own: boolean };
+  /** The logo is PC Life's turning one, top left in the first and last seconds, not a badge to place (api pc_life.py). */
+  corner_logo: boolean;
 };
 
 /** A video's settings, each a named preset or a level (api video_options.DEFAULTS). */

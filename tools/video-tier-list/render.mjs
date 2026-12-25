@@ -12,16 +12,18 @@
 //           --preview-style <tên>: xem thử một phong cách (tier, judge) bất kỳ; Studio không dùng.
 // Phong cách dùng chung (data.style_pack) nạp từ thư viện tools/video-styles: TIERLIST_STYLES_DIR, hoặc video-styles/ cạnh file
 // này (gói của máy render), hoặc ../video-styles (repo). Trang nhận nó ở /__styles/.
-// Ảnh món (items[].image) và logo (brand_logo) phải là file có thật; ảnh món phải là PNG nền trong, sai thì in "LỖI ẢNH: ..." và thoát mã 2.
+// Ảnh món (items[].image) phải là file có thật, PNG nền trong, sai thì in "LỖI ẢNH: ..." và thoát mã 2.
 // Dòng in ra cho máy đọc: "TIMELINE {json}", "LAYOUT [json]", "STILL <giây> <file>", "khung i/N".
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync, execFileSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { chromium } from 'playwright-core';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
+// logo PC LIFE góc trái: tools/video-styles/logo của repo, hoặc video-styles/logo cạnh file này (gói của máy render)
+const logo = await import(pathToFileURL([ROOT, path.dirname(ROOT)].map(d => path.join(d, 'video-styles', 'logo', 'corner_logo.mjs')).find(p => fs.existsSync(p))).href);
 const STYLES_DIR = [process.env.TIERLIST_STYLES_DIR, path.join(ROOT, 'video-styles'), path.resolve(ROOT, '..', 'video-styles')]
   .find(p => p && fs.existsSync(path.join(p, 'core', 'core.js'))) || null;
 if (!STYLES_DIR) { console.error('Không thấy thư viện phong cách tools/video-styles'); process.exit(2); }
@@ -78,12 +80,6 @@ function useImage(value, slot, what) {
   return `/__img/${slot}.png`;
 }
 data.items.forEach((it, i) => { if (it.image) it.image = useImage(it.image, 'item' + i, `Ảnh món «${it.name}» (items[${i}].image)`); else delete it.image; });
-// logo thương hiệu của series (brand_logo, huy hiệu tròn của Kênh): có file thì hiện ở góc, không có thì video không có logo
-if (data.brand_logo) {
-  const dir = path.dirname(path.resolve(dataPath)), v = data.brand_logo;
-  const f = (path.isAbsolute(v) ? [v] : [path.resolve(dir, v)]).find(p => fs.existsSync(p) && fs.statSync(p).isFile());
-  if (f) { IMAGES.brand = f; data.brand_logo = '/__img/brand.png'; } else delete data.brand_logo;
-}
 if (imageErrors.length) { for (const e of imageErrors) console.error('LỖI ẢNH: ' + e); process.exit(2); }
 
 // ---------- 1c. nhạc nền của tập (--music): tuyệt đối, hoặc tính từ thư mục file dữ liệu ----------
@@ -151,6 +147,7 @@ if (STILLS) {
     await page.evaluate(`render(${t})`);
     const f = path.join(dir, `still_${String(i).padStart(2, '0')}.jpg`);
     await page.screenshot({ path: f, type: 'jpeg', quality: 85 });
+    logo.onStill(f, t, TOTAL, SCALE / 2);
     console.log(`STILL ${t} ${f}`);
   }
 }
@@ -248,7 +245,7 @@ function encodeArgs(e) {
   if (e.maxrate) a.push('-maxrate', e.maxrate, '-bufsize', e.bufsize || e.maxrate.replace(/\d+/, n => String(2 * n)));
   return a;
 }
-run('ffmpeg', ['-v', 'error', '-y', '-framerate', String(FPS), '-i', path.join(TMP, 'f%05d.jpg'), '-i', AUDIO,
+run('ffmpeg', ['-v', 'error', '-y', '-framerate', String(FPS), '-i', path.join(TMP, 'f%05d.jpg'), '-i', AUDIO, ...logo.overlay(TOTAL, FPS, SCALE / 2, COVER_FRAMES),
   '-c:v', 'libx264', '-preset', 'veryfast', ...encodeArgs(PACK && PACK.encode), '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', path.resolve(OUT)]);
 fs.rmSync(TMP, { recursive: true, force: true });
 console.log('→', path.resolve(OUT));

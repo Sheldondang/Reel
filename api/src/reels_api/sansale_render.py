@@ -20,9 +20,10 @@ from pathlib import Path
 from PIL import Image
 from sqlalchemy.orm import Session as DbSession
 
+from reels_render.corner_logo import chains as corner_chains
 from reels_render.ffmpeg import find_tools, probe
 
-from . import affiliate, product_images, qc, sansale, sansale_intro, sansale_photos, sansale_voice
+from . import affiliate, brands, pc_life, product_images, qc, sansale, sansale_intro, sansale_photos, sansale_voice
 from .models import AffiliateProduct, Job, Video
 from .sessions import now
 from .storage import DirectoryStorage
@@ -205,8 +206,8 @@ def render_cover(props: dict, out: Path) -> Path:
     return out
 
 
-def render_file(props: dict, out: Path, photo: Path | None = None) -> Path:
-    """Remotion's render of `props`, then postfx.sh over it; the finished MP4 is `out`."""
+def render_file(props: dict, out: Path, photo: Path | None = None, corner_logo: bool = False) -> Path:
+    """Remotion's render of `props`, then postfx.sh over it, with PC Life's logo when asked; the finished MP4 is `out`."""
     root = template_dir()
     raw = out.with_name("raw.mp4")
     props_file = out.with_name("props.json")
@@ -228,7 +229,11 @@ def render_file(props: dict, out: Path, photo: Path | None = None) -> Path:
         root,
         "Remotion render",
     )
-    _run(["sh", str(root / "sansale" / "postfx.sh"), str(raw), str(out)], root, "Hậu kỳ (postfx)")
+    logo = []
+    if corner_logo:
+        total = float(probe(find_tools().ffprobe, raw)["format"]["duration"])
+        logo = [str(pc_life.strip()), ";".join(corner_chains("v", "1:v", total, "vlogo"))]
+    _run(["sh", str(root / "sansale" / "postfx.sh"), str(raw), str(out), *logo], root, "Hậu kỳ (postfx)")
     if not out.exists():
         raise SansaleRenderError("Hậu kỳ không tạo ra file video")
     return out
@@ -319,7 +324,9 @@ def run(db: DbSession, job: Job, storage: DirectoryStorage) -> None:
         pointed = photo is not None and "point" in video.sansale["episode"]
         stock_aspect = _aspect(photo) if pointed else None
         props = props_of(video, photo.name if photo else None, sound, own, stock_aspect)
-        output = render_file(props, folder / "video.mp4", photo)
+        brand = brands.brand_of(db, video)
+        with_logo = pc_life.is_pc(brand) and brands.logo_on(video, brand)
+        output = render_file(props, folder / "video.mp4", photo, corner_logo=with_logo)
         cover = _try_cover(props, folder / "cover.jpg")
         elapsed = time.monotonic() - started
         seconds = float(probe(find_tools().ffprobe, output)["format"]["duration"])

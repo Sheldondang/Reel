@@ -38,7 +38,6 @@ html,body{margin:0;width:540px;height:960px;overflow:hidden;background:#070605}
 #grid{position:absolute;inset:0;background-image:linear-gradient(#d4a64a3a 2px,transparent 2px),linear-gradient(90deg,#d4a64a3a 2px,transparent 2px);background-size:64px 64px;mask-image:radial-gradient(ellipse 90% 75% at 50% 58%,#000 40%,transparent 92%)}
 canvas{position:absolute;inset:0}
 #ov{position:absolute;inset:0;font-family:Osw;font-weight:700;color:#fff3d1;text-transform:uppercase}
-.logo{position:absolute;right:22px;top:28px;width:58px;height:58px;object-fit:contain}
 .chip{display:inline-block;background:#111;border:2px solid #d4a64a;border-radius:8px;padding:4px 14px;color:#d4a64a;font-size:20px;letter-spacing:1px}
 .box{display:inline-block;background:#111;border-radius:8px;padding:5px 16px}
 .gold{color:#d4a64a;text-shadow:0 0 14px #d4a64a99,0 0 34px #ff5a3c55,0 3px 0 #000}
@@ -272,9 +271,6 @@ function pose(t,{y=0.95,rotY=-0.2,rotX=0.05,ang=0,dist=12.5,look=0.55,camY=1.9})
 function sweepAt(t,a,b,k=28){const sp=pr(t,a,b);sweep.intensity=sp>0&&sp<1?k*Math.sin(sp*Math.PI):0;sweep.position.set(-5+sp*10,3,6);sweep.target.position.set(-2+sp*4,1,0);}
 const MARK_OK='<svg viewBox="0 0 44 44" width="44" height="44"><path d="M8 23 L18 33 L37 11" fill="none" stroke="#22C55E" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const MARK_NO='<svg viewBox="0 0 44 44" width="44" height="44"><path d="M11 11 L33 33 M33 11 L11 33" fill="none" stroke="#FF2D55" stroke-width="7" stroke-linecap="round"/></svg>';
-// logo thương hiệu thật của series (D.brand_logo, từ Cài đặt › Kênh); không có thì không vẽ gì
-const logoTag=(st='')=>D.brand_logo?`<img class="logo" data-nocheck src="${D.brand_logo}" style="${st}">`:'';
-const LOGO=logoTag();
 const top=(h)=>`<div style="position:absolute;left:0;right:0;top:112px;text-align:center">${h}</div>`;
 
 // 1. Hook
@@ -322,7 +318,7 @@ function s1(t){const hk=HERO?'none':STYLE.hook,cv=R.domElement;pose(t,{rotY:-0.4
    for(let i=0;i<n;i++)for(let j=0;j<m;j++){const k=i*m+j,dx=(rnd1(k)-0.5)*1200*(1-p),dy=(rnd1(k+9)-0.5)*1600*(1-p),r=(rnd1(k+3)-0.5)*3*(1-p);
     const sx=x0+i*cw,sy=y0+j*ch;g.save();g.globalAlpha=0.4+0.6*p;g.translate(sx+cw/2+dx,sy+ch/2+dy);g.rotate(r);g.drawImage(SHC,sx,sy,cw,ch,-cw/2,-ch/2,cw+1,ch+1);g.restore()}}}}
  const a=back(pr(t,0.5,0.9)),b=eo(pr(t,1.0,1.4)),c=back(pr(t,1.5,1.9));
- ov.innerHTML=LOGO+fx+(HERO?heroHTML(t,STYLE.hook):'')+
+ ov.innerHTML=fx+(HERO?heroHTML(t,STYLE.hook):'')+
  top(`<span class="chip" style="transform:scale(${a});display:inline-block">HUYỀN THOẠI #${String(D.episode).padStart(2,'0')}</span>`)+
  `<div style="position:absolute;left:0;right:0;top:640px;text-align:center">
    <div class="gold" style="font-size:96px;line-height:1;opacity:${b};transform:translateY(${(1-b)*30}px)">${esc(D.product)}</div>
@@ -331,7 +327,7 @@ function s1(t){const hk=HERO?'none':STYLE.hook,cv=R.domElement;pose(t,{rotY:-0.4
 // 2. Ra mắt: năm đếm lên, giá đập
 function s2(t){const IM=SCENE_IMG.launch;pose(t,{y:1.55,rotY:-0.3+t*0.06,ang:0.05,look:0.6});if(IM)gpu.visible=false;else sweepAt(t,2.2,3.6,22);comp.render();R.domElement.style.clipPath='none';
  const yr=Math.round(D.launch.year-10+10*eo(pr(t,0.5,1.6)));const sl=pr(t,2.0,2.25),sc=sl<=0?0:3-2*eo(sl);const sx=shake(t,2.25);
- ov.innerHTML=LOGO+(IM?scenePhoto(IM,t):'')+top(`<span class="chip">RA MẮT</span>`)+
+ ov.innerHTML=(IM?scenePhoto(IM,t):'')+top(`<span class="chip">RA MẮT</span>`)+
  `<div style="position:absolute;left:0;right:0;top:470px;text-align:center;transform:translateX(${sx}px)">
    <div class="src" style="font-size:16px;opacity:${pr(t,0.3,0.6)}">Năm ra mắt</div>
    <div class="gold" style="font-size:110px;line-height:1.05;opacity:${pr(t,0.3,0.6)}">${yr}</div>
@@ -342,7 +338,7 @@ function s2(t){const IM=SCENE_IMG.launch;pose(t,{y:1.55,rotY:-0.3+t*0.06,ang:0.0
 // 3. Thông số: HUD bám điểm neo trên card
 function s3(t){const a=eio(pr(t,0,7));pose(t,{y:0.95,rotY:-0.25+a*0.45,ang:0.08-a*0.12});sweepAt(t,5.0,6.5,20);if(SPEC)gpu.visible=false;comp.render();R.domElement.style.clipPath='none';
  const ring=pr(t,0.2,0.7);
- let h=LOGO+top(`<span class="chip">THÔNG SỐ</span>`)+
+ let h=top(`<span class="chip">THÔNG SỐ</span>`)+
  `<div style="position:absolute;left:270px;top:430px">
   <div style="position:absolute;left:-210px;top:-210px;width:420px;height:420px;border-radius:50%;border:2px dashed #d4a64a66;transform:rotate(${t*28}deg) scale(${ring});opacity:${ring}"></div>
   <div style="position:absolute;left:-175px;top:-175px;width:350px;height:350px;border-radius:50%;border:3px solid transparent;border-top-color:#ff5a3caa;border-bottom-color:#d4a64aaa;transform:rotate(${-t*55}deg) scale(${ring});opacity:${ring}"></div></div>`;
@@ -367,7 +363,7 @@ function s3(t){const a=eio(pr(t,0,7));pose(t,{y:0.95,rotY:-0.25+a*0.45,ang:0.08-
 // 4. Vì sao huyền thoại: thanh giá so sánh
 function s4(t){const IM=SCENE_IMG.compare;pose(t,{y:1.7,rotY:0.1+t*0.05,ang:0,look:0.75,dist:14});if(IM)gpu.visible=false;comp.render();R.domElement.style.clipPath='none';
  const C=D.compare;const MX=Math.max(C.a.value,C.b.value);const bars=[{n:C.a.name,v:C.a.value,c:'#d4a64a',st:0.6},{n:C.b.name,v:C.b.value,c:'#6b6455',st:1.1}];
- let h=LOGO+(IM?scenePhoto(IM,t):'')+top(`<span class="chip">${esc(C.title||"VÌ SAO HUYỀN THOẠI")}</span>`)+`<div style="position:absolute;left:44px;right:44px;top:560px">`;
+ let h=(IM?scenePhoto(IM,t):'')+top(`<span class="chip">${esc(C.title||"VÌ SAO HUYỀN THOẠI")}</span>`)+`<div style="position:absolute;left:44px;right:44px;top:560px">`;
  for(const b of bars){const p=eo(pr(t,b.st,b.st+0.9));const w=Math.round(290*(b.v/MX)*p);
   h+=`<div style="margin-bottom:26px;opacity:${pr(t,b.st,b.st+0.2)}"><div style="font-size:26px;margin-bottom:6px">${b.n}</div>
    <div style="display:flex;align-items:center;gap:12px"><div style="height:42px;width:${w}px;background:${b.c};border-radius:6px;box-shadow:0 0 18px ${b.c}88"></div><div style="font-size:30px;color:${b.c==='#d4a64a'?'#d4a64a':'#bba67a'}">${fmt(Math.round(b.v*p),isYear(b.v,C.unit))} ${esc(C.unit)}</div></div></div>`}
@@ -379,7 +375,7 @@ function s4(t){const IM=SCENE_IMG.compare;pose(t,{y:1.7,rotY:0.1+t*0.05,ang:0,lo
 // 5. Top 1 Steam
 function s5(t){const IM=SCENE_IMG.big_stat;pose(t,{y:0.95,rotY:-0.6+t*0.12,ang:0});if(IM)gpu.visible=false;comp.render();R.domElement.style.clipPath='none';R.domElement.style.opacity=0.35;
  const B=D.big_stat;const n=Math.round(B.value*eo(pr(t,0.4,2.0)));const bar=eo(pr(t,0.4,2.0));const sx=shake(t,2.0,0.35,6);
- ov.innerHTML=LOGO+(IM?scenePhoto(IM,t,0.35):'')+top(`<span class="chip">${esc(B.chip)}</span>`)+
+ ov.innerHTML=(IM?scenePhoto(IM,t,0.35):'')+top(`<span class="chip">${esc(B.chip)}</span>`)+
  `<div style="position:absolute;left:0;right:0;top:330px;text-align:center;transform:translateX(${sx}px)">
    <div class="gold" style="font-size:220px;line-height:1">${n}</div>
    <div style="font-size:44px;margin-top:4px">${esc(B.label)}</div></div>
@@ -392,7 +388,7 @@ function s5(t){const IM=SCENE_IMG.big_stat;pose(t,{y:0.95,rotY:-0.6+t*0.12,ang:0
 function s6(t){const IM=SCENE_IMG.today;pose(t,{y:1.75,rotY:-0.2+t*0.05,ang:0.05,look:0.8,dist:14});if(IM)gpu.visible=false;comp.render();R.domElement.style.clipPath='none';R.domElement.style.opacity=1;
  const T6=D.today;const pct=(T6.stat_value*eo(pr(t,0.3,1.3))).toFixed(T6.stat_decimals??2).replace('.',',');
  const rows=T6.rows.slice(0,3).map((r,i)=>({l:r.label,ok:!!r.ok,st:1.6+i*0.6}));
- let h=LOGO+(IM?scenePhoto(IM,t):'')+top(`<span class="chip">${esc(T6.chip||"GIỜ CÒN AI DÙNG?")}</span>`)+
+ let h=(IM?scenePhoto(IM,t):'')+top(`<span class="chip">${esc(T6.chip||"GIỜ CÒN AI DÙNG?")}</span>`)+
  `<div style="position:absolute;left:0;right:0;top:440px;text-align:center;opacity:${pr(t,0.2,0.4)}"><span class="gold" style="font-size:64px">${pct}${esc(T6.stat_unit??"%")}</span>
   <div class="src" style="font-size:15px">${esc(T6.stat_note)}</div></div>
   <div style="position:absolute;left:70px;right:70px;top:580px">`;
@@ -409,7 +405,7 @@ function s7(t){pose(t,{rotY:-0.3+eio(pr(t,0,4))*0.5,ang:0.1-eio(pr(t,0,4))*0.15}
   <div style="position:absolute;inset:-40px;background:radial-gradient(closest-side,rgba(212,166,74,.32),transparent);filter:blur(10px)"></div>
   <img src="${HERO.src}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 16px 20px rgba(0,0,0,.6))"></div>`:'';
  const a=eo(pr(t,0.2,0.6)),b1=back(pr(t,1.0,1.35)),b2=back(pr(t,1.3,1.65));const pulse=1+0.05*Math.sin(t*7)*pr(t,1.8,2.0);
- ov.innerHTML=LOGO+heroSmall+top(`<div class="gold" style="font-size:62px;line-height:1.05;opacity:${a};transform:translateY(${(1-a)*-20}px)">${esc(D.poll.title).replace(/\n/g,"<br>")}</div>`)+
+ ov.innerHTML=heroSmall+top(`<div class="gold" style="font-size:62px;line-height:1.05;opacity:${a};transform:translateY(${(1-a)*-20}px)">${esc(D.poll.title).replace(/\n/g,"<br>")}</div>`)+
  `<div style="position:absolute;left:0;right:0;top:690px;text-align:center"><div style="font-size:38px;opacity:${pr(t,0.6,0.9)}">${esc(D.poll.question)}</div>
   <div style="display:flex;justify-content:center;gap:22px;margin-top:24px">
    <div style="transform:scale(${b1*pulse});background:#d4a64a;color:#111;font-size:32px;padding:10px 28px;border-radius:12px;box-shadow:0 0 22px #d4a64a">${esc(D.poll.a)}</div>
@@ -464,9 +460,8 @@ if(PACK){const P=PACK.style,K=PACK.core,cv=R.domElement;
  document.body.style.background=P.base||'#000';S.background=null;floor.visible=false;
  const pg=PBG.getContext('2d');
  const ctx={core:K,data:D,theme:C,W:540,H:960,
-  meta:{series:'HUYỀN THOẠI PC',episode:D.episode,year:D.launch.year,product:D.product,kind:'GPU',brand:'Săn Deal PC'},
- marks:{ok:MARK_OK.replace('width="44" height="44"','width="100%" height="100%"'),no:MARK_NO.replace('width="44" height="44"','width="100%" height="100%"')}, // dấu ✓/✗ co theo ô chứa
-  logo:logoTag};
+  meta:{series:'HUYỀN THOẠI PC',episode:D.episode,year:D.launch.year,product:D.product,kind:'GPU',brand:'PC Life'},
+ marks:{ok:MARK_OK.replace('width="44" height="44"','width="100%" height="100%"'),no:MARK_NO.replace('width="44" height="44"','width="100%" height="100%"')}};
  P.setup&&P.setup(ctx);
  // vị trí và cỡ card "gốc" của mỗi cảnh (theo tư thế giữa cảnh), để style.card đặt card vào ô của nó
  const NOM=POSES.map((f,i)=>{pose(BASE[i]/2,f(BASE[i]/2));gpu.updateMatrixWorld(true);cam.updateMatrixWorld();const[x0,y0,x1,y1]=cardBox();return{cx:(x0+x1)/2,cy:(y0+y1)/2,w:x1-x0}});
