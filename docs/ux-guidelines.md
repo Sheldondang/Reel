@@ -527,7 +527,8 @@ tay"), has no button on the card: it is
 "Tùy chọn đăng khác" just under the card on "Đăng bài" (2026-11-15, MCP clip flow), which opens it there. The member's last pick is kept in the browser. "Đăng ngay" / "Hẹn giờ",
 then a 40 px button "Đăng lên N nền tảng" ("Hẹn đăng lên N nền tảng", "Chọn nền tảng để đăng" and off with none) and
 a grey note: the newest MP4 goes with the saved caption and hashtags, Facebook comments when the post is up (when
-Facebook is picked and there is a pinned comment), several platforms go one by one with the page left open. Once
+Facebook is picked and there is a pinned comment), several platforms go one by one, also once the page is closed
+([decision](decisions/2026-12-25-post-round-on-server.md)). Once
 tried, the card says "Đã đăng lên X/Y nền tảng", "MP4 · N giây · Tải MP4", one row per platform (green #f1faf4: "✓
 hh:mm", "Xem bài ↗", or "✓ Đã gửi nháp" for a TikTok draft; red #fef3f3: "✕ <why>" and "Thử lại"; a spinner and
 "Đang đăng…" on its way; "Hẹn đăng lúc …" when scheduled, both on a line of their own under the platform's name with

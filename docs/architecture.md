@@ -1250,7 +1250,8 @@ TikTok post takes "Nhập view", `POST /api/posts/{id}/metrics/manual` (`views`,
     `post`: its live or scheduled Facebook posts in one line (`state` posted or scheduled, the Page and
     time of the post with the most views or the next one set, how many Pages, the `latest` views of
     every live post added up, and that post's 48-hour shares, share/view, `share_met` and multiple of
-    the median). The posts, their readings and the medians are read once for the whole list.
+    the median). The posts, their readings and the medians are read once for the whole list, and so are the
+    scenes, jobs and brands (`videos.list_rows`): nothing is read per video, whatever the number of videos.
     `GET /api/posts/kpis` gives this week and last, Monday to Sunday in Vietnam time (a fixed UTC+7,
     which has no daylight saving): posts measured, median views, and how many reached
     share/view ≥ 0.2 % of those with both numbers.

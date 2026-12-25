@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { api, errorMessage, type VideoDetail } from "@/lib/api";
+import { api, errorMessage, type PostRoundOutcome, type VideoDetail } from "@/lib/api";
 import type { PlatformKey } from "@/lib/postResults";
 
 /** One platform of "Đăng lên N nền tảng": the request that starts its job. */
@@ -14,11 +14,6 @@ export type PostStep =
   | { platform: "youtube"; body: { channel_id: number; title: string; planned_at: string | null } }
   | { platform: "instagram"; body: { fanpage_id: number; scheduled_at: string | null; ai_label: boolean } };
 
-/** Posted at a set time rather than now: a Facebook or Instagram post with "Hẹn giờ". */
-function isScheduled(step: PostStep): boolean {
-  return (step.platform === "facebook" || step.platform === "instagram") && step.body.scheduled_at !== null;
-}
-
 /** How one platform's try ended: out (or scheduled), or why not and the job "Thử lại" sends again. */
 export type PostOutcome = {
   platform: PlatformKey;
@@ -28,110 +23,72 @@ export type PostOutcome = {
   retryJobId: number | null;
 };
 
-type Round = {
-  steps: PostStep[];
-  index: number;
-  /** The job of the step being sent, while it runs. */
-  jobId: number | null;
-  sending: boolean;
-  outcomes: PostOutcome[];
-};
+const outcomeOf = (outcome: PostRoundOutcome): PostOutcome => ({
+  platform: outcome.platform,
+  ok: outcome.ok,
+  scheduled: outcome.scheduled,
+  error: outcome.error,
+  retryJobId: outcome.retry_job_id ?? null,
+});
 
-const PATHS: Record<PostStep["platform"], (videoId: number) => string> = {
-  facebook: (videoId) => `/videos/${videoId}/publish`,
-  tiktok: (videoId) => `/tiktok/videos/${videoId}/publish`,
-  youtube: (videoId) => `/youtube/videos/${videoId}/upload`,
-  instagram: (videoId) => `/instagram/videos/${videoId}/publish`,
-};
+type Started = { video: VideoDetail; round_id: string; outcomes: PostRoundOutcome[] };
 
 /**
- * "Đăng lên N nền tảng": the api runs one job per video at a time, so the platforms go one after another, the next
- * sent once the job before it has ended (seen by the page's polling). `onDone` gets how each one ended. The round lives
- * in the open page: leaving it before the last platform is sent leaves that one unsent, as the rows then show.
+ * "Đăng lên N nền tảng": the api keeps the platforms and its worker sends them one after another, so leaving the page
+ * stops nothing (docs/decisions/2026-12-25-post-round-on-server.md). `running` follows the video's own round, also one
+ * started before the page was opened; `onDone` gets how each platform of a round started here ended.
  */
 export function usePostRound(
   video: VideoDetail | null,
   receive: (video: VideoDetail) => void,
   onDone: (outcomes: PostOutcome[]) => void,
 ) {
-  const round = useRef<Round | null>(null);
-  const [running, setRunning] = useState(false);
+  const [sending, setSending] = useState(false);
+  const busy = useRef(false);
+  /** The round started here whose end is still to be told. */
+  const mine = useRef<string | null>(null);
   const done = useRef(onDone);
   useEffect(() => {
     done.current = onDone;
   }, [onDone]);
 
-  const advance = useCallback(
-    async (seen: VideoDetail) => {
-      let current = seen;
-      const now = round.current;
-      if (!now || now.sending) return;
-      if (now.jobId !== null) {
-        if (current.active_job?.id === now.jobId) return;
-        const failed = current.failed_job?.id === now.jobId ? current.failed_job : null;
-        const step = now.steps[now.index];
-        now.outcomes.push({
-          platform: step.platform,
-          ok: failed === null,
-          scheduled: isScheduled(step),
-          error: failed?.error ?? null,
-          retryJobId: failed?.id ?? null,
-        });
-        now.jobId = null;
-        now.index += 1;
-      }
-      // Sends the next step; a step refused at once (or with no job to wait for) moves straight on to the one after.
-      while (now.index < now.steps.length) {
-        // Another job of the video (a teammate's) goes first; the step waits for it.
-        if (current.active_job) return;
-        const step = now.steps[now.index];
-        now.sending = true;
-        try {
-          const next = await api<VideoDetail>(PATHS[step.platform](current.id), "POST", step.body);
-          receive(next);
-          current = next;
-          now.jobId = next.active_job?.id ?? null;
-          if (now.jobId !== null) return;
-          now.outcomes.push({
-            platform: step.platform,
-            ok: true,
-            scheduled: isScheduled(step),
-            error: null,
-            retryJobId: null,
-          });
-        } catch (err) {
-          now.outcomes.push({
-            platform: step.platform,
-            ok: false,
-            scheduled: false,
-            error: errorMessage(err),
-            retryJobId: null,
-          });
-        } finally {
-          now.sending = false;
-        }
-        now.index += 1;
-      }
-      round.current = null;
-      setRunning(false);
-      done.current(now.outcomes);
-    },
-    [receive],
-  );
+  const round = video?.post_round ?? null;
+  const pending = round !== null && round.pending.length > 0;
 
   useEffect(() => {
-    if (video) void advance(video);
-  }, [video, advance]);
+    if (!round || round.id !== mine.current || round.pending.length > 0) return;
+    mine.current = null;
+    done.current(round.outcomes.map(outcomeOf));
+  }, [round]);
 
+  const videoId = video?.id;
   const start = useCallback(
     (steps: PostStep[]) => {
-      if (round.current || steps.length === 0 || !video) return;
-      round.current = { steps, index: 0, jobId: null, sending: false, outcomes: [] };
-      setRunning(true);
-      void advance(video);
+      if (busy.current || pending || steps.length === 0 || videoId === undefined) return;
+      busy.current = true;
+      setSending(true);
+      api<Started>(`/videos/${videoId}/post-round`, "POST", { steps })
+        .then(
+          (answer) => {
+            if (answer.video.post_round?.id === answer.round_id) mine.current = answer.round_id;
+            // No platform made a job: how each ended is already known.
+            else done.current(answer.outcomes.map(outcomeOf));
+            receive(answer.video);
+          },
+          (err) => {
+            const error = errorMessage(err);
+            done.current(
+              steps.map((step) => ({ platform: step.platform, ok: false, scheduled: false, error, retryJobId: null })),
+            );
+          },
+        )
+        .finally(() => {
+          busy.current = false;
+          setSending(false);
+        });
     },
-    [video, advance],
+    [videoId, pending, receive],
   );
 
-  return { start, running };
+  return { start, running: sending || pending };
 }
