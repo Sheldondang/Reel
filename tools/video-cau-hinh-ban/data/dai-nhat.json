@@ -1,0 +1,185 @@
+{
+  "series": "cau-hinh-ban",
+  "episode": 999,
+  "title": "Dữ liệu dài nhất, để kiểm bố cục",
+  "budget": 99999,
+  "hook": {
+    "line1": "NGUYỄN ƯỚC G",
+    "line2": "NGUYỄN ƯỚC GIƯỜNG QUẠT",
+    "stamp": "NGUYỄN ƯỚC GIƯỜN",
+    "caption": "*nguyễn ước giường* quạt mượt trưởng|chừng này chữ *là dài nhất*|cụm phụ đề thứ ba *hơi dài*|hết",
+    "voice": "Câu đọc thử cho đủ dài, cười một cái. [cười] Xong rồi nhé."
+  },
+  "parts": [
+    {
+      "kind": "main",
+      "name": "NGUYỄN ƯỚC GIƯỜNGM",
+      "note": "nguyễn ước giường quạt mướt nguyễn",
+      "marks": [
+        "NGUYỄN ƯỚC GIƯỜNGM",
+        "NGUYỄN ƯỚC GIƯỜNGM",
+        "NGUYỄN ƯỚC GIƯỜNGM"
+      ],
+      "caption": "*nguyễn ước giường* quạt mượt trưởng|chừng này chữ *là dài nhất*|cụm phụ đề thứ ba *hơi dài*|hết",
+      "voice": "Câu đọc thử cho đủ dài, cười một cái. [cười] Xong rồi nhé."
+    },
+    {
+      "kind": "cpu",
+      "name": "NGUYỄN ƯỚC GIƯỜNGM",
+      "note": "nguyễn ước giường quạt mướt nguyễn",
+      "marks": [
+        "NGUYỄN ƯỚC GIƯỜNGM",
+        "NGUYỄN ƯỚC GIƯỜNGM",
+        "NGUYỄN ƯỚC GIƯỜNGM"
+      ],
+      "caption": "*nguyễn ước giường* quạt mượt trưởng|chừng này chữ *là dài nhất*|cụm phụ đề thứ ba *hơi dài*|hết",
+      "voice": "Câu đọc thử cho đủ dài, cười một cái. [cười] Xong rồi nhé."
+    },
+    {
+      "kind": "ram",
+      "name": "NGUYỄN ƯỚC GIƯỜNGM",
+      "note": "nguyễn ước giường quạt mướt nguyễn",
+      "marks": [
+        "NGUYỄN ƯỚC GIƯỜNGM",
+        "NGUYỄN ƯỚC GIƯỜNGM",
+        "NGUYỄN ƯỚC GIƯỜNGM"
+      ],
+      "caption": "*nguyễn ước giường* quạt mượt trưởng|chừng này chữ *là dài nhất*|cụm phụ đề thứ ba *hơi dài*|hết",
+      "voice": "Câu đọc thử cho đủ dài, cười một cái. [cười] Xong rồi nhé.",
+      "combo": {
+        "name": "NGUYỄN ƯỚC GIƯỜNGM",
+        "note": "nguyễn ước giường quạt mướt nguyễn",
+        "price": 22222,
+        "caption": "*nguyễn ước giường* quạt mượt trưởng|chừng này chữ *là dài nhất*|cụm phụ đề thứ ba *hơi dài*|hết",
+        "voice": "Câu đọc thử cho đủ dài, cười một cái. [cười] Xong rồi nhé."
+      }
+    },
+    {
+      "kind": "gpu",
+      "name": "NGUYỄN ƯỚC GIƯỜNGM",
+      "note": "nguyễn ước giường quạt mướt nguyễn",
+      "marks": [
+        "NGUYỄN ƯỚC GIƯỜNGM",
+        "NGUYỄN ƯỚC GIƯỜNGM",
+        "NGUYỄN ƯỚC GIƯỜNGM"
+      ],
+      "caption": "*nguyễn ước giường* quạt mượt trưởng|chừng này chữ *là dài nhất*|cụm phụ đề thứ ba *hơi dài*|hết",
+      "voice": "Câu đọc thử cho đủ dài, cười một cái. [cười] Xong rồi nhé.",
+      "price": 11111,
+      "guess": {
+        "line": "NGUYỄN ƯỚC GIƯỜNG QU",
+        "caption": "*nguyễn ước giường* quạt mượt trưởng|chừng này chữ *là dài nhất*|cụm phụ đề thứ ba *hơi dài*|hết",
+        "voice": "Câu đọc thử cho đủ dài, cười một cái. [cười] Xong rồi nhé."
+      }
+    },
+    {
+      "kind": "psu",
+      "name": "NGUYỄN ƯỚC GIƯỜNGM",
+      "note": "nguyễn ước giường quạt mướt nguyễn",
+      "marks": [
+        "NGUYỄN ƯỚC GIƯỜNGM",
+        "NGUYỄN ƯỚC GIƯỜNGM",
+        "NGUYỄN ƯỚC GIƯỜNGM"
+      ],
+      "caption": "*nguyễn ước giường* quạt mượt trưởng|chừng này chữ *là dài nhất*|cụm phụ đề thứ ba *hơi dài*|hết",
+      "voice": "Câu đọc thử cho đủ dài, cười một cái. [cười] Xong rồi nhé.",
+      "price": 11111
+    },
+    {
+      "kind": "hdd",
+      "name": "NGUYỄN ƯỚC GIƯỜNGM",
+      "note": "nguyễn ước giường quạt mướt nguyễn",
+      "marks": [
+        "NGUYỄN ƯỚC GIƯỜNGM",
+        "NGUYỄN ƯỚC GIƯỜNGM",
+        "NGUYỄN ƯỚC GIƯỜNGM"
+      ],
+      "caption": "*nguyễn ước giường* quạt mượt trưởng|chừng này chữ *là dài nhất*|cụm phụ đề thứ ba *hơi dài*|hết",
+      "voice": "Câu đọc thử cho đủ dài, cười một cái. [cười] Xong rồi nhé.",
+      "price": 11111
+    },
+    {
+      "kind": "ssd",
+      "name": "NGUYỄN ƯỚC GIƯỜNGM",
+      "note": "nguyễn ước giường quạt mướt nguyễn",
+      "marks": [
+        "NGUYỄN ƯỚC GIƯỜNGM",
+        "NGUYỄN ƯỚC GIƯỜNGM",
+        "NGUYỄN ƯỚC GIƯỜNGM"
+      ],
+      "caption": "*nguyễn ước giường* quạt mượt trưởng|chừng này chữ *là dài nhất*|cụm phụ đề thứ ba *hơi dài*|hết",
+      "voice": "Câu đọc thử cho đủ dài, cười một cái. [cười] Xong rồi nhé.",
+      "price": 11111
+    },
+    {
+      "kind": "cooler",
+      "name": "NGUYỄN ƯỚC GIƯỜNGM",
+      "note": "nguyễn ước giường quạt mướt nguyễn",
+      "marks": [
+        "NGUYỄN ƯỚC GIƯỜNGM",
+        "NGUYỄN ƯỚC GIƯỜNGM",
+        "NGUYỄN ƯỚC GIƯỜNGM"
+      ],
+      "caption": "*nguyễn ước giường* quạt mượt trưởng|chừng này chữ *là dài nhất*|cụm phụ đề thứ ba *hơi dài*|hết",
+      "voice": "Câu đọc thử cho đủ dài, cười một cái. [cười] Xong rồi nhé.",
+      "price": 11111
+    },
+    {
+      "kind": "case",
+      "name": "NGUYỄN ƯỚC GIƯỜNGM",
+      "note": "nguyễn ước giường quạt mướt nguyễn",
+      "marks": [
+        "NGUYỄN ƯỚC GIƯỜNGM",
+        "NGUYỄN ƯỚC GIƯỜNGM",
+        "NGUYỄN ƯỚC GIƯỜNGM"
+      ],
+      "caption": "*nguyễn ước giường* quạt mượt trưởng|chừng này chữ *là dài nhất*|cụm phụ đề thứ ba *hơi dài*|hết",
+      "voice": "Câu đọc thử cho đủ dài, cười một cái. [cười] Xong rồi nhé.",
+      "price": 11110
+    }
+  ],
+  "total": {
+    "note": "nguyễn ước giường quạt mướt nguyễn ước giường quạt mướt nguyễn ư",
+    "stamp": "NGUYỄN ƯỚC GIƯỜN",
+    "caption": "*nguyễn ước giường* quạt mượt trưởng|chừng này chữ *là dài nhất*|cụm phụ đề thứ ba *hơi dài*|hết",
+    "voice": "Câu đọc thử cho đủ dài, cười một cái. [cười] Xong rồi nhé."
+  },
+  "games": {
+    "title": "NGUYỄN ƯỚC GIƯỜNGM",
+    "items": [
+      {
+        "ok": true,
+        "name": "NGUYỄN ƯỚC GIƯỜNG QUẠT M",
+        "note": "nguyễn ước giường quạt mướt nguyễn ước g"
+      },
+      {
+        "ok": true,
+        "name": "NGUYỄN ƯỚC GIƯỜNG QUẠT M",
+        "note": "nguyễn ước giường quạt mướt nguyễn ước g"
+      },
+      {
+        "ok": false,
+        "name": "NGUYỄN ƯỚC GIƯỜNG QUẠT M",
+        "note": "nguyễn ước giường quạt mướt nguyễn ước g"
+      },
+      {
+        "ok": false,
+        "name": "NGUYỄN ƯỚC GIƯỜNG QUẠT M",
+        "note": "nguyễn ước giường quạt mướt nguyễn ước g"
+      }
+    ],
+    "caption": "*nguyễn ước giường* quạt mượt trưởng|chừng này chữ *là dài nhất*|cụm phụ đề thứ ba *hơi dài*|hết",
+    "voice": "Câu đọc thử cho đủ dài, cười một cái. [cười] Xong rồi nhé."
+  },
+  "ask": {
+    "line1": "NGUYỄN ƯỚC GIƯỜNGM",
+    "line2": "NGUYỄN ƯỚC GIƯỜNG QUẠT",
+    "yes": "NGUYỄN ƯỚC G",
+    "no": "NGUYỄN ƯỚC G",
+    "caption": "*nguyễn ước giường* quạt mượt trưởng|chừng này chữ *là dài nhất*|cụm phụ đề thứ ba *hơi dài*|hết",
+    "voice": "Câu đọc thử cho đủ dài, cười một cái. [cười] Xong rồi nhé."
+  },
+  "sources": [
+    "https://example.com/nguon"
+  ]
+}

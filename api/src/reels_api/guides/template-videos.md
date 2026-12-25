@@ -46,7 +46,7 @@ Trong bảng **Video đã làm**, bấm nút thùng rác đỏ ở cuối dòng 
 ## Huyền thoại phần cứng 3D
 Mẫu làm video dọc 1080×1920 dài khoảng 35–45 giây cho series "Huyền thoại phần cứng": một card đồ họa 3D xoay, **18 bộ màu** (mặc định Vàng Đen), **7 cảnh cố định** (mở đầu, ra mắt, thông số, so sánh, số liệu lớn, giờ còn ai dùng, điểm danh) và tiếng động riêng. Hình 3D và 7 cảnh là cố định; AI (hoặc bạn) chỉ điền **dữ liệu của tập**: tên sản phẩm, năm và giá ra mắt, 3–5 thông số gắn vào một điểm trên card, so sánh hai giá trị, một số liệu lớn, các dòng ✓/✗ "giờ còn ai dùng", câu điểm danh, lời đọc từng cảnh và nguồn.
 
-**Logo PC LIFE** ở góc trái trên có quạt quay, hiện khoảng 3 giây đầu rồi ẩn để nhường chỗ cho chữ, và hiện lại khoảng 3 giây cuối. Mọi mẫu của kênh PC đều vậy (Deal tuần, Hàng rẻ, Mẹo 30 giây, Giải đáp, Đại chiến VS, Tier list, Ráp PC, Review 3D, Huyền thoại); logo tròn cũ ở góc phải không còn. Video dựng trước đó giữ nguyên, dựng lại thì có logo mới.
+**Logo PC LIFE** ở góc trái trên có quạt quay, hiện khoảng 3 giây đầu rồi ẩn để nhường chỗ cho chữ, và hiện lại khoảng 3 giây cuối. Mọi mẫu của kênh PC đều vậy (Deal tuần, Hàng rẻ, Mẹo 30 giây, Cấu hình bẩn, Giải đáp, Đại chiến VS, Tier list, Ráp PC, Review 3D, Huyền thoại); logo tròn cũ ở góc phải không còn. Video dựng trước đó giữ nguyên, dựng lại thì có logo mới.
 
 Các bước giống Mặt cắt 2D, khác ở những chỗ sau:
 
@@ -167,6 +167,15 @@ Mẫu làm video dọc 30–40 giây giải quyết **một vấn đề PC**: c�
 
 Thẻ series **Mẹo 30 giây** cũ vẫn ở tab **Series** và dùng như trước.
 
+## Cấu hình bẩn
+Mẫu làm video dọc 35–45 giây về **một bộ PC giá rẻ từ đồ cũ**, kể kiểu troll để người xem vào cãi: câu hỏi khiêu khích, từng món trừ tiền trong ví, đoán card, tổng tiền, chiến được game gì, rồi hỏi "ngon hay phí tiền?". Chỉ **dựng bằng code**. Các bước giống Huyền thoại 3D, khác ở những chỗ sau:
+
+- **Giọng và nhạc có sẵn:** giọng **Adam** (VieNeu), tốc độ **1.35**, và nhạc hài không lời đi kèm mẫu. Đổi nhạc ở bước **Bản cuối**. Nhạc kèm theo phải ghi nguồn: caption có sẵn dòng ghi nguồn; nếu đổi sang bài khác thì xoá dòng đó.
+- **Biểu cảm:** viết `[cười]`, `[thở dài]` hoặc `[hắng giọng]` ngay trong lời đọc. Giọng VieNeu đọc thành tiếng; giọng của dịch vụ khác có thể đọc cả chữ, nên đổi giọng thì xoá các ngoặc này.
+- **Ảnh thật:** mỗi món chọn một ảnh từ **Kho tư liệu**, nền trắng hoặc PNG đã tách nền; nền trắng được tách tự động. Món chưa có ảnh thì video dùng hình 3D. Ảnh của món **Vỏ case** cũng là hình ở cảnh mở đầu và hai cảnh cuối.
+- **Giá:** tính bằng nghìn đồng. Vài món bán chung một giá thì để trống giá của chúng rồi điền **Chốt giá chung** ở món cuối. Tổng và tiền dư do app tự cộng; lời đọc và phụ đề có nhắc số tiền thì phải sửa theo.
+- **Trước khi duyệt:** kiểm lại giá từng món trong ngày và cấu hình tối thiểu của game, dán link vào **Nguồn**.
+
 ## Tier list
 Mẫu **Tier list** dựng video xếp hạng 5–6 món, tối đa 7 (ví dụ VGA 15–20 triệu) lên bảng S/A/B/C/D: mở đầu, mỗi món một cảnh rồi rơi vào đúng hàng, cả bảng chốt, và câu hỏi bình chọn ở cuối.
 - **Nhập dữ liệu:** điền tên, giá, hãng, lý do, nguồn của từng món; chấm 5 tiêu chí **Tốt / Được / Kém** và ghi một dữ kiện ngắn cho mỗi tiêu chí. Mỗi món có thể chọn ảnh từ Thư viện; món không có ảnh thì video vẽ thẻ chữ, không báo lỗi.
@@ -176,4 +185,4 @@ Mẫu **Tier list** dựng video xếp hạng 5–6 món, tối đa 7 (ví dụ 
 - Các bước (ảnh xem thử, giọng đọc, bản nháp, bản cuối, gửi duyệt) giống mẫu Huyền thoại. Series Tier list cũ không còn thẻ ở đây nhưng video và dữ liệu cũ vẫn giữ nguyên.
 
 ## Trợ lý (Claude, Muse)
-Qua kết nối MCP có các công cụ `template_video_create` (có `template_key` để chọn mẫu: `mat-cat-2d`, `huyen-thoai-3d`, `tier-list`, `rap-pc`, `giai-dap`, `dai-chien-vs`, `review-3d`, `deal-tuan`, `hang-re` hoặc `meo-30s`; `auto` cho chế độ Tự động, chọn được giọng và tốc độ), `template_video_update_script`, `template_video_stills`, `template_video_render`, `template_video_generate_voice` (chọn được giọng và tốc độ), `template_video_attach_voice` (chỉ Mặt cắt 2D), `template_video_render_final`, `template_video_publish`, `template_video_frames` (xem khung hình bản nháp, bản cuối), `template_video_confirm_qc` (ghi kết quả AI QC, chỉ khi bạn giao) và `template_video_get` để theo dõi.
+Qua kết nối MCP có các công cụ `template_video_create` (có `template_key` để chọn mẫu: `mat-cat-2d`, `huyen-thoai-3d`, `tier-list`, `rap-pc`, `giai-dap`, `dai-chien-vs`, `review-3d`, `deal-tuan`, `hang-re`, `meo-30s` hoặc `cau-hinh-ban`; `auto` cho chế độ Tự động, chọn được giọng và tốc độ), `template_video_update_script`, `template_video_stills`, `template_video_render`, `template_video_generate_voice` (chọn được giọng và tốc độ), `template_video_attach_voice` (chỉ Mặt cắt 2D), `template_video_render_final`, `template_video_publish`, `template_video_frames` (xem khung hình bản nháp, bản cuối), `template_video_confirm_qc` (ghi kết quả AI QC, chỉ khi bạn giao) và `template_video_get` để theo dõi.

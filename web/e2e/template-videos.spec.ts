@@ -538,3 +538,36 @@ test("Mẹo 30 giây: the form opens with the template's voice, and the photo sc
   expect(saved.stage).toBe("anh");
   expect(saved.image).toMatch(/^storage:/);
 });
+
+test("Cấu hình bẩn: the form opens with the laughing voice, and a part gets its own photo", async ({ page }) => {
+  // docs/decisions/2026-12-25-cau-hinh-ban-template.md
+  await loginAsSeed(page);
+  await page.goto("/template-videos?mau=cau-hinh-ban");
+  await expect(page.getByText(/vieneu:adam-2 · 1\.35x/)).toBeVisible();
+
+  const headers = { Origin: new URL(page.url()).origin };
+  const knowledge = await (await page.request.get("/api/knowledge")).json();
+  const sample = JSON.parse(readFileSync("../tools/video-cau-hinh-ban/data/pc-2-trieu.json", "utf8"));
+  const made = await page.request.post("/api/template-videos", {
+    data: { template_key: "cau-hinh-ban", topic_id: knowledge.topics[0].id, build_mode: "code", script_json: sample },
+    headers,
+  });
+  expect(made.status()).toBe(201);
+  const tvId = (await made.json()).id;
+  const upload = await page.request.post("/api/media", {
+    multipart: { file: { name: "case.png", mimeType: "image/png", buffer: CUTOUT }, folder: "" },
+    headers,
+  });
+  expect(upload.status()).toBe(201);
+
+  await page.goto(`/template-videos/${tvId}`);
+  const photos = page.getByTestId("cau-hinh-ban-photos");
+  await expect(photos.getByText("Dùng hình 3D")).toHaveCount(sample.parts.length);
+  await photos.getByRole("button", { name: "Chọn từ Kho tư liệu" }).first().click();
+  await page.getByRole("dialog", { name: "Kho tư liệu" }).getByRole("button", { name: "Dùng" }).first().click();
+  await expect(photos.getByRole("img", { name: "Ảnh 1. Main" })).toHaveAttribute("src", /storage/);
+  await page.getByRole("button", { name: "Lưu kịch bản" }).click();
+  await expect(page.getByText("Đã lưu kịch bản")).toBeVisible();
+  const saved = (await (await page.request.get(`/api/template-videos/${tvId}`)).json()).script_json;
+  expect(saved.parts[0].image).toMatch(/^storage:/);
+});

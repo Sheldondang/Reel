@@ -278,7 +278,9 @@ export default function CreateTemplateVideoForm({
                       ? "Dán một món: tên, giá, ngày kiểm giá, link, thông số kèm link nguồn, điểm yếu nếu biết"
                       : template.key === "meo-30s"
                         ? 'Ví dụ: "RAM 3200 mà chỉ chạy 2133", rồi dán cách sửa và số liệu kèm link nguồn'
-                        : 'Ví dụ: "GTX 1060, card của cả một thế hệ game thủ"'
+                        : template.key === "cau-hinh-ban"
+                          ? "Dán ngân sách, từng món kèm giá, game muốn chơi; có link nguồn thì dán luôn"
+                          : 'Ví dụ: "GTX 1060, card của cả một thế hệ game thủ"'
           }
         />
       </Form.Item>

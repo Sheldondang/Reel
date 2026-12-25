@@ -1,0 +1,5 @@
+{
+  "_doc": "Cách trộn tiếng. Tiếng động đặt theo mốc cảnh (config.js, cues). Nhạc: bài của tập, không có thì music/sneaky-snitch.mp3 của khuôn. Mức dB.",
+  "music": { "library_lufs": -19, "library_gain": -2, "library_gain_with_voice": -9 },
+  "sfx_with_voice": -6
+}

@@ -294,6 +294,7 @@ def test_each_template_takes_its_cover_from_its_own_scene():
         "deal-tuan": 2.1,
         "hang-re": 2.1,
         "meo-30s": 2.1,
+        "cau-hinh-ban": 1.4,
     }
     assert template_kinds.cover_second(rap_pc, None) is None
 
