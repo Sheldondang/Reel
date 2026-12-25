@@ -86,3 +86,7 @@ Giá đang bán: [số] kiểm ngày [2026-12-24] (link)
 | --- | --- | --- |
 | AULA F75 (bàn phím) | `tools/video-review-3d/data/aula-f75.json` | Chủ kênh đã duyệt hình và lời đọc |
 | ASUS Dual RX 9060 XT (card) | `tools/video-review-3d/data/rx-9060-xt.json` | Chứng minh khuôn hợp hàng khác; mới có 5 ảnh, lời đọc chưa duyệt |
+
+## Vùng an toàn
+
+Mọi chữ nằm trên y 1530 (đáy phụ đề của mọi video, `reels_render/layout.py`), vì dưới đó tên trang và chú thích của Reels, TikTok che mất. Khung nào có chữ thấp hơn thì bước ảnh tĩnh báo lỗi và chặn vòng QC 1.
