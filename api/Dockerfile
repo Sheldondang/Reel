@@ -77,6 +77,11 @@ COPY tools/video-cau-hinh-ban/schema.json tools/video-cau-hinh-ban/schema.json
 COPY tools/video-cau-hinh-ban/data tools/video-cau-hinh-ban/data
 COPY tools/video-cau-hinh-ban/media tools/video-cau-hinh-ban/media
 ENV CAUHINHBAN_DIR=/app/tools/video-cau-hinh-ban
+# "Giải đáp: đọc tên" (giai_dap_ten.py): the schema, the sample episode, and the picker media.
+COPY tools/video-giai-dap-ten/schema.json tools/video-giai-dap-ten/schema.json
+COPY tools/video-giai-dap-ten/data tools/video-giai-dap-ten/data
+COPY tools/video-giai-dap-ten/media tools/video-giai-dap-ten/media
+ENV GIAIDAPTEN_DIR=/app/tools/video-giai-dap-ten
 
 COPY api/alembic.ini ./
 COPY api/migrations ./migrations

@@ -31,6 +31,7 @@ from . import (
     dai_chien_vs,
     deal_tuan,
     giai_dap,
+    giai_dap_ten,
     hang_re,
     huyen_thoai_3d,
     mat_cat,
@@ -53,6 +54,7 @@ KINDS: dict[str, ModuleType] = {
     hang_re.TEMPLATE_KEY: hang_re,
     meo_30s.TEMPLATE_KEY: meo_30s,
     cau_hinh_ban.TEMPLATE_KEY: cau_hinh_ban,
+    giai_dap_ten.TEMPLATE_KEY: giai_dap_ten,
 }
 
 SAMPLE_VIDEO, SAMPLE_POSTER = "sample.mp4", "poster.jpg"

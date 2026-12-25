@@ -195,6 +195,17 @@ COPY --chown=app:app tools/video-cau-hinh-ban/music tools/video-cau-hinh-ban/mus
 COPY --chown=app:app tools/video-cau-hinh-ban/data tools/video-cau-hinh-ban/data
 ENV CAUHINHBAN_DIR=/app/tools/video-cau-hinh-ban
 
+# "Video mẫu" › Giải đáp: đọc tên (api/src/reels_api/giai_dap_ten.py): HTML and a 2D canvas, no three.js.
+COPY --chown=app:app tools/video-giai-dap-ten/package.json tools/video-giai-dap-ten/package-lock.json tools/video-giai-dap-ten/
+USER app
+RUN cd tools/video-giai-dap-ten && npm_config_cache=/tmp/npm npm ci --no-fund --no-audit && rm -rf /tmp/npm
+USER root
+COPY --chown=app:app tools/video-giai-dap-ten/render.mjs tools/video-giai-dap-ten/giai_dap_ten.html tools/video-giai-dap-ten/config.js tools/video-giai-dap-ten/sync.mjs tools/video-giai-dap-ten/schema.json tools/video-giai-dap-ten/cues.json tools/video-giai-dap-ten/
+COPY --chown=app:app tools/video-giai-dap-ten/fonts tools/video-giai-dap-ten/fonts
+COPY --chown=app:app tools/video-giai-dap-ten/sfx tools/video-giai-dap-ten/sfx
+COPY --chown=app:app tools/video-giai-dap-ten/data tools/video-giai-dap-ten/data
+ENV GIAIDAPTEN_DIR=/app/tools/video-giai-dap-ten
+
 COPY worker/pyproject.toml worker/
 COPY worker/src worker/src
 COPY api/pyproject.toml api/
@@ -244,6 +255,10 @@ RUN cd tools/video-meo-30s && for data in meo-01 dai-nhat; do \
     done
 # Cấu hình bẩn: the sample and the longest data every field allows; no text outside the frame.
 RUN cd tools/video-cau-hinh-ban && for data in pc-2-trieu dai-nhat; do \
+      HOME=/tmp node render.mjs data/$data.json --check | grep '^LAYOUT ' | grep -qv '"blocking"' || exit 1; \
+    done
+# Giải đáp: đọc tên, the same check.
+RUN cd tools/video-giai-dap-ten && for data in i5-14400f-9800x3d dai-nhat; do \
       HOME=/tmp node render.mjs data/$data.json --check | grep '^LAYOUT ' | grep -qv '"blocking"' || exit 1; \
     done
 

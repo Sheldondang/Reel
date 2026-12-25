@@ -6,6 +6,7 @@ import StatusText from "@/components/StatusText";
 import DeleteTemplateVideo from "@/components/templateVideo/DeleteTemplateVideo";
 import HuyenThoaiEditor from "@/components/templateVideo/HuyenThoaiEditor";
 import GiaiDapEditor from "@/components/templateVideo/GiaiDapEditor";
+import GiaiDapTenEditor from "@/components/templateVideo/GiaiDapTenEditor";
 import DaiChienEditor from "@/components/templateVideo/DaiChienEditor";
 import DealTuanEditor from "@/components/templateVideo/DealTuanEditor";
 import HangReEditor from "@/components/templateVideo/HangReEditor";
@@ -92,6 +93,18 @@ const GIAI_DAP_SCENES: Record<string, string> = {
   verdict: "8 · Kết luận",
   poll: "9 · Câu hỏi",
 };
+// Giải đáp, đọc tên: nine fixed scenes too.
+const GIAI_DAP_TEN_SCENES: Record<string, string> = {
+  hook: "1 · Mở đầu",
+  a1: "2 · Hạng",
+  a2: "3 · Đời và bậc",
+  a3: "4 · Đuôi",
+  trap: "5 · Cú lừa",
+  b1: "6 · Con thứ hai",
+  b2: "7 · Đuôi con thứ hai",
+  recap: "8 · Tổng kết",
+  poll: "9 · Câu hỏi",
+};
 // Tier list: the scenes are the opening, one per item (item1…), the whole board and the closing question.
 function sceneName(templateKey: string, scene: string): string {
   if (templateKey === "dai-chien-vs") {
@@ -126,6 +139,7 @@ function sceneName(templateKey: string, scene: string): string {
   }
   if (templateKey === "rap-pc") return RAP_PC_SCENES[scene] ?? scene;
   if (templateKey === "giai-dap") return GIAI_DAP_SCENES[scene] ?? scene;
+  if (templateKey === "giai-dap-ten") return GIAI_DAP_TEN_SCENES[scene] ?? scene;
   if (templateKey !== "tier-list") return SCENE_NAMES[scene] ?? scene;
   const item = /^item(\d+)$/.exec(scene);
   if (item) return `Món ${item[1]}`;
@@ -400,6 +414,8 @@ export default function TemplateVideoPage() {
           <Meo30sEditor {...editorProps} />
         ) : tv.template_key === "cau-hinh-ban" ? (
           <CauHinhBanEditor {...editorProps} />
+        ) : tv.template_key === "giai-dap-ten" ? (
+          <GiaiDapTenEditor {...editorProps} />
         ) : tv.template_key === "rap-pc" ? (
           <RapPcEditor
             tvId={tv.id}

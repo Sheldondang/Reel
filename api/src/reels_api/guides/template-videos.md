@@ -176,6 +176,14 @@ Mẫu làm video dọc 35–45 giây về **một bộ PC giá rẻ từ đồ c
 - **Giá:** tính bằng nghìn đồng. Vài món bán chung một giá thì để trống giá của chúng rồi điền **Chốt giá chung** ở món cuối. Tổng và tiền dư do app tự cộng; lời đọc và phụ đề có nhắc số tiền thì phải sửa theo.
 - **Trước khi duyệt:** kiểm lại giá từng món trong ngày và cấu hình tối thiểu của game, dán link vào **Nguồn**.
 
+## Giải đáp: đọc tên
+Mẫu làm video dọc khoảng 60 giây chỉ **cách đọc tên một con chip**: tên được tách thành 4 cụm (hạng, đời, bậc, đuôi) rồi giải nghĩa từng cụm, thêm một cú lừa hay gặp, một con của hãng khác, và câu hỏi cuối. Cùng nét hình với **Giải đáp Build PC**, khác ở những chỗ sau:
+
+- **Giọng và nhạc có sẵn:** giọng **Trí Phương**, tốc độ **1.3**, nhạc **Nhạc GG Setup** nếu có trong Thư viện nhạc.
+- **Ảnh:** hai con chip, mỗi con một ảnh PNG đã tách nền từ **Kho tư liệu**. Nên chọn ảnh thấy rõ tên khắc trên chip.
+- **Lời đọc và phụ đề:** cảnh 2 đến 8 chia đúng 4 cụm bằng dấu `|`, vì hình đổi theo từng cụm.
+- **Cú lừa:** điểm của con đời mới phải cao hơn con đời cũ; ghi rõ bài đo và nguồn.
+
 ## Tier list
 Mẫu **Tier list** dựng video xếp hạng 5–6 món, tối đa 7 (ví dụ VGA 15–20 triệu) lên bảng S/A/B/C/D: mở đầu, mỗi món một cảnh rồi rơi vào đúng hàng, cả bảng chốt, và câu hỏi bình chọn ở cuối.
 - **Nhập dữ liệu:** điền tên, giá, hãng, lý do, nguồn của từng món; chấm 5 tiêu chí **Tốt / Được / Kém** và ghi một dữ kiện ngắn cho mỗi tiêu chí. Mỗi món có thể chọn ảnh từ Thư viện; món không có ảnh thì video vẽ thẻ chữ, không báo lỗi.
@@ -185,4 +193,4 @@ Mẫu **Tier list** dựng video xếp hạng 5–6 món, tối đa 7 (ví dụ 
 - Các bước (ảnh xem thử, giọng đọc, bản nháp, bản cuối, gửi duyệt) giống mẫu Huyền thoại. Series Tier list cũ không còn thẻ ở đây nhưng video và dữ liệu cũ vẫn giữ nguyên.
 
 ## Trợ lý (Claude, Muse)
-Qua kết nối MCP có các công cụ `template_video_create` (có `template_key` để chọn mẫu: `mat-cat-2d`, `huyen-thoai-3d`, `tier-list`, `rap-pc`, `giai-dap`, `dai-chien-vs`, `review-3d`, `deal-tuan`, `hang-re`, `meo-30s` hoặc `cau-hinh-ban`; `auto` cho chế độ Tự động, chọn được giọng và tốc độ), `template_video_update_script`, `template_video_stills`, `template_video_render`, `template_video_generate_voice` (chọn được giọng và tốc độ), `template_video_attach_voice` (chỉ Mặt cắt 2D), `template_video_render_final`, `template_video_publish`, `template_video_frames` (xem khung hình bản nháp, bản cuối), `template_video_confirm_qc` (ghi kết quả AI QC, chỉ khi bạn giao) và `template_video_get` để theo dõi.
+Qua kết nối MCP có các công cụ `template_video_create` (có `template_key` để chọn mẫu: `mat-cat-2d`, `huyen-thoai-3d`, `tier-list`, `rap-pc`, `giai-dap`, `dai-chien-vs`, `review-3d`, `deal-tuan`, `hang-re`, `meo-30s`, `cau-hinh-ban` hoặc `giai-dap-ten`; `auto` cho chế độ Tự động, chọn được giọng và tốc độ), `template_video_update_script`, `template_video_stills`, `template_video_render`, `template_video_generate_voice` (chọn được giọng và tốc độ), `template_video_attach_voice` (chỉ Mặt cắt 2D), `template_video_render_final`, `template_video_publish`, `template_video_frames` (xem khung hình bản nháp, bản cuối), `template_video_confirm_qc` (ghi kết quả AI QC, chỉ khi bạn giao) và `template_video_get` để theo dõi.

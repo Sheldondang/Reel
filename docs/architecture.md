@@ -1866,6 +1866,13 @@ price for several parts), then `total`, `games`, `ask`, one voice line each. `wi
 away; a part without a photo gets a 3D model by `kind`. `OWN_MUSIC` is `music/sneaky-snitch.mp3` (CC BY 4.0), credited on the last
 scene and in the caption. `render.mjs` looks for the pauses in each voice line, so the subtitle changes where the voice does.
 
+### "Video mẫu" › Giải đáp: đọc tên
+
+How to read a chip's name, in about 60 s ([decision](decisions/2026-12-26-giai-dap-ten-template.md)). `giai_dap_ten.py` is the
+template's module (`template_key = "giai-dap-ten"`); the render core is `tools/video-giai-dap-ten`, a copy of Giải đáp's page,
+`sync.mjs` and sounds with nine other scenes: `hook`, `a1`–`a3` (tier, generation and model, suffix), `trap`, `b1`–`b2` (a second
+chip), `recap`, `poll`. Scenes 2 to 8 turn on every phrase of the voice line, so those lines have four.
+
 ### ChatGPT and Claude MCP connection
 
 The optional private MCP endpoint uses member-authorized OAuth delegation, stateless Streamable
