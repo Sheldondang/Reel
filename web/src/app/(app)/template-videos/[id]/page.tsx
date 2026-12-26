@@ -6,9 +6,12 @@ import StatusText from "@/components/StatusText";
 import DeleteTemplateVideo from "@/components/templateVideo/DeleteTemplateVideo";
 import HuyenThoaiEditor from "@/components/templateVideo/HuyenThoaiEditor";
 import GiaiDapEditor from "@/components/templateVideo/GiaiDapEditor";
+import GiaiDapTenEditor from "@/components/templateVideo/GiaiDapTenEditor";
 import DaiChienEditor from "@/components/templateVideo/DaiChienEditor";
 import DealTuanEditor from "@/components/templateVideo/DealTuanEditor";
 import HangReEditor from "@/components/templateVideo/HangReEditor";
+import CauHinhBanEditor from "@/components/templateVideo/CauHinhBanEditor";
+import Meo30sEditor from "@/components/templateVideo/Meo30sEditor";
 import Review3dEditor from "@/components/templateVideo/Review3dEditor";
 import QcRoundBox from "@/components/templateVideo/QcRoundBox";
 import RapPcEditor from "@/components/templateVideo/RapPcEditor";
@@ -90,6 +93,18 @@ const GIAI_DAP_SCENES: Record<string, string> = {
   verdict: "8 · Kết luận",
   poll: "9 · Câu hỏi",
 };
+// Giải đáp, đọc tên: nine fixed scenes too.
+const GIAI_DAP_TEN_SCENES: Record<string, string> = {
+  hook: "1 · Mở đầu",
+  a1: "2 · Hạng",
+  a2: "3 · Đời và bậc",
+  a3: "4 · Đuôi",
+  trap: "5 · Cú lừa",
+  b1: "6 · Con thứ hai",
+  b2: "7 · Đuôi con thứ hai",
+  recap: "8 · Tổng kết",
+  poll: "9 · Câu hỏi",
+};
 // Tier list: the scenes are the opening, one per item (item1…), the whole board and the closing question.
 function sceneName(templateKey: string, scene: string): string {
   if (templateKey === "dai-chien-vs") {
@@ -109,8 +124,22 @@ function sceneName(templateKey: string, scene: string): string {
     const named = { hook: "Mở đầu", hook_price: "Giá", final_mark: "Dấu kết luận", final: "Kết luận", end: "Câu hỏi" };
     return check ? `Mục ${check[1]}${check[2] ? ", kết quả" : ""}` : (named[scene as keyof typeof named] ?? scene);
   }
+  if (templateKey === "meo-30s") {
+    const step = /^([cf])(\d+)$/.exec(scene);
+    const named = { hook: "Vấn đề", result: "Kết quả", survey: "Khảo sát" };
+    return step
+      ? `${step[1] === "c" ? "Vì sao" : "Cách sửa"} ${step[2]}`
+      : (named[scene as keyof typeof named] ?? scene);
+  }
+  if (templateKey === "cau-hinh-ban") {
+    const part = /^([gpk])(\d+)$/.exec(scene);
+    const named = { hook: "Mở đầu", total: "Tổng tiền", games: "Chiến được gì", ask: "Câu hỏi cuối" };
+    const step = { g: ", cho đoán", p: "", k: ", chốt giá" };
+    return part ? `Món ${part[2]}${step[part[1] as keyof typeof step]}` : (named[scene as keyof typeof named] ?? scene);
+  }
   if (templateKey === "rap-pc") return RAP_PC_SCENES[scene] ?? scene;
   if (templateKey === "giai-dap") return GIAI_DAP_SCENES[scene] ?? scene;
+  if (templateKey === "giai-dap-ten") return GIAI_DAP_TEN_SCENES[scene] ?? scene;
   if (templateKey !== "tier-list") return SCENE_NAMES[scene] ?? scene;
   const item = /^item(\d+)$/.exec(scene);
   if (item) return `Món ${item[1]}`;
@@ -381,6 +410,12 @@ export default function TemplateVideoPage() {
           <DealTuanEditor {...editorProps} />
         ) : tv.template_key === "hang-re" ? (
           <HangReEditor {...editorProps} />
+        ) : tv.template_key === "meo-30s" ? (
+          <Meo30sEditor {...editorProps} />
+        ) : tv.template_key === "cau-hinh-ban" ? (
+          <CauHinhBanEditor {...editorProps} />
+        ) : tv.template_key === "giai-dap-ten" ? (
+          <GiaiDapTenEditor {...editorProps} />
         ) : tv.template_key === "rap-pc" ? (
           <RapPcEditor
             tvId={tv.id}

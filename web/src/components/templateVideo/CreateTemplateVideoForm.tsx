@@ -202,10 +202,15 @@ export default function CreateTemplateVideoForm({
   }
 
   const groupName = topics.find((topic) => topic.id === group)?.name ?? "chưa chọn nhóm";
-  const summary = `${groupName} · ${voice ? voice : "giọng của nhóm"} · ${Number(speed).toFixed(1)}x`;
+  const summary = `${groupName} · ${voice ? voice : "giọng của nhóm"} · ${Number(speed).toFixed(Number.isInteger(speed * 10) ? 1 : 2)}x${template.default_music ? ` · nhạc ${template.default_music}` : ""}`;
 
   return (
-    <Form form={form} layout="vertical" initialValues={{ voice_speed: 1 }} requiredMark="optional">
+    <Form
+      form={form}
+      layout="vertical"
+      initialValues={{ voice_speed: 1, ...template.default_voice }}
+      requiredMark="optional"
+    >
       <Flex align="center" gap={8} style={{ marginBottom: 12 }}>
         <Popover
           trigger="click"
@@ -271,7 +276,13 @@ export default function CreateTemplateVideoForm({
                     ? "Dán 3–5 món: tên, phân loại, giá, ngày kiểm giá, link; ghi thêm hạn deal"
                     : template.key === "hang-re"
                       ? "Dán một món: tên, giá, ngày kiểm giá, link, thông số kèm link nguồn, điểm yếu nếu biết"
-                      : 'Ví dụ: "GTX 1060, card của cả một thế hệ game thủ"'
+                      : template.key === "meo-30s"
+                        ? 'Ví dụ: "RAM 3200 mà chỉ chạy 2133", rồi dán cách sửa và số liệu kèm link nguồn'
+                        : template.key === "cau-hinh-ban"
+                          ? "Dán ngân sách, từng món kèm giá, game muốn chơi; có link nguồn thì dán luôn"
+                          : template.key === "giai-dap-ten"
+                            ? 'Ví dụ: "đọc tên i5-14400F và Ryzen 7 9800X3D", rồi dán ý nghĩa từng cụm kèm link nguồn'
+                            : 'Ví dụ: "GTX 1060, card của cả một thế hệ game thủ"'
           }
         />
       </Form.Item>

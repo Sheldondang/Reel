@@ -1250,7 +1250,8 @@ TikTok post takes "Nhập view", `POST /api/posts/{id}/metrics/manual` (`views`,
     `post`: its live or scheduled Facebook posts in one line (`state` posted or scheduled, the Page and
     time of the post with the most views or the next one set, how many Pages, the `latest` views of
     every live post added up, and that post's 48-hour shares, share/view, `share_met` and multiple of
-    the median). The posts, their readings and the medians are read once for the whole list.
+    the median). The posts, their readings and the medians are read once for the whole list, and so are the
+    scenes, jobs and brands (`videos.list_rows`): nothing is read per video, whatever the number of videos.
     `GET /api/posts/kpis` gives this week and last, Monday to Sunday in Vietnam time (a fixed UTC+7,
     which has no daylight saving): posts measured, median views, and how many reached
     share/view ≥ 0.2 % of those with both numbers.
@@ -1846,6 +1847,31 @@ edge. `fan` beside a photo is the ellipse of a fan's blades: the page flattens i
 turns that disc in the photo's own perspective. Errors: a point without a source, no failed point and no `no_fail_reason`, a claim of having tried the product when no
 source is "tự thử", a price looked up before yesterday. A product to skip gets no link in the caption. No QC rounds and no
 music of its own yet.
+
+### "Video mẫu" › Mẹo 30 giây
+
+One PC problem answered in 30–40 s ([decision](decisions/2026-12-25-meo-30s-template.md), [brief](briefs/meo-30s.md)). `meo_30s.py`
+is the template's module (`template_key = "meo-30s"`, `BUILD_MODES = ["code"]`); the render core is `tools/video-meo-30s`:
+`config.js` (scenes, the RAM's moves, sound cues), `scene.js` (three.js and the 2D text layer, `window.frame(t, scale)`),
+`render.mjs`, `parts/` (the mainboard, RAM and CPU of Ráp PC). Scenes are `hook`, `c1`–`c2`, `f1`–`f3`, `result`, `survey`, one voice
+line each. `stage` picks the 3D scene: `khe_ram` or `anh` (photos, `keep_image`). `DEFAULT_VOICE` and `DEFAULT_MUSIC` are what a new
+episode starts with: `catalog()` gives them to the form, and `mat_cat_ops.create` applies what the request does not name.
+
+### "Video mẫu" › Cấu hình bẩn
+
+A cheap PC from old parts, told as a joke in 35–45 s ([decision](decisions/2026-12-25-cau-hinh-ban-template.md)). `cau_hinh_ban.py`
+is the template's module (`template_key = "cau-hinh-ban"`, `BUILD_MODES = ["code"]`); the render core is
+`tools/video-cau-hinh-ban`, built like Mẹo 30 giây's. Scenes are `hook`, then for each part `g<n>` (guess), `p<n>`, `k<n>` (one
+price for several parts), then `total`, `games`, `ask`, one voice line each. `without_white` takes a shop photo's white backdrop
+away; a part without a photo gets a 3D model by `kind`. `OWN_MUSIC` is `music/sneaky-snitch.mp3` (CC BY 4.0), credited on the last
+scene and in the caption. `render.mjs` looks for the pauses in each voice line, so the subtitle changes where the voice does.
+
+### "Video mẫu" › Giải đáp: đọc tên
+
+How to read a chip's name, in about 60 s ([decision](decisions/2026-12-26-giai-dap-ten-template.md)). `giai_dap_ten.py` is the
+template's module (`template_key = "giai-dap-ten"`); the render core is `tools/video-giai-dap-ten`, a copy of Giải đáp's page,
+`sync.mjs` and sounds with nine other scenes: `hook`, `a1`–`a3` (tier, generation and model, suffix), `trap`, `b1`–`b2` (a second
+chip), `recap`, `poll`. Scenes 2 to 8 turn on every phrase of the voice line, so those lines have four.
 
 ### ChatGPT and Claude MCP connection
 

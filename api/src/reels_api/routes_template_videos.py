@@ -100,7 +100,10 @@ def engine_lists(me: Session = Depends(current_member)) -> dict:
 
 @router.post("", status_code=201)
 def create_template_video(
-    body: NewBody, me: Session = Depends(current_member), db: DbSession = Depends(get_db)
+    body: NewBody,
+    me: Session = Depends(current_member),
+    db: DbSession = Depends(get_db),
+    storage: DirectoryStorage = Depends(get_storage),
 ) -> dict:
     voice = body.model_dump(include={"voice_id", "voice_speed"}, exclude_unset=True)
     tv = mat_cat_ops.create(
@@ -114,6 +117,7 @@ def create_template_video(
         voice,
         body.auto,
         body.build_mode,
+        storage,
     )
     return mat_cat_ops.payload(db, tv)
 

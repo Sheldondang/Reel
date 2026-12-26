@@ -1,0 +1,119 @@
+{
+  "series": "meo-30s",
+  "episode": 1,
+  "title": "Mẹo #01: RAM 3200 sao chạy 2133?",
+  "tip": "Cắm RAM khe 2 và 4, bật XMP",
+  "stage": "khe_ram",
+  "problem": {
+    "line1": "RAM 3200",
+    "line2": "SAO CHẠY 2133?",
+    "from": 3200,
+    "to": 2133,
+    "unit": "MT/s",
+    "caption": "Mua RAM *3200*|sao máy chỉ chạy *2133*?",
+    "voice": "Mua ram ba nghìn hai mà sao máy chỉ chạy có hai nghìn một trăm ba ba?"
+  },
+  "causes": [
+    {
+      "title": "CẮM SÁT NHAU",
+      "note": "Cả hai thanh nằm chung kênh A",
+      "slots": [
+        1,
+        2
+      ],
+      "stat": {
+        "label": "2133 MT/s · 1 kênh",
+        "value": 17.1,
+        "unit": "GB/s"
+      },
+      "caption": "Hai thanh cắm *sát nhau*|nên chạy chung *một kênh*",
+      "voice": "Thường là do hai thanh cắm sát nhau, nên cả hai chạy chung có một kênh."
+    },
+    {
+      "title": "CHƯA BẬT XMP",
+      "note": "Vengeance LPX DDR4-3200",
+      "specs": [
+        {
+          "label": "Mặc định (SPD)",
+          "value": "2133",
+          "unit": "MHz",
+          "sub": "1,20 V"
+        },
+        {
+          "label": "Bật XMP 2.0",
+          "value": "3200",
+          "unit": "MHz",
+          "sub": "1,35 V"
+        }
+      ],
+      "caption": "lại *chưa bật XMP*|nên RAM chạy *mức mặc định*",
+      "voice": "Lại chưa bật ích em pi nữa, nên ram chỉ chạy ở mức mặc định cho an toàn."
+    }
+  ],
+  "fixes": [
+    {
+      "title": "CẮM KHE 2 VÀ 4",
+      "note": "Đếm từ CPU ra · xem lại sách của main",
+      "slots": [
+        2,
+        4
+      ],
+      "stat": {
+        "label": "2133 MT/s · 2 kênh",
+        "value": 34.1,
+        "unit": "GB/s"
+      },
+      "caption": "Main bốn khe thì cắm|*khe 2* và *khe 4*|nhớ xem *sách của main*",
+      "voice": "Bước một, main bốn khe thì thường cắm khe hai và khe bốn, đếm từ xê pê u ra. Nhớ xem lại sách của main cho chắc nhé."
+    },
+    {
+      "title": "BẬT XMP",
+      "note": "Máy AMD thì tìm EXPO hoặc DOCP",
+      "key": "DEL",
+      "toggle": {
+        "label": "XMP",
+        "on": "Profile 1 · DDR4-3200",
+        "tip": "F10 để lưu và khởi động lại"
+      },
+      "caption": "Khởi động lại, bấm *Delete*|bật *XMP*|rồi *lưu lại*",
+      "voice": "Bước hai, khởi động lại máy, bấm phím đi lít để vào bai ốt, bật ích em pi lên, rồi lưu lại là xong."
+    }
+  ],
+  "result": {
+    "headline": "3200",
+    "unit": "MT/s",
+    "bars": [
+      {
+        "label": "Cắm sai, chưa bật XMP",
+        "value": 17.1
+      },
+      {
+        "label": "Đúng khe 2 và 4",
+        "value": 34.1
+      },
+      {
+        "label": "Đúng khe và bật XMP",
+        "value": 51.2
+      }
+    ],
+    "bar_unit": "GB/s",
+    "stamp": "GẤP 3 LẦN",
+    "note": "Băng thông lý thuyết = MT/s × 8 byte × số kênh, không phải mức tăng FPS",
+    "caption": "RAM lên đúng *3200*|băng thông lý thuyết *gấp ba*",
+    "voice": "Giờ ram lên đúng ba nghìn hai, băng thông lý thuyết gấp ba lần lúc đầu."
+  },
+  "survey": {
+    "line1": "ANH EM NÀO",
+    "line2": "BỊ GIỐNG VẬY KHÔNG?",
+    "yes": "BỊ RỒI",
+    "no": "CHƯA BỊ",
+    "hint": "Mở Task Manager › Memory xem RAM đang chạy bao nhiêu",
+    "caption": "Anh em nào *bị giống vậy*?|Bình luận *số RAM* xem nào",
+    "voice": "Anh em nào bị giống vậy không? Mở máy lên xem, rồi bình luận số ram đang chạy nhé."
+  },
+  "sources": [
+    "https://www.corsair.com/us/en/p/memory/cmk16gx4m2b3200c16/",
+    "https://www.corsair.com/ca/en/explorer/diy-builder/memory/which-ram-slots-should-i-use/",
+    "https://www.corsair.com/uk/en/explorer/diy-builder/memory/how-to-enable-xmpexpo-in-bios/"
+  ]
+}

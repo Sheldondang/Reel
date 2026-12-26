@@ -236,7 +236,18 @@ def test_the_title_and_caption_come_from_the_episode():
 def test_the_picker_lists_every_template_with_its_samples_only_when_they_exist(an, monkeypatch, tmp_path):  # noqa: F811
     monkeypatch.setattr(huyen_thoai_3d, "sample_file", lambda name: None)  # the repository's own samples aside
     items = an.get("/api/template-videos/templates").json()["items"]
-    later = ["tier-list", "rap-pc", "giai-dap", "dai-chien-vs", "review-3d", "deal-tuan", "hang-re"]
+    later = [
+        "tier-list",
+        "rap-pc",
+        "giai-dap",
+        "dai-chien-vs",
+        "review-3d",
+        "deal-tuan",
+        "hang-re",
+        "meo-30s",
+        "cau-hinh-ban",
+        "giai-dap-ten",
+    ]
     assert [i["key"] for i in items] == [mat_cat.TEMPLATE_KEY, KEY, *later]
     by_key = {i["key"]: i for i in items}
     assert by_key[KEY]["name"] == huyen_thoai_3d.TEMPLATE_NAME and by_key[KEY]["upload_voice"] is False

@@ -293,6 +293,9 @@ def test_each_template_takes_its_cover_from_its_own_scene():
         "review-3d": 1.6,
         "deal-tuan": 2.1,
         "hang-re": 2.1,
+        "meo-30s": 2.1,
+        "cau-hinh-ban": 1.4,
+        "giai-dap-ten": 1.1,
     }
     assert template_kinds.cover_second(rap_pc, None) is None
 

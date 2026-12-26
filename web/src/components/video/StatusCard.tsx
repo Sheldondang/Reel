@@ -904,7 +904,7 @@ export function Platforms({
       <div style={{ fontSize: 12.5, lineHeight: "18px", color: COLORS.textSecondary }}>
         <div>Đăng MP4 mới nhất kèm caption & hashtag đã lưu.</div>
         {fromFacebook && <div>Facebook tự bình luận khi bài lên.</div>}
-        {picked.length > 1 && <div>Các nền tảng đăng lần lượt, hãy để trang mở tới khi xong.</div>}
+        {picked.length > 1 && <div>Các nền tảng đăng lần lượt, đóng trang vẫn đăng tiếp.</div>}
       </div>
     </Flex>
   );
