@@ -1,0 +1,189 @@
+{
+  "series": "ƯỜNGM ĐẬMRỘ NGHẠN GQ",
+  "episode": 888,
+  "question": [
+    "Nương đậm rộng mãi Nương đậm rộng",
+    "Nương đậm rộng mãi Nương đậm rộng",
+    "Nương đậm rộng mãi Nương đậm rộng"
+  ],
+  "a": {
+    "name": "ƯỜNGM ĐẬMRỘ NGHẠN GQUỲ",
+    "prefix": "ƯỜNGM ĐẬMRỘ NGHẠN ",
+    "parts": [
+      "ƯỜNGM",
+      "ƯỜNGM",
+      "ƯỜNGM",
+      "ƯỜNGM"
+    ]
+  },
+  "b": {
+    "name": "ƯỜNGM ĐẬMRỘ NGHẠN GQUỲ",
+    "prefix": "ƯỜNGM ĐẬMRỘ NGHẠN ",
+    "parts": [
+      "ƯỜNGM",
+      "ƯỜNGM",
+      "ƯỜNGM",
+      "ƯỜNGM"
+    ]
+  },
+  "labels": [
+    "ƯỜNGM ",
+    "ƯỜNGM ",
+    "ƯỜNGM ",
+    "ƯỜNGM "
+  ],
+  "rank": {
+    "title": "ƯỜNGM ĐẬMRỘ NGHẠN GQUỲ",
+    "steps": [
+      {
+        "k": "ƯỜNG",
+        "v": "ƯỜNGM ĐẬMRỘ "
+      },
+      {
+        "k": "ƯỜNG",
+        "v": "ƯỜNGM ĐẬMRỘ "
+      },
+      {
+        "k": "ƯỜNG",
+        "v": "ƯỜNGM ĐẬMRỘ "
+      },
+      {
+        "k": "ƯỜNG",
+        "v": "ƯỜNGM ĐẬMRỘ "
+      }
+    ],
+    "pick": 4
+  },
+  "gen": {
+    "title": "ƯỜNGM ĐẬMRỘ NG",
+    "note": "Nương đậm rộng mãi Nương đậm rộn",
+    "list": [
+      "ƯỜNGM",
+      "ƯỜNGM",
+      "ƯỜNGM",
+      "ƯỜNGM",
+      "ƯỜNGM"
+    ],
+    "pick": 5
+  },
+  "sku": {
+    "title": "ƯỜNGM ĐẬMRỘ NG",
+    "note": "Nương đậm rộng mãi Nương đậm rộn",
+    "list": [
+      "ƯỜNGM",
+      "ƯỜNGM",
+      "ƯỜNGM",
+      "ƯỜNGM",
+      "ƯỜNGM"
+    ],
+    "pick": 5
+  },
+  "tail": {
+    "title": "Nương đậm rộng mãi Nương đậm rộn",
+    "screen": "ƯỜNGM ĐẬMRỘ NGHẠN GQ",
+    "stamp": "Nương đậm rộng mãi Nương đ",
+    "others": [
+      {
+        "k": "ƯỜNG",
+        "v": "ƯỜNGM ĐẬMRỘ NGHẠ"
+      },
+      {
+        "k": "ƯỜNG",
+        "v": "ƯỜNGM ĐẬMRỘ NGHẠ"
+      },
+      {
+        "k": "ƯỜNG",
+        "v": "ƯỜNGM ĐẬMRỘ NGHẠ"
+      }
+    ]
+  },
+  "trap": {
+    "title": "Nương đậm rộng mãi Nương đ",
+    "old": {
+      "name": "Nương đậm rộng mãi Nương",
+      "value": 888888
+    },
+    "new": {
+      "name": "Nương đậm rộng mãi Nương",
+      "value": 999999
+    },
+    "stamp": "ƯỜNGM ĐẬMRỘ NGHẠN ",
+    "note": "Nương đậm rộng mãi Nương đậm rộng mãi Nương đậm rộng mãi Nương đậm rộn"
+  },
+  "pair": {
+    "title": "Nương đậm rộng mãi Nương đ",
+    "rows": [
+      "Nương đậm rộng mãi Nương đậm r",
+      "Nương đậm rộng mãi Nương đậm r",
+      "Nương đậm rộng mãi Nương đậm r"
+    ]
+  },
+  "stack": {
+    "title": "Nương đậm rộng mãi Nương đậm",
+    "core": "ƯỜNGM ĐẬMRỘ NGHẠN ",
+    "layer": "ƯỜNGM ĐẬMRỘ NGHẠN ",
+    "stamp": "Nương đậm rộng mãi Nương đ",
+    "others": [
+      {
+        "k": "ƯỜNG",
+        "v": "ƯỜNGM ĐẬMRỘ NGHẠ"
+      },
+      {
+        "k": "ƯỜNG",
+        "v": "ƯỜNGM ĐẬMRỘ NGHẠ"
+      },
+      {
+        "k": "ƯỜNG",
+        "v": "ƯỜNGM ĐẬMRỘ NGHẠ"
+      }
+    ]
+  },
+  "recap": {
+    "title": "ƯỜNGM ĐẬMRỘ NGHẠN GQUỲ",
+    "rows": [
+      "Nương đậm rộng mãi Nương đậm rộn",
+      "Nương đậm rộng mãi Nương đậm rộn",
+      "Nương đậm rộng mãi Nương đậm rộn",
+      "Nương đậm rộng mãi Nương đậm rộn"
+    ],
+    "stamp": "Nương đậm rộng mãi Nương",
+    "note": "Nương đậm rộng mãi Nương đậm rộng mãi Nương đậm rộng mãi Nương đậm rộn"
+  },
+  "poll": {
+    "line1": "ƯỜNGM ĐẬMRỘ NGHẠN GQ",
+    "line2": "ƯỜNGM ĐẬMRỘ NGHẠN GQ",
+    "options": [
+      "ƯỜNGM ĐẬ",
+      "ƯỜNGM ĐẬ"
+    ],
+    "hint": "Nương đậm rộng mãi Nương đậm rộng mãi Nư"
+  },
+  "sources": [
+    {
+      "title": "x",
+      "url": "https://example.com/"
+    }
+  ],
+  "captions": [
+    "Nương đậm rộng mãi nương đậm rộngM|Nương đậm rộng mãi nương đậm rộngM|một hai ba|bốn năm sáu",
+    "Nương đậm rộng mãi nương đậm rộngM|Nương đậm rộng mãi nương đậm rộngM|một hai ba|bốn năm sáu",
+    "Nương đậm rộng mãi nương đậm rộngM|Nương đậm rộng mãi nương đậm rộngM|một hai ba|bốn năm sáu",
+    "Nương đậm rộng mãi nương đậm rộngM|Nương đậm rộng mãi nương đậm rộngM|một hai ba|bốn năm sáu",
+    "Nương đậm rộng mãi nương đậm rộngM|Nương đậm rộng mãi nương đậm rộngM|một hai ba|bốn năm sáu",
+    "Nương đậm rộng mãi nương đậm rộngM|Nương đậm rộng mãi nương đậm rộngM|một hai ba|bốn năm sáu",
+    "Nương đậm rộng mãi nương đậm rộngM|Nương đậm rộng mãi nương đậm rộngM|một hai ba|bốn năm sáu",
+    "Nương đậm rộng mãi nương đậm rộngM|Nương đậm rộng mãi nương đậm rộngM|một hai ba|bốn năm sáu",
+    "Nương đậm rộng mãi nương đậm rộngM|Nương đậm rộng mãi nương đậm rộngM|một hai ba|bốn năm sáu"
+  ],
+  "voice": [
+    "một hai ba bốn, | năm sáu bảy tám, || chín mười, | mười một mười hai.",
+    "một hai ba bốn, | năm sáu bảy tám, || chín mười, | mười một mười hai.",
+    "một hai ba bốn, | năm sáu bảy tám, || chín mười, | mười một mười hai.",
+    "một hai ba bốn, | năm sáu bảy tám, || chín mười, | mười một mười hai.",
+    "một hai ba bốn, | năm sáu bảy tám, || chín mười, | mười một mười hai.",
+    "một hai ba bốn, | năm sáu bảy tám, || chín mười, | mười một mười hai.",
+    "một hai ba bốn, | năm sáu bảy tám, || chín mười, | mười một mười hai.",
+    "một hai ba bốn, | năm sáu bảy tám, || chín mười, | mười một mười hai.",
+    "một hai, | ba bốn, | năm, | sáu."
+  ]
+}

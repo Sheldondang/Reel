@@ -1,0 +1,353 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Một tập Cấu hình bẩn",
+  "type": "object",
+  "properties": {
+    "series": {
+      "type": "string",
+      "enum": [
+        "cau-hinh-ban"
+      ]
+    },
+    "episode": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 999
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "budget": {
+      "type": "integer",
+      "minimum": 100,
+      "maximum": 99999,
+      "description": "Ngân sách, nghìn đồng (2000 là 2 triệu)"
+    },
+    "hook": {
+      "type": "object",
+      "properties": {
+        "line1": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12
+        },
+        "line2": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 22
+        },
+        "stamp": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16
+        },
+        "caption": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 110
+        },
+        "voice": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 230
+        }
+      },
+      "required": [
+        "line1",
+        "line2",
+        "stamp",
+        "caption",
+        "voice"
+      ]
+    },
+    "parts": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 9,
+      "items": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "main",
+              "cpu",
+              "ram",
+              "gpu",
+              "psu",
+              "hdd",
+              "ssd",
+              "cooler",
+              "case"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 18
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 34
+          },
+          "price": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 99999,
+            "description": "Nghìn đồng. Để trống nếu món này tính chung trong một lần chốt giá ở món sau"
+          },
+          "marks": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 3,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 18
+            },
+            "description": "Chữ trên thân món khi chưa có ảnh thật, dòng đầu to nhất"
+          },
+          "image": {
+            "type": "string",
+            "description": "Ảnh thật, nền trắng hoặc nền trong"
+          },
+          "guess": {
+            "type": "object",
+            "properties": {
+              "line": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 20
+              },
+              "caption": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 110
+              },
+              "voice": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 230
+              }
+            },
+            "required": [
+              "line",
+              "caption",
+              "voice"
+            ],
+            "description": "Cho đoán trước: món hiện bóng đen, rồi mới lộ mặt"
+          },
+          "caption": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 110
+          },
+          "voice": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 230
+          },
+          "combo": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 18
+              },
+              "note": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 34
+              },
+              "price": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 99999,
+                "description": "Nghìn đồng (850 là 850K)"
+              },
+              "caption": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 110
+              },
+              "voice": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 230
+              }
+            },
+            "required": [
+              "name",
+              "note",
+              "price",
+              "caption",
+              "voice"
+            ],
+            "description": "Chốt giá chung món này và các món chưa có giá ngay trước nó"
+          }
+        },
+        "required": [
+          "kind",
+          "name",
+          "note",
+          "caption",
+          "voice"
+        ]
+      }
+    },
+    "total": {
+      "type": "object",
+      "properties": {
+        "note": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "stamp": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16
+        },
+        "caption": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 110
+        },
+        "voice": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 230
+        }
+      },
+      "required": [
+        "note",
+        "stamp",
+        "caption",
+        "voice"
+      ]
+    },
+    "games": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 18
+        },
+        "items": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "properties": {
+              "ok": {
+                "type": "boolean"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 24
+              },
+              "note": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              }
+            },
+            "required": [
+              "ok",
+              "name",
+              "note"
+            ]
+          }
+        },
+        "caption": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 110
+        },
+        "voice": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 230
+        }
+      },
+      "required": [
+        "title",
+        "items",
+        "caption",
+        "voice"
+      ]
+    },
+    "ask": {
+      "type": "object",
+      "properties": {
+        "line1": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 18
+        },
+        "line2": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 22
+        },
+        "yes": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12
+        },
+        "no": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12
+        },
+        "caption": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 110
+        },
+        "voice": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 230
+        }
+      },
+      "required": [
+        "line1",
+        "line2",
+        "yes",
+        "no",
+        "caption",
+        "voice"
+      ]
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 12,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 400
+      }
+    }
+  },
+  "required": [
+    "series",
+    "episode",
+    "title",
+    "budget",
+    "hook",
+    "parts",
+    "total",
+    "games",
+    "ask",
+    "sources"
+  ]
+}

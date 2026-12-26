@@ -1,0 +1,143 @@
+{
+  "series": "cau-hinh-ban",
+  "episode": 1,
+  "title": "PC 2 triệu đòi chơi Liên Minh, được không?",
+  "budget": 2000,
+  "hook": {
+    "line1": "2 TRIỆU",
+    "line2": "ĐÒI CHƠI LIÊN MINH?",
+    "stamp": "ĐƯỢC LUÔN!",
+    "caption": "Hai triệu mà đòi chơi *Liên Minh*?|*Được luôn*|Tin không?",
+    "voice": "Hai triệu mà đòi chơi Liên Minh? [cười] Được luôn. Tin không?"
+  },
+  "parts": [
+    {
+      "kind": "main",
+      "name": "MAIN H81",
+      "note": "socket 1150, đời cũ mà lì",
+      "marks": [
+        "H81M · LGA1150"
+      ],
+      "caption": "Main *H81*|đời cũ mà lì như *thằng bạn nợ tiền*",
+      "voice": "Main H tám mốt. Đời cũ, mà lì như thằng bạn nợ tiền."
+    },
+    {
+      "kind": "cpu",
+      "name": "XEON E3-1220 V3",
+      "note": "4 nhân · CPU máy chủ",
+      "marks": [
+        "E3-1220 V3",
+        "INTEL® XEON®",
+        "LGA 1150"
+      ],
+      "caption": "Con *Xeon 4 nhân*|Hàng *máy chủ*|về hưu *vẫn phải đi làm thêm*",
+      "voice": "Con Xeon bốn nhân. Hàng máy chủ, về hưu vẫn phải đi làm thêm. [thở dài]"
+    },
+    {
+      "kind": "ram",
+      "name": "8GB DDR3",
+      "note": "đủ xài, đừng tham tab",
+      "marks": [
+        "8GB DDR3",
+        "1600 MHz"
+      ],
+      "caption": "Thêm *8GB RAM*|mở chục tab Chrome là *toát mồ hôi*",
+      "voice": "Thêm tám gi ga ram. Mở chục tab Chrome là toát mồ hôi.",
+      "combo": {
+        "name": "NGUYÊN COMBO",
+        "note": "main + CPU + RAM",
+        "price": 850,
+        "caption": "Cả ba món *850K*",
+        "voice": "Cả ba món, tám trăm năm mươi nghìn."
+      }
+    },
+    {
+      "kind": "gpu",
+      "name": "GTX 560 1GB",
+      "note": "ra đời năm 2011",
+      "marks": [
+        "GTX 560",
+        "1GB GDDR5"
+      ],
+      "price": 350,
+      "guess": {
+        "line": "ĐOÁN XEM CARD GÌ?",
+        "caption": "Xeon này *không có card onboard*|Không cắm card rời|thì *ngắm màn đen*",
+        "voice": "[hắng giọng] Xeon này không có card onboard. Không cắm card rời, thì ngắm màn đen."
+      },
+      "caption": "*GTX 560*|ra đời năm *2011*|già hơn khối đứa *đang chê nó*",
+      "voice": "GTX năm sáu mươi. Ra đời năm hai không mười một, già hơn khối đứa đang chê nó. [cười]"
+    },
+    {
+      "kind": "psu",
+      "name": "NGUỒN 460W",
+      "note": "đủ dùng, miễn là công suất thật",
+      "marks": [
+        "NGUỒN 460W"
+      ],
+      "price": 330,
+      "caption": "Nguồn thì *đừng ham hàng nổ*|kẻo có *pháo hoa* xem sớm",
+      "voice": "Nguồn thì đừng ham hàng nổ. Kẻo có pháo hoa xem sớm."
+    },
+    {
+      "kind": "hdd",
+      "name": "HDD 250GB",
+      "note": "hàng cũ, chậm mà chắc",
+      "marks": [
+        "HDD 250GB",
+        "SATA",
+        "HÀNG CŨ"
+      ],
+      "price": 130,
+      "caption": "Ổ cứng *250GB*|bật máy xong *đi nấu mì* là vừa",
+      "voice": "Ổ cứng hai trăm năm mươi gi. Bật máy xong, đi nấu mì là vừa."
+    },
+    {
+      "kind": "case",
+      "name": "VỎ CASE KÍNH RGB",
+      "note": "săn đồ cũ, ruột cũ áo đẹp",
+      "price": 300,
+      "caption": "Vỏ case *300K*, *lung linh*|ruột cũ thì *lấy áo che*",
+      "voice": "Vỏ case ba trăm nghìn, lung linh. Ruột cũ, thì lấy áo che."
+    }
+  ],
+  "total": {
+    "note": "Giá đồ cũ tham khảo · chưa gồm tản, màn hình, phím chuột",
+    "stamp": "MUA TRÀ SỮA",
+    "caption": "Tổng *một triệu chín trăm sáu*|còn *40K*, đủ *ly trà sữa*",
+    "voice": "Tổng một triệu chín trăm sáu. Còn bốn mươi nghìn, đủ ly trà sữa."
+  },
+  "games": {
+    "title": "CHIẾN ĐƯỢC GÌ?",
+    "items": [
+      {
+        "ok": true,
+        "name": "LIÊN MINH",
+        "note": "Riot: VRAM tối thiểu 1GB, vừa đủ"
+      },
+      {
+        "ok": true,
+        "name": "ĐỘT KÍCH, ROBLOX",
+        "note": "game nhẹ, cứ quất"
+      },
+      {
+        "ok": false,
+        "name": "GAME NẶNG ĐỜI MỚI",
+        "note": "mơ đi cưng"
+      }
+    ],
+    "caption": "*Liên Minh, Đột Kích, Roblox* chơi được|Game nặng đời mới à?|*Mơ đi cưng*",
+    "voice": "Liên Minh, Đột Kích, Roblox, chơi được. Game nặng đời mới à? [cười] Mơ đi cưng."
+  },
+  "ask": {
+    "line1": "2 TRIỆU THẾ NÀY",
+    "line2": "NGON HAY PHÍ TIỀN?",
+    "yes": "NGON",
+    "no": "PHÍ TIỀN",
+    "caption": "Hai triệu thế này|*ngon hay phí tiền*?|Chê thì để lại *cấu hình*|đừng để lại *mỗi cái mồm*",
+    "voice": "Hai triệu thế này, ngon hay phí tiền? Chê thì để lại cấu hình, đừng để lại mỗi cái mồm. [cười]"
+  },
+  "sources": [
+    "https://support.riotgames.com/en-us/league-of-legends/performance/minimum-and-recommended-system-requirements-league-of-legends"
+  ]
+}

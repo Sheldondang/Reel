@@ -1,3 +1,5 @@
+import type { PlatformKey } from "./postResults";
+
 export const CONNECTION_MESSAGE = "Không kết nối được máy chủ, thử lại sau";
 
 export class ApiError extends Error {
@@ -368,6 +370,15 @@ export type ScriptSplit = {
   status: "queued" | "running" | "done" | "failed" | "cancelled";
   error: string | null;
   result: { topic: string; script: string; warnings: string[] } | null;
+};
+
+/** How one platform of "Đăng lên N nền tảng" ended; `retry_job_id`: the failed job "Thử lại" sends again. */
+export type PostRoundOutcome = {
+  platform: PlatformKey;
+  ok: boolean;
+  scheduled: boolean;
+  error: string | null;
+  retry_job_id?: number | null;
 };
 
 export type JobInfo = {
@@ -968,6 +979,8 @@ export type VideoDetail = VideoRow & {
   title_required: boolean;
   active_job: JobInfo | null;
   failed_job: JobInfo | null;
+  /** The newest "Đăng lên N nền tảng": the platforms still to go (the one being sent included) and how the others ended. */
+  post_round: { id: string; pending: PlatformKey[]; outcomes: PostRoundOutcome[] } | null;
   mp4: {
     url: string;
     download_url: string;

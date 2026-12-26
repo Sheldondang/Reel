@@ -1,0 +1,205 @@
+{
+  "series": "GIẢI ĐÁP",
+  "episode": 2,
+  "question": [
+    "MỘT CHỮ F",
+    "MÀN HÌNH ĐEN THUI?",
+    "đã hiểu tên chip của mình chưa?"
+  ],
+  "a": {
+    "name": "Core i5-14400F",
+    "prefix": "INTEL CORE",
+    "parts": [
+      "i5",
+      "14",
+      "400",
+      "F"
+    ]
+  },
+  "b": {
+    "name": "Ryzen 7 9800X3D",
+    "prefix": "AMD RYZEN",
+    "parts": [
+      "7",
+      "9",
+      "800",
+      "X3D"
+    ]
+  },
+  "labels": [
+    "HẠNG",
+    "ĐỜI",
+    "BẬC",
+    "ĐUÔI"
+  ],
+  "rank": {
+    "title": "CỤM ĐẦU LÀ HẠNG",
+    "steps": [
+      {
+        "k": "i3",
+        "v": "phổ thông"
+      },
+      {
+        "k": "i5",
+        "v": "tầm trung"
+      },
+      {
+        "k": "i7",
+        "v": "cao cấp"
+      },
+      {
+        "k": "i9",
+        "v": "đầu bảng"
+      }
+    ],
+    "pick": 2
+  },
+  "gen": {
+    "title": "ĐỜI 14",
+    "note": "con này ra năm 2024",
+    "list": [
+      "10",
+      "11",
+      "12",
+      "13",
+      "14"
+    ],
+    "pick": 5
+  },
+  "sku": {
+    "title": "BẬC 400",
+    "note": "cùng đời, số to thường xịn hơn",
+    "list": [
+      "100",
+      "400",
+      "600",
+      "700",
+      "900"
+    ],
+    "pick": 2
+  },
+  "tail": {
+    "title": "KHÔNG CÓ ĐỒ HỌA TÍCH HỢP",
+    "screen": "KHÔNG TÍN HIỆU",
+    "stamp": "QUÊN CARD LÀ ĐEN MÀN",
+    "others": [
+      {
+        "k": "F",
+        "v": "không đồ họa"
+      },
+      {
+        "k": "K",
+        "v": "ép xung được"
+      },
+      {
+        "k": "KF",
+        "v": "cả hai"
+      }
+    ]
+  },
+  "trap": {
+    "title": "TÊN OAI CHƯA CHẮC MẠNH",
+    "old": {
+      "name": "i7-7700 · đời 7",
+      "value": 4284
+    },
+    "new": {
+      "name": "i5-14400F · đời 14",
+      "value": 13682
+    },
+    "stamp": "HƠN GẤP 3 LẦN",
+    "note": "Geekbench 6 đa nhân · nguồn: cpu-monkey.com"
+  },
+  "pair": {
+    "title": "AMD CŨNG Y VẬY",
+    "rows": [
+      "cao cấp, như i7 bên Intel",
+      "dòng Ryzen 9000",
+      "bậc trong dòng"
+    ]
+  },
+  "stack": {
+    "title": "X3D: THÊM MỘT LỚP CACHE",
+    "core": "8 NHÂN ZEN 5",
+    "layer": "+64MB CACHE L3",
+    "stamp": "CHƠI GAME RẤT KHOẺ",
+    "others": [
+      {
+        "k": "X",
+        "v": "xung cao hơn"
+      },
+      {
+        "k": "G",
+        "v": "iGPU mạnh hơn"
+      },
+      {
+        "k": "F",
+        "v": "không đồ họa"
+      }
+    ]
+  },
+  "recap": {
+    "title": "NHỚ ĐÚNG 4 CỤM",
+    "rows": [
+      "cùng đời, càng cao càng xịn",
+      "nhìn cái này trước tiên",
+      "so trong cùng một đời",
+      "F, K, G, X3D…"
+    ],
+    "stamp": "XEM ĐỜI RỒI TỚI HẠNG",
+    "note": "Áp dụng cho Core i, Ryzen máy bàn · laptop, Core Ultra khác"
+  },
+  "poll": {
+    "line1": "ANH EM ĐANG XÀI",
+    "line2": "CON CHIP GÌ?",
+    "options": [
+      "INTEL",
+      "AMD"
+    ],
+    "hint": "Gõ tên chip xuống, mình dịch cho"
+  },
+  "sources": [
+    {
+      "title": "Intel: chip đuôi F cần card đồ họa rời",
+      "url": "https://www.intel.com/content/www/us/en/support/articles/000058487.html"
+    },
+    {
+      "title": "Intel: ý nghĩa tên chip gaming",
+      "url": "https://www.intel.com/content/www/us/en/gaming/resources/gaming-processor-names.html"
+    },
+    {
+      "title": "cpu-monkey: i5-14400F và i7-7700",
+      "url": "https://www.cpu-monkey.com/en/compare_cpu-intel_core_i5_14400f-vs-intel_core_i7_7700"
+    },
+    {
+      "title": "AMD: Ryzen 7 9800X3D",
+      "url": "https://www.amd.com/en/products/processors/desktops/ryzen/9000-series/amd-ryzen-7-9800x3d.html"
+    },
+    {
+      "title": "ServeTheHome: 64MB 3D V-Cache",
+      "url": "https://www.servethehome.com/amd-ryzen-7-9800x3d-launch-zen-5-with-3d-v-cache-asrock-gskill-micron-crucial-great/"
+    }
+  ],
+  "captions": [
+    "Một chữ F ở đuôi con chip|có khi làm máy mới ráp đen thui|Xài chip ngon mấy năm rồi|mà đã hiểu hết tên nó chưa?",
+    "Lấy i5-14400F ra mổ thử|Cụm đầu là hạng|i3 phổ thông, i9 đầu bảng|còn i5 nằm ở tầm trung",
+    "Số 14 kế tiếp là đời|con này ra năm 2024|Còn 400 là bậc trong đời đó|số càng to thường càng xịn",
+    "Giờ tới chữ F tai hại|F là không có đồ họa tích hợp|quên lắp card rời là màn đen thui|Còn chữ K là cho ép xung",
+    "Chỗ hay bị lừa nhất đây|i7 đời 7 nghe oai hơn i5 thật|mà điểm đa nhân chưa bằng 1/3|nên xem đời đã, rồi mới tới hạng",
+    "Bên AMD cũng y vậy|Ryzen 7 thì 7 là hạng|số 9 là dòng 9000|800 là bậc trong dòng",
+    "Cái đuôi X3D mới đáng tiền|nó được xếp thêm một lớp cache|nên chơi game rất khoẻ|Đuôi G là đồ họa có sẵn mạnh hơn",
+    "Chốt lại có bốn cụm thôi|hạng, đời, bậc|và cái đuôi|Đọc được là khó bị dắt mũi",
+    "Anh em đang xài con chip gì|gõ tên xuống đây|mình dịch cho từng chữ một"
+  ],
+  "voice": [
+    "Một chữ ép phờ ở đuôi con chíp | có khi làm máy mới ráp đen thui màn hình. | Xài chíp ngon mấy năm rồi, || mà đã hiểu hết tên nó chưa?",
+    "Lấy con co i năm mười bốn bốn trăm ép phờ ra mổ thử. | Cụm đầu là hạng, | i ba phổ thông, i chín đầu bảng, || còn i năm nằm ở tầm trung.",
+    "Số mười bốn kế tiếp là đời, | con này ra năm hai nghìn không trăm hai tư. || Còn bốn trăm là bậc trong đời đó, | số càng to thì thường càng xịn.",
+    "Giờ tới chữ ép phờ tai hại. | Ép phờ là không có đồ họa tích hợp, || quên lắp cạc rời là màn hình đen thui. | Còn chữ ca là cho ép xung.",
+    "Chỗ hay bị lừa nhất đây. | Con i bảy đời bảy nghe oai hơn i năm thật, || mà điểm đa nhân chưa bằng một phần ba, | nên xem đời đã, rồi mới tới hạng.",
+    "Bên A em đê cũng y vậy. | Rai dần bảy thì bảy là hạng, || số chín là dòng chín nghìn, | tám trăm là bậc trong dòng đó.",
+    "Cái đuôi ích ba đê mới đáng tiền. | Nó được xếp thêm một lớp bộ nhớ đệm, || nên chơi ghêm rất khoẻ. | Còn đuôi gờ là đồ họa có sẵn mạnh hơn.",
+    "Chốt lại có bốn cụm thôi, | hạng, đời, bậc, || và cái đuôi. | Đọc được bốn cái này là đi mua chíp khó bị dắt mũi.",
+    "Anh em đang xài con chíp gì, | gõ tên xuống đây, | mình dịch cho từng chữ một."
+  ]
+}

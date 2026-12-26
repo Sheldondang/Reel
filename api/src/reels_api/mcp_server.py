@@ -4494,7 +4494,7 @@ def create_mcp(app: FastAPI) -> FastMCP | None:
             Field(
                 max_length=60,
                 description='Khuôn: "mat-cat-2d" (Mặt cắt 2D – Tèo Tự Chế, mặc định) "huyen-thoai-3d" (Huyền thoại '
-                'phần cứng 3D), "tier-list" (bảng xếp hạng S/A/B/C/D), "rap-pc" (ráp PC 3D cho game mới), "giai-dap" (giải đáp về cặp CPU và card) "dai-chien-vs" (hai sản phẩm khịa nhau), "review-3d" (review một sản phẩm bằng nhiều ảnh hãng), "deal-tuan" (3–5 món giảm giá trong tuần), "hang-re" (kiểm một món giá rẻ có đáng mua không) hoặc "tin-game" (bản tin 3–5 tin game): script_json là dữ liệu một tập theo schema.json, '
+                'phần cứng 3D), "tier-list" (bảng xếp hạng S/A/B/C/D), "rap-pc" (ráp PC 3D cho game mới), "giai-dap" (giải đáp về cặp CPU và card) "dai-chien-vs" (hai sản phẩm khịa nhau), "review-3d" (review một sản phẩm bằng nhiều ảnh hãng), "deal-tuan" (3–5 món giảm giá trong tuần), "hang-re" (kiểm một món giá rẻ có đáng mua không), "meo-30s" (một vấn đề PC: vì sao, cách sửa, kết quả bằng số), "cau-hinh-ban" (bộ PC giá rẻ từ đồ cũ, kể kiểu troll), "giai-dap-ten" (cách đọc tên chip) hoặc "tin-game" (bản tin 3–5 tin game, tin nào cũng có nguồn): script_json là dữ liệu một tập theo schema.json, '
                 "mỗi cảnh một lời đọc",
             ),
         ] = "mat-cat-2d",
@@ -4538,6 +4538,12 @@ def create_mcp(app: FastAPI) -> FastMCP | None:
         hôm qua ("checked"), hạn deal chưa qua ("valid_until").
         "hang-re": một món, 3–4 mục kiểm "pass"/"fail" có "source" là link hoặc "tự thử", ít nhất một mục "fail" hoặc ghi
         "no_fail_reason"; app tự đọc giá, "Đạt"/"Không đạt" và dấu kết luận theo dữ liệu, nên không viết vào "voice".
+        "meo-30s": một vấn đề, 1–2 nguyên nhân, 1–3 cách sửa, kết quả, khảo sát; "stage" là "khe_ram" (main 3D, RAM đổi khe) hoặc
+        "anh" (ảnh sản phẩm, chọn trên trang của tập); "sources" là các link lấy số; không đưa giọng thì đọc bằng Hải Đăng 1.25.
+        "cau-hinh-ban": 3–9 món, giá tính bằng nghìn đồng, tổng nhỏ hơn "budget"; lời đọc dùng được [cười], [thở dài],
+        [hắng giọng]; ảnh nền trắng chọn trên trang của tập; không đưa giọng thì đọc bằng Adam (VieNeu) 1.35.
+        "giai-dap-ten": tách tên một con chip thành 4 cụm, 9 cảnh, lời đọc và phụ đề chia cùng số cụm như "giai-dap";
+        không đưa giọng thì đọc bằng Trí Phương 1.3.
         "tin-game": 3–5 tin, mỗi tin có "source" (tên, ngày, link https), "photo_note" nói ảnh là gì, một "graphic" (number, timeline,
         list, note) và 2–4 câu "lines"; app tự đọc ngày của bản tin; ảnh chọn trên trang của tập; chỉ dùng tin có nguồn thật.
         Có script_json thì kịch bản được kiểm tra ngay (sai thì báo đúng câu và
@@ -4548,7 +4554,9 @@ def create_mcp(app: FastAPI) -> FastMCP | None:
         def operation(db, me):
             voice = {k: v for k, v in (("voice_id", voice_id), ("voice_speed", voice_speed)) if v is not None}
             mode = template_kinds.build_modes(template_kinds.get(template_key))[0]  # "ai" where a template has it
-            tv = mat_cat_ops.create(db, me, topic_id, idea, plan_item_id, script_json, template_key, voice, auto, mode)
+            tv = mat_cat_ops.create(
+                db, me, topic_id, idea, plan_item_id, script_json, template_key, voice, auto, mode, get_storage()
+            )
             if generate_script and script_json is None and not auto:
                 mat_cat_ops.queue(db, me, tv.id, "script")
             return mat_cat_ops.payload(db, mat_cat_ops.get(db, tv.id))
