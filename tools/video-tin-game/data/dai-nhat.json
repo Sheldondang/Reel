@@ -1,0 +1,189 @@
+{
+  "series": "Tin game",
+  "episode": 999,
+  "title": "Tin game 24/12: mod Brotato dính mã độc, Silksong có bản mở rộng mới",
+  "date": "2026-12-24",
+  "hook": {
+    "caption": "đường trường đường trường đường trường đường trường đườn",
+    "voice": "Bốn tin nóng cộng đồng ghêm thủ cần biết."
+  },
+  "stories": [
+    {
+      "tag": "ĐƯỜNG TRƯỜNG ĐƯỜNG",
+      "tone": "canh_bao",
+      "headline1": "ĐƯỜNG TRƯỜNG ĐƯỜNG TRƯ",
+      "headline2": "ĐƯỜNG TRƯỜNG ĐƯỜNG TRƯỜN",
+      "image": "data/hack.webp",
+      "image2": "data/mask.webp",
+      "photo_note": "đường trường đường trường đường trường đường",
+      "graphic": {
+        "kind": "list",
+        "at": 2,
+        "rows": [
+          {
+            "text": "đường trường đường trườn",
+            "mark": "ok"
+          },
+          {
+            "text": "đường trường đường trườn",
+            "mark": "bad"
+          },
+          {
+            "text": "đường trường đường trườn",
+            "mark": "none"
+          }
+        ]
+      },
+      "source": {
+        "name": "đường trường đường trường đường tr",
+        "date": "2026-12-23",
+        "url": "https://store.steampowered.com/news/app/1942280/view/759583093144160597"
+      },
+      "lines": [
+        {
+          "caption": "đường trường đường trường đường trường đường trường đườn",
+          "voice": "đường trường đi rất dài"
+        },
+        {
+          "caption": "đường trường đường trường đường trường đường trường đườn",
+          "voice": "đường trường đi rất dài"
+        }
+      ]
+    },
+    {
+      "tag": "ĐƯỜNG TRƯỜNG ĐƯỜNG",
+      "tone": "su_kien",
+      "headline1": "ĐƯỜNG TRƯỜNG ĐƯỜNG TRƯ",
+      "headline2": "ĐƯỜNG TRƯỜNG ĐƯỜNG TRƯỜN",
+      "image": "data/gift.webp",
+      "image2": "data/pad.webp",
+      "photo_note": "đường trường đường trường đường trường đường",
+      "graphic": {
+        "kind": "number",
+        "at": 1,
+        "value": 999999999,
+        "unit": "ĐƯỜNG TRƯỜNG ĐƯỜNG TRƯỜN"
+      },
+      "source": {
+        "name": "đường trường đường trường đường tr",
+        "date": "2026-12-23",
+        "url": "https://www.gosugamers.net/"
+      },
+      "lines": [
+        {
+          "caption": "đường trường đường trường đường trường đường trường đườn",
+          "voice": "đường trường đi rất dài"
+        },
+        {
+          "caption": "đường trường đường trường đường trường đường trường đườn",
+          "voice": "đường trường đi rất dài"
+        }
+      ]
+    },
+    {
+      "tag": "ĐƯỜNG TRƯỜNG ĐƯỜNG",
+      "tone": "cap_nhat",
+      "headline1": "ĐƯỜNG TRƯỜNG ĐƯỜNG TRƯ",
+      "headline2": "ĐƯỜNG TRƯỜNG ĐƯỜNG TRƯỜN",
+      "image": "data/rgb.webp",
+      "image2": "data/hand.webp",
+      "photo_note": "đường trường đường trường đường trường đường",
+      "graphic": {
+        "kind": "timeline",
+        "at": 2,
+        "points": [
+          {
+            "label": "99.99.2026",
+            "text": "ĐƯỜNG TRƯỜNG ĐƯỜNG T"
+          },
+          {
+            "label": "99.99.2026",
+            "text": "ĐƯỜNG TRƯỜNG ĐƯỜNG T"
+          },
+          {
+            "label": "99.99.2026",
+            "text": "ĐƯỜNG TRƯỜNG ĐƯỜNG T"
+          }
+        ]
+      },
+      "source": {
+        "name": "đường trường đường trường đường tr",
+        "date": "2026-12-16",
+        "url": "https://playvalorant.com/en-us/news/dev/gg-wp-happy-holidays-from-the-valorant-dev-team/"
+      },
+      "lines": [
+        {
+          "caption": "đường trường đường trường đường trường đường trường đườn",
+          "voice": "đường trường đi rất dài"
+        },
+        {
+          "caption": "đường trường đường trường đường trường đường trường đườn",
+          "voice": "đường trường đi rất dài"
+        }
+      ]
+    },
+    {
+      "tag": "ĐƯỜNG TRƯỜNG ĐƯỜNG",
+      "tone": "tin_vui",
+      "headline1": "ĐƯỜNG TRƯỜNG ĐƯỜNG TRƯ",
+      "headline2": "ĐƯỜNG TRƯỜNG ĐƯỜNG TRƯỜN",
+      "image": "data/silk.webp",
+      "photo_note": "đường trường đường trường đường trường đường",
+      "graphic": {
+        "kind": "note",
+        "at": 2,
+        "text": "đường trường đường trường đường trường đường trường đường trường đường"
+      },
+      "source": {
+        "name": "đường trường đường trường đường tr",
+        "date": "2026-12-22",
+        "url": "https://www.teamcherry.com.au/"
+      },
+      "lines": [
+        {
+          "caption": "đường trường đường trường đường trường đường trường đườn",
+          "voice": "đường trường đi rất dài"
+        },
+        {
+          "caption": "đường trường đường trường đường trường đường trường đườn",
+          "voice": "đường trường đi rất dài"
+        }
+      ]
+    },
+    {
+      "tag": "ĐƯỜNG TRƯỜNG ĐƯỜNG",
+      "tone": "canh_bao",
+      "headline1": "ĐƯỜNG TRƯỜNG ĐƯỜNG TRƯ",
+      "headline2": "ĐƯỜNG TRƯỜNG ĐƯỜNG TRƯỜN",
+      "image": "data/hack.webp",
+      "image2": "data/mask.webp",
+      "photo_note": "đường trường đường trường đường trường đường",
+      "graphic": {
+        "kind": "number",
+        "at": 2,
+        "value": 5,
+        "unit": "NĂM"
+      },
+      "source": {
+        "name": "đường trường đường trường đường tr",
+        "date": "2026-12-23",
+        "url": "https://store.steampowered.com/news/app/1942280/view/759583093144160597"
+      },
+      "lines": [
+        {
+          "caption": "đường trường đường trường đường trường đường trường đườn",
+          "voice": "đường trường đi rất dài"
+        },
+        {
+          "caption": "đường trường đường trường đường trường đường trường đườn",
+          "voice": "đường trường đi rất dài"
+        }
+      ]
+    }
+  ],
+  "end": {
+    "question": "ĐƯỜNG TRƯỜNG ĐƯỜNG TRƯỜNG ĐƯ",
+    "caption": "đường trường đường trường đường trường đường trường đườn",
+    "voice": "Bạn quan tâm tin nào nhất? Bình luận số thứ tự, và theo dõi để đón bản tin tiếp theo."
+  }
+}

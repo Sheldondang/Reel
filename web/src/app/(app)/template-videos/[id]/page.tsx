@@ -13,6 +13,7 @@ import HangReEditor from "@/components/templateVideo/HangReEditor";
 import CauHinhBanEditor from "@/components/templateVideo/CauHinhBanEditor";
 import Meo30sEditor from "@/components/templateVideo/Meo30sEditor";
 import Review3dEditor from "@/components/templateVideo/Review3dEditor";
+import TinGameEditor from "@/components/templateVideo/TinGameEditor";
 import QcRoundBox from "@/components/templateVideo/QcRoundBox";
 import RapPcEditor from "@/components/templateVideo/RapPcEditor";
 import TierListEditor from "@/components/templateVideo/TierListEditor";
@@ -136,6 +137,11 @@ function sceneName(templateKey: string, scene: string): string {
     const named = { hook: "Mở đầu", total: "Tổng tiền", games: "Chiến được gì", ask: "Câu hỏi cuối" };
     const step = { g: ", cho đoán", p: "", k: ", chốt giá" };
     return part ? `Món ${part[2]}${step[part[1] as keyof typeof step]}` : (named[scene as keyof typeof named] ?? scene);
+  }
+  if (templateKey === "tin-game") {
+    const story = /^s(\d+)(?:_(\d+))?$/.exec(scene);
+    if (story) return `Tin ${story[1]}${story[2] ? `, câu ${story[2]}` : ""}`;
+    return { hook_date: "Ngày bản tin", hook: "Mở đầu", end: "Câu hỏi" }[scene] ?? scene;
   }
   if (templateKey === "rap-pc") return RAP_PC_SCENES[scene] ?? scene;
   if (templateKey === "giai-dap") return GIAI_DAP_SCENES[scene] ?? scene;
@@ -416,6 +422,8 @@ export default function TemplateVideoPage() {
           <CauHinhBanEditor {...editorProps} />
         ) : tv.template_key === "giai-dap-ten" ? (
           <GiaiDapTenEditor {...editorProps} />
+        ) : tv.template_key === "tin-game" ? (
+          <TinGameEditor {...editorProps} />
         ) : tv.template_key === "rap-pc" ? (
           <RapPcEditor
             tvId={tv.id}

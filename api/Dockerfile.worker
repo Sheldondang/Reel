@@ -208,6 +208,17 @@ COPY --chown=app:app tools/video-giai-dap-ten/sfx tools/video-giai-dap-ten/sfx
 COPY --chown=app:app tools/video-giai-dap-ten/data tools/video-giai-dap-ten/data
 ENV GIAIDAPTEN_DIR=/app/tools/video-giai-dap-ten
 
+# "Video mẫu" › Tin game (api/src/reels_api/tin_game.py): DOM only, no three.js.
+COPY --chown=app:app tools/video-tin-game/package.json tools/video-tin-game/package-lock.json tools/video-tin-game/
+USER app
+RUN cd tools/video-tin-game && npm_config_cache=/tmp/npm npm ci --no-fund --no-audit && rm -rf /tmp/npm
+USER root
+COPY --chown=app:app tools/video-tin-game/render.mjs tools/video-tin-game/tin_game.html tools/video-tin-game/scene.js tools/video-tin-game/config.js tools/video-tin-game/schema.json tools/video-tin-game/cues.json tools/video-tin-game/
+COPY --chown=app:app tools/video-tin-game/fonts tools/video-tin-game/fonts
+COPY --chown=app:app tools/video-tin-game/sfx tools/video-tin-game/sfx
+COPY --chown=app:app tools/video-tin-game/data tools/video-tin-game/data
+ENV TINGAME_DIR=/app/tools/video-tin-game
+
 COPY worker/pyproject.toml worker/
 COPY worker/src worker/src
 COPY api/pyproject.toml api/
@@ -265,6 +276,10 @@ RUN cd tools/video-cau-hinh-ban && for data in pc-2-trieu dai-nhat; do \
     done
 # Giải đáp: đọc tên, the same check.
 RUN cd tools/video-giai-dap-ten && for data in i5-14400f-9800x3d dai-nhat; do \
+      HOME=/tmp node render.mjs data/$data.json --check | grep '^LAYOUT ' | grep -qv '"blocking"' || exit 1; \
+    done
+# Tin game: the sample and the longest data every field allows, no text outside the frame or below the captions' floor.
+RUN cd tools/video-tin-game && for data in tin-game-01 dai-nhat; do \
       HOME=/tmp node render.mjs data/$data.json --check | grep '^LAYOUT ' | grep -qv '"blocking"' || exit 1; \
     done
 

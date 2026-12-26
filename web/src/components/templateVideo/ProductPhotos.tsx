@@ -28,6 +28,7 @@ export default function ProductPhotos({
   disabled,
   testId,
   hint,
+  usedFor = "ảnh sản phẩm",
   onPick,
 }: {
   tvId: number;
@@ -38,6 +39,8 @@ export default function ProductPhotos({
   testId: string;
   /** What photos the template takes, when not only cut-out PNGs. */
   hint?: string;
+  /** What the photo is for, as the library's dialog says it. */
+  usedFor?: string;
   onPick: (index: number, ref: string | undefined) => void;
 }) {
   const [picking, setPicking] = useState<number | null>(null);
@@ -104,7 +107,7 @@ export default function ProductPhotos({
         <MediaLibraryPicker
           topic={slots[picking]?.name ?? ""}
           hasPicture={false}
-          usedFor="ảnh sản phẩm"
+          usedFor={usedFor}
           onUse={use}
           onClose={() => setPicking(null)}
         />

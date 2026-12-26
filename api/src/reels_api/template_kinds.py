@@ -39,6 +39,7 @@ from . import (
     rap_pc,
     review_3d,
     tier_list,
+    tin_game,
 )
 from .errors import ApiError
 
@@ -55,6 +56,7 @@ KINDS: dict[str, ModuleType] = {
     meo_30s.TEMPLATE_KEY: meo_30s,
     cau_hinh_ban.TEMPLATE_KEY: cau_hinh_ban,
     giai_dap_ten.TEMPLATE_KEY: giai_dap_ten,
+    tin_game.TEMPLATE_KEY: tin_game,
 }
 
 SAMPLE_VIDEO, SAMPLE_POSTER = "sample.mp4", "poster.jpg"
