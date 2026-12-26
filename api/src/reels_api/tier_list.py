@@ -50,7 +50,8 @@ STEPS = ("script", "stills", "draft", "voice", "final", "music")
 MUSIC = True  # the episode's music from Thư viện nhạc, as Huyền thoại 3D (set_music, the `music` step)
 UPLOAD_VOICE = False  # one voice line per scene, read by the Studio
 COVER = ("board", 6.0)  # template_kinds.cover_second: the whole board filled in
-TIMEOUTS = {"stills": 180, "voice": 300, "draft": 600, "final": 840}
+# On the VPS (no graphics card) a final takes about 16 s a second of video: a 55 s episode needs 15 min, 90 s about 25.
+TIMEOUTS = {"stills": 180, "voice": 300, "draft": 900, "final": 2400}
 LEAD, TAIL = 0.25, 0.35  # as render.mjs: the line starts 0.25 s into its scene and leaves 0.35 s before the next
 EXAMPLE = "vga-15-20tr.json"
 
