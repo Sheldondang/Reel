@@ -4569,7 +4569,8 @@ def create_mcp(app: FastAPI) -> FastMCP | None:
         "giai-dap-ten": tách tên một con chip thành 4 cụm, 9 cảnh, lời đọc và phụ đề chia cùng số cụm như "giai-dap";
         không đưa giọng thì đọc bằng Trí Phương 1.3.
         "tin-game": 3–5 tin, mỗi tin có "source" (tên, ngày, link https), "photo_note" nói ảnh là gì, một "graphic" (number, timeline,
-        list, note) và 2–4 câu "lines"; app tự đọc ngày của bản tin; ảnh chọn trên trang của tập; chỉ dùng tin có nguồn thật.
+        list, note) và 2–4 câu "lines"; app tự đọc ngày của bản tin; chỉ dùng tin có nguồn thật.
+        Khuôn có ảnh: ghi "media:<số ảnh trong Kho tư liệu>" vào ô ảnh, app tự chép và chỉnh cỡ; hoặc chọn trên trang của tập.
         Có script_json thì kịch bản được kiểm tra ngay (sai thì báo đúng câu và
         từ khóa); không có thì dùng template_video_update_script hoặc generate_script. Luồng: kịch bản → template_video_stills
         → template_video_render (bản nháp) → template_video_attach_voice → template_video_render_final →
@@ -4597,7 +4598,7 @@ def create_mcp(app: FastAPI) -> FastMCP | None:
         def operation(db, me):
             own_template_video(db, me, template_video_id)
             tv = mat_cat_ops.get(db, template_video_id, lock=True)
-            mat_cat_ops.save_script(db, tv, script_json)
+            mat_cat_ops.save_script(db, tv, script_json, get_storage())
             db.commit()
             return mat_cat_ops.payload(db, tv)
 

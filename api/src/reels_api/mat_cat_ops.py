@@ -1,6 +1,7 @@
 """What a member (the page) or Claude (MCP) does with a "Mặt cắt 2D" video: one place, so both ask the same checks
 (mat_cat.py, docs/decisions/2026-12-17-template-video-mat-cat-2d.md)."""
 
+import re
 import tempfile
 from pathlib import Path
 from types import ModuleType
@@ -8,7 +9,7 @@ from types import ModuleType
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session as DbSession
 
-from . import config, llm, mat_cat, music_claims, series_kinds, template_kinds, template_qc
+from . import config, huyen_thoai_3d, llm, mat_cat, music_claims, series_kinds, template_kinds, template_qc
 from .errors import ApiError
 from .models import (
     Job,
@@ -26,6 +27,7 @@ from .storage import DirectoryStorage
 from .video_options import OptionError, clean_speed, clean_voice_id
 
 MAX_IDEA = 2000
+LIBRARY_PHOTO = re.compile(r"^media:(\d{1,18})$")  # a photo of Kho tư liệu, by its id, in data sent without the page
 SCRIPT_STEPS_NEED = {"stills": "ảnh tĩnh", "draft": "bản nháp", "final": "bản cuối"}
 
 
@@ -84,7 +86,7 @@ def create(
     db.add(tv)
     db.flush()
     if script_json is not None:
-        save_script(db, tv, script_json)
+        save_script(db, tv, script_json, storage)
     set_voice(tv, {**getattr(kind, "DEFAULT_VOICE", {}), **(voice or {})})
     if storage is not None:
         _default_music(db, storage, kind, tv)
@@ -152,10 +154,36 @@ def advance(db: DbSession, storage: DirectoryStorage, job: Job) -> None:
         db.commit()
 
 
-def save_script(db: DbSession, tv: TemplateVideoJob, script: object) -> dict:
-    """Saves a script that passes the checks (else 422 naming the sentence and word); returns the report."""
+def _with_library_photos(db: DbSession, storage: DirectoryStorage, tv: TemplateVideoJob, script: object) -> object:
+    """The data with each "media:<id>" replaced by the copy kept for this video, sized and checked as the page's picker
+    does. A template without photos keeps its data as it is."""
+    keep = getattr(template_kinds.get(tv.template_key), "keep_image", None)
+    if keep is None:
+        return script
+
+    def walk(value: object) -> object:
+        if isinstance(value, dict):
+            return {key: walk(one) for key, one in value.items()}
+        if isinstance(value, list):
+            return [walk(one) for one in value]
+        named = LIBRARY_PHOTO.match(value) if isinstance(value, str) else None
+        if named is None:
+            return value
+        try:
+            return keep(db, storage, tv, int(named[1]))
+        except huyen_thoai_3d.ImageError as err:
+            raise ApiError(err.status, "bad_image", f"{value}: {err}") from None
+
+    return walk(script)
+
+
+def save_script(db: DbSession, tv: TemplateVideoJob, script: object, storage: DirectoryStorage | None = None) -> dict:
+    """Saves a script that passes the checks (else 422 naming the sentence and word); returns the report. With `storage`,
+    photos may be named as "media:<id>" of Kho tư liệu."""
     if tv.status in mat_cat.BUSY:
         raise ApiError(409, "template_video_busy", "Video này đang được dựng, hãy đợi xong rồi sửa kịch bản")
+    if storage is not None:
+        script = _with_library_photos(db, storage, tv, script)
     kind = template_kinds.get(tv.template_key)
     report = kind.validate(script, mat_cat.banned_of(db, tv))
     if report["errors"]:

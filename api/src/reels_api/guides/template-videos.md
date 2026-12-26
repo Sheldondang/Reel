@@ -207,3 +207,5 @@ Mẫu **Tier list** dựng video xếp hạng 5–6 món, tối đa 7 (ví dụ 
 
 ## Trợ lý (Claude, Muse)
 Qua kết nối MCP có các công cụ `template_video_create` (có `template_key` để chọn mẫu: `mat-cat-2d`, `huyen-thoai-3d`, `tier-list`, `rap-pc`, `giai-dap`, `dai-chien-vs`, `review-3d`, `deal-tuan`, `hang-re`, `meo-30s`, `cau-hinh-ban`, `giai-dap-ten` hoặc `tin-game`; `auto` cho chế độ Tự động, chọn được giọng và tốc độ), `template_video_update_script`, `template_video_stills`, `template_video_render`, `template_video_generate_voice` (chọn được giọng và tốc độ), `template_video_attach_voice` (chỉ Mặt cắt 2D), `template_video_render_final`, `template_video_publish`, `template_video_frames` (xem khung hình bản nháp, bản cuối), `template_video_confirm_qc` (ghi kết quả AI QC, chỉ khi bạn giao) và `template_video_get` để theo dõi.
+
+Khuôn có ảnh: trợ lý ghi `media:<số ảnh trong Kho tư liệu>` vào ô ảnh của dữ liệu, app tự chép và chỉnh cỡ như khi bạn chọn trên trang. Nhờ vậy trợ lý làm được trọn một tập (ví dụ bản tin game mỗi ngày) rồi để ở **Chờ duyệt** cho bạn xem.

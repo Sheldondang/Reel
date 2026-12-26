@@ -7,12 +7,14 @@ import re
 import subprocess
 from datetime import date
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 from PIL import Image
 from test_mat_cat import an, me, run_queued, topic  # noqa: F401  (fixtures)
 
-from reels_api import huyen_thoai_3d, mat_cat, template_kinds, tin_game
+from reels_api import huyen_thoai_3d, mat_cat, mat_cat_ops, template_kinds, tin_game
+from reels_api.errors import ApiError
 from reels_api.models import MediaItem, TemplateVideoJob, User
 from reels_render import layout
 
@@ -265,3 +267,19 @@ def test_the_steps_run_with_this_tool_and_every_line_of_the_stories(an, topic, d
     assert an.get(f"/api/template-videos/{tv_id}").json()["status"] == "final_ready"
     assert set(calls) == {TOOL} and len(read) == 16
     assert [key for key, _ in read[:3]] == ["hook_date", "hook", "s1_1"]
+
+
+def test_a_photo_can_be_named_by_its_library_number(an, me, topic, db, storage):  # noqa: F811
+    """What a daily run through MCP sends: the photos named in the data, no picker."""
+    member, item = SimpleNamespace(user_id=me.id), library_photo(db, storage, (1920, 1080))
+    script = sample()
+    script["stories"][0]["image"] = f"media:{item.id}"
+    tv = mat_cat_ops.create(db, member, topic.id, "", None, script, KEY, None, False, "code", storage)
+    ref = tv.script_json["stories"][0]["image"]
+    assert ref == f"storage:template-videos/{tv.id}/image-{item.id}.webp" and tin_game.image_file(storage, tv, ref)
+    assert tv.script_json["stories"][1]["image"] == script["stories"][1]["image"]
+
+    script["stories"][0]["image"] = "media:999999"
+    with pytest.raises(ApiError, match="media:999999: Không thấy ảnh này") as refused:
+        mat_cat_ops.save_script(db, tv, script, storage)
+    assert refused.value.status == 404 and tv.script_json["stories"][0]["image"] == ref

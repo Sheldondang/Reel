@@ -24,6 +24,9 @@ it as a template on 2026-12-25. Brief (Vietnamese): [docs/briefs/tin-game.md](..
 - **One graphic a story**, of four kinds, in place of the trial's drawings made for its four stories.
 - **The app reads the date** from the one on the screen.
 - **The writer's prompt** allows only facts and links the member pasted, and asks for "chưa được xác nhận" where that is so.
+- **Photos by their library number.** The owner wants one bulletin a day, made by an assistant through MCP, which cannot use
+  the page's picker. Data sent through MCP may name a photo as `media:<id>`; the app replaces it with the same sized copy the
+  picker makes, for every template with photos. With `auto` such an episode goes on to Chờ duyệt, where a person watches it.
 - **New environment variable `TINGAME_DIR`**, same role as `HANGRE_DIR`.
 
 ## Not done
