@@ -1,0 +1,175 @@
+{
+  "series": "Tin game",
+  "episode": 1,
+  "title": "Tin game 24/12: mod Brotato dính mã độc, Silksong có bản mở rộng mới",
+  "date": "2026-12-24",
+  "hook": {
+    "caption": "4 tin nóng cộng đồng game thủ cần biết",
+    "voice": "Bốn tin nóng cộng đồng ghêm thủ cần biết."
+  },
+  "stories": [
+    {
+      "tag": "CẢNH BÁO",
+      "tone": "canh_bao",
+      "headline1": "KHO MOD BROTATO",
+      "headline2": "DÍNH MÃ ĐỘC",
+      "image": "data/hack.webp",
+      "image2": "data/mask.webp",
+      "photo_note": "Ảnh minh hoạ: L. Andrade, T. Miroshnichenko",
+      "graphic": {
+        "kind": "list",
+        "at": 3,
+        "rows": [
+          {
+            "text": "Kho mod tạm đóng",
+            "mark": "none"
+          },
+          {
+            "text": "Mod nối tới máy chủ lạ",
+            "mark": "bad"
+          },
+          {
+            "text": "Gỡ mod, quét lại máy",
+            "mark": "ok"
+          }
+        ]
+      },
+      "source": {
+        "name": "Nhà phát triển Brotato, Steam",
+        "date": "2026-12-23",
+        "url": "https://store.steampowered.com/news/app/1942280/view/759583093144160597"
+      },
+      "lines": [
+        {
+          "caption": "Tin đầu tiên: kho mod của Brotato trên Steam",
+          "voice": "Tin đầu tiên. Kho mót của bờ rô ta tô trên Stim"
+        },
+        {
+          "caption": "đã tạm ngừng hoạt động vì mod chứa mã độc",
+          "voice": "đã tạm ngừng hoạt động, vì phát hiện mót chứa mã độc."
+        },
+        {
+          "caption": "Có mod lén kết nối tới một máy chủ từ xa",
+          "voice": "Theo nhà phát triển, có mót lén kết nối tới một máy chủ từ xa."
+        },
+        {
+          "caption": "Ai vừa cài mod nên gỡ ra và quét lại máy",
+          "voice": "Ai vừa cài mót nên gỡ ra, và quét lại toàn bộ máy."
+        }
+      ]
+    },
+    {
+      "tag": "GIÁNG SINH",
+      "tone": "su_kien",
+      "headline1": "DEADLOCK TUNG",
+      "headline2": "67 MÓN ĐỒ MIỄN PHÍ",
+      "image": "data/gift.webp",
+      "image2": "data/pad.webp",
+      "photo_note": "Ảnh minh hoạ: W. Silva, S. K. Sudevan",
+      "graphic": {
+        "kind": "number",
+        "at": 1,
+        "value": 67,
+        "unit": "MÓN ĐỒ GIÁNG SINH"
+      },
+      "source": {
+        "name": "GosuGamers",
+        "date": "2026-12-23",
+        "url": "https://www.gosugamers.net/"
+      },
+      "lines": [
+        {
+          "caption": "Valve tung 67 món đồ Giáng sinh vào Deadlock",
+          "voice": "Van tung sáu mươi bảy món đồ Giáng sinh vào đét lóc."
+        },
+        {
+          "caption": "Đồ miễn phí, vào cả trận xếp hạng",
+          "voice": "Đồ hoàn toàn miễn phí, và xuất hiện cả trong trận xếp hạng."
+        },
+        {
+          "caption": "Người khen vui, người lo mất cân bằng",
+          "voice": "Người khen vui, người lo mất cân bằng."
+        }
+      ]
+    },
+    {
+      "tag": "VALORANT 2027",
+      "tone": "cap_nhat",
+      "headline1": "RIOT SIẾT CHẶT",
+      "headline2": "ACC SMURF, HACK",
+      "image": "data/rgb.webp",
+      "image2": "data/hand.webp",
+      "photo_note": "Ảnh minh hoạ: A. Demir, W. Gama",
+      "graphic": {
+        "kind": "timeline",
+        "at": 2,
+        "points": [
+          {
+            "label": "14.00",
+            "text": "CHẾ ĐỘ CHƠI MỚI"
+          },
+          {
+            "label": "14.01",
+            "text": "SIẾT SMURF, HACK"
+          }
+        ]
+      },
+      "source": {
+        "name": "playvalorant.com",
+        "date": "2026-12-16",
+        "url": "https://playvalorant.com/en-us/news/dev/gg-wp-happy-holidays-from-the-valorant-dev-team/"
+      },
+      "lines": [
+        {
+          "caption": "Riot tuyên bố mạnh tay hơn với acc smurf",
+          "voice": "Rai ốt tuyên bố sẽ mạnh tay hơn với tài khoản sờ mớp"
+        },
+        {
+          "caption": "và người gian lận, từ bản cập nhật 14.01",
+          "voice": "và người gian lận, từ bản cập nhật mười bốn chấm không một."
+        },
+        {
+          "caption": "Trước đó, bản 14.00 mở chế độ chơi mới",
+          "voice": "Trước đó, bản mười bốn chấm không không sẽ mở chế độ chơi mới."
+        }
+      ]
+    },
+    {
+      "tag": "TIN VUI",
+      "tone": "tin_vui",
+      "headline1": "SILKSONG: STEELSLAYER",
+      "headline2": "MIỄN PHÍ, RA NĂM 2027",
+      "image": "data/silk.webp",
+      "photo_note": "Ảnh minh hoạ: M. Bafande",
+      "graphic": {
+        "kind": "note",
+        "at": 2,
+        "text": "Bản mở rộng thứ hai, miễn phí cho mọi người đã có game"
+      },
+      "source": {
+        "name": "Team Cherry",
+        "date": "2026-12-22",
+        "url": "https://www.teamcherry.com.au/"
+      },
+      "lines": [
+        {
+          "caption": "Tin vui cho người chơi Silksong",
+          "voice": "Tin vui cho người chơi siu xoong."
+        },
+        {
+          "caption": "Bản mở rộng thứ hai: Steelslayer",
+          "voice": "Bản mở rộng thứ hai mang tên sờ tiu sờ lây ơ."
+        },
+        {
+          "caption": "Miễn phí cho mọi người chơi, ra mắt năm 2027",
+          "voice": "Bản này miễn phí cho mọi người chơi, dự kiến ra mắt năm hai nghìn không trăm hai mươi bảy."
+        }
+      ]
+    }
+  ],
+  "end": {
+    "question": "BẠN QUAN TÂM TIN NÀO?",
+    "caption": "Bình luận số thứ tự, theo dõi để đón tin mới",
+    "voice": "Bạn quan tâm tin nào nhất? Bình luận số thứ tự, và theo dõi để đón bản tin tiếp theo."
+  }
+}

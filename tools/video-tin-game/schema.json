@@ -1,0 +1,284 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Một bản tin game",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "series",
+    "episode",
+    "title",
+    "date",
+    "hook",
+    "stories",
+    "end"
+  ],
+  "properties": {
+    "series": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40
+    },
+    "episode": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 999
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "date": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 10
+    },
+    "hook": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "caption",
+        "voice"
+      ],
+      "properties": {
+        "caption": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 56
+        },
+        "voice": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      }
+    },
+    "stories": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "tag",
+          "tone",
+          "headline1",
+          "headline2",
+          "image",
+          "photo_note",
+          "graphic",
+          "source",
+          "lines"
+        ],
+        "properties": {
+          "tag": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 18
+          },
+          "tone": {
+            "type": "string",
+            "enum": [
+              "canh_bao",
+              "tin_vui",
+              "su_kien",
+              "cap_nhat"
+            ]
+          },
+          "headline1": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 22
+          },
+          "headline2": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 24
+          },
+          "image": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "image2": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "photo_note": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 44
+          },
+          "graphic": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "number",
+                  "timeline",
+                  "list",
+                  "note"
+                ]
+              },
+              "at": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 4
+              },
+              "value": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 999999999
+              },
+              "unit": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 24
+              },
+              "points": {
+                "type": "array",
+                "maxItems": 3,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "label",
+                    "text"
+                  ],
+                  "properties": {
+                    "label": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 10
+                    },
+                    "text": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 20
+                    }
+                  }
+                }
+              },
+              "rows": {
+                "type": "array",
+                "maxItems": 3,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "text",
+                    "mark"
+                  ],
+                  "properties": {
+                    "text": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 24
+                    },
+                    "mark": {
+                      "type": "string",
+                      "enum": [
+                        "ok",
+                        "bad",
+                        "none"
+                      ]
+                    }
+                  }
+                }
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 70
+              }
+            }
+          },
+          "source": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "date",
+              "url"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 34
+              },
+              "date": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 10
+              },
+              "url": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 400
+              }
+            }
+          },
+          "lines": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 4,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "caption",
+                "voice"
+              ],
+              "properties": {
+                "caption": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 56
+                },
+                "voice": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "end": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "question",
+        "caption",
+        "voice"
+      ],
+      "properties": {
+        "question": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 28
+        },
+        "caption": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 56
+        },
+        "voice": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      }
+    }
+  }
+}

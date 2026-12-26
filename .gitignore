@@ -77,6 +77,7 @@ data/
 !tools/video-meo-30s/data/
 !tools/video-cau-hinh-ban/data/
 !tools/video-giai-dap-ten/data/
+!tools/video-tin-game/data/
 
 # Web build and test outputs (.open-next/.wrangler: Cloudflare build)
 .next-e2e/

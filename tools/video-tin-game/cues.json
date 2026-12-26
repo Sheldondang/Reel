@@ -1,0 +1,5 @@
+{
+  "_doc": "Cách trộn tiếng. Tiếng động đặt theo mốc cảnh (config.js, cues). Khuôn có nhạc hiệu bản tin riêng (nen.flac, 8 ô nhịp, lặp liền); bài chọn từ Thư viện nhạc (--music) thay cho nhạc đó. Mức dB.",
+  "music": { "file": "nen.flac", "gain": -5, "gain_with_voice": -12, "library_lufs": -19, "library_gain": -6, "library_gain_with_voice": -12 },
+  "sfx_with_voice": -5
+}

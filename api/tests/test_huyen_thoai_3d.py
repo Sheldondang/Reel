@@ -247,6 +247,7 @@ def test_the_picker_lists_every_template_with_its_samples_only_when_they_exist(a
         "meo-30s",
         "cau-hinh-ban",
         "giai-dap-ten",
+        "tin-game",
     ]
     assert [i["key"] for i in items] == [mat_cat.TEMPLATE_KEY, KEY, *later]
     by_key = {i["key"]: i for i in items}
