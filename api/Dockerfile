@@ -67,6 +67,11 @@ COPY tools/video-hang-re/schema.json tools/video-hang-re/schema.json
 COPY tools/video-hang-re/data tools/video-hang-re/data
 COPY tools/video-hang-re/media tools/video-hang-re/media
 ENV HANGRE_DIR=/app/tools/video-hang-re
+# "Tin game" (tin_game.py): the schema, the sample bulletin with its photos, and the picker media.
+COPY tools/video-tin-game/schema.json tools/video-tin-game/schema.json
+COPY tools/video-tin-game/data tools/video-tin-game/data
+COPY tools/video-tin-game/media tools/video-tin-game/media
+ENV TINGAME_DIR=/app/tools/video-tin-game
 
 COPY api/alembic.ini ./
 COPY api/migrations ./migrations

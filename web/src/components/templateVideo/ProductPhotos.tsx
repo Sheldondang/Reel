@@ -18,11 +18,13 @@ export type PhotoSlot = {
   action?: ReactNode;
 };
 
-/** The cut-out product photos of a template drawn by code, picked from Kho tư liệu: the api sizes a copy and gives back its
+/** The photos of a template drawn by code (cut-out products, unless `hint` says otherwise), picked from Kho tư liệu: the api sizes a copy and gives back its
  * `ref`. `onPick` gets the slot's index, and `undefined` when an optional photo is taken away. */
 export default function ProductPhotos({
   tvId,
   title,
+  hint = "Ảnh PNG đã tách nền, chọn từ Kho tư liệu, ưu tiên ảnh của hãng, đúng phân loại đang bán. Video tự canh và chỉnh cỡ.",
+  usedFor = "ảnh sản phẩm",
   slots,
   problems,
   disabled,
@@ -31,6 +33,10 @@ export default function ProductPhotos({
 }: {
   tvId: number;
   title: string;
+  /** What photo to pick, above the slots. */
+  hint?: string;
+  /** What the photo is for, as the library's dialog says it. */
+  usedFor?: string;
   slots: PhotoSlot[];
   problems: Record<string, string>;
   disabled: boolean;
@@ -57,8 +63,7 @@ export default function ProductPhotos({
     >
       <legend style={{ fontSize: 13, padding: "0 6px", width: "auto" }}>{title}</legend>
       <Typography.Paragraph type="secondary" style={{ fontSize: 12, marginBottom: 8 }}>
-        Ảnh PNG đã tách nền, chọn từ Kho tư liệu, ưu tiên ảnh của hãng, đúng phân loại đang bán. Video tự canh và chỉnh
-        cỡ.
+        {hint}
       </Typography.Paragraph>
       {slots.map((slot, n) => (
         <div key={slot.path} style={{ margin: "6px 0" }}>
@@ -101,7 +106,7 @@ export default function ProductPhotos({
         <MediaLibraryPicker
           topic={slots[picking]?.name ?? ""}
           hasPicture={false}
-          usedFor="ảnh sản phẩm"
+          usedFor={usedFor}
           onUse={use}
           onClose={() => setPicking(null)}
         />

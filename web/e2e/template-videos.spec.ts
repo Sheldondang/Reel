@@ -498,3 +498,53 @@ test("Hàng rẻ: a point gets its own photo, a video without a weak point is re
   expect(Math.abs((turned ? wide : tall) - ring.h * 10)).toBeLessThan(20);
   expect(saved.no_fail_reason).toBe("Đã kiểm đủ các điểm hay lỗi");
 });
+
+test("Tin game: a story gets a photo, its graphic changes kind, a story without a link is refused, and the saved data keeps it", async ({
+  page,
+}) => {
+  // docs/decisions/2026-12-25-tin-game-template.md
+  await loginAsSeed(page);
+  const headers = { Origin: new URL(page.url()).origin };
+  const knowledge = await (await page.request.get("/api/knowledge")).json();
+  const sample = JSON.parse(readFileSync("../tools/video-tin-game/data/tin-game-01.json", "utf8"));
+  const made = await page.request.post("/api/template-videos", {
+    data: { template_key: "tin-game", topic_id: knowledge.topics[0].id, build_mode: "code", script_json: sample },
+    headers,
+  });
+  expect(made.status()).toBe(201);
+  const tvId = (await made.json()).id;
+  const upload = await page.request.post("/api/media", {
+    multipart: {
+      file: {
+        name: "news.webp",
+        mimeType: "image/webp",
+        buffer: readFileSync("../tools/video-tin-game/data/rgb.webp"),
+      },
+      folder: "",
+    },
+    headers,
+  });
+  expect(upload.status()).toBe(201);
+
+  await page.goto(`/template-videos/${tvId}`);
+  const photos = page.getByTestId("tin-game-photos");
+  await photos.getByRole("button", { name: "Chọn từ Kho tư liệu" }).click(); // story 4 has no second photo
+  await page.getByRole("dialog", { name: "Kho tư liệu" }).getByRole("button", { name: "Dùng" }).first().click();
+  await expect(photos.getByRole("img", { name: "Ảnh Tin 4, ảnh 2" })).toHaveAttribute("src", /storage/);
+  const second = page.getByTestId("tin-game-story-2");
+  await expect(second.getByLabel("Con số")).toHaveValue("67");
+  await second.getByText("Con số lớn").click();
+  await page.getByTitle("Câu chốt").last().click();
+  await expect(second.getByLabel("Con số")).toHaveCount(0);
+  await second.getByLabel("Chữ").fill("Đồ miễn phí cho mọi người chơi");
+  const link = second.getByLabel("Link https://");
+  await link.fill("http://example.com");
+  await page.getByRole("button", { name: "Lưu kịch bản" }).click();
+  await expect(page.getByText(/Tin 2: link nguồn phải bắt đầu bằng https/).first()).toBeVisible();
+  await link.fill("https://example.com/tin");
+  await page.getByRole("button", { name: "Lưu kịch bản" }).click();
+  await expect(page.getByText("Đã lưu kịch bản")).toBeVisible();
+  const saved = (await (await page.request.get(`/api/template-videos/${tvId}`)).json()).script_json;
+  expect(saved.stories[3].image2).toMatch(/^storage:/);
+  expect(saved.stories[1].graphic).toEqual({ kind: "note", at: 1, text: "Đồ miễn phí cho mọi người chơi" });
+});

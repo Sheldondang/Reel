@@ -1847,6 +1847,18 @@ turns that disc in the photo's own perspective. Errors: a point without a source
 source is "tự thử", a price looked up before yesterday. A product to skip gets no link in the caption. No QC rounds and no
 music of its own yet.
 
+### "Video mẫu" › Tin game
+
+A 1080×1920 bulletin of 3–5 game stories, about 40–65 s ([decision](decisions/2026-12-25-tin-game-template.md),
+[brief](briefs/tin-game.md)). `tin_game.py` is the template's module (`template_key = "tin-game"`, `BUILD_MODES = ["code"]`,
+`OWN_MUSIC = True`); the render core is `tools/video-tin-game` (same files as Hàng rẻ's). Scenes are `hook`, `s1`…`s5`, `end`,
+each with one voice line or more (`s1_1`, `s1_2`, …); the app writes `hook_date` from `date`. A story's `graphic` (`number`,
+`timeline`, `list` or `note`) appears as its line `at` starts, and captions light up word by word over each line's own length.
+Photos (`stories[].image`, `image2`) are cut to a 1240 px high band when picked; one whose shorter side is under 700 px is
+refused. Errors: a source without an `https://` link or with a date after the bulletin's, a graphic without what its kind needs.
+Its layout check blocks any word below y 1530. The music is `sfx/nen.flac`, eight bars that loop, made by `synth_sfx.py`.
+No QC rounds yet.
+
 ### ChatGPT and Claude MCP connection
 
 The optional private MCP endpoint uses member-authorized OAuth delegation, stateless Streamable

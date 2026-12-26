@@ -153,6 +153,19 @@ Mẫu làm video dọc 35–55 giây kiểm **một món giá rẻ**: món đặ
 
 Thẻ series **Hàng rẻ** cũ vẫn ở tab **Series** và dùng như trước.
 
+## Tin game
+Mẫu làm **bản tin 3–5 tin game**, video dọc 40–65 giây: mở đầu có ngày, mỗi tin một cảnh với số thứ tự, tiêu đề lớn, ảnh chuyển động và một hình minh hoạ hiện **đúng lúc đọc**, cuối cùng là bảng số thứ tự mời bình luận. Chữ chạy theo lời, băng tin chạy dưới, có nhạc hiệu riêng. Chỉ **dựng bằng code**. Các bước giống Huyền thoại 3D, khác ở những chỗ sau:
+
+- **Ý tưởng:** dán 3–5 tin, mỗi tin ghi chuyện gì, **ngày ra tin và link nguồn**. AI chỉ viết theo những gì bạn dán và không chọn ảnh, nên kịch bản AI viết xong còn báo thiếu ảnh và ghi chú ảnh là đúng.
+- **Nguồn:** tin nào cũng phải có tên nguồn, ngày và link `https://`. Nguồn ra sau ngày của bản tin thì không lưu được; tin cũ hơn 10 ngày thì có nhắc.
+- **Ảnh của từng tin:** khung ở đầu các ô dữ liệu, chọn từ **Kho tư liệu**, cạnh ngắn ít nhất 700 px. Nên dùng ảnh trong bộ báo chí của hãng game. Ảnh 2 không bắt buộc, có thì đổi ảnh giữa tin.
+- **Ghi chú ảnh:** hiện nhỏ trên video, bắt buộc. Ghi `Ảnh: tên hãng`, hoặc `Ảnh minh hoạ: tên tác giả` khi ảnh không phải của game đó.
+- **Hình minh hoạ:** chọn **Con số lớn**, **Mốc thời gian**, **Danh sách** hoặc **Câu chốt**; ô **Hiện lúc đọc câu thứ** quyết định lúc hiện.
+- **Loại tin** quyết định màu: đỏ là cảnh báo, vàng là sự kiện, xanh dương là cập nhật, xanh lá là tin vui.
+- **Ngày của bản tin:** viết dạng `2026-12-25`, là ngày đăng. App tự đọc câu "Bản tin game ngày …", đừng viết lại vào lời đọc.
+- **Nhạc nền:** không chọn bài thì video dùng nhạc hiệu của mẫu.
+- **Trước khi duyệt:** mở từng link nguồn, đối chiếu tiêu đề, con số, ngày và lời đọc. Tin chưa được hãng xác nhận phải nói rõ.
+
 ## Tier list
 Mẫu **Tier list** dựng video xếp hạng 5–6 món, tối đa 7 (ví dụ VGA 15–20 triệu) lên bảng S/A/B/C/D: mở đầu, mỗi món một cảnh rồi rơi vào đúng hàng, cả bảng chốt, và câu hỏi bình chọn ở cuối.
 - **Nhập dữ liệu:** điền tên, giá, hãng, lý do, nguồn của từng món; chấm 5 tiêu chí **Tốt / Được / Kém** và ghi một dữ kiện ngắn cho mỗi tiêu chí. Mỗi món có thể chọn ảnh từ Thư viện; món không có ảnh thì video vẽ thẻ chữ, không báo lỗi.
@@ -162,4 +175,4 @@ Mẫu **Tier list** dựng video xếp hạng 5–6 món, tối đa 7 (ví dụ 
 - Các bước (ảnh xem thử, giọng đọc, bản nháp, bản cuối, gửi duyệt) giống mẫu Huyền thoại. Series Tier list cũ không còn thẻ ở đây nhưng video và dữ liệu cũ vẫn giữ nguyên.
 
 ## Trợ lý (Claude, Muse)
-Qua kết nối MCP có các công cụ `template_video_create` (có `template_key` để chọn mẫu: `mat-cat-2d`, `huyen-thoai-3d`, `tier-list`, `rap-pc`, `giai-dap`, `dai-chien-vs`, `review-3d`, `deal-tuan` hoặc `hang-re`; `auto` cho chế độ Tự động, chọn được giọng và tốc độ), `template_video_update_script`, `template_video_stills`, `template_video_render`, `template_video_generate_voice` (chọn được giọng và tốc độ), `template_video_attach_voice` (chỉ Mặt cắt 2D), `template_video_render_final`, `template_video_publish`, `template_video_frames` (xem khung hình bản nháp, bản cuối), `template_video_confirm_qc` (ghi kết quả AI QC, chỉ khi bạn giao) và `template_video_get` để theo dõi.
+Qua kết nối MCP có các công cụ `template_video_create` (có `template_key` để chọn mẫu: `mat-cat-2d`, `huyen-thoai-3d`, `tier-list`, `rap-pc`, `giai-dap`, `dai-chien-vs`, `review-3d`, `deal-tuan`, `hang-re` hoặc `tin-game`; `auto` cho chế độ Tự động, chọn được giọng và tốc độ), `template_video_update_script`, `template_video_stills`, `template_video_render`, `template_video_generate_voice` (chọn được giọng và tốc độ), `template_video_attach_voice` (chỉ Mặt cắt 2D), `template_video_render_final`, `template_video_publish`, `template_video_frames` (xem khung hình bản nháp, bản cuối), `template_video_confirm_qc` (ghi kết quả AI QC, chỉ khi bạn giao) và `template_video_get` để theo dõi.
