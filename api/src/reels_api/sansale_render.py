@@ -23,7 +23,19 @@ from sqlalchemy.orm import Session as DbSession
 from reels_render.corner_logo import chains as corner_chains
 from reels_render.ffmpeg import find_tools, probe
 
-from . import affiliate, brands, pc_life, product_images, qc, sansale, sansale_intro, sansale_photos, sansale_voice
+from . import (
+    affiliate,
+    brands,
+    pc_life,
+    product_images,
+    qc,
+    rap_pc,
+    review_3d,
+    sansale,
+    sansale_intro,
+    sansale_photos,
+    sansale_voice,
+)
 from .models import AffiliateProduct, Job, Video
 from .sessions import now
 from .storage import DirectoryStorage
@@ -32,6 +44,9 @@ from .videos import new_key
 log = logging.getLogger(__name__)
 
 RENDER_SECONDS = 12 * 60  # under the worker's job limit, so a stuck render fails with its own message
+# The 3D look draws every frame in headless Chrome without a graphics card: a 40 s episode takes 10–25 minutes.
+RENDER_3D_SECONDS = 40 * 60
+JOB_3D_SECONDS = RENDER_3D_SECONDS + 5 * 60  # with the voice and the measuring around it (worker.allowed_seconds)
 COMPOSITION = "Mau01"  # any composition of the template: the episode comes in as props and replaces its own
 THUMBNAIL_AT = (
     2.0  # seconds into the hook: all three lines are in place (the hook runs 2.6 s); also the platforms' cover
@@ -71,6 +86,8 @@ def props_of(
     height (`aspect`, `photoAspect`) to find the spot; `photo_aspect` is the stock picture's."""
     hidden = ("photo", "priced_at", "voice", "photo_media", "photo_query")
     stored = video.sansale["episode"]
+    three_d = stored.get("engine") == sansale.ENGINE_3D
+    hidden += ("engine", "model") if three_d else ("engine", *sansale.LOOK_3D_FIELDS)
     if not sansale_intro.keys(stored):
         hidden += ("intro",)
     episode = {key: value for key, value in stored.items() if key not in hidden}
@@ -103,7 +120,40 @@ def props_of(
             else:
                 shown.pop("point", None)
             episode["features"].append(shown)
-    return {"ep": {**episode, **(sound or {})}}
+    props = {"ep": {**episode, **(sound or {})}}
+    if three_d and stored.get("model"):
+        props["model"] = stored["model"]
+    return props
+
+
+def is_3d(video: Video | None) -> bool:
+    return bool(video and video.sansale and video.sansale["episode"].get("engine") == sansale.ENGINE_3D)
+
+
+def models() -> list[dict]:
+    """The parts of the Ráp PC library that can stand for a product in the 3D look: graphics cards for now."""
+    return [
+        {"id": id, "name": part["name"], "sub": part["sub"]}
+        for id, part in rap_pc.parts().items()
+        if part["kind"] == "gpu"
+    ]
+
+
+def render_3d(props: dict, out: Path, corner_logo: bool = False) -> Path:
+    """The same props drawn by tools/video-review-3d/build-pc: picture and sound are finished there (no postfx.sh)."""
+    if props.get("model") and props["model"] not in {item["id"] for item in models()}:
+        raise SansaleRenderError("Mô hình 3D đã chọn không còn trong kho linh kiện", "Chọn mô hình khác hoặc dùng ảnh")
+    tool = review_3d.tool_dir()
+    props_file = out.with_name("props.json")
+    props_file.write_text(json.dumps(props, ensure_ascii=False), encoding="utf-8")
+    public, parts = template_dir() / "sansale" / "public", rap_pc.tool_dir() / "parts"
+    argv = ["node", "build-pc/render.mjs", str(props_file.resolve()), "--public", str(public), "--parts", str(parts)]
+    if corner_logo:
+        argv.append("--logo")
+    _run([*argv, "--out", str(out.resolve())], tool, "Dựng 3D", RENDER_3D_SECONDS)
+    if not out.exists():
+        raise SansaleRenderError("Dựng 3D không tạo ra file video")
+    return out
 
 
 def photo_product(db: DbSession, video: Video) -> AffiliateProduct | None:
@@ -158,10 +208,10 @@ def _aspect(picture: Path) -> float:
         raise SansaleRenderError("Không đọc được ảnh sản phẩm", "Chọn ảnh khác cho sản phẩm hoặc bỏ điểm chỉ") from None
 
 
-def _run(argv: list[str], cwd: Path, what: str) -> None:
+def _run(argv: list[str], cwd: Path, what: str, limit: float = RENDER_SECONDS) -> None:
     try:
         done = subprocess.run(
-            argv, cwd=cwd, capture_output=True, text=True, timeout=RENDER_SECONDS, check=False, encoding="utf-8"
+            argv, cwd=cwd, capture_output=True, text=True, timeout=limit, check=False, encoding="utf-8"
         )
     except subprocess.TimeoutExpired:
         raise SansaleRenderError(f"{what} quá lâu, đã dừng") from None
@@ -326,8 +376,11 @@ def run(db: DbSession, job: Job, storage: DirectoryStorage) -> None:
         props = props_of(video, photo.name if photo else None, sound, own, stock_aspect)
         brand = brands.brand_of(db, video)
         with_logo = pc_life.is_pc(brand) and brands.logo_on(video, brand)
-        output = render_file(props, folder / "video.mp4", photo, corner_logo=with_logo)
-        cover = _try_cover(props, folder / "cover.jpg")
+        if is_3d(video):  # its thumbnail is a frame of the hook (`save`): the designed cover is the other look's
+            output, cover = render_3d(props, folder / "video.mp4", corner_logo=with_logo), None
+        else:
+            output = render_file(props, folder / "video.mp4", photo, corner_logo=with_logo)
+            cover = _try_cover(props, folder / "cover.jpg")
         elapsed = time.monotonic() - started
         seconds = float(probe(find_tools().ffprobe, output)["format"]["duration"])
         measured = qc.measure(output, expect_sound=True)

@@ -1,0 +1,152 @@
+{
+ "ep": {
+  "id": "DaiNhat",
+  "tap": 8,
+  "theme": "tokyo",
+  "engine": "3d",
+  "variants": {
+   "hook": "depth",
+   "product": "blueprint",
+   "price": "bars",
+   "outro": "poll"
+  },
+  "slot": "COOLER",
+  "art": "none",
+  "photo": "rx-9060-xt-truoc.webp",
+  "fans": [
+   {
+    "x": 31,
+    "y": 39.7,
+    "w": 39.4,
+    "h": 62.8,
+    "hub_x": 31,
+    "hub_y": 39.7
+   },
+   {
+    "x": 76.1,
+    "y": 39.4,
+    "w": 39.4,
+    "h": 62.8,
+    "hub_x": 76.1,
+    "hub_y": 39.4
+   }
+  ],
+  "hook": [
+   "RỘNG THÊM RỘNG",
+   "RỘNG THÊM RỘNG",
+   "RỘNG THÊM RỘNG"
+  ],
+  "brand": "RỘNG THÊM RỘNG THÊM RỘNG THÊM RỘNG THÊM",
+  "shortName": "RỘNG THÊM RỘNG THÊM RỘNG",
+  "callout": {
+   "label": "VGA",
+   "sub": "AMD"
+  },
+  "specs": [
+   "RỘNG THÊM RỘNG THÊM RỘNG T",
+   "RỘNG THÊM RỘNG THÊM RỘNG T",
+   "RỘNG THÊM RỘNG THÊM RỘNG T"
+  ],
+  "oldPrice": 99990000,
+  "dealPrice": 89990000,
+  "stamp": "RỘNG THÊM RỘNG THÊM",
+  "owned": [
+   {
+    "slot": "MAINBOARD",
+    "name": "RỘNG THÊM RỘNG THÊM RỘNG",
+    "price": 19990000,
+    "saved": 1,
+    "art": "none"
+   },
+   {
+    "slot": "CPU",
+    "name": "RỘNG THÊM RỘNG THÊM RỘNG",
+    "price": 19990000,
+    "saved": 1,
+    "art": "none"
+   },
+   {
+    "slot": "RAM",
+    "name": "RỘNG THÊM RỘNG THÊM RỘNG",
+    "price": 19990000,
+    "saved": 1,
+    "art": "none"
+   },
+   {
+    "slot": "SSD",
+    "name": "RỘNG THÊM RỘNG THÊM RỘNG",
+    "price": 19990000,
+    "saved": 1,
+    "art": "none"
+   },
+   {
+    "slot": "CASE",
+    "name": "RỘNG THÊM RỘNG THÊM RỘNG",
+    "price": 19990000,
+    "saved": 1,
+    "art": "none"
+   },
+   {
+    "slot": "GPU",
+    "name": "RỘNG THÊM RỘNG THÊM RỘNG",
+    "price": 19990000,
+    "saved": 1,
+    "art": "none"
+   },
+   {
+    "slot": "PSU",
+    "name": "RỘNG THÊM RỘNG THÊM RỘNG",
+    "price": 19990000,
+    "saved": 1,
+    "art": "none"
+   }
+  ],
+  "next": "RỘNG THÊM RỘNG T",
+  "poll": [
+   "RỘNG THÊM RỘNG T",
+   "XRỘNG THÊM RỘNG"
+  ],
+  "captions": [
+   "giảm giảm giảm giảm giảm giảm giảm giảm giảm giảm giảm giảm giảm giảm giảm giảm giảm giảm giảm giảm",
+   "giảm giảm giảm giảm giảm giảm giảm giảm giảm giảm giảm giảm giảm giảm giảm giảm giảm giảm giảm giảm",
+   "giảm giảm giảm giảm giảm giảm giảm giảm giảm giảm giảm giảm giảm giảm giảm giảm giảm giảm giảm giảm",
+   "giảm giảm giảm giảm giảm giảm giảm giảm giảm giảm giảm giảm giảm giảm giảm giảm giảm giảm giảm giảm"
+  ],
+  "features": [
+   {
+    "label": "RỘNG THÊM RỘNG T",
+    "sub": "RỘNGTHÊM RỘNGTHÊM RỘNGTHÊM RỘNGTHÊM",
+    "caption": "chữ chữ chữ chữ chữ chữ chữ chữ chữ chữ chữ chữ chữ chữ chữ chữ chữ chữ chữ chữ",
+    "focus": null,
+    "icon": "none",
+    "star": true
+   },
+   {
+    "label": "RỘNG THÊM RỘNG T",
+    "sub": "RỘNGTHÊM RỘNGTHÊM RỘNGTHÊM RỘNGTHÊM",
+    "caption": "chữ chữ chữ chữ chữ chữ chữ chữ chữ chữ chữ chữ chữ chữ chữ chữ chữ chữ chữ chữ",
+    "focus": null,
+    "icon": "none",
+    "star": false
+   },
+   {
+    "label": "RỘNG THÊM RỘNG T",
+    "sub": "RỘNGTHÊM RỘNGTHÊM RỘNGTHÊM RỘNGTHÊM",
+    "caption": "chữ chữ chữ chữ chữ chữ chữ chữ chữ chữ chữ chữ chữ chữ chữ chữ chữ chữ chữ chữ",
+    "focus": null,
+    "icon": "none",
+    "star": false
+   }
+  ],
+  "feature_mode": "own_photo",
+  "fit": {
+   "tags": [
+    "RỘNG THÊM RỘNG T",
+    "RỘNG THÊM RỘNG T",
+    "RỘNG THÊM RỘNG T"
+   ],
+   "note": "RỘNG THÊM RỘNG THÊM RỘNG THÊM RỘNG THÊM",
+   "caption": "chữ chữ chữ chữ chữ chữ chữ chữ chữ chữ chữ chữ chữ chữ chữ chữ chữ chữ chữ chữ"
+  }
+ }
+}

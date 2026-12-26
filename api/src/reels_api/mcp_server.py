@@ -1692,6 +1692,19 @@ def create_mcp(app: FastAPI) -> FastMCP | None:
                 )
             ),
         ] = None,
+        look: Annotated[
+            Literal["3d", "classic"] | None,
+            Field(
+                description='Kiểu hình của tập Build PC: "3d" (món hàng khối 3D, quạt quay, bảng 8 món) hoặc "classic"'
+            ),
+        ] = None,
+        model: Annotated[
+            str | None,
+            Field(
+                max_length=60,
+                description='Mã mô hình 3D thay cho ảnh trong kiểu "3d", là mã card ở kho linh kiện Ráp PC (ví dụ "asus-dual-rx9060xt-16g"), phải đúng sản phẩm của tập; "" quay về ảnh',
+            ),
+        ] = None,
     ) -> dict:
         """Ghi các cảnh Tính năng (Build PC và Review) và "Dành cho" (chỉ Build PC) của video Săn Sale, như mục tương ứng trên trang video (kiểm tra
         và lưu y hệt, kể cả bản nháp). Giới hạn: tối đa 3 tính năng (Review: 5); chữ lớn 1–16 ký tự; dòng phụ tối đa 4 từ; phụ đề tối
@@ -1705,7 +1718,18 @@ def create_mcp(app: FastAPI) -> FastMCP | None:
             invoke,
             lambda db, me: video_link(
                 sansale_features.save(
-                    db, me, video_id, features, fit, feature_style, get_storage(), episode_photo_url, points, intro
+                    db,
+                    me,
+                    video_id,
+                    features,
+                    fit,
+                    feature_style,
+                    get_storage(),
+                    episode_photo_url,
+                    points,
+                    intro,
+                    look,
+                    model,
                 )
             ),
             write=True,

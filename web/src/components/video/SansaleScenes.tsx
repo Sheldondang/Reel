@@ -23,6 +23,7 @@ import {
 } from "antd";
 import { useEffect, useRef, useState, type DragEvent, type ReactNode } from "react";
 import SansalePhotoRow, { pictureIn, suggestedQuery } from "@/components/video/SansalePhotoRow";
+import { PictureFans } from "@/components/video/SansaleLook3d";
 import SansalePoint from "@/components/video/SansalePoint";
 import { footageFor } from "@/lib/footageChecklist";
 import type { SANSALE_THEMES } from "@/components/video/sansaleTemplates";
@@ -819,13 +820,16 @@ export default function SansaleScenes({
         )}
         {key === "product" &&
           pictureOf(scene)?.url &&
-          (["tilt", "blueprint"].includes(episode.variants.product) ? (
+          (["tilt", "blueprint"].includes(episode.variants.product) || episode.engine === "3d" ? (
             <SansalePoint url={pictureOf(scene)!.url!} point={episode.point} onChange={(point) => edit({ point })} />
           ) : (
             <Typography.Text type="secondary" style={{ fontSize: 12 }}>
               Kiểu cảnh Sản phẩm của mẫu này không có đường chỉ.
             </Typography.Text>
           ))}
+        {key === "product" && episode.engine === "3d" && !episode.model && pictureOf(scene)?.url && (
+          <PictureFans url={pictureOf(scene)!.url!} fans={episode.fans ?? []} onChange={(fans) => edit({ fans })} />
+        )}
         {feature && (
           <SansalePhotoRow
             photo={photoOf(feature.photo_media)}
