@@ -8,12 +8,12 @@ import { fitEllipse, type Ellipse, type Point } from "./ellipse";
 export type Fan = { x: number; y: number; w: number; h: number; tilt?: number; hub_x?: number; hub_y?: number };
 
 // The api sizes every photo of the template to this shape (hang_re.CANVAS); the ellipse is found in these units.
-const WIDTH = 1400;
-const HEIGHT = 1000;
+const CANVAS = { width: 1400, height: 1000 };
+type Size = { width: number; height: number };
 const EDGE_POINTS = 5; // the fewest that fix an ellipse
 const round = (value: number) => Math.round(value * 10) / 10;
 
-function toFan(ring: Ellipse, hub: Point): Fan {
+function toFan(ring: Ellipse, hub: Point, { width: WIDTH, height: HEIGHT }: Size): Fan {
   return {
     x: round((100 * ring.x) / WIDTH),
     y: round((100 * ring.y) / HEIGHT),
@@ -26,7 +26,7 @@ function toFan(ring: Ellipse, hub: Point): Fan {
 }
 
 /** Whether the photo holds the whole ring and the hub is near its middle (scene.js leaves a fan with a hub near the ring still). */
-function usable(ring: Ellipse, hub: Point): boolean {
+function usable(ring: Ellipse, hub: Point, { width: WIDTH, height: HEIGHT }: Size): boolean {
   const turn = (ring.tilt * Math.PI) / 180;
   const [dx, dy] = [hub.x - ring.x, hub.y - ring.y];
   const along = (dx * Math.cos(turn) + dy * Math.sin(turn)) / (ring.w / 2);
@@ -41,19 +41,23 @@ export default function FanPicker({
   label,
   fan,
   disabled,
+  size = CANVAS,
   onChange,
 }: {
   src: string;
   label: string;
   fan: Fan | undefined;
   disabled: boolean;
+  /** The photo's own size in pixels, when it is not the template's canvas. */
+  size?: Size;
   onChange: (fan: Fan | undefined) => void;
 }) {
+  const { width: WIDTH, height: HEIGHT } = size;
   const [open, setOpen] = useState(false);
   const [points, setPoints] = useState<Point[]>([]);
   const [hub, ...edge] = points;
   const ring = fitEllipse(edge);
-  const ready = ring !== null && usable(ring, hub);
+  const ready = ring !== null && usable(ring, hub, size);
   const kept: Ellipse | null =
     !points.length && fan
       ? {
@@ -103,7 +107,7 @@ export default function FanPicker({
               type="primary"
               disabled={!ready}
               onClick={() => {
-                if (ring) onChange(toFan(ring, hub));
+                if (ring) onChange(toFan(ring, hub, size));
                 close();
               }}
             >
@@ -134,11 +138,19 @@ export default function FanPicker({
               transform={`rotate(${shown.tilt} ${shown.x} ${shown.y})`}
               fill="none"
               stroke="#00c853"
-              strokeWidth={6}
+              strokeWidth={WIDTH / 233}
             />
           )}
           {points.map((p, n) => (
-            <circle key={n} cx={p.x} cy={p.y} r={11} fill={n ? "#e01b1b" : "#1677ff"} stroke="#fff" strokeWidth={4} />
+            <circle
+              key={n}
+              cx={p.x}
+              cy={p.y}
+              r={WIDTH / 127}
+              fill={n ? "#e01b1b" : "#1677ff"}
+              stroke="#fff"
+              strokeWidth={WIDTH / 350}
+            />
           ))}
         </svg>
       </Modal>

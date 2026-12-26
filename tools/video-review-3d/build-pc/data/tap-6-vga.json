@@ -1,0 +1,128 @@
+{
+ "ep": {
+  "id": "Tap06-VGA",
+  "tap": 6,
+  "theme": "tokyo",
+  "engine": "3d",
+  "variants": {
+   "hook": "depth",
+   "product": "blueprint",
+   "price": "bars",
+   "outro": "poll"
+  },
+  "slot": "GPU",
+  "art": "none",
+  "photo": "rx-9060-xt-truoc.webp",
+  "fans": [
+   {
+    "x": 31,
+    "y": 39.7,
+    "w": 39.4,
+    "h": 62.8,
+    "hub_x": 31,
+    "hub_y": 39.7
+   },
+   {
+    "x": 76.1,
+    "y": 39.4,
+    "w": 39.4,
+    "h": 62.8,
+    "hub_x": 76.1,
+    "hub_y": 39.4
+   }
+  ],
+  "hook": [
+   "CARD 16GB",
+   "GIẢM SỐC",
+   "3 TRIỆU"
+  ],
+  "brand": "CARD ASUS DUAL RX *9060* XT 16GB",
+  "shortName": "RX 9060 XT",
+  "callout": {
+   "label": "VGA",
+   "sub": "AMD"
+  },
+  "specs": [
+   "16GB GDDR6",
+   "2 QUẠT, DÀI 20,2 CM",
+   "1 ĐẦU NGUỒN 8 CHÂN"
+  ],
+  "oldPrice": 19000000,
+  "dealPrice": 16000000,
+  "stamp": "GIÁ MẪU",
+  "owned": [
+   {
+    "slot": "MAINBOARD",
+    "name": "B650M-E",
+    "price": 3350000,
+    "saved": 409000,
+    "art": "main"
+   },
+   {
+    "slot": "CPU",
+    "name": "Ryzen 5 7500F",
+    "price": 3350000,
+    "saved": 640000,
+    "art": "cpu"
+   },
+   {
+    "slot": "RAM",
+    "name": "DDR5 32GB",
+    "price": 13406000,
+    "saved": 1084000,
+    "art": "ram"
+   },
+   {
+    "slot": "SSD",
+    "name": "NV3 1TB",
+    "price": 3690000,
+    "saved": 1300000,
+    "art": "ssd"
+   },
+   {
+    "slot": "CASE",
+    "name": "Quantum 4AF",
+    "price": 949000,
+    "saved": 141000,
+    "art": "none"
+   }
+  ],
+  "next": "NGUỒN",
+  "poll": [
+   "NGUỒN",
+   "TẢN NHIỆT"
+  ],
+  "captions": [
+   "Tập trước có case rồi, giờ tới card 16GB",
+   "ASUS Dual RX 9060 XT 16GB, thân ngắn dễ lắp",
+   "Giá tham khảo 19.000.000đ, deal 16.000.000đ, giảm 3.000.000đ",
+   "Mở khoá món thứ 6/8. Tập sau săn Nguồn!"
+  ],
+  "features": [
+   {
+    "label": "LẮP VỪA LUÔN",
+    "sub": "CASE TẬP 5 NHẬN 35 CM",
+    "caption": "Card dài 20 cm, case tập 5 nhận tới 35 cm",
+    "focus": null,
+    "icon": "none"
+   },
+   {
+    "label": "DỄ CẮM NGUỒN",
+    "sub": "NGUỒN TỪ 550W",
+    "caption": "Chỉ một đầu 8 chân, hãng khuyên nguồn từ 550W",
+    "focus": null,
+    "icon": "none"
+   }
+  ],
+  "feature_mode": "own_photo",
+  "fit": {
+   "tags": [
+    "CHƠI GAME 2K",
+    "CASE NHỎ"
+   ],
+   "note": "16GB, thân ngắn",
+   "caption": "Hợp anh em chơi 2K, thùng máy nhỏ"
+  }
+ },
+ "model": "asus-dual-rx9060xt-16g"
+}

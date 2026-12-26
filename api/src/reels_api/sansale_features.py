@@ -103,14 +103,18 @@ def save(
     episode_photo_url: str | None = None,
     points: dict[Scene, Point | None] | None = None,
     intro: Intro | None = None,
+    look: str | None = None,
+    model: str | None = None,
 ) -> dict:
     """Writes what was given (a list of features replaces the whole list; `fit` changes only the fields sent; `[]` and an
     empty `tags` take the scenes away) and answers with what is stored and what is still wrong. `points` changes only the
     scenes it names (None takes a point away), after the features and pictures of the same call."""
-    nothing = features is None and fit is None and feature_style is None and intro is None
+    nothing = all(one is None for one in (features, fit, feature_style, intro, look, model))
     if nothing and episode_photo_url is None and not points:
         raise ApiError(
-            422, "invalid", "Truyền ít nhất một trong features, fit, feature_style, episode_photo_url, points, intro"
+            422,
+            "invalid",
+            "Truyền ít nhất một trong features, fit, feature_style, episode_photo_url, points, intro, look, model",
         )
     video = db.get(Video, video_id)
     if video is None:
@@ -123,6 +127,8 @@ def save(
             "review_fit",
             "Video Review không có cảnh “Dành cho” riêng: ô “Dành cho” nằm trong Đánh giá nhanh, sửa trên trang video",
         )
+    if (look or model) and video.kind != "sansale-buildpc":
+        raise ApiError(409, "not_buildpc", "Kiểu hình 3D chỉ có ở tập Build PC")
     if intro is not None:
         ensure_first_episode(video)
     episode: dict = {}
@@ -158,6 +164,10 @@ def save(
         episode["variants"] = {"features": feature_style}
     if intro is not None:
         episode["intro"] = intro.model_dump(exclude_none=True)
+    if look is not None:
+        episode["engine"] = sansale.ENGINE_3D if look == "3d" else None
+    if model is not None:
+        episode["model"] = model.strip() or None
     saved = None
     if episode:
         saved = patch_episode(video_id, SansalePatch(episode=episode), me, db)["sansale"]
@@ -172,6 +182,8 @@ def save(
         "photos": saved["photos"],
         "fit": stored.get("fit"),
         "intro": stored.get("intro"),
+        "look": "3d" if stored.get("engine") else "classic",
+        "model": stored.get("model"),
         "feature_style": stored["variants"].get("features", "zoom"),
         "extra_seconds": round(sansale.extra_frames(stored) / 30, 1),
         "outdated": saved["outdated"],

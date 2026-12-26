@@ -22,6 +22,7 @@ from . import (
     sansale_intro,
     sansale_photos,
     sansale_price,
+    sansale_render,
     sansale_shop,
     sansale_voice,
 )
@@ -42,6 +43,12 @@ class SansalePatch(BaseModel):
     # Only the keys sent change (sansale.merged); `variants`, `callout`, `review` and `fx` keep the fields not sent.
     episode: dict | None = None
     post_title: str | None = None  # "Tiêu đề khi đăng"
+
+
+@router.get("/models")
+def list_models(me: Session = Depends(current_member)) -> list[dict]:
+    """The 3D parts a Build PC episode's 3D look can show instead of the picture."""
+    return sansale_render.models()
 
 
 @router.patch("/{video_id}")
@@ -69,6 +76,8 @@ def patch_episode(
         episode = sansale_price.follow(before, episode, patch, video.kind)  # the hook and the words follow a new price
         episode = sansale_shop.follow(before, episode, video.kind)  # the closing words follow a new shop or deal price
         sansale_photos.ensure_known(data, episode)
+        if patch.get("model") and patch["model"] not in {item["id"] for item in sansale_render.models()}:
+            raise sansale.invalid("Mô hình 3D này không có trong kho linh kiện")
         if any(episode.get(key) != before.get(key) for key in ("oldPrice", "dealPrice")):
             episode["priced_at"] = datetime.now(UTC).isoformat()
         elif "priced_at" in before:

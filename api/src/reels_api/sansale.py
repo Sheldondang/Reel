@@ -47,6 +47,20 @@ VARIANTS = {
     "price": ("slot", "bars", "tag"),
     "outro": ("teaser", "poll", "cta"),
 }
+ENGINE_3D = (
+    "3d"  # `engine` of a Build PC episode drawn by tools/video-review-3d/build-pc; absent: the Remotion template
+)
+FAN_RANGES = {
+    "x": (0, 100),
+    "y": (0, 100),
+    "w": (1, 100),
+    "h": (1, 100),
+    "tilt": (-180, 180),
+    "hub_x": (0, 100),
+    "hub_y": (0, 100),
+}
+FANS_MAX = 3  # fans marked on the main picture, which turn in the 3D look
+_MODEL_ID = re.compile(r"^[a-z0-9][a-z0-9-]{1,60}$")
 TRANSITIONS = ("glitch", "stripes", "iris", "blinds")
 # The "Tính năng" scenes of a Build PC episode (docs/decisions/2026-12-06-sansale-features.md; episodes.ts holds the same frames).
 FEATURE_STYLES = ("zoom", "callout", "split")
@@ -189,6 +203,7 @@ def check_episode(raw, kind: str, *, draft: bool = False) -> dict:
             episode["fit"] = fit
         if (intro := _intro(raw.get("intro"))) is not None:
             episode["intro"] = intro
+        episode |= _look_3d(raw)
     else:
         # A review has no part of a series: what the template reads for one is fixed here, so every stored episode has the
         # template's own shape (`series`, `review.fit`, a top-level `cta`) and the samples are checked as they are.
@@ -245,6 +260,35 @@ def check_episode(raw, kind: str, *, draft: bool = False) -> dict:
 
 VOICE_LINE_KEYS = (*sansale_intro.ALL_KEYS, "hook", "product", "price", "f1", "f2", "f3", "fit", "verdict", "outro")
 VOICE_LINE_MAX = 400
+
+
+def _look_3d(raw: dict) -> dict:
+    """What only the 3D look reads (docs/decisions/2026-12-25-buildpc-3d-look.md): the look itself, the part of the Ráp PC
+    library that stands for the product (`model`), and the fans marked on the main picture, in percent of it. They are kept
+    when the look is switched back, so nothing marked is lost."""
+    found: dict = {"engine": ENGINE_3D} if raw.get("engine") == ENGINE_3D else {}
+    if raw.get("model"):
+        if not isinstance(raw["model"], str) or not _MODEL_ID.match(raw["model"]):
+            raise invalid("Mô hình 3D không hợp lệ")
+        found["model"] = raw["model"]
+    if raw.get("fans"):
+        if not isinstance(raw["fans"], list) or len(raw["fans"]) > FANS_MAX:
+            raise invalid(f"Đánh dấu tối đa {FANS_MAX} quạt trên ảnh")
+        found["fans"] = [_fan(fan) for fan in raw["fans"]]
+    return found
+
+
+def _fan(raw) -> dict:
+    """The blades' ellipse as FanPicker keeps it: centre, width and height, tilt in degrees and the hub."""
+    fan = {}
+    for key, (low, high) in FAN_RANGES.items():
+        value = raw.get(key) if isinstance(raw, dict) else None
+        if value is None and key in ("tilt", "hub_x", "hub_y"):
+            continue
+        if isinstance(value, bool) or not isinstance(value, int | float) or not low <= value <= high:
+            raise invalid("Vòng quạt trên ảnh không hợp lệ, hãy đánh dấu lại")
+        fan[key] = round(float(value), 2)
+    return fan
 
 
 def _own_photo(raw: dict) -> dict:
@@ -519,7 +563,9 @@ RENDER_FIELDS += (
     "review",
     "voice",
     "intro",
+    "engine",
 )
+LOOK_3D_FIELDS = ("model", "fans")  # read by the 3D look only
 
 
 def signature(episode: dict, kind: str, sound: dict | None = None) -> str:
@@ -527,7 +573,8 @@ def signature(episode: dict, kind: str, sound: dict | None = None) -> str:
     render finishes; a different one now means "Dữ liệu đã đổi, chưa render lại". `sound` is what the video's own
     settings add (the voice, its speed, the chosen music: `sansale_voice.sound_state`); a video with none has the
     fingerprint it had before there was any sound to choose. A voice that is off leaves its lines out."""
-    fields = {key: episode[key] for key in RENDER_FIELDS if key in episode}
+    read = RENDER_FIELDS + (LOOK_3D_FIELDS if episode.get("engine") == ENGINE_3D else ())
+    fields = {key: episode[key] for key in read if key in episode}
     if not (episode.get("voice") or {}).get("on"):
         fields.pop("voice", None)
     _intro_as_rendered(episode, fields)
@@ -635,6 +682,10 @@ def _keep_points(episode: dict, before: dict) -> None:
 
     if "point" in episode and stale(episode, before, ("photo_media", "photo")):
         del episode["point"]
+    pictures = ("photo_media", "photo")
+    moved = bool(before) and any(episode.get(key) != before.get(key) for key in pictures)
+    if moved and episode.get("fans") == before.get("fans"):
+        episode.pop("fans", None)  # marked on the picture that was there before
     previous = {item.get("id"): item for item in before.get("features") or [] if item.get("id")}
     for item in episode.get("features") or []:
         if "point" in item and stale(item, previous.get(item.get("id")) or {}, ("photo_media",)):

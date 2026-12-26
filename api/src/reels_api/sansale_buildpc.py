@@ -150,6 +150,8 @@ def episode_for_slot(
         "theme": theme,
         "variants": variants,
         "fx": {"transition": transition, **ALL_FX},
+        # A whole PC keeps one look: the 3D one goes on from the episode before.
+        **({"engine": previous["engine"]} if previous and previous.get("engine") else {}),
         "slot": slot.part,
         "art": ARTS.get(slot.part, NO_ART),
         "photo": product.id if product is not None and product.image_key else None,

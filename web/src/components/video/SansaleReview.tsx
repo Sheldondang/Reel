@@ -8,6 +8,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import VideoNameEditor from "@/components/VideoNameEditor";
 import VideoStatusTags from "@/components/VideoStatusTags";
 import DeleteVideoContent, { deleteBlock } from "@/components/video/DeleteVideoContent";
+import { LookSwitch } from "@/components/video/SansaleLook3d";
 import SansaleLookPicker from "@/components/video/SansaleLookPicker";
 import { EditorContext } from "@/components/video/AutoSaveField";
 import { PostRows, PublishButton, type Platform } from "@/components/video/PublishCard";
@@ -406,6 +407,7 @@ export default function SansaleReview({
             </Flex>
           </Flex>
         )}
+        {buildPc && <LookSwitch episode={episode} edit={edit} />}
         <Flex align="center" justify="space-between" gap={8} data-testid="sansale-template">
           <div style={{ minWidth: 0 }}>
             <Typography.Text type="secondary" style={{ fontSize: 12, display: "block" }}>
@@ -539,7 +541,7 @@ export default function SansaleReview({
               data-testid="sansale-render-note"
             >
               {busy
-                ? "Máy render đang làm, thường mất vài phút."
+                ? `Máy render đang làm, thường mất ${episode.engine === "3d" ? "10–25" : "vài"} phút.`
                 : video.failed_job && !rendered
                   ? `Lần render trước lỗi: ${video.failed_job.error ?? "không rõ"}`
                   : rendered && state.outdated
