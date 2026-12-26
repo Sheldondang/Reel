@@ -111,6 +111,9 @@ def test_the_new_price_runs_when_the_voice_says_it():
     assert in_node(
         "c.dealAt(JSON.parse(process.argv[1]), 2350000)", {**scene, "caption": "x", "clip": None}
     ) == pytest.approx(1.9)
+    # "áp mã còn" has no "deal": the price starts on "còn", not on the number after it
+    coupon = {**scene, "caption": "Giá 2.900.000đ, áp mã còn 2.350.000đ"}
+    assert in_node("c.dealAt(JSON.parse(process.argv[1]), 2350000)", coupon) == pytest.approx(2.0)
 
 
 # --- the render ---

@@ -101,7 +101,7 @@ async function card3d() {
 }
 
 // ---------- món hàng: một khối, góc nhìn theo cảnh ----------
-const HERO = MODEL ? await card3d() : EP.photo ? slab(await photo('/__file/' + EP.photo), [31, 25]) : null;
+const HERO = MODEL ? await card3d() : EP.photo ? slab(await photo('/__file/' + EP.photo), [31, 19.5]) : null;
 if (HERO) { S.add(HERO); if (!MODEL) (EP.fans || []).forEach(f => photoFan(HERO, f)); }
 for (const s of SCENES) if (s.feature?.photo) { // ảnh hoặc clip riêng của cảnh Tính năng
   const f = s.feature, n = f.video ? f.frames : 0, first = await photo(n ? `/__clip/${s.id}/0` : '/__file/' + f.photo); s.own = slab(first, [31, 21]); s.own.visible = false; S.add(s.own);
@@ -120,6 +120,8 @@ const KEYS = []; { // mỗi mốc là một góc nhìn mới; xoay luôn tiến 
     else if (s.kind === 'price') { push(s.t, 'front', s); push(s.t + s.deal, 'angle', s); } else if (s.kind === 'feature') { if (!s.own) push(s.t, ['top', 'back', 'angle'][+s.id.slice(1) % 3], s); } else push(s.t, s.kind === 'fit' ? 'angle' : 'front', s);
   }
 }
+/** Cỡ để cả khối nằm trong ô 460 × 190 trên bảng, dưới dòng tên ô: món cao như mainboard thì nhỏ lại hơn card. */
+const FIT = MODEL ? .24 : HERO ? Math.min(.24, 3.7 / HERO.userData.h) : 0;
 const tile = i => [70 + (i % 2) * 480, 410 + (i >> 1) * 206]; // góc trái-trên ô thứ i trên bảng
 const SEAT = (([x, y]) => [(x + 262 - 540) / 30.4, (960 - y - 124) / 30.4])(tile(BOARD.step));
 const fanTurn = t => SCENES.reduce((n, s) => { const a = s.kind === 'price' ? s.t + s.deal : s.kind === 'outro' ? s.t + s.lock : s.kind === 'hook' ? s.t : 1e9; return n + 11 * ss(a, a + 1.6, t); }, t * 5.5);
@@ -129,7 +131,7 @@ function hero(t) {
   let v = K.v.map((x, j) => prev ? mix(prev.v[j], x, u) : x);
   if (!prev) { const e = eo((w + .5) / 1.5); v[0] *= mix(.15, 1, e); v[2] -= (1 - e) * (MODEL ? 8 : 2.4); v[5] -= (1 - e) * 10; }
   v[2] += (MODEL ? .34 : .16) * Math.sin(w * .95) * Math.min(1, w / 1.2); v[1] += .06 * Math.sin(t * 1.3); v[5] += .5 * Math.sin(t * 1.7); v[3] += .025 * Math.sin(t * 1.1); v[0] *= 1 + .05 * ss(0, 5, w) + (prev && u < 1 ? .1 * Math.sin(Math.PI * u) : 0);
-  if (scene.kind === 'outro') { const k = inout((l - scene.lock + .3) / .9), spin = MODEL ? Math.ceil(v[2] / TURN) * TURN + TURN : 0, seat = [.24, .1, spin + .3 * Math.sin((l - scene.lock) * 1.6), 0, ...SEAT]; v = v.map((x, j) => mix(x, seat[j], k)); }
+  if (scene.kind === 'outro') { const k = inout((l - scene.lock + .3) / .9), spin = MODEL ? Math.ceil(v[2] / TURN) * TURN + TURN : 0, seat = [FIT, .1, spin + .3 * Math.sin((l - scene.lock) * 1.6), 0, ...SEAT]; v = v.map((x, j) => mix(x, seat[j], k)); }
   if (scene.kind === 'price') { const d = l - scene.deal - HIT; if (d > 0 && d < .5) { const e = Math.exp(-d * 8); v[0] *= 1 + .12 * e; v[3] += .05 * Math.sin(d * 60) * e; } }
   HERO.scale.setScalar(v[0]); HERO.rotation.set(v[1], v[2], v[3]); HERO.position.set(v[4], v[5], 0);
   const n = fanTurn(t); if (HERO.visible) SPIN.forEach(f => f(n));
