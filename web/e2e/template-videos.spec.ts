@@ -609,7 +609,7 @@ test("Tin game: a story gets a photo, its graphic changes kind, a story without 
   await second.getByText("Con số lớn").click();
   await page.getByTitle("Câu chốt").last().click();
   await expect(second.getByLabel("Con số")).toHaveCount(0);
-  await second.getByLabel("Chữ").fill("Đồ miễn phí cho mọi người chơi");
+  await second.getByLabel("Chữ", { exact: true }).fill("Đồ miễn phí cho mọi người chơi");
   const link = second.getByLabel("Link https://");
   await link.fill("http://example.com");
   await page.getByRole("button", { name: "Lưu kịch bản" }).click();
