@@ -219,6 +219,11 @@ def test_an_estimate_over_ninety_seconds_stops_the_save():
     assert ("voice", "too_long") in errors_of(report)
 
 
+def test_the_longest_episode_has_time_to_render_on_the_server():
+    """Without a graphics card the VPS drew 87% of a 55 s episode in 12.4 min and was stopped at 14: 16 s a second."""
+    assert tier_list.TIMEOUTS["final"] >= tier_list.MAX_SECONDS * 16 * 1.3
+
+
 def test_seven_items_are_the_most_and_the_estimate_warns_above_eighty_seconds():
     assert len(longest()["items"]) == 7 and 50 <= tier_list.validate(sample(), [])["seconds"] <= 65
     assert tier_list.validate(longest(), [])["seconds"] <= 80
