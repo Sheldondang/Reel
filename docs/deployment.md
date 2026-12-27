@@ -236,7 +236,7 @@ settings page says so. A deploy with no `feat`/`fix`/`perf` change sends nothing
 
 A member's own computer can render for the team, so the VPS only prepares jobs (narration, checks, files) and keeps
 the web, the database and posting. Turn it on in **Cài đặt › Máy render** ("Render, cảnh động và Video mẫu chạy
-trên máy render"); while it is on, a render, a motion scene or a Huyền thoại 3D draft or final **waits until a machine
+trên máy render"); while it is on, a render, a motion scene or a Huyền thoại 3D or Mặt cắt 3D draft or final **waits until a machine
 takes it** (the owner's choice, no VPS
 fallback): turn the switch off to have the VPS render again.
 
@@ -249,6 +249,8 @@ fallback): turn the switch off to have the VPS render again.
    The first Video mẫu job installs that template's tool (`npm ci`) in `%LOCALAPPDATA%\reels-templates\`, once per
    version of the tool; Chrome then draws on the graphics card (`-NoGpu` draws on the CPU, for a computer whose card
    Chrome cannot use: the log's `GPU ...` line names what Chrome drew with).
+   Mặt cắt 3D also makes its sound in Python (numpy, scipy, soundfile): the script installs them, so a machine set up
+   before 2026-12-28 updates its code and runs the script again; until then its Mặt cắt 3D jobs fail, with the reason in the step's log.
 3. The machine shows "Đang chạy" on the page while it asks for jobs (every 5 s). A job it took and stopped answering
    for 10 minutes goes back to the queue; deleting the machine revokes its token and gives its job back.
 

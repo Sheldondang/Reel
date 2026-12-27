@@ -12,6 +12,7 @@ and matched to the sentences by Mặt cắt 2D's own code (mat_cat.make_voice an
 
 import json
 import re
+import shutil
 import sys
 import time
 import unicodedata
@@ -21,7 +22,7 @@ from pathlib import Path
 from sqlalchemy import update
 from sqlalchemy.orm import Session as DbSession
 
-from . import config, mat_cat, template_qc
+from . import config, huyen_thoai_3d, mat_cat, render_nodes, template_qc
 from .claude import ClaudeError
 from .models import Job, KnowledgeTopic, TemplateVideoJob
 from .script_rules import DEFAULT_BANNED_WORDS, banned_hits
@@ -40,6 +41,7 @@ DEFAULT_VOICE = {"voice_id": "vieneu:hai-dang", "voice_speed": 1.15}
 # A minute of frames takes about 8 minutes on two CPU cores without a graphics card.
 TIMEOUTS = {"stills": 300, "voice": 300, "timing": 180, "draft": 3600, "final": 3600}
 WORKERS = 2  # Chrome pages drawing at the same time
+MACHINE_WORKERS = 3  # the same on a render machine
 
 MAX_SECONDS = 180
 PUBLISH_SECONDS = MAX_SECONDS  # the longest MP4 of this template Chờ duyệt takes (the others: upload_mp4.MAX_SECONDS)
@@ -365,6 +367,8 @@ def run_step(
     times, lengths = _times_file(script, tv.timing_json if tv.voice_key and step != "draft" else None, folder)
     if total_seconds(lengths) > MAX_SECONDS:
         raise mat_cat.MatCatError(f"Video dài {total_seconds(lengths):g} giây, quá {MAX_SECONDS} giây")
+    if step in NODE_STEPS and render_nodes.enabled(db):
+        _hand_off(db, storage, job, tv, step, times, _timeline(lengths), voice if step == "final" else None, folder)
     args = ["--tap", script["tap"], "--times", str(times), "--work", str(folder / "work")]
 
     if step == "stills":
@@ -406,6 +410,82 @@ def run_step(
     tv.timeline_json, tv.error = _timeline(lengths), None
     db.commit()
     return output[-3000:]
+
+
+# ---------- on a render machine (render_nodes.py) ----------
+# With "render trên máy render" on, the draft and the final are packed for a machine as Huyền thoại 3D's are: the
+# sentences' times, the voice file and the tool folder. The voice, its matching and the stills stay on the VPS.
+
+NODE_STEPS = ("draft", "final")
+TOOL_FILES = ("render.mjs", "build.mjs", "package.json", "package-lock.json")
+TOOL_FOLDERS = ("lib", "tieng")
+PYTHON_MODULES = ("numpy", "scipy", "soundfile")  # what lib/ and tap/*/sound.py import: the api's "matcat3d" extra
+
+
+def tool_files(tap: str) -> list[tuple[str, Path]]:
+    """What a machine needs of the tool folder for one subject, as (name in the bundle's tool/, file)."""
+    tool = tool_dir()
+    found = [(name, tool / name) for name in TOOL_FILES]
+    for folder in (*TOOL_FOLDERS, f"tap/{tap}"):
+        files = sorted(p for p in (tool / folder).rglob("*") if p.is_file() and "__pycache__" not in p.parts)
+        found += [(p.relative_to(tool).as_posix(), p) for p in files]
+    return found
+
+
+def _hand_off(
+    db: DbSession,
+    storage: DirectoryStorage,
+    job: Job,
+    tv: TemplateVideoJob,
+    step: str,
+    times: Path,
+    timeline: dict,
+    voice: Path | None,
+    folder: Path,
+) -> None:
+    """Pack the step for a render machine and stop: the job stays running until the machine sends the MP4 (attach)."""
+    tap = tv.script_json["tap"]
+    bundle = folder / "bundle"
+    read = []
+    for name, file in tool_files(tap):
+        if not file.is_file():
+            raise mat_cat.MatCatError(f"Máy dựng thiếu tools/{tool_dir().name}/{name}")
+        target = bundle / "tool" / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(file, target)
+        read.append((name, file.read_bytes()))
+    shutil.copyfile(times, bundle / "times.json")
+    args = ["--tap", tap, "--workers", str(MACHINE_WORKERS)]
+    if voice:
+        shutil.copyfile(voice, bundle / voice.name)
+        args += ["--voice-file", voice.name]
+    manifest = {
+        "kind": "template",
+        "template": TEMPLATE_KEY,
+        "step": step,
+        "tv": tv.id,
+        "version": tv.script_version,
+        "tool_hash": render_nodes.tool_hash(read),
+        "data": "times.json",
+        "voice_dir": None,
+        "check": False,
+        "args": args,
+        "python": list(PYTHON_MODULES),
+        "timeout": TIMEOUTS[step],
+        "timeline": timeline,
+    }
+    render_nodes.pack(db, storage, job, manifest, bundle)
+    raise render_nodes.HandedOff
+
+
+def attach(
+    db: DbSession, storage: DirectoryStorage, tv: TemplateVideoJob, manifest: dict, made: Path, result: dict
+) -> str:
+    """A render machine's MP4, kept and (the final) measured as after a render of the worker."""
+    log = huyen_thoai_3d.attach(db, storage, tv, manifest, made, result | {"timeline": manifest["timeline"]})
+    if manifest["step"] != "final":
+        return log
+    return f"{log}\n{_measure_final(tv, made, len(manifest['timeline']['scenes']))}"
 
 
 def remove_leftovers(name: str) -> None:

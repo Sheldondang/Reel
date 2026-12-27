@@ -4,7 +4,7 @@
 #
 # The first run installs what it needs: a Python 3.12 venv in api\.venv with the api and the render core, and (for
 # "Cảnh động") HyperFrames and GSAP in %LOCALAPPDATA%\reels-hyperframes. FFmpeg must already be on PATH (winget install
-# Gyan.FFmpeg). "Video mẫu" (Huyền thoại 3D) also needs Node 22 and Google Chrome; its tool is installed by the first job
+# Gyan.FFmpeg). "Video mẫu" (Huyền thoại 3D, Mặt cắt 3D...) also needs Node 22 and Google Chrome; its tool is installed by the first job
 # in %LOCALAPPDATA%\reels-templates, and Chrome draws on the graphics card unless -NoGpu is given. The token is shown once when the machine is added on Cài đặt › Máy render; it is passed through the
 # environment, never written to a file. Ctrl+C stops the machine; a job it was rendering goes back to the queue.
 param(
@@ -30,7 +30,8 @@ if (-not (Test-Path $python)) {
 }
 Write-Host "Cài / cập nhật Reels Studio (api và render core) ..."
 & $python -m pip install --quiet --upgrade pip
-& $python -m pip install --quiet (Join-Path $repo "worker") $api
+& $python -m pip install --quiet (Join-Path $repo "worker") "${api}[matcat3d]"  # matcat3d: scipy and soundfile, the sound of Mặt cắt 3D
+if ($LASTEXITCODE -ne 0) { throw "Không cài được thư viện Python (xem lỗi pip ở trên)" }
 
 if (-not $SkipMotion) {
     $hf = Join-Path $env:LOCALAPPDATA "reels-hyperframes"

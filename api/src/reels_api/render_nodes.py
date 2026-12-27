@@ -10,13 +10,16 @@ choice); a machine that stops answering for STALE gives its job back for another
 A "Video mẫu" render (Huyền thoại 3D's draft and final, huyen_thoai_3d.py) travels the same way: its bundle holds the
 episode's data, photos and voice lines and the template's tool folder (render.mjs, the page, fonts, sounds), and the
 machine runs render.mjs with its own Chrome on its graphics card (docs/decisions/2026-12-20-template-video-on-render-machine.md).
+Mặt cắt 3D's (mat_cat_3d.py) also runs Python for its sound: the manifest's `python` lists the modules it imports.
 """
 
 import hashlib
+import importlib.util
 import io
 import json
 import logging
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -249,6 +252,18 @@ def gpu_on() -> bool:
     return os.environ.get("REELS_NODE_GPU", "1").strip() != "0"
 
 
+def _python_args(modules: list[str] | None) -> list[str]:
+    """`--python <this Python>` for a tool that runs Python itself, after checking this one has what it imports."""
+    if not modules:
+        return []
+    missing = [name for name in modules if importlib.util.find_spec(name) is None]
+    if missing:
+        raise TemplateRenderError(
+            f"Máy render thiếu thư viện Python {', '.join(missing)}: tắt máy render rồi chạy lại render-node.ps1"
+        )
+    return ["--python", sys.executable]
+
+
 LAYOUT_LINE = "LAYOUT "
 
 
@@ -268,6 +283,7 @@ def render_template(folder: Path, manifest: dict, started: float) -> dict:
 
     from .mat_cat import MatCatError, run_render
 
+    python = _python_args(manifest.get("python"))
     tool = prepare_tool(folder / "tool", manifest["template"], manifest["tool_hash"])
     gpu = ["--gpu"] if gpu_on() else []
     data = str(folder / manifest["data"])
@@ -286,13 +302,17 @@ def render_template(folder: Path, manifest: dict, started: float) -> dict:
                     detail or text[-3000:],
                 )
         text, code = run_render(
-            [data, "--out", str(output), *manifest.get("args", []), *voice, *gpu], manifest["timeout"], folder=tool
+            [data, "--out", str(output), *manifest.get("args", []), *voice, *python, *gpu],
+            manifest["timeout"],
+            folder=tool,
         )
     except MatCatError as err:
         raise TemplateRenderError(err.message, err.detail) from None
     logs.append(text)
     if code != 0 or not output.is_file():
-        raise TemplateRenderError("Dựng video không thành công (máy render)", text[-3000:])
+        told = re.findall(r"^LỖI: (.+)$", text, re.M)  # the tool's own reason, when it gives one
+        reason = f": {told[-1][:200]}" if told else ""
+        raise TemplateRenderError(f"Dựng video không thành công (máy render){reason}", text[-3000:])
     timeline = None
     for line in text.splitlines():
         if line.startswith("TIMELINE "):
