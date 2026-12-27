@@ -18,6 +18,7 @@ Bạn đang ở trong mã nguồn Reels Studio. Thư mục này là bộ dựng 
 | `build.mjs` | Lệnh dựng duy nhất: tiếng, hình, ghép, ra MP4 1080×1920, 30 fps |
 | `lib/engine.js` | Phần dùng chung: vật liệu, viền, bàn tay, đàn mối, khói, nhãn, phụ đề, máy quay |
 | `lib/mix.py` | Trộn tiếng động, nhạc nền tự viết, giọng (tự hạ nhạc khi có lời), khoảng −14 LUFS |
+| `lib/words.py` | Giờ từng từ theo chỗ ngắt nghỉ thật trong giọng, cho phụ đề và hình khớp lời |
 | `tap/moi/` | Tập đầu tiên: "Khi mối làm tổ dưới nền nhà bạn" (cảnh, tiếng, lời đọc 14 câu) |
 | `tap/_trang/` | Khung trống để chép ra khi làm chủ đề mới |
 | `tai-lieu/` | Công thức kịch bản và phong cách hình của chủ dự án (giữ riêng, không có trong repo) |

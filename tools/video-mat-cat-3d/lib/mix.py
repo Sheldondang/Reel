@@ -3,6 +3,7 @@ import os,sys
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));WORK,TAP=sys.argv[1],sys.argv[2]
 import numpy as np,soundfile as sf,json
 from scipy.signal import butter,sosfilt,fftconvolve
+from scipy.ndimage import maximum_filter1d
 SR=44100;TM=json.load(open(os.path.join(WORK,'time.json'),encoding='utf-8'));END=TM['end'];N=int(END*SR);rng=np.random.default_rng(5)
 LN={l['name']:l for l in TM['lines']};T0=lambda n:LN['s'+str(n)]['t0']
 def WD(n,w,k=0):
@@ -68,7 +69,7 @@ def knock(f=180,d=.25,b=.7):return verb(modal([f,f*2.3,f*3.9],[.05,.03,.018],d)+
 def patter(a,b,g,rate=26):
     for q in np.sort(rng.random(int((b-a)*rate)))*(b-a):
         m=int(.012*SR);put(sfx,rng.standard_normal(m)*np.exp(-np.arange(m)/SR*420),a+q,g*rng.uniform(.4,1),rng.uniform(-.5,.5))
-def chime(t):put(sfx,verb(sum(np.concatenate([np.zeros(int(i*.07*SR)),modal([f],[.3],.9),np.zeros(int((3-i)*.07*SR))])[:int(.9*SR)] for i,f in enumerate((784,988,1175))),.3),t,.05)
+def chime(t,k=1.):put(sfx,verb(sum(np.concatenate([np.zeros(int(i*.07*SR)),modal([f*k],[.3],.9),np.zeros(int((3-i)*.07*SR))])[:int(.9*SR)] for i,f in enumerate((784,988,1175))),.3),t,.05)
 # nhạc nền tự viết: vui, nhẹ, gảy ngắn
 bt=60/104;ch=[(48,[60,64,67,72]),(43,[59,62,67,71]),(45,[60,64,69,72]),(41,[60,65,69,72])];mf=lambda m:440*2**((m-69)/12)
 def pz(m,d=.45):
@@ -97,11 +98,12 @@ for l in TM['lines']:
     y,_=sf.read(os.path.join(WORK,'vo',l['name']+'.wav'));i=int(l['t0']*SR);vo[i:i+len(y)]+=y[:N-i]
 vo=flt(vo,75);vo+=.28*flt(vo,2800,7000);vo/=np.sqrt((vo[np.abs(vo)>.01]**2).mean())
 e=np.sqrt(np.convolve(vo**2,np.ones(1500)/1500,'same'));vo=vo*np.minimum(1.6,(1/(e+.35))**.35);vo=np.tanh(vo*.36)/.36*.125
-ac=np.convolve((e>.12).astype(float),np.ones(int(.22*SR))/int(.22*SR),'same').clip(0,1)
+# giữ cổng .45 giây để nhạc không phập phồng theo từng chỗ ngắt
+ac=np.convolve(maximum_filter1d((e>.12).astype(float),int(.9*SR)),np.ones(int(.22*SR))/int(.22*SR),'same').clip(0,1)
 dk=lambda db:(1-(1-10**(-db/20))*ac)[:,None]
 print('rms sfx/vo',[round(20*np.log10(np.sqrt((x**2).mean())+1e-9),1) for x in(sfx,amb,mus,vo)])
-m=sfx*dk(11)+amb*dk(8)+mus*1.35*dk(8)+vo[:,None]*1.18
+m=sfx*dk(8)+amb*dk(8)+mus*1.35*dk(8)+vo[:,None]*1.18
 m*=env(N,[(0,1),(END-.05,1),(END-.005,0)])[:,None];sf.write(os.path.join(WORK,'mix_raw.wav'),m*.7,SR,subtype='FLOAT')
-bg=sfx*dk(11)+amb*dk(8)+mus*1.35*dk(8)
+bg=sfx*dk(8)+amb*dk(8)+mus*1.35*dk(8)
 for l in TM['lines']:
     a,b=int(l['t0']*SR),int((l['t0']+l['dur'])*SR);q=lambda x:20*np.log10(np.sqrt((x**2).mean()));vb=flt(vo[a:b]*1.18,300,4000);bb=flt(bg[a:b].mean(1),300,4000);print(l['name'],'lời hơn nền (300–4k):',round(q(vb)-q(bb),1),'dB')

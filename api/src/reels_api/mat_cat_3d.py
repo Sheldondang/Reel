@@ -21,7 +21,7 @@ from pathlib import Path
 from sqlalchemy import update
 from sqlalchemy.orm import Session as DbSession
 
-from . import config, mat_cat
+from . import config, mat_cat, template_qc
 from .claude import ClaudeError
 from .models import Job, KnowledgeTopic, TemplateVideoJob
 from .script_rules import DEFAULT_BANNED_WORDS, banned_hits
@@ -44,6 +44,28 @@ WORKERS = 2  # Chrome pages drawing at the same time
 MAX_SECONDS = 180
 PUBLISH_SECONDS = MAX_SECONDS  # the longest MP4 of this template Chờ duyệt takes (the others: upload_mp4.MAX_SECONDS)
 FACEBOOK_SECONDS = 90
+QC_SECONDS = (30, MAX_SECONDS)  # template_qc.measure
+# The owner's two review rounds before an output (docs/decisions/2026-12-27-mat-cat-3d-template.md), as in Đại chiến VS.
+QC_ROUNDS = (
+    (
+        "Kịch bản và ảnh vẽ cảnh",
+        (
+            "Kiến thức đúng: từng con số, từng cơ chế đã đối chiếu nguồn",
+            "Lời đọc tự nhiên, mỗi câu dẫn sang câu sau, câu cuối nối về câu đầu",
+            "Mỗi ảnh vẽ đúng điều câu đó nói, con vật và bàn tay không sai hình",
+            "Không vật nào xuyên nhau, lơ lửng hay bị phụ đề, nhãn che mất",
+        ),
+    ),
+    (
+        "Lời đọc, âm thanh và chuyển động của bản cuối",
+        (
+            "Giọng đọc đủ chữ, phát âm đúng, rõ hơn nhạc khi nghe bằng loa điện thoại",
+            "Phụ đề và hình đổi đúng lúc đọc tới từ đó",
+            "Mỗi động tác có tiếng khớp lúc nó xảy ra, không tiếng nào chói hay thừa",
+            "Chuyển động và máy quay mượt, cuối video nối về đầu không bị giật",
+        ),
+    ),
+)
 LEAD, GAP, TAIL = 0.2, 0.38, 0.4  # as build.mjs lays the sentences out; a test keeps them equal
 SYLLABLES_PER_SECOND = 6.15  # Hải Đăng at 1.15, measured on "moi"; for the estimate before there is a voice
 NO_SCENE = "Chủ đề này chưa có cảnh 3D"
@@ -289,6 +311,13 @@ def _match(script: dict, voice: Path, folder: Path, name: str) -> tuple[list[lis
     return timing, output
 
 
+def _measure_final(tv: TemplateVideoJob, file: Path, sentences: int) -> str:
+    """QC round 2's machine part; the lines for the log. A draft has no voice and is not measured."""
+    found = len(tv.timing_json or [])
+    extra = [{"name": "Giọng đọc đủ mọi câu", "value": f"{found}/{sentences}", "ok": found == sentences}]
+    return template_qc.record(tv, "final", file, extra, seconds=QC_SECONDS)
+
+
 def run_step(
     db: DbSession, job: Job, tv: TemplateVideoJob, step: str, storage: DirectoryStorage, folder: Path, name: str
 ) -> str:
@@ -373,6 +402,7 @@ def run_step(
         tv.draft_key, tv.status = key, "rendered"
     else:
         tv.final_key, tv.status = key, "final_ready"
+        output += "\n" + _measure_final(tv, out, len(lengths))
     tv.timeline_json, tv.error = _timeline(lengths), None
     db.commit()
     return output[-3000:]

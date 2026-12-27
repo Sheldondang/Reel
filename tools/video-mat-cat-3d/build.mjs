@@ -12,8 +12,10 @@ const FF=process.env.FFMPEG_PATH||'ffmpeg',FP=process.env.FFPROBE_PATH||'ffprobe
 const CH=process.env.CHROME_PATH||['/usr/bin/google-chrome','/usr/bin/google-chrome-stable','/usr/bin/chromium','/usr/bin/chromium-browser','C:/Program Files/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Google/Chrome/Application/chrome.exe','/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].find(f=>fs.existsSync(f))||die('không thấy Chrome, đặt CHROME_PATH');
 const run=(c,a)=>{const r=spawnSync(c,a,{encoding:'utf8',maxBuffer:1e8});if(r.error||r.status!==0)die(`${path.basename(c)}: ${r.error?.message||r.stderr.slice(-1200)}`);return r.stdout+r.stderr};
 const WORK=path.resolve(A.work||fs.mkdtempSync(path.join(os.tmpdir(),'matcat3d-')));fs.mkdirSync(path.join(WORK,'vo'),{recursive:true});fs.mkdirSync(path.join(WORK,'seg'),{recursive:true});
-// 1. thời gian: xếp lại các câu cách nhau GAP giây; giờ từng từ lấy từ words, không có thì chia theo âm tiết
+// 1. thời gian: xếp lại các câu cách nhau GAP giây; giờ từng từ lấy từ words; không có thì theo chỗ ngắt trong giọng (lib/words.py), chưa có giọng thì chia theo âm tiết
 const src=JSON.parse(fs.readFileSync(A.times||path.join(ROOT,'tap',TAP,'kich-ban.json'),'utf8')).lines;if(!src?.length)die('times không có câu nào');
+if(A.voice)src.forEach((l,i)=>run(FF,['-y','-loglevel','error','-i',A.voice,'-af',`atrim=${Math.max(0,l.start)}:${l.end+.12},asetpts=PTS-STARTPTS,afade=t=in:d=0.01,areverse,afade=t=in:d=0.04,areverse`,'-ac','1','-ar','44100',path.join(WORK,'vo',`s${i+1}.wav`)]));
+if(A.voice&&!src.some(l=>l.words)){const f=path.join(WORK,'lines.json');fs.writeFileSync(f,JSON.stringify(src));const r=JSON.parse(run(PY,[path.join(ROOT,'lib','words.py'),WORK,f]).trim().split('\n')[0]);src.forEach((l,i)=>{l.words=l.text.trim().split(/\s+/).map((q,k)=>[q,l.start+r[i][k]])})}
 let cur=LEAD;const lines=src.map((l,i)=>{const d=l.end-l.start;if(!(d>.2))die(`câu ${i+1} sai thời gian`);const w=l.text.trim().split(/\s+/);let words;
  if(l.words?.length===w.length)words=w.map((q,k)=>[q,+(cur+l.words[k][1]-l.start).toFixed(3)]);
  else{const wt=w.map((q,k)=>k===w.length-1?1:1+(/[,:]$/.test(q)?.55:/[.?!]$/.test(q)?1.1:0)),s=wt.reduce((a,b)=>a+b);let c=0;words=w.map((q,k)=>{const r=[q,+(cur+d*c/s).toFixed(3)];c+=wt[k];return r})}
@@ -28,7 +30,6 @@ const shot=async(g,t)=>Buffer.from((await g.evaluate(t=>window.draw(t),t)).split
 if(A.stills){fs.mkdirSync(A.stills,{recursive:true});const{b,g,er}=await open(),ts=A.at?A.at.split(',').map(Number):lines.map(l=>l.t0+l.dur*.75);for(let i=0;i<ts.length;i++){fs.writeFileSync(path.join(A.stills,A.at?`t${ts[i].toFixed(2)}.jpg`:`cau-${String(i+1).padStart(2,'0')}.jpg`),await shot(g,ts[i]));say('ảnh tĩnh',Math.round((i+1)/ts.length*100))}await b.close();if(er.length)die('cảnh báo từ cảnh: '+[...new Set(er)].join(' | ').slice(0,800));process.exit(0)}
 const OUT=path.resolve(A.out||die('thiếu --out'));
 // 3. tiếng
-if(A.voice)src.forEach((l,i)=>run(FF,['-y','-loglevel','error','-i',A.voice,'-af',`atrim=${Math.max(0,l.start)}:${l.end+.12},asetpts=PTS-STARTPTS,afade=t=in:d=0.01,areverse,afade=t=in:d=0.04,areverse`,'-ac','1','-ar','44100',path.join(WORK,'vo',`s${i+1}.wav`)]));
 run(PY,[path.join(ROOT,'lib','mix.py'),WORK,TAP]);say('tiếng',5);
 const raw=path.join(WORK,'mix_raw.wav'),mix=path.join(WORK,'mix.wav'),AF='acompressor=threshold=-12dB:ratio=2:attack=12:release=180';
 const I=+run(FF,['-hide_banner','-i',raw,'-af',AF+',ebur128','-f','null','-']).match(/I:\s+(-?[\d.]+) LUFS/g).pop().match(/-?[\d.]+/)[0];

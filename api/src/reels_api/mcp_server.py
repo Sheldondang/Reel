@@ -4557,7 +4557,8 @@ def create_mcp(app: FastAPI) -> FastMCP | None:
         số liệu có nguồn, 4–8 lượt; giá phải kiểm trong 2 ngày; có hai vòng QC, thành viên phải xem và xác nhận trên trang của
         tập, hoặc giao cho AI QC (template_video_confirm_qc): vòng 1 trước bản nháp và giọng, vòng 2 trước khi gửi duyệt.
         "review-3d": review một sản phẩm bất kỳ bằng 10–16 ảnh hãng, 3–6 ý khen chê, tối đa 90 giây; "voice" và "caption" chia
-        bằng cùng số dấu "|" (đổi hình) và "/" (đổi phụ đề); ảnh chọn trên trang của tập; cũng có hai vòng QC như trên.
+        bằng cùng số dấu "|" (đổi hình) và "/" (đổi phụ đề); ảnh chọn trên trang của tập; cũng có hai vòng QC như trên
+        ("mat-cat-3d" cũng vậy).
         "deal-tuan": 3–5 món kèm giá, mỗi món một câu giới thiệu; app tự đọc giá theo số trên màn; giá phải kiểm hôm nay hoặc
         hôm qua ("checked"), hạn deal chưa qua ("valid_until").
         "hang-re": một món, 3–4 mục kiểm "pass"/"fail" có "source" là link hoặc "tự thử", ít nhất một mục "fail" hoặc ghi

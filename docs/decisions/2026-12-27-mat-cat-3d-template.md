@@ -21,11 +21,16 @@ template beside "Mặt cắt 2D – Tèo Tự Chế", which must stay exactly as
 - **A sentence may be reworded** but keeps the words its scene waits for, checked when the script is saved.
 - **Voice**: `vieneu:hai-dang`, 1.15 by default; made by the Studio or uploaded as one file.
 - **Up to 180 s** for this template alone (`PUBLISH_SECONDS`). Over 90 s the page says that Facebook Reels takes 90 s at most.
+- **The first subject was reviewed twice** (picture, sound, script) and its scene, sound and the shared engine were corrected; captions now follow
+  the pauses of the voice (`lib/words.py`).
+- **Two review rounds, enforced** (asked by the owner on 2026-12-28): `QC_ROUNDS` as in
+  [Đại chiến VS](2026-12-23-dai-chien-vs-template.md). Round 1 (script, facts, drawn scenes) comes before the draft and the
+  voice, round 2 (narration, sound, motion; also measured) before Chờ duyệt. An AI may do them when asked
+  ([ai-qc](2026-12-24-ai-qc.md)). Only the final is measured: a draft has no voice.
 - **No cover frame at the start of the MP4**, unlike the other 3D templates: the last frame leads back into the first.
 - **New environment variable `MATCAT3D_DIR`**, and `GPU=1` to draw on a graphics card.
 
 ## Not done
 
 - Rendering on a render machine.
-- Word times from the voice service: the captions spread the words over each sentence by syllable.
-- The two review rounds the owner asks for before a final (script, picture) are done by people, not enforced by the app.
+- Word times from the voice service: `lib/words.py` finds the pauses at the punctuation in the voice and spreads the words between them

@@ -11,7 +11,7 @@ from sqlalchemy import select
 from test_mat_cat import run_queued
 from test_upload_mp4 import make_mp4
 
-from reels_api import mat_cat, mat_cat_3d, template_kinds, upload_mp4
+from reels_api import mat_cat, mat_cat_3d, template_kinds, template_qc, upload_mp4
 from reels_api.errors import ApiError
 from reels_api.models import Job, TemplateVideoJob, Video
 from reels_api.storage import get_storage
@@ -147,8 +147,20 @@ class Tool:
 @pytest.fixture
 def tool(monkeypatch):
     fake = Tool()
+    fake.measured = [{"name": "Khung hình", "value": "đúng", "ok": True}]
+    fake.lengths = []
+
+    def measure(file, step, length):
+        fake.lengths.append((step, length))
+        return list(fake.measured)
+
     monkeypatch.setattr(mat_cat, "run_render", fake)
+    monkeypatch.setattr(template_qc, "measure", measure)
     return fake
+
+
+def confirm(an, tv_id, number):
+    return an.post(f"/api/template-videos/{tv_id}/qc", json={"round": number})
 
 
 def test_from_an_uploaded_voice_to_the_final(an, db, topic, tool):
@@ -160,6 +172,7 @@ def test_from_an_uploaded_voice_to_the_final(an, db, topic, tool):
     assert run_queued(db, "stills").status == "done"
     stills = an.get(page).json()["stills"]
     assert len(stills) == 14 and stills[0]["t"] == pytest.approx(0.2 + 3.37 * 0.75, abs=0.01)
+    assert confirm(an, tv_id, 1).status_code == 200
 
     assert an.post(f"{page}/render").status_code == 202
     assert run_queued(db, "draft").status == "done"
@@ -183,6 +196,35 @@ def test_from_an_uploaded_voice_to_the_final(an, db, topic, tool):
     assert an.get(done["final_url"]).content == b"mp4"
 
 
+def test_the_two_review_rounds_stop_the_steps_until_a_member_confirms(an, db, topic, tool):
+    tv_id = make(an, topic, script_json=script())
+    page = f"/api/template-videos/{tv_id}"
+    refused = an.post(f"{page}/render")
+    assert (refused.status_code, refused.json()["code"]) == (409, "qc_not_passed")
+    assert confirm(an, tv_id, 1).status_code == 409  # nothing to look at yet
+    an.post(f"{page}/stills", json={})
+    assert run_queued(db, "stills").status == "done"
+    an.post(f"{page}/voice", files={"file": ("giong.wav", b"RIFF....", "audio/wav")})
+    assert run_queued(db, "timing").status == "done"
+    assert an.post(f"{page}/render-final").status_code == 409
+    assert confirm(an, tv_id, 1).status_code == 200
+
+    tool.measured = [{"name": "Độ to", "value": "-20 LUFS", "ok": False}]
+    an.post(f"{page}/render-final")
+    assert run_queued(db, "final").status == "done"
+    assert tool.lengths == [("final", (30, 180))]
+    second = an.get(page).json()["qc"][1]
+    assert {"name": "Giọng đọc đủ mọi câu", "value": "14/14", "ok": True} in second["measured"]
+    assert confirm(an, tv_id, 2).status_code == 409  # what was measured is wrong
+    tool.measured = [{"name": "Độ to", "value": "-14 LUFS", "ok": True}]
+    an.post(f"{page}/render-final")
+    assert run_queued(db, "final").status == "done"
+    refused = an.post(f"{page}/publish", json={})
+    assert (refused.status_code, refused.json()["code"]) == (409, "qc_not_passed")
+    assert confirm(an, tv_id, 2).status_code == 200
+    assert template_qc.publish_problem(mat_cat_3d, db.get(TemplateVideoJob, tv_id, populate_existing=True)) is None
+
+
 def test_stills_at_chosen_seconds(an, db, topic, tool):
     tv_id = make(an, topic, script_json=script())
     an.post(f"/api/template-videos/{tv_id}/stills", json={"times": [3, 20.5]})
@@ -202,6 +244,7 @@ def test_a_voice_that_makes_the_video_too_long_is_refused_before_the_render(an, 
     tv_id = make(an, topic, script_json=script())
     tv = db.get(TemplateVideoJob, tv_id)
     tv.voice_key, tv.timing_json = f"template-videos/{tv_id}/v.wav", [[n * 15.0, n * 15.0 + 14] for n in range(14)]
+    tv.qc_json = {"version": tv.script_version, "confirmed": {"1": {"name": "An"}}}
     get_storage().save_bytes(tv.voice_key, b"RIFF")
     db.commit()
     an.post(f"/api/template-videos/{tv_id}/render-final")
@@ -236,6 +279,8 @@ def final_of(db, an, topic, storage, tmp_path, key, data, seconds) -> int:
     )
     tv = db.get(TemplateVideoJob, made.json()["id"])
     tv.final_key, tv.status = f"template-videos/{tv.id}/final-v1.mp4", "final_ready"
+    tv.qc_json = {"version": tv.script_version, "final": [{"name": "x", "value": "", "ok": True}]}
+    tv.qc_json |= {"confirmed": {"1": {"name": "An"}, "2": {"name": "An"}}}
     storage.save_bytes(tv.final_key, make_mp4(tmp_path, seconds=seconds))
     db.commit()
     return tv.id
