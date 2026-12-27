@@ -47,9 +47,9 @@ export function phrases(scene) {
   return out.map(([t, x]) => [t, x.replace(/[,.;:]$/, '')]);
 }
 
-/** Lúc giá mới bắt đầu chạy trong cảnh Giá: khi lời đọc tới chữ "deal" hoặc tới con số giá, không thì 38% cảnh. */
+/** Lúc giá mới bắt đầu chạy trong cảnh Giá: khi lời đọc tới chữ "deal", "còn" hoặc tới con số giá, không thì 38% cảnh. */
 export function dealAt(scene, price) {
-  const digits = String(price), found = wordTimes(scene).find(([w], i) => (i > 0 && /^deal/i.test(w)) || w.replace(/\D/g, '') === digits);
+  const digits = String(price), found = wordTimes(scene).find(([w], i) => (i > 0 && /^(deal|còn)/i.test(w)) || w.replace(/\D/g, '') === digits);
   return Math.min(found ? found[1] : scene.dur * 0.38, Math.max(0.9, scene.dur - 1.9));
 }
 
