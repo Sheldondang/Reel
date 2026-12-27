@@ -162,6 +162,14 @@
 !tools/video-tin-game/sfx
 !tools/video-tin-game/data
 !tools/video-tin-game/media
+!tools/video-mat-cat-3d/package.json
+!tools/video-mat-cat-3d/package-lock.json
+!tools/video-mat-cat-3d/render.mjs
+!tools/video-mat-cat-3d/build.mjs
+!tools/video-mat-cat-3d/lib
+!tools/video-mat-cat-3d/tap
+!tools/video-mat-cat-3d/tieng
+!tools/video-mat-cat-3d/media
 !tools/video-styles
 **/__pycache__
 **/*.egg-info

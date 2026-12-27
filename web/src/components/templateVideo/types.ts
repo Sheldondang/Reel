@@ -132,6 +132,8 @@ export type TemplateKind = {
   default_voice: { voice_id: string; voice_speed: number } | null;
   default_music: string | null;
   upload_voice: boolean;
+  /** Subjects drawn by hand, for a template that makes only those: the form asks for one of them, not for an idea. */
+  episodes?: { key: string; title: string }[] | null;
   /** It has QC rounds a member confirms: an automatic run stops at the final. */
   has_qc?: boolean;
   sample_url: string | null;
@@ -139,6 +141,7 @@ export type TemplateKind = {
 };
 
 export const MAT_CAT_KEY = "mat-cat-2d";
+export const MAT_CAT_3D_KEY = "mat-cat-3d";
 
 /** Where a step handed to a render machine stands (Cài đặt › Máy render). */
 export const NODE_STAGE_LABEL: Record<"ready" | "taken", string> = {
@@ -147,6 +150,8 @@ export const NODE_STAGE_LABEL: Record<"ready" | "taken", string> = {
 };
 
 export type TemplateScript = {
+  /** Mặt cắt 3D: the subject whose drawn scene the script is for. */
+  tap?: string;
   meta?: Record<string, unknown>;
   world?: Record<string, unknown>;
   /** `read`: how the sentence is said when it differs from its subtitle `text` (numbers, English names). */

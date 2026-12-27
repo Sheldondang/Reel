@@ -37,6 +37,8 @@ dependencies = [
 inpaint = ["onnxruntime>=1.20"]
 # "Tách nền" on the worker (cutout.py): rembg with its CPU backend; the ISNet model is baked into the worker image.
 cutout = ["rembg[cpu]>=2.0"]
+# The sound of "Mặt cắt 3D" on the worker (tools/video-mat-cat-3d/lib/mix.py, the same as its requirements.txt).
+matcat3d = ["numpy", "scipy>=1.14", "soundfile>=0.13"]
 # onnx writes the tests' stand-in for the LaMa model (tests/tiny_lama.py).
 dev = ["pytest>=8", "pytest-xdist>=3.6", "httpx>=0.27", "psutil>=6", "ruff>=0.15", "onnxruntime>=1.20", "onnx>=1.17"]
 

@@ -219,11 +219,23 @@ COPY --chown=app:app tools/video-tin-game/sfx tools/video-tin-game/sfx
 COPY --chown=app:app tools/video-tin-game/data tools/video-tin-game/data
 ENV TINGAME_DIR=/app/tools/video-tin-game
 
+# "Video mẫu" › Mặt cắt 3D (api/src/reels_api/mat_cat_3d.py): three.js in headless Chrome, the sound mixed by lib/mix.py (numpy,
+# scipy and soundfile: the api's "matcat3d" extra below).
+COPY --chown=app:app tools/video-mat-cat-3d/package.json tools/video-mat-cat-3d/package-lock.json tools/video-mat-cat-3d/
+USER app
+RUN cd tools/video-mat-cat-3d && npm_config_cache=/tmp/npm npm ci --no-fund --no-audit && rm -rf /tmp/npm
+USER root
+COPY --chown=app:app tools/video-mat-cat-3d/render.mjs tools/video-mat-cat-3d/build.mjs tools/video-mat-cat-3d/
+COPY --chown=app:app tools/video-mat-cat-3d/lib tools/video-mat-cat-3d/lib
+COPY --chown=app:app tools/video-mat-cat-3d/tap tools/video-mat-cat-3d/tap
+COPY --chown=app:app tools/video-mat-cat-3d/tieng tools/video-mat-cat-3d/tieng
+ENV MATCAT3D_DIR=/app/tools/video-mat-cat-3d
+
 COPY worker/pyproject.toml worker/
 COPY worker/src worker/src
 COPY api/pyproject.toml api/
 COPY api/src api/src
-RUN pip install ./worker "./api[inpaint,cutout]" && mkdir -p /data/storage && chown app /data/storage \
+RUN pip install ./worker "./api[inpaint,cutout,matcat3d]" && mkdir -p /data/storage && chown app /data/storage \
     && python -c "from rembg import new_session; new_session('isnet-general-use')" && chmod -R a+rX /opt/rembg \
     && chown -R app /opt/hyperframes/cache
 
@@ -282,6 +294,9 @@ RUN cd tools/video-giai-dap-ten && for data in i5-14400f-9800x3d dai-nhat; do \
 RUN cd tools/video-tin-game && for data in tin-game-01 dai-nhat; do \
       HOME=/tmp node render.mjs data/$data.json --check | grep '^LAYOUT ' | grep -qv '"blocking"' || exit 1; \
     done
+# Mặt cắt 3D: one still of the first subject (its scene, three.js and Chrome), and the sound's Python packages load.
+RUN cd tools/video-mat-cat-3d && HOME=/tmp node render.mjs --tap moi --stills /tmp/mc3d --at 3 && test -s /tmp/mc3d/t3.00.jpg \
+    && rm -rf /tmp/mc3d && python -c "import numpy, scipy.signal, soundfile"
 
 # Only one worker takes jobs (Postgres advisory lock): during a deploy the new container waits until
 # the old one has stopped. SIGTERM kills the running job; the next worker marks it failed.

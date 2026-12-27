@@ -23,11 +23,20 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { VoicePicker } from "@/components/video/VideoSettings";
 import { api, errorMessage, type Plan, type PlanItem } from "@/lib/api";
-import { MAT_CAT_KEY, type BuildMode, type TemplateKind, type TemplateVideo } from "./types";
+import {
+  MAT_CAT_3D_KEY,
+  MAT_CAT_KEY,
+  type BuildMode,
+  type TemplateKind,
+  type TemplateScript,
+  type TemplateVideo,
+} from "./types";
 
 type Values = {
   topic_id?: number;
   idea?: string;
+  /** A template with drawn subjects: the one picked. */
+  episode?: string;
   plan_item_id?: number;
   voice_id?: string;
   voice_speed?: number;
@@ -171,13 +180,19 @@ export default function CreateTemplateVideoForm({
     onMode(next);
   }
 
+  const episodes = template.episodes ?? null;
   async function submit(values: Values) {
     setSaving(true);
     try {
+      const episode = episodes?.find((one) => one.key === values.episode);
+      const script = episode
+        ? await api<TemplateScript>(`/template-videos/templates/${template.key}/episodes/${episode.key}`)
+        : null;
       const made = await api<TemplateVideo>("/template-videos", "POST", {
         template_key: template.key,
         topic_id: values.topic_id,
-        idea: values.idea?.trim() ?? "",
+        idea: episode?.title ?? values.idea?.trim() ?? "",
+        ...(script ? { script_json: script } : {}),
         plan_item_id: values.plan_item_id ?? null,
         voice_id: values.voice_id ?? "",
         voice_speed: values.voice_speed ?? 1,
@@ -208,7 +223,7 @@ export default function CreateTemplateVideoForm({
     <Form
       form={form}
       layout="vertical"
-      initialValues={{ voice_speed: 1, ...template.default_voice }}
+      initialValues={{ voice_speed: 1, ...template.default_voice, episode: template.episodes?.[0]?.key }}
       requiredMark="optional"
     >
       <Flex align="center" gap={8} style={{ marginBottom: 12 }}>
@@ -220,7 +235,9 @@ export default function CreateTemplateVideoForm({
             <div style={{ maxWidth: 320 }}>
               {template.key === MAT_CAT_KEY
                 ? "Chỉ dùng nhân vật Tèo của kênh, không vẽ lại hay vẽ gần giống nhân vật, tên, câu thoại đặc trưng của kênh khác. Kiến thức phải đúng, có giới hạn an toàn thì nói trong lời đọc. Video 50–70 giây, không quá 90 giây."
-                : "Chỉ dùng số liệu có thật và kiểm chứng được, mỗi số liệu có nguồn. Không chắc thì bỏ, không bịa giá, thông số hay thị phần. Không phóng đại (số 1, mạnh nhất), không chê thương hiệu khác. AI chỉ viết dữ liệu của tập; hình 3D và 7 cảnh là cố định."}
+                : template.key === MAT_CAT_3D_KEY
+                  ? "Kiến thức phải đúng, có giới hạn an toàn thì nói trong lời đọc. Mỗi tập là một cảnh 3D vẽ riêng: sửa lời được, nhưng phải giữ các từ mà hình chờ để đổi. Video tối đa 180 giây; Facebook Reels chỉ nhận tới 90 giây."
+                  : "Chỉ dùng số liệu có thật và kiểm chứng được, mỗi số liệu có nguồn. Không chắc thì bỏ, không bịa giá, thông số hay thị phần. Không phóng đại (số 1, mạnh nhất), không chê thương hiệu khác. AI chỉ viết dữ liệu của tập; hình 3D và 7 cảnh là cố định."}
             </div>
           }
         >
@@ -255,39 +272,55 @@ export default function CreateTemplateVideoForm({
         />
       </Flex>
 
-      <Form.Item
-        name="idea"
-        label="Ý tưởng"
-        required
-        rules={[{ required: true, whitespace: true, message: "Nhập ý tưởng trước" }]}
-      >
-        <Input.TextArea
-          rows={3}
-          maxLength={2000}
-          showCount
-          placeholder={
-            template.key === MAT_CAT_KEY
-              ? 'Ví dụ: "Bếp Hoàng Cầm" cho nhà không có gas'
-              : template.key === "dai-chien-vs"
-                ? 'Ví dụ: "RX 9060 XT đấu RTX 5060 Ti", rồi dán số liệu kèm link nguồn'
-                : template.key === "review-3d"
-                  ? 'Ví dụ: "Review chuột Logitech G304", rồi dán thông số hãng và bài đánh giá kèm link'
-                  : template.key === "deal-tuan"
-                    ? "Dán 3–5 món: tên, phân loại, giá, ngày kiểm giá, link; ghi thêm hạn deal"
-                    : template.key === "hang-re"
-                      ? "Dán một món: tên, giá, ngày kiểm giá, link, thông số kèm link nguồn, điểm yếu nếu biết"
-                      : template.key === "meo-30s"
-                        ? 'Ví dụ: "RAM 3200 mà chỉ chạy 2133", rồi dán cách sửa và số liệu kèm link nguồn'
-                        : template.key === "cau-hinh-ban"
-                          ? "Dán ngân sách, từng món kèm giá, game muốn chơi; có link nguồn thì dán luôn"
-                          : template.key === "giai-dap-ten"
-                            ? 'Ví dụ: "đọc tên i5-14400F và Ryzen 7 9800X3D", rồi dán ý nghĩa từng cụm kèm link nguồn'
-                            : template.key === "tin-game"
-                              ? "Dán 3–5 tin: chuyện gì, ngày ra tin, link nguồn. AI chỉ viết theo những gì bạn dán"
-                              : 'Ví dụ: "GTX 1060, card của cả một thế hệ game thủ"'
-          }
-        />
-      </Form.Item>
+      {episodes ? (
+        <Form.Item
+          name="episode"
+          label="Tập"
+          required
+          rules={[{ required: true, message: "Chọn tập trước" }]}
+          extra="Mỗi chủ đề cần một cảnh 3D vẽ riêng. Chủ đề không có trong danh sách là chưa có cảnh, chưa dựng được."
+        >
+          <Select
+            placeholder="Chọn tập"
+            notFoundContent="Chưa có tập nào có cảnh 3D"
+            options={episodes.map((one) => ({ value: one.key, label: one.title }))}
+          />
+        </Form.Item>
+      ) : (
+        <Form.Item
+          name="idea"
+          label="Ý tưởng"
+          required
+          rules={[{ required: true, whitespace: true, message: "Nhập ý tưởng trước" }]}
+        >
+          <Input.TextArea
+            rows={3}
+            maxLength={2000}
+            showCount
+            placeholder={
+              template.key === MAT_CAT_KEY
+                ? 'Ví dụ: "Bếp Hoàng Cầm" cho nhà không có gas'
+                : template.key === "dai-chien-vs"
+                  ? 'Ví dụ: "RX 9060 XT đấu RTX 5060 Ti", rồi dán số liệu kèm link nguồn'
+                  : template.key === "review-3d"
+                    ? 'Ví dụ: "Review chuột Logitech G304", rồi dán thông số hãng và bài đánh giá kèm link'
+                    : template.key === "deal-tuan"
+                      ? "Dán 3–5 món: tên, phân loại, giá, ngày kiểm giá, link; ghi thêm hạn deal"
+                      : template.key === "hang-re"
+                        ? "Dán một món: tên, giá, ngày kiểm giá, link, thông số kèm link nguồn, điểm yếu nếu biết"
+                        : template.key === "meo-30s"
+                          ? 'Ví dụ: "RAM 3200 mà chỉ chạy 2133", rồi dán cách sửa và số liệu kèm link nguồn'
+                          : template.key === "cau-hinh-ban"
+                            ? "Dán ngân sách, từng món kèm giá, game muốn chơi; có link nguồn thì dán luôn"
+                            : template.key === "giai-dap-ten"
+                              ? 'Ví dụ: "đọc tên i5-14400F và Ryzen 7 9800X3D", rồi dán ý nghĩa từng cụm kèm link nguồn'
+                              : template.key === "tin-game"
+                                ? "Dán 3–5 tin: chuyện gì, ngày ra tin, link nguồn. AI chỉ viết theo những gì bạn dán"
+                                : 'Ví dụ: "GTX 1060, card của cả một thế hệ game thủ"'
+            }
+          />
+        </Form.Item>
+      )}
 
       <Collapse
         style={{ marginBottom: 16 }}
@@ -372,7 +405,11 @@ export default function CreateTemplateVideoForm({
           type="warning"
           showIcon
           message="Chạy liền không hỏi lại, có tốn phí"
-          description="AI viết kịch bản (một lần), dựng ảnh tĩnh, đọc giọng, dựng bản cuối rồi gửi sang Chờ duyệt; bỏ bản nháp. Gọi AI và giọng tính phí (vd ElevenLabs) sẽ trừ tiền; VieNeu không tính phí. Bước nào lỗi, hoặc kịch bản AI viết chưa qua kiểm tra, thì dừng ở đó để bạn sửa."
+          description={
+            episodes
+              ? "Dùng lời có sẵn của tập, dựng ảnh tĩnh, đọc giọng, dựng bản cuối rồi gửi sang Chờ duyệt; bỏ bản nháp. Giọng tính phí (vd ElevenLabs) sẽ trừ tiền; VieNeu không tính phí. Bước nào lỗi thì dừng ở đó để bạn sửa."
+              : "AI viết kịch bản (một lần), dựng ảnh tĩnh, đọc giọng, dựng bản cuối rồi gửi sang Chờ duyệt; bỏ bản nháp. Gọi AI và giọng tính phí (vd ElevenLabs) sẽ trừ tiền; VieNeu không tính phí. Bước nào lỗi, hoặc kịch bản AI viết chưa qua kiểm tra, thì dừng ở đó để bạn sửa."
+          }
         />
       )}
       <Flex align="center" gap={16} wrap>
@@ -384,7 +421,7 @@ export default function CreateTemplateVideoForm({
           icon={auto ? <PlayCircleOutlined /> : <EditOutlined />}
           onClick={send}
         >
-          {auto ? "Tạo video" : "Viết kịch bản"}
+          {auto || episodes ? "Tạo video" : "Viết kịch bản"}
         </Button>
         <Checkbox
           checked={auto}

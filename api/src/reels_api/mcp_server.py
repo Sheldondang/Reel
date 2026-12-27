@@ -4518,7 +4518,7 @@ def create_mcp(app: FastAPI) -> FastMCP | None:
             Field(
                 max_length=60,
                 description='Khuôn: "mat-cat-2d" (Mặt cắt 2D – Tèo Tự Chế, mặc định) "huyen-thoai-3d" (Huyền thoại '
-                'phần cứng 3D), "tier-list" (bảng xếp hạng S/A/B/C/D), "rap-pc" (ráp PC 3D cho game mới), "giai-dap" (giải đáp về cặp CPU và card) "dai-chien-vs" (hai sản phẩm khịa nhau), "review-3d" (review một sản phẩm bằng nhiều ảnh hãng), "deal-tuan" (3–5 món giảm giá trong tuần), "hang-re" (kiểm một món giá rẻ có đáng mua không), "meo-30s" (một vấn đề PC: vì sao, cách sửa, kết quả bằng số), "cau-hinh-ban" (bộ PC giá rẻ từ đồ cũ, kể kiểu troll), "giai-dap-ten" (cách đọc tên chip) hoặc "tin-game" (bản tin 3–5 tin game, tin nào cũng có nguồn): script_json là dữ liệu một tập theo schema.json, '
+                'phần cứng 3D), "tier-list" (bảng xếp hạng S/A/B/C/D), "rap-pc" (ráp PC 3D cho game mới), "giai-dap" (giải đáp về cặp CPU và card) "dai-chien-vs" (hai sản phẩm khịa nhau), "review-3d" (review một sản phẩm bằng nhiều ảnh hãng), "deal-tuan" (3–5 món giảm giá trong tuần), "hang-re" (kiểm một món giá rẻ có đáng mua không), "meo-30s" (một vấn đề PC: vì sao, cách sửa, kết quả bằng số), "cau-hinh-ban" (bộ PC giá rẻ từ đồ cũ, kể kiểu troll), "mat-cat-3d" (mặt cắt 3D sa bàn, chỉ các tập đã vẽ cảnh), "giai-dap-ten" (cách đọc tên chip) hoặc "tin-game" (bản tin 3–5 tin game, tin nào cũng có nguồn): script_json là dữ liệu một tập theo schema.json, '
                 "mỗi cảnh một lời đọc",
             ),
         ] = "mat-cat-2d",
@@ -4557,7 +4557,8 @@ def create_mcp(app: FastAPI) -> FastMCP | None:
         số liệu có nguồn, 4–8 lượt; giá phải kiểm trong 2 ngày; có hai vòng QC, thành viên phải xem và xác nhận trên trang của
         tập, hoặc giao cho AI QC (template_video_confirm_qc): vòng 1 trước bản nháp và giọng, vòng 2 trước khi gửi duyệt.
         "review-3d": review một sản phẩm bất kỳ bằng 10–16 ảnh hãng, 3–6 ý khen chê, tối đa 90 giây; "voice" và "caption" chia
-        bằng cùng số dấu "|" (đổi hình) và "/" (đổi phụ đề); ảnh chọn trên trang của tập; cũng có hai vòng QC như trên.
+        bằng cùng số dấu "|" (đổi hình) và "/" (đổi phụ đề); ảnh chọn trên trang của tập; cũng có hai vòng QC như trên
+        ("mat-cat-3d" cũng vậy).
         "deal-tuan": 3–5 món kèm giá, mỗi món một câu giới thiệu; app tự đọc giá theo số trên màn; giá phải kiểm hôm nay hoặc
         hôm qua ("checked"), hạn deal chưa qua ("valid_until").
         "hang-re": một món, 3–4 mục kiểm "pass"/"fail" có "source" là link hoặc "tự thử", ít nhất một mục "fail" hoặc ghi
@@ -4570,6 +4571,9 @@ def create_mcp(app: FastAPI) -> FastMCP | None:
         không đưa giọng thì đọc bằng Trí Phương 1.3.
         "tin-game": 3–5 tin, mỗi tin có "source" (tên, ngày, link https), "photo_note" nói ảnh là gì, một "graphic" (number, timeline,
         list, note) và 2–4 câu "lines"; app tự đọc ngày của bản tin; chỉ dùng tin có nguồn thật.
+        "mat-cat-3d" (Mặt cắt 3D – Sa bàn): không viết được chủ đề mới, chỉ dựng tập đã vẽ cảnh; idea là tên tập (vd "moi") rồi
+        generate_script để lấy lời có sẵn (không gọi AI), hoặc script_json {"tap", "title", "sentences": [{"text", "read"?}]};
+        sửa lời được nhưng giữ đủ số câu và các từ cảnh cần; nhận file giọng; không đưa giọng thì đọc bằng Hải Đăng 1.15.
         Khuôn có ảnh: ghi "media:<số ảnh trong Kho tư liệu>" vào ô ảnh, app tự chép và chỉnh cỡ; hoặc chọn trên trang của tập.
         Có script_json thì kịch bản được kiểm tra ngay (sai thì báo đúng câu và
         từ khóa); không có thì dùng template_video_update_script hoặc generate_script. Luồng: kịch bản → template_video_stills

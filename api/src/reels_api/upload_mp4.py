@@ -59,9 +59,11 @@ def _run(argv: list[str]) -> bytes:
         raise invalid_media("Không đọc được file này, hãy kiểm tra đó là file MP4 không bị hỏng") from None
 
 
-def inspect(path: Path) -> tuple[dict, list[dict]]:
+def inspect(path: Path, max_seconds: int | None = None) -> tuple[dict, list[dict]]:
     """What ffprobe reads from the file and the soft findings as QC checks (`{label, status: "warn", detail}`);
-    a hard failure raises `invalid_media` with its reason."""
+    a hard failure raises `invalid_media` with its reason. `max_seconds`: a longer limit than MAX_SECONDS, for a "Video mẫu"
+    template that has one."""
+    longest = max_seconds or MAX_SECONDS
     size = path.stat().st_size
     if size > MAX_BYTES:
         raise ApiError(413, "file_too_large", f"File quá {MAX_BYTES // 1024 // 1024} MB, hãy nén nhỏ hơn")
@@ -95,8 +97,8 @@ def inspect(path: Path) -> tuple[dict, list[dict]]:
         raise invalid_media(f"Video dùng codec {codec or 'không rõ'}: cần H.264 hoặc HEVC, hãy xuất lại file MP4")
     if min(width, height) < MIN_SHORT_SIDE:
         raise invalid_media(f"Video {width}×{height} quá nhỏ: cạnh ngắn cần từ {MIN_SHORT_SIDE} px")
-    if duration < MIN_SECONDS or duration > MAX_SECONDS:
-        raise invalid_media(f"Video dài {duration:.1f}s: cần từ {MIN_SECONDS} đến {MAX_SECONDS} giây")
+    if duration < MIN_SECONDS or duration > longest:
+        raise invalid_media(f"Video dài {duration:.1f}s: cần từ {MIN_SECONDS} đến {longest} giây")
     try:
         numerator, _, denominator = str(video.get("avg_frame_rate", "0/1")).partition("/")
         fps = round(float(numerator) / float(denominator or 1), 2) if float(denominator or 1) else 0.0
@@ -217,10 +219,11 @@ def _store(
     me: Session,
     note: str | None,
     thumbnail_at: float,
+    max_seconds: int | None = None,
 ) -> list[str]:
     """Put the sent file on the video: its MP4, its facts and its thumbnail. Texts and music already chosen stay, to be
     put over the new file by "Xuất video". Returns the keys the video had, for the caller to delete after the commit."""
-    info, checks = inspect(path)
+    info, checks = inspect(path, max_seconds)
     sha = _sha256(path)
     previous = video.source_mp4 or {}
     old = list({key for key in (video.mp4_key, video.thumbnail_key, previous.get("storage_key")) if key})
@@ -235,6 +238,7 @@ def _store(
         "uploaded_at": datetime.now(UTC).isoformat(),
         "uploaded_by": me.user_id,
         **({"texts": previous["texts"]} if "texts" in previous else {}),
+        **({"max_seconds": max_seconds} if max_seconds else {}),  # save_export holds the exported file to it too
     }
     video.media_info = info
     video.qc = _qc(checks)
@@ -289,6 +293,7 @@ def create(
     replace_existing: bool = False,
     via: str = "",
     app: str = "",
+    max_seconds: int | None = None,
 ) -> Video:
     """A new "MP4 tải lên" video, in the draft state with its MP4 already there, linked to a plan idea when given. The
     caller commits; a refused file leaves nothing behind."""
@@ -316,7 +321,7 @@ def create(
     db.add(video)
     db.flush()
     try:
-        _store(db, storage, video, path, me, None, thumbnail_at_s)
+        _store(db, storage, video, path, me, None, thumbnail_at_s, max_seconds)
         if idea is not None:
             if idea.video_id is not None:
                 _free_old(db, idea.video_id)
@@ -418,7 +423,7 @@ def save_export(
     """The exported file becomes the video's MP4; with no `output` (texts and music removed) the sent file does.
     `notes` are what the export could not do ("Hiệu ứng" that was skipped), shown with the file's own findings."""
     path = output or source
-    info, checks = inspect(path)
+    info, checks = inspect(path, (video.source_mp4 or {}).get("max_seconds"))
     checks += [{"label": "Hiệu ứng", "status": "warn", "detail": note} for note in notes or []]
     source_key = video.source_mp4["storage_key"]
     old_mp4, old_thumbnail = video.mp4_key, video.thumbnail_key
