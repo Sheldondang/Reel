@@ -3,9 +3,12 @@ the final are packed with the sentences' times, the voice and one subject's tool
 docs/decisions/2026-12-28-mat-cat-3d-render-machine.md."""
 
 import json
+import re
 import shutil
 import subprocess
 import sys
+import tomllib
+from pathlib import Path
 
 import pytest
 from sqlalchemy import select
@@ -15,6 +18,20 @@ from test_mat_cat_3d import an, confirm, make, script, tool, topic  # noqa: F401
 
 from reels_api import mat_cat, mat_cat_3d, render_nodes
 from reels_api.models import Job, TemplateVideoJob, TemplateVideoRender
+
+
+@pytest.fixture
+def machine_python(monkeypatch):
+    """A machine whose Python has what the manifest asks for (CI installs the api without the "matcat3d" extra)."""
+    monkeypatch.setattr(mat_cat_3d, "PYTHON_MODULES", ("json",))
+
+
+def test_the_modules_a_machine_must_have_are_the_ones_its_script_installs():
+    api = Path(__file__).resolve().parents[1]
+    extras = tomllib.loads((api / "pyproject.toml").read_text(encoding="utf-8"))["project"]["optional-dependencies"]
+    installed = {re.match(r"[\w-]+", one)[0] for one in extras["matcat3d"]}
+    assert set(mat_cat_3d.PYTHON_MODULES) == installed
+    assert "[matcat3d]" in (api / "scripts" / "render-node.ps1").read_text(encoding="utf-8-sig")
 
 
 def ready_for_final(an, db, topic) -> int:  # noqa: F811
@@ -35,6 +52,7 @@ def test_the_final_is_rendered_by_the_machine_and_measured_by_the_api(
     storage,
     topic,
     tool,
+    machine_python,
     monkeypatch,
     tmp_path,  # noqa: F811
 ):
@@ -84,6 +102,7 @@ def test_the_draft_goes_without_the_voice_and_is_not_kept_for_a_changed_script(
     db,
     topic,
     tool,
+    machine_python,
     monkeypatch,
     tmp_path,  # noqa: F811
 ):
