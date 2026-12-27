@@ -4518,7 +4518,7 @@ def create_mcp(app: FastAPI) -> FastMCP | None:
             Field(
                 max_length=60,
                 description='Khuôn: "mat-cat-2d" (Mặt cắt 2D – Tèo Tự Chế, mặc định) "huyen-thoai-3d" (Huyền thoại '
-                'phần cứng 3D), "tier-list" (bảng xếp hạng S/A/B/C/D), "rap-pc" (ráp PC 3D cho game mới), "giai-dap" (giải đáp về cặp CPU và card) "dai-chien-vs" (hai sản phẩm khịa nhau), "review-3d" (review một sản phẩm bằng nhiều ảnh hãng), "deal-tuan" (3–5 món giảm giá trong tuần), "hang-re" (kiểm một món giá rẻ có đáng mua không), "meo-30s" (một vấn đề PC: vì sao, cách sửa, kết quả bằng số), "cau-hinh-ban" (bộ PC giá rẻ từ đồ cũ, kể kiểu troll), "giai-dap-ten" (cách đọc tên chip) hoặc "tin-game" (bản tin 3–5 tin game, tin nào cũng có nguồn): script_json là dữ liệu một tập theo schema.json, '
+                'phần cứng 3D), "tier-list" (bảng xếp hạng S/A/B/C/D), "rap-pc" (ráp PC 3D cho game mới), "giai-dap" (giải đáp về cặp CPU và card) "dai-chien-vs" (hai sản phẩm khịa nhau), "review-3d" (review một sản phẩm bằng nhiều ảnh hãng), "deal-tuan" (3–5 món giảm giá trong tuần), "hang-re" (kiểm một món giá rẻ có đáng mua không), "meo-30s" (một vấn đề PC: vì sao, cách sửa, kết quả bằng số), "cau-hinh-ban" (bộ PC giá rẻ từ đồ cũ, kể kiểu troll), "mat-cat-3d" (mặt cắt 3D sa bàn, chỉ các tập đã vẽ cảnh), "giai-dap-ten" (cách đọc tên chip) hoặc "tin-game" (bản tin 3–5 tin game, tin nào cũng có nguồn): script_json là dữ liệu một tập theo schema.json, '
                 "mỗi cảnh một lời đọc",
             ),
         ] = "mat-cat-2d",
@@ -4570,6 +4570,9 @@ def create_mcp(app: FastAPI) -> FastMCP | None:
         không đưa giọng thì đọc bằng Trí Phương 1.3.
         "tin-game": 3–5 tin, mỗi tin có "source" (tên, ngày, link https), "photo_note" nói ảnh là gì, một "graphic" (number, timeline,
         list, note) và 2–4 câu "lines"; app tự đọc ngày của bản tin; chỉ dùng tin có nguồn thật.
+        "mat-cat-3d" (Mặt cắt 3D – Sa bàn): không viết được chủ đề mới, chỉ dựng tập đã vẽ cảnh; idea là tên tập (vd "moi") rồi
+        generate_script để lấy lời có sẵn (không gọi AI), hoặc script_json {"tap", "title", "sentences": [{"text", "read"?}]};
+        sửa lời được nhưng giữ đủ số câu và các từ cảnh cần; nhận file giọng; không đưa giọng thì đọc bằng Hải Đăng 1.15.
         Khuôn có ảnh: ghi "media:<số ảnh trong Kho tư liệu>" vào ô ảnh, app tự chép và chỉnh cỡ; hoặc chọn trên trang của tập.
         Có script_json thì kịch bản được kiểm tra ngay (sai thì báo đúng câu và
         từ khóa); không có thì dùng template_video_update_script hoặc generate_script. Luồng: kịch bản → template_video_stills

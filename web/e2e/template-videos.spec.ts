@@ -621,3 +621,34 @@ test("Tin game: a story gets a photo, its graphic changes kind, a story without 
   expect(saved.stories[3].image2).toMatch(/^storage:/);
   expect(saved.stories[1].graphic).toEqual({ kind: "note", at: 1, text: "Đồ miễn phí cho mọi người chơi" });
 });
+
+test("Mặt cắt 3D: a subject is picked instead of an idea, and a sentence keeps the words its scene waits for", async ({
+  page,
+}) => {
+  // docs/decisions/2026-12-27-mat-cat-3d-template.md
+  await loginAsSeed(page);
+  await page.goto("/template-videos?mau=mat-cat-3d");
+  await expect(page.getByText("Khi mối làm tổ dưới nền nhà bạn")).toBeVisible();
+  await expect(page.getByLabel("Ý tưởng")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /Dựng bằng AI/ })).toHaveCount(0);
+
+  const knowledge = await (await page.request.get("/api/knowledge")).json();
+  await page.getByText("Tùy chọn thêm").click();
+  await page.getByLabel("Nhóm chủ đề").click();
+  await page.getByTitle(knowledge.topics[0].name, { exact: true }).last().click();
+  await page.getByRole("button", { name: /Tạo video$/ }).click();
+  await expect(page).toHaveURL(/\/template-videos\/\d+$/);
+
+  await page.getByText("Kịch bản", { exact: true }).first().click();
+  const first = page.locator("#sentence-1 textarea").first();
+  await expect(first).toHaveValue(/lấy chổi quét một phát/);
+  await expect(page.locator("#sentence-14")).toBeVisible();
+  await expect(page.getByText("Động tác của Tèo")).toHaveCount(0);
+
+  await first.fill("Bạn thấy một đường đất nhỏ bò trên chân tường, tưởng thế là sạch.");
+  await page.getByRole("button", { name: "Lưu kịch bản" }).click();
+  await expect(page.getByText(/Chưa lưu được kịch bản: .*Câu 1: thiếu từ “quét”/)).toBeVisible();
+  await first.fill("Bạn thấy đường đất bò trên tường, quét một phát, tưởng thế là sạch.");
+  await page.getByRole("button", { name: "Lưu kịch bản" }).click();
+  await expect(page.getByText("Đã lưu kịch bản")).toBeVisible();
+});

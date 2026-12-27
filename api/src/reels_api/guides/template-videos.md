@@ -197,6 +197,16 @@ Mẫu làm **bản tin 3–5 tin game**, video dọc 40–65 giây: mở đầu 
 - **Nhạc nền:** không chọn bài thì video dùng nhạc hiệu của mẫu.
 - **Trước khi duyệt:** mở từng link nguồn, đối chiếu tiêu đề, con số, ngày và lời đọc. Tin chưa được hãng xác nhận phải nói rõ.
 
+## Mặt cắt 3D – Sa bàn
+Mẫu làm video dọc **tối đa 180 giây**: một sa bàn 3D thu nhỏ trên bàn gỗ, màu pastel viền đen, cắt đôi để thấy bên trong, có bàn tay làm việc. Không có nhân vật Tèo. Tập đầu tiên: **Khi mối làm tổ dưới nền nhà bạn** (14 câu, khoảng 78 giây).
+
+- **Chọn tập, không nhập ý tưởng:** mỗi chủ đề cần một cảnh 3D vẽ riêng, nên form có ô **Tập** thay cho ô ý tưởng. Chủ đề không có trong danh sách là chưa có cảnh, app báo "Chủ đề này chưa có cảnh 3D" và không dựng.
+- **Lời có sẵn:** tạo video xong là có đủ lời của tập, không gọi AI. Sửa lời từng câu ở bước **Kịch bản** được, nhưng phải giữ đủ số câu và các từ mà hình chờ để đổi; thiếu từ nào app báo đúng câu và từ đó. **Lấy lại lời của tập** đưa về lời gốc.
+- **Giọng có sẵn:** giọng **Hải Đăng**, tốc độ **1.15**. Bấm **Tạo giọng**, hoặc tải file giọng `.wav`/`.mp3` đọc đủ các câu theo thứ tự.
+- **Nhạc và tiếng động:** có sẵn trong mẫu, nhạc tự nhỏ lại khi có lời.
+- **Thời gian dựng:** bản nháp và bản cuối đều dựng đủ khung hình, khoảng 10–20 phút trên máy chủ.
+- **Trên 90 giây:** gửi duyệt được, nhưng Facebook Reels chỉ nhận video tới 90 giây; app nhắc ở bước Kịch bản.
+
 ## Tier list
 Mẫu **Tier list** dựng video xếp hạng 5–6 món, tối đa 7 (ví dụ VGA 15–20 triệu) lên bảng S/A/B/C/D: mở đầu, mỗi món một cảnh rồi rơi vào đúng hàng, cả bảng chốt, và câu hỏi bình chọn ở cuối.
 - **Nhập dữ liệu:** điền tên, giá, hãng, lý do, nguồn của từng món; chấm 5 tiêu chí **Tốt / Được / Kém** và ghi một dữ kiện ngắn cho mỗi tiêu chí. Mỗi món có thể chọn ảnh từ Thư viện; món không có ảnh thì video vẽ thẻ chữ, không báo lỗi.
@@ -206,6 +216,6 @@ Mẫu **Tier list** dựng video xếp hạng 5–6 món, tối đa 7 (ví dụ 
 - Các bước (ảnh xem thử, giọng đọc, bản nháp, bản cuối, gửi duyệt) giống mẫu Huyền thoại. Series Tier list cũ không còn thẻ ở đây nhưng video và dữ liệu cũ vẫn giữ nguyên.
 
 ## Trợ lý (Claude, Muse)
-Qua kết nối MCP có các công cụ `template_video_create` (có `template_key` để chọn mẫu: `mat-cat-2d`, `huyen-thoai-3d`, `tier-list`, `rap-pc`, `giai-dap`, `dai-chien-vs`, `review-3d`, `deal-tuan`, `hang-re`, `meo-30s`, `cau-hinh-ban`, `giai-dap-ten` hoặc `tin-game`; `auto` cho chế độ Tự động, chọn được giọng và tốc độ), `template_video_update_script`, `template_video_stills`, `template_video_render`, `template_video_generate_voice` (chọn được giọng và tốc độ), `template_video_attach_voice` (chỉ Mặt cắt 2D), `template_video_render_final`, `template_video_publish`, `template_video_frames` (xem khung hình bản nháp, bản cuối), `template_video_confirm_qc` (ghi kết quả AI QC, chỉ khi bạn giao) và `template_video_get` để theo dõi.
+Qua kết nối MCP có các công cụ `template_video_create` (có `template_key` để chọn mẫu: `mat-cat-2d`, `huyen-thoai-3d`, `tier-list`, `rap-pc`, `giai-dap`, `dai-chien-vs`, `review-3d`, `deal-tuan`, `hang-re`, `meo-30s`, `cau-hinh-ban`, `giai-dap-ten`, `tin-game` hoặc `mat-cat-3d`; `auto` cho chế độ Tự động, chọn được giọng và tốc độ), `template_video_update_script`, `template_video_stills`, `template_video_render`, `template_video_generate_voice` (chọn được giọng và tốc độ), `template_video_attach_voice` (chỉ Mặt cắt 2D và Mặt cắt 3D), `template_video_render_final`, `template_video_publish`, `template_video_frames` (xem khung hình bản nháp, bản cuối), `template_video_confirm_qc` (ghi kết quả AI QC, chỉ khi bạn giao) và `template_video_get` để theo dõi.
 
 Khuôn có ảnh: trợ lý ghi `media:<số ảnh trong Kho tư liệu>` vào ô ảnh của dữ liệu, app tự chép và chỉnh cỡ như khi bạn chọn trên trang. Nhờ vậy trợ lý làm được trọn một tập (ví dụ bản tin game mỗi ngày) rồi để ở **Chờ duyệt** cho bạn xem.

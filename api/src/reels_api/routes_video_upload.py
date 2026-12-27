@@ -101,6 +101,7 @@ def create_from_path(
     fields: UploadFields,
     via: str = "",
     app: str = "",
+    max_seconds: int | None = None,
 ) -> Video:
     video = upload_mp4.create(
         db,
@@ -110,6 +111,7 @@ def create_from_path(
         topic_id=fields.knowledge_topic_id,
         via=via,
         app=app,
+        max_seconds=max_seconds,
         **fields.model_dump(exclude={"knowledge_topic_id"}),
     )
     db.commit()

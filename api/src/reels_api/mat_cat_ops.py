@@ -228,8 +228,9 @@ def queue(
     template_qc.ensure_step(template_kinds.get(tv.template_key), tv, step)
     extra = {}
     if times is not None:
-        if not times or len(times) > 40 or any(not isinstance(t, int | float) or t < 0 or t > 120 for t in times):
-            raise invalid("Điểm lấy ảnh phải là các số giây từ 0 đến 120 (tối đa 40 ảnh)")
+        last = getattr(template_kinds.get(tv.template_key), "PUBLISH_SECONDS", 120)
+        if not times or len(times) > 40 or any(not isinstance(t, int | float) or t < 0 or t > last for t in times):
+            raise invalid(f"Điểm lấy ảnh phải là các số giây từ 0 đến {last} (tối đa 40 ảnh)")
         extra["times"] = [round(float(t), 2) for t in times]
     job = mat_cat.enqueue(db, tv, me.user_id, step, **extra)
     db.commit()
@@ -426,7 +427,8 @@ def publish(
         copy = Path(folder) / "upload.mp4"
         storage.copy_to(tv.final_key, copy)
         try:
-            video = create_from_path(db, storage, me, copy, fields, via="")
+            longest = getattr(template_kinds.get(tv.template_key), "PUBLISH_SECONDS", None)
+            video = create_from_path(db, storage, me, copy, fields, via="", max_seconds=longest)
         except ApiError:
             db.rollback()
             raise

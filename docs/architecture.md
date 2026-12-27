@@ -1885,6 +1885,17 @@ refused. Errors: a source without an `https://` link or with a date after the bu
 Its layout check blocks any word below y 1530. The music is `sfx/nen.flac`, eight bars that loop, made by `synth_sfx.py`.
 No QC rounds yet.
 
+### "Video mẫu" › Mặt cắt 3D – Sa bàn
+
+A small 3D model on a wooden table, cut open, up to 180 s ([decision](decisions/2026-12-27-mat-cat-3d-template.md)). `mat_cat_3d.py`
+is the template's module (`template_key = "mat-cat-3d"`, `BUILD_MODES = ["code"]`); the render core is `tools/video-mat-cat-3d`: the
+owner's `build.mjs` (picture, sound, muxing) started through a thin `render.mjs`. A subject is a folder `tap/<name>` with `scene.js`,
+`sound.py` and `kich-ban.json`; `_trang` is the empty frame to copy and is not offered. `episodes()` lists the subjects for the form,
+`GET /api/template-videos/templates/mat-cat-3d/episodes/{name}` gives one's script, `{"tap", "title", "sentences": [{"text", "read"?}]}`.
+The checks read the words the scene waits for (`WD(4,'xịt')`) from its code: a sentence that lost one is not saved. The voice is made
+by `mat_cat.make_voice` and matched to the sentences by Mặt cắt 2D's `render.mjs`, both only called. `PUBLISH_SECONDS` lets its MP4
+into Chờ duyệt up to 180 s; every other upload keeps the 90 s of `upload_mp4.MAX_SECONDS`.
+
 ### ChatGPT and Claude MCP connection
 
 The optional private MCP endpoint uses member-authorized OAuth delegation, stateless Streamable

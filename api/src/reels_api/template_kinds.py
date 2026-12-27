@@ -19,6 +19,9 @@
   starts with; the form shows the voice filled in, and a member changes either for the episode;
 - optional `OWN_MUSIC = True`: the template plays a beat of its own when the episode has no track;
 - optional `on_rendered(tv, step, file)`: looks at a draft or a final just made, before it is said to be ready;
+- optional `episodes()` and `episode_script(key)`: a template whose subjects are drawn by hand; the form then asks for one
+  of them in place of an idea (Mặt cắt 3D);
+- optional `PUBLISH_SECONDS`: the longest MP4 of it Chờ duyệt takes, where that is over upload_mp4.MAX_SECONDS;
 - optional `QC_ROUNDS`: the two QC rounds that stop a step until they pass and a member confirms (template_qc.py).
 
 A new template is a module with these names and a line in KINDS.
@@ -35,6 +38,7 @@ from . import (
     hang_re,
     huyen_thoai_3d,
     mat_cat,
+    mat_cat_3d,
     meo_30s,
     rap_pc,
     review_3d,
@@ -57,6 +61,7 @@ KINDS: dict[str, ModuleType] = {
     cau_hinh_ban.TEMPLATE_KEY: cau_hinh_ban,
     giai_dap_ten.TEMPLATE_KEY: giai_dap_ten,
     tin_game.TEMPLATE_KEY: tin_game,
+    mat_cat_3d.TEMPLATE_KEY: mat_cat_3d,
 }
 
 SAMPLE_VIDEO, SAMPLE_POSTER = "sample.mp4", "poster.jpg"
@@ -106,6 +111,7 @@ def catalog() -> list[dict]:
                 "default_music": getattr(kind, "DEFAULT_MUSIC", None),
                 "upload_voice": kind.UPLOAD_VOICE,
                 "has_qc": hasattr(kind, "QC_ROUNDS"),
+                "episodes": kind.episodes() if hasattr(kind, "episodes") else None,
                 "sample_url": f"{base}/{SAMPLE_VIDEO}" if kind.sample_file(SAMPLE_VIDEO) else None,
                 "poster_url": f"{base}/{SAMPLE_POSTER}" if kind.sample_file(SAMPLE_POSTER) else None,
             }

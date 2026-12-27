@@ -22,6 +22,7 @@ import VoiceWave from "@/components/templateVideo/VoiceWave";
 import { VoicePicker } from "@/components/video/VideoSettings";
 import {
   BUSY,
+  MAT_CAT_3D_KEY,
   NODE_STAGE_LABEL,
   STATUS_LABEL,
   STATUS_TONE,
@@ -168,6 +169,15 @@ const BUSY_LABEL_3D: Record<string, string> = {
   music: "Đang trộn lại tiếng với nhạc nền mới (không dựng lại hình)",
 };
 
+// Mặt cắt 3D: sentences as Mặt cắt 2D, frames as long to draw as the 3D templates.
+const BUSY_LABEL_MODEL: Record<string, string> = {
+  ...BUSY_LABEL,
+  script: "Đang lấy lời của tập",
+  stills: "Đang dựng ảnh tĩnh (khoảng 1 phút)",
+  draft: "Đang dựng bản nháp (10–20 phút trên máy không có card đồ họa)",
+  final: "Đang dựng bản cuối (10–20 phút trên máy không có card đồ họa)",
+};
+
 /** The step a video is at when the page opens. */
 function firstStep(tv: TemplateVideo): number {
   if (!tv.has_script) return 1;
@@ -186,11 +196,12 @@ function sentenceTable(
   onText: (index: number, text: string) => void,
   onRead: (index: number, read: string) => void,
   disabled: boolean,
+  wordsOnly: boolean, // the scene is fixed code (Mặt cắt 3D): no camera, objects or Tèo in the script to show
 ): SentenceTable {
   const columns: ColumnsType<{ index: number; sentence: TemplateScript["sentences"][number] }> = [
     { title: "Câu", dataIndex: "index", width: 56, render: (i: number) => i + 1 },
     {
-      title: "Phụ đề và lời (*đỏ* ^vàng^ ~xanh lá~) · Cách đọc",
+      title: wordsOnly ? "Phụ đề và lời · Cách đọc" : "Phụ đề và lời (*đỏ* ^vàng^ ~xanh lá~) · Cách đọc",
       key: "text",
       render: (_, row) => (
         <Flex vertical gap={4}>
@@ -244,6 +255,7 @@ function sentenceTable(
       },
     },
   ];
+  if (wordsOnly) columns.splice(2);
   return { columns, rows: script.sentences.map((sentence, index) => ({ index, sentence })) };
 }
 type SentenceTable = {
@@ -373,7 +385,10 @@ export default function TemplateVideoPage() {
   const scriptText =
     jsonEdit ??
     JSON.stringify(
-      tv.script_json ?? (tv.upload_voice ? { meta: {}, world: { objects: [] }, sentences: [] } : {}),
+      tv.script_json ??
+        (tv.upload_voice && tv.template_key !== MAT_CAT_3D_KEY
+          ? { meta: {}, world: { objects: [] }, sentences: [] }
+          : {}),
       null,
       2,
     );
@@ -386,10 +401,11 @@ export default function TemplateVideoPage() {
   }
   const editable = !busy;
   const scenes = !tv.upload_voice; // one line per scene, read by the Studio; the data is fields, not sentences
-  const busyLabels = scenes ? BUSY_LABEL_3D : BUSY_LABEL;
+  const model = tv.template_key === MAT_CAT_3D_KEY; // a drawn subject with its own words: nothing for an AI to write
+  const busyLabels = scenes ? BUSY_LABEL_3D : model ? BUSY_LABEL_MODEL : BUSY_LABEL;
   const table =
     !scenes && parsed && Array.isArray(parsed.sentences)
-      ? sentenceTable(parsed, setSentenceText, setSentenceRead, !editable)
+      ? sentenceTable(parsed, setSentenceText, setSentenceRead, !editable, model)
       : null;
   const fields =
     scenes && parsed ? (
@@ -569,10 +585,12 @@ export default function TemplateVideoPage() {
     <div key="script">
       <Flex wrap gap={8} style={{ marginBottom: 12 }}>
         <Popconfirm
-          title="AI viết kịch bản?"
-          description={scriptCostText(cost)}
+          title={model ? "Lấy lại lời có sẵn của tập?" : "AI viết kịch bản?"}
+          description={
+            model ? "Thay lời hiện tại bằng lời gốc của tập. Không gọi AI, không tốn phí." : scriptCostText(cost)
+          }
           onOpenChange={(open) => void askCost(open)}
-          okText="Viết"
+          okText={model ? "Lấy lại" : "Viết"}
           cancelText="Hủy"
           disabled={!tv.idea || !editable}
           onConfirm={() =>
@@ -580,7 +598,7 @@ export default function TemplateVideoPage() {
           }
         >
           <Button disabled={!tv.idea || !editable} loading={working}>
-            AI viết kịch bản
+            {model ? "Lấy lại lời của tập" : "AI viết kịch bản"}
           </Button>
         </Popconfirm>
         <Button disabled={!parsed || !editable} onClick={() => void checkScript()}>
@@ -630,7 +648,11 @@ export default function TemplateVideoPage() {
                 columns={table.columns}
                 dataSource={table.rows}
                 onRow={(row) => ({ id: `sentence-${row.index + 1}` })}
-                locale={{ emptyText: "Chưa có kịch bản: bấm AI viết kịch bản, hoặc dán JSON ở tab bên cạnh" }}
+                locale={{
+                  emptyText: model
+                    ? "Chưa có lời của tập"
+                    : "Chưa có kịch bản: bấm AI viết kịch bản, hoặc dán JSON ở tab bên cạnh",
+                }}
               />
             ) : (
               <Typography.Text type="secondary">Sửa JSON cho đúng rồi bảng sẽ hiện.</Typography.Text>
@@ -707,7 +729,9 @@ export default function TemplateVideoPage() {
       <Typography.Paragraph type="secondary">
         {scenes
           ? "Bản nháp nhỏ (540×960), chưa có giọng, để xem chuyển động nhanh. Bản cuối dựng theo độ dài giọng từng cảnh."
-          : "Bản nháp chạy theo nhịp ước tính (5 âm tiết/giây), có phụ đề và hiệu ứng âm thanh, chưa có giọng."}
+          : model
+            ? "Bản nháp chạy theo nhịp ước tính của tập, có phụ đề, tiếng động và nhạc nền, chưa có giọng."
+            : "Bản nháp chạy theo nhịp ước tính (5 âm tiết/giây), có phụ đề và hiệu ứng âm thanh, chưa có giọng."}
       </Typography.Paragraph>
       <Button
         type="primary"

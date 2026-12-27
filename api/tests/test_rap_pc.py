@@ -297,6 +297,7 @@ def test_each_template_takes_its_cover_from_its_own_scene():
         "cau-hinh-ban": 1.4,
         "giai-dap-ten": 1.1,
         "tin-game": 2.1,
+        "mat-cat-3d": None,
     }
     assert template_kinds.cover_second(rap_pc, None) is None
 

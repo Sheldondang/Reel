@@ -87,6 +87,10 @@ COPY tools/video-tin-game/schema.json tools/video-tin-game/schema.json
 COPY tools/video-tin-game/data tools/video-tin-game/data
 COPY tools/video-tin-game/media tools/video-tin-game/media
 ENV TINGAME_DIR=/app/tools/video-tin-game
+# "Mặt cắt 3D" (mat_cat_3d.py): the subjects (their words and the scenes' code, which the script's checks read), the picker media.
+COPY tools/video-mat-cat-3d/tap tools/video-mat-cat-3d/tap
+COPY tools/video-mat-cat-3d/media tools/video-mat-cat-3d/media
+ENV MATCAT3D_DIR=/app/tools/video-mat-cat-3d
 
 COPY api/alembic.ini ./
 COPY api/migrations ./migrations

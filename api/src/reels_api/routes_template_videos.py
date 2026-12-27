@@ -82,6 +82,16 @@ def template_schema(key: str, me: Session = Depends(current_member)) -> dict:
     return kind.schema()
 
 
+@router.get("/templates/{key}/episodes/{episode}")
+def template_episode(key: str, episode: str, me: Session = Depends(current_member)) -> dict:
+    """The script a video of a drawn subject starts with, for a template that has them (template_kinds: `episodes`)."""
+    kind = template_kinds.get(key)
+    script = kind.episode_script(episode) if hasattr(kind, "episode_script") else None
+    if script is None:
+        raise ApiError(404, "no_scene", "Chủ đề này chưa có cảnh 3D")
+    return script
+
+
 @router.get("/templates/{key}/{name}")
 def template_sample(key: str, name: str, me: Session = Depends(current_member)) -> FileResponse:
     """The sample video (sample.mp4) or poster (poster.jpg) of a template."""
