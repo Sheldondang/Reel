@@ -180,6 +180,11 @@ then render.mjs with `--gpu`. `done` saves the MP4 through the template's `attac
 closes the row with the machine's log and lets "Tự động" go on; `fail` marks the video failed. The voice and the stills
 stay on the VPS. `node_stage` is in the template video's payload, so the page says it waits for or is on a machine.
 
+A Mặt cắt 3D draft or final does too ([decision](decisions/2026-12-28-mat-cat-3d-render-machine.md)): `mat_cat_3d._hand_off`
+packs `times.json`, the voice file and the tool folder with the one subject. Its manifest's `python` lists the modules the tool
+imports: the machine checks it has them and passes its own Python (`--python`). `attach` takes the timeline from the manifest
+and measures the final (QC round 2) on the api.
+
 ### Google Ảnh Through the Chrome Extension
 
 The team's Chrome extension ([extension/](../extension/README.md), Manifest V3, installed unpacked) takes photos

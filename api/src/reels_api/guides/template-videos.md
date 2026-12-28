@@ -205,7 +205,7 @@ Mẫu làm video dọc **tối đa 180 giây**: một sa bàn 3D thu nhỏ trên
 - **Giọng có sẵn:** giọng **Hải Đăng**, tốc độ **1.15**. Bấm **Tạo giọng**, hoặc tải file giọng `.wav`/`.mp3` đọc đủ các câu theo thứ tự.
 - **Nhạc và tiếng động:** có sẵn trong mẫu, nhạc tự nhỏ lại khi có lời.
 - **Hai vòng QC, bắt buộc:** vòng 1 ở bước **Xem trước** (kịch bản và ảnh vẽ cảnh), chưa xác nhận thì chưa dựng nháp, chưa tạo giọng. Vòng 2 ở bước **Bản cuối** (lời đọc, âm thanh, chuyển động): app tự đo khung hình, độ dài, độ to, đoạn đứng hình hay mất tiếng, rồi bạn xem, nghe và xác nhận; chưa xác nhận thì chưa gửi duyệt được. Sửa lời là phải QC lại từ vòng 1.
-- **Thời gian dựng:** bản nháp và bản cuối đều dựng đủ khung hình, khoảng 10–20 phút trên máy chủ.
+- **Thời gian dựng:** bản nháp và bản cuối đều dựng đủ khung hình, khoảng 10–20 phút trên máy chủ. Bật **Cài đặt › Máy render** thì máy có card đồ họa của nhóm dựng thay, chỉ vài phút. Máy render cài từ trước 28/12/2026 phải cập nhật mã nguồn và chạy lại lệnh cài một lần; chưa làm thì bước dựng báo lỗi.
 - **Trên 90 giây:** gửi duyệt được, nhưng Facebook Reels chỉ nhận video tới 90 giây; app nhắc ở bước Kịch bản.
 
 ## Tier list
