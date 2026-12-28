@@ -248,9 +248,10 @@ def test_the_picker_lists_every_template_with_its_samples_only_when_they_exist(a
         "cau-hinh-ban",
         "giai-dap-ten",
         "tin-game",
-        "mat-cat-3d",
     ]
-    assert [i["key"] for i in items] == [mat_cat.TEMPLATE_KEY, KEY, *later]
+    assert [i["key"] for i in items] == [mat_cat.TEMPLATE_KEY, "mat-cat-3d", KEY, *later]
+    assert [i["key"] for i in items if i["group"] == "story"] == [mat_cat.TEMPLATE_KEY, "mat-cat-3d"]
+    assert {i["group"] for i in items} == {"story", "pc"}
     by_key = {i["key"]: i for i in items}
     assert by_key[KEY]["name"] == huyen_thoai_3d.TEMPLATE_NAME and by_key[KEY]["upload_voice"] is False
     assert by_key[mat_cat.TEMPLATE_KEY]["upload_voice"] is True

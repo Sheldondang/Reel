@@ -24,7 +24,7 @@
 - optional `PUBLISH_SECONDS`: the longest MP4 of it Chờ duyệt takes, where that is over upload_mp4.MAX_SECONDS;
 - optional `QC_ROUNDS`: the two QC rounds that stop a step until they pass and a member confirms (template_qc.py).
 
-A new template is a module with these names and a line in KINDS.
+A new template is a module with these names and a line in KINDS (and in STORY_KEYS when it tells a story).
 """
 
 from types import ModuleType
@@ -47,8 +47,10 @@ from . import (
 )
 from .errors import ApiError
 
+# In the order the picker shows them, the storytelling ones first.
 KINDS: dict[str, ModuleType] = {
     mat_cat.TEMPLATE_KEY: mat_cat,
+    mat_cat_3d.TEMPLATE_KEY: mat_cat_3d,
     huyen_thoai_3d.TEMPLATE_KEY: huyen_thoai_3d,
     tier_list.TEMPLATE_KEY: tier_list,
     rap_pc.TEMPLATE_KEY: rap_pc,
@@ -61,8 +63,10 @@ KINDS: dict[str, ModuleType] = {
     cau_hinh_ban.TEMPLATE_KEY: cau_hinh_ban,
     giai_dap_ten.TEMPLATE_KEY: giai_dap_ten,
     tin_game.TEMPLATE_KEY: tin_game,
-    mat_cat_3d.TEMPLATE_KEY: mat_cat_3d,
 }
+
+# The templates under the picker's heading "Kể chuyện"; every other one is under "PC và game".
+STORY_KEYS = {mat_cat.TEMPLATE_KEY, mat_cat_3d.TEMPLATE_KEY}
 
 SAMPLE_VIDEO, SAMPLE_POSTER = "sample.mp4", "poster.jpg"
 
@@ -105,6 +109,7 @@ def catalog() -> list[dict]:
                 "name": kind.TEMPLATE_NAME,
                 "description": kind.DESCRIPTION,
                 "tags": list(kind.TAGS),
+                "group": "story" if key in STORY_KEYS else "pc",
                 "build_modes": build_modes(kind),
                 "default_topic_name": getattr(kind, "DEFAULT_TOPIC", None),
                 "default_voice": getattr(kind, "DEFAULT_VOICE", None),

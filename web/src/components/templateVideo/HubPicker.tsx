@@ -113,20 +113,14 @@ function SeriesPreview({ card }: { card: Extract<HubCard, { kind: "series" }> })
 
 /** What a series makes, in one line, under its name. */
 const SERIES_ABOUT: Record<string, string> = {
-  review: "Một sản phẩm: ưu, nhược, hợp với ai",
   buildpc_sansale: "Mỗi tập săn sale một linh kiện",
-  so_sanh: "Hai sản phẩm đấu từng tiêu chí",
   giai_dap: "Trả lời một câu anh em hay hỏi",
   cau_hinh_ngan_sach: "Trọn bộ PC trong một mức tiền",
   nang_cap_may_cu: "Nâng món nào trước cho đáng tiền",
   sua_loi_pc: "Từng bước bắt bệnh máy tính",
-  cau_hinh_game_moi: "Game mới ra cần PC cỡ nào",
-  meo_30s: "Một mẹo ngắn, làm theo được ngay",
-  hang_re: "Chấm món giá rẻ: đạt hay không đạt",
   setup_goc_may: "Gợi ý đồ cho góc máy theo ngân sách",
   doan_gia: "Cho người xem đoán rồi mới lật giá",
   pc_theo_nghe: "Cấu hình cho từng nghề, từng phần mềm",
-  deal_tuan: "3–5 món đang giảm giá trong tuần",
 };
 
 /** Whether a series card can make a video now: an own series must be on and unlocked; the older kinds always can. */
@@ -155,17 +149,38 @@ function describe(card: HubCard): { name: string; line: string; small: string; o
   };
 }
 
-/** The cards of "Video mẫu" in a grid: a preview, the name and what it makes. A click picks the card; the action is in
- * the panel on the right. A series that is off is dimmed but can still be picked, to turn it on in the panel. */
-export default function HubPicker({
-  cards,
-  selected,
-  onPick,
-}: {
-  cards: HubCard[] | null;
+type PickerProps = {
+  cards: HubCard[];
   selected: string | null;
   onPick: (key: string) => void;
-}) {
+};
+
+/** The cards of "Video mẫu": the templates under two headings, the series in one grid without a heading. */
+export default function HubPicker({ cards, ...rest }: Omit<PickerProps, "cards"> & { cards: HubCard[] | null }) {
+  const all = cards ?? [];
+  const isStory = (card: HubCard) => card.kind === "template" && card.template.group === "story";
+  const groups = [
+    { title: "Kể chuyện", cards: all.filter(isStory) },
+    { title: "PC và game", cards: all.filter((card) => card.kind === "template" && !isStory(card)) },
+    { title: null, cards: all.filter((card) => card.kind === "series") },
+  ];
+  return groups
+    .filter((group) => group.cards.length > 0)
+    .map((group) => (
+      <section key={group.title ?? "series"} aria-label={group.title ?? "Series"}>
+        {group.title ? (
+          <Typography.Title level={5} style={{ margin: "0 0 12px" }}>
+            {group.title}
+          </Typography.Title>
+        ) : null}
+        <CardGrid cards={group.cards} {...rest} />
+      </section>
+    ));
+}
+
+/** Cards in a grid: a preview, the name and what it makes. A click picks the card; the action is in the panel on the
+ * right. A series that is off is dimmed but can still be picked, to turn it on in the panel. */
+function CardGrid({ cards, selected, onPick }: PickerProps) {
   const { token } = theme.useToken();
   return (
     <div
@@ -176,7 +191,7 @@ export default function HubPicker({
         marginBottom: 24,
       }}
     >
-      {(cards ?? []).map((card) => {
+      {cards.map((card) => {
         const on = card.key === selected;
         const info = describe(card);
         return (
