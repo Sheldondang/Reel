@@ -163,9 +163,9 @@ def test_the_template_is_only_built_by_code_and_plays_its_own_beat(an, topic):  
     cards = {c["key"]: c for c in an.get("/api/template-videos/templates").json()["items"]}
     assert cards[KEY]["build_modes"] == ["code"]
     assert [key for key, card in cards.items() if card["has_qc"]] == [
+        "mat-cat-3d",
         KEY,
         "review-3d",
-        "mat-cat-3d",
     ]  # the tick says where a run stops
     refused = an.post(
         "/api/template-videos", json={"template_key": KEY, "topic_id": topic.id, "idea": "x", "build_mode": "ai"}

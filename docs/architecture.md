@@ -1655,6 +1655,14 @@ was opened with. Set on Kho kiến thức › Cài đặt nhóm › Đăng YouTu
 `series` row per series for what members change. A video made from one (`create_video_from_series`) carries `series_code`,
 `series_data` (checked by the series' model) and `episode_no`; `series.checks` gives its warnings.
 
+### "Video mẫu" (the picker)
+
+The Mẫu tab lists `template_kinds.KINDS` in its order, under "Kể chuyện" (`STORY_KEYS`) and "PC và game" (the rest); each
+card says its `group`. A series that a template took the place of has no card in the Series tab: `TEMPLATE_OF_SERIES` in
+`web/src/app/(app)/template-videos/page.tsx` sends its old link and its name in the weekly schedule to the template,
+whose panel ends with the series' switch, "Sửa cấu hình" and "Câu hỏi chờ"
+([decision](decisions/2026-12-28-video-mau-fewer-cards.md)).
+
 ### "Video mẫu" (a family of templates) › Mặt cắt 2D
 
 "Video mẫu" is several templates ("khuôn") on one table, one queue and one set of routes; `template_video_jobs.template_key`

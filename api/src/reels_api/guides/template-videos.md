@@ -1,10 +1,10 @@
 <!-- screen: template-videos -->
 # Hướng dẫn: Video mẫu
 
-**Video mẫu** là nơi bắt đầu các video dựng sẵn khung: mẫu dựng bằng code và mọi series của kênh. Bên trái là lưới thẻ, có hai tab **Mẫu / Series**; mỗi thẻ có ảnh demo của mẫu hay series đó (thẻ mẫu có nút ▶: đưa chuột vào để xem video mẫu) và thẻ mẫu có nhãn cách dựng (**AI**, **Code**); bấm một thẻ thì khung bên phải đổi theo thẻ đó (mẫu đang chọn nằm trong địa chỉ trang, nên gửi link hay tải lại trang vẫn giữ). Bên dưới là bảng **Video đã làm**, chỉ hiện video của mẫu đang chọn (nút **Xem tất cả** bỏ lọc), và cuối màn là **Lịch tuần của series**.
+**Video mẫu** là nơi bắt đầu các video dựng sẵn khung: mẫu dựng bằng code và các series của kênh. Bên trái là lưới thẻ, có hai tab **Mẫu / Series**; tab **Mẫu** chia hai nhóm **Kể chuyện** (Mặt cắt 2D, Mặt cắt 3D) và **PC và game** (các mẫu còn lại); mỗi thẻ có ảnh demo của mẫu hay series đó (thẻ mẫu có nút ▶: đưa chuột vào để xem video mẫu) và thẻ mẫu có nhãn cách dựng (**AI**, **Code**); bấm một thẻ thì khung bên phải đổi theo thẻ đó (mẫu đang chọn nằm trong địa chỉ trang, nên gửi link hay tải lại trang vẫn giữ). Bên dưới là bảng **Video đã làm**, chỉ hiện video của mẫu đang chọn (nút **Xem tất cả** bỏ lọc), và cuối màn là **Lịch tuần của series**.
 
 - **Mặt cắt 2D** và **Huyền thoại phần cứng 3D**: video dựng hoàn toàn bằng code, không cần ảnh hay clip nguồn. Điền form ở khung bên phải. Cùng bảy bước, cùng danh sách video (cột **Mẫu** cho biết video làm bằng mẫu nào); mỗi mẫu có phần hướng dẫn riêng bên dưới.
-- **Series** (Giải đáp, Deal tuần, Tier list…, cùng Săn sale build PC, Review đơn): khung bên phải có nút tạo video, công tắc bật/tắt, **Sửa cấu hình** và **Câu hỏi chờ**. Xem hướng dẫn "Series ở Video mẫu".
+- **Series** (Giải đáp thắc mắc Build PC, Setup góc máy…, cùng Săn sale build PC): khung bên phải có nút tạo video, công tắc bật/tắt, **Sửa cấu hình** và **Câu hỏi chờ**. Series đã có mẫu riêng (như Deal tuần, Tier list) không có thẻ ở tab này; các nút đó nằm ở mục **Series và lịch tuần** cuối khung bên phải của mẫu. Xem hướng dẫn "Series ở Video mẫu".
 
 Video của series là video thường, nằm ở màn **Video**, không nằm trong bảng của màn này.
 
@@ -135,7 +135,7 @@ Mẫu làm video dọc 35–50 giây giới thiệu **3–5 món đang có giá 
 - **Nhạc nền:** mẫu không có nhạc riêng; không chọn bài thì video chỉ có giọng và tiếng động.
 - **Trước khi duyệt:** mở từng link, đối chiếu giá và phân loại với bảng giá ở cảnh cuối.
 
-Thẻ series **Deal tuần** cũ vẫn ở tab **Series** và dùng như trước.
+Series **Deal tuần** không còn thẻ riêng ở tab **Series**: công tắc bật/tắt, **Sửa cấu hình** và **Câu hỏi chờ** nằm ở mục **Series và lịch tuần** cuối khung bên phải của mẫu này.
 
 ## Hàng rẻ có dùng được không
 Mẫu làm video dọc 35–55 giây kiểm **một món giá rẻ**: món đặt trên bàn kiểm, ảnh không nền nổi thẳng trên video, 3–4 mục kiểm hiện dần kèm **dấu ✓ hoặc ✕ đúng lúc đọc**, cuối cùng đóng dấu **ĐÁNG MUA**, **TẠM ĐƯỢC** hoặc **BỎ QUA**. Chỉ **dựng bằng code**. Các bước giống Huyền thoại 3D, khác ở những chỗ sau:
@@ -151,7 +151,7 @@ Mẫu làm video dọc 35–55 giây kiểm **một món giá rẻ**: món đặ
 - **Nhạc nền:** mẫu không có nhạc riêng; không chọn bài thì video chỉ có giọng và tiếng động.
 - **Trước khi duyệt:** mở từng link nguồn, đối chiếu với chữ trên màn.
 
-Thẻ series **Hàng rẻ** cũ vẫn ở tab **Series** và dùng như trước.
+Series **Hàng rẻ có dùng được không** không còn thẻ riêng ở tab **Series**: công tắc bật/tắt và **Sửa cấu hình** nằm ở mục **Series và lịch tuần** cuối khung bên phải của mẫu này.
 
 ## Mẹo 30 giây
 Mẫu làm video dọc 30–40 giây giải quyết **một vấn đề PC**: câu hỏi, vì sao, cách sửa từng bước, kết quả bằng số, rồi khảo sát "Anh em nào bị giống vậy không?". Ảnh thật trong cảnh 3D, máy quay luôn chuyển động. Chỉ **dựng bằng code**. Các bước giống Huyền thoại 3D, khác ở những chỗ sau:
@@ -165,7 +165,7 @@ Mẫu làm video dọc 30–40 giây giải quyết **một vấn đề PC**: c�
 - **Độ dài:** dưới 30 giây sẽ không qua QC, trên 45 giây thì có nhắc, trên 60 giây thì không lưu được.
 - **Trước khi duyệt:** mở từng link nguồn, đối chiếu với số trên màn.
 
-Thẻ series **Mẹo 30 giây** cũ vẫn ở tab **Series** và dùng như trước.
+Series **Mẹo 30 giây** không còn thẻ riêng ở tab **Series**: công tắc bật/tắt và **Sửa cấu hình** nằm ở mục **Series và lịch tuần** cuối khung bên phải của mẫu này.
 
 ## Cấu hình bẩn
 Mẫu làm video dọc 35–45 giây về **một bộ PC giá rẻ từ đồ cũ**, kể kiểu troll để người xem vào cãi: câu hỏi khiêu khích, từng món trừ tiền trong ví, đoán card, tổng tiền, chiến được game gì, rồi hỏi "ngon hay phí tiền?". Chỉ **dựng bằng code**. Các bước giống Huyền thoại 3D, khác ở những chỗ sau:
@@ -214,7 +214,7 @@ Mẫu **Tier list** dựng video xếp hạng 5–6 món, tối đa 7 (ví dụ 
 - **Điểm và hạng do máy tính, không gõ tay:** điểm = tổng (trọng số × Tốt 1, Được 0,5, Kém 0). Hạng: S từ 75, A 60–74, B 50–59, C 35–49, D dưới 35. Bảng trong form hiện điểm và **Hạng tính sẵn** cạnh **Hạng đang ghi**; lệch nhau thì báo lỗi, bấm **Dùng X** để sửa theo điểm. App không tự sửa hạng.
 - **Luật của bảng:** món cuối phải là hạng S, có ít nhất một món hạng C hoặc D (và món C/D phải có ít nhất một tiêu chí Kém), mỗi hàng tối đa 3 món, món nào cũng có nguồn, danh sách nguồn không để trống. Lời đọc gồm 1 câu mở đầu, mỗi món 1 câu (100–200 ký tự; dưới 80 thì có cảnh báo; mỗi đoạn tối đa 200 ký tự), 1 câu chốt bảng và 1 câu kết; chữ trên màn thì ngắn (lý do tối đa 40 ký tự). Video dài khoảng 50–65 giây, 7 món khoảng 80 giây; ước tính quá 80 giây thì có cảnh báo, quá 90 giây thì không lưu được.
 - **Hai phong cách:** **Bảng xếp hạng Tier** (thẻ lớn ở dưới, đóng dấu rồi bay lên hàng) và **Giám khảo chấm điểm** (bảng 5 tiêu chí, điểm đếm lên, thẻ trên bảng có điểm). **Tự động** chọn Giám khảo khi có từ 2 món hạng C/D, còn lại chọn Tier.
-- Các bước (ảnh xem thử, giọng đọc, bản nháp, bản cuối, gửi duyệt) giống mẫu Huyền thoại. Series Tier list cũ không còn thẻ ở đây nhưng video và dữ liệu cũ vẫn giữ nguyên.
+- Các bước (ảnh xem thử, giọng đọc, bản nháp, bản cuối, gửi duyệt) giống mẫu Huyền thoại. Series Tier list cũ không còn thẻ ở tab **Series** nhưng video và dữ liệu cũ vẫn giữ nguyên; công tắc và cấu hình của nó ở mục **Series và lịch tuần** cuối khung bên phải.
 
 ## Trợ lý (Claude, Muse)
 Qua kết nối MCP có các công cụ `template_video_create` (có `template_key` để chọn mẫu: `mat-cat-2d`, `huyen-thoai-3d`, `tier-list`, `rap-pc`, `giai-dap`, `dai-chien-vs`, `review-3d`, `deal-tuan`, `hang-re`, `meo-30s`, `cau-hinh-ban`, `giai-dap-ten`, `tin-game` hoặc `mat-cat-3d`; `auto` cho chế độ Tự động, chọn được giọng và tốc độ), `template_video_update_script`, `template_video_stills`, `template_video_render`, `template_video_generate_voice` (chọn được giọng và tốc độ), `template_video_attach_voice` (chỉ Mặt cắt 2D và Mặt cắt 3D), `template_video_render_final`, `template_video_publish`, `template_video_frames` (xem khung hình bản nháp, bản cuối), `template_video_confirm_qc` (ghi kết quả AI QC, chỉ khi bạn giao) và `template_video_get` để theo dõi.

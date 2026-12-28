@@ -124,6 +124,8 @@ export type TemplateKind = {
   name: string;
   description: string;
   tags: string[];
+  /** The picker's heading it is under: "Kể chuyện" or "PC và game". */
+  group: "story" | "pc";
   /** How a video of it can be built; the form opens on "ai". */
   build_modes: BuildMode[];
   /** The name of the group the form picks for it ("theo mẫu"), if any. */
@@ -201,9 +203,8 @@ export const STATUS_TONE: Record<TemplateStatus, "idle" | "active" | "done" | "s
   failed: "danger",
 };
 
-/** How a series card makes a video: its own create dialog ("series"), the compare dialog, the Build PC screen, or the
- * "Tạo Review đơn" button of the Video screen. */
-export type SeriesFlow = "series" | "compare" | "buildpc" | "review";
+/** How a series card makes a video: its own create dialog ("series"), the compare dialog, or the Build PC screen. */
+export type SeriesFlow = "series" | "compare" | "buildpc";
 
 /** A card of the "Video mẫu" hub: a template drawn by code, or a series that opens the flow it already has. */
 export type HubCard =

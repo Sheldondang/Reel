@@ -9,7 +9,7 @@ import { loginAsSeed, resetDatabase } from "./helpers";
 // templates and of every series on the left, the picked card's form or actions on the right.
 test.beforeEach(() => resetDatabase());
 
-test("the Mẫu tab shows the templates and the picked template's form; Series has every series", async ({ page }) => {
+test("the Mẫu tab shows the templates and the picked template's form; Series has the series", async ({ page }) => {
   await loginAsSeed(page);
   await page.goto("/template-videos");
   for (const name of ["Mặt cắt 2D", "Huyền thoại phần cứng 3D"]) {
@@ -87,6 +87,109 @@ test("So sánh 2 sản phẩm has no card any more: Đại chiến VS took its p
   await page.locator(".ant-segmented").getByText("Mẫu", { exact: true }).click();
   await expect(page.getByRole("button", { name: /Đại chiến VS/ })).toBeVisible();
 });
+
+test("the Mẫu tab opens on the two Mặt cắt templates, under Kể chuyện; the rest is under PC và game", async ({
+  page,
+}) => {
+  await loginAsSeed(page);
+  await page.goto("/template-videos");
+  const names = (region: string) => page.getByRole("region", { name: region }).locator(".hub-card strong");
+  await expect(names("Kể chuyện")).toHaveText(["Mặt cắt 2D – Tèo Tự Chế", "Mặt cắt 3D – Sa bàn"]);
+  await expect(names("PC và game").first()).toHaveText("Huyền thoại phần cứng 3D");
+  await expect(page.locator(".hub-card strong").first()).toHaveText("Mặt cắt 2D – Tèo Tự Chế");
+});
+
+// A series that a template took the place of: its card is gone, everything else of it is kept.
+const REPLACED = [
+  { code: "deal_tuan", series: "Deal tuần", template: "deal-tuan", name: "Deal tuần" },
+  { code: "meo_30s", series: "Mẹo 30 giây", template: "meo-30s", name: "Mẹo 30 giây" },
+  { code: "hang_re", series: "Hàng rẻ có dùng được không", template: "hang-re", name: "Hàng rẻ có dùng được không" },
+  { code: "cau_hinh_game_moi", series: "Cấu hình cho game mới", template: "rap-pc", name: "Ráp PC cho game mới" },
+  { code: "review", series: "Review đơn", template: "review-3d", name: "Review 3D" },
+];
+
+test("a series with a template has no card, and its old link opens the template", async ({ page }) => {
+  await loginAsSeed(page);
+  await page.goto("/template-videos?loc=series");
+  const names = page.locator(".hub-card strong");
+  await expect(names.filter({ hasText: "Giải đáp thắc mắc Build PC" })).toBeVisible();
+  const shown = await names.allTextContents();
+  for (const { series } of REPLACED) expect(shown).not.toContain(series);
+  // Still in the api, so the schedule, MCP and the old videos have it.
+  const kept = (await (await page.request.get("/api/series")).json()).series.map((row: { code: string }) => row.code);
+  for (const { code } of REPLACED) expect(kept).toContain(code);
+
+  const panel = page.getByRole("complementary", { name: "Mẫu đang chọn" });
+  for (const { code, name } of REPLACED) {
+    await page.goto(`/template-videos?mau=${code}`);
+    await expect(panel.getByRole("heading", { name, exact: true, level: 4 })).toBeVisible();
+    await expect(page.locator('.hub-card[aria-pressed="true"] strong')).toHaveText(name);
+  }
+});
+
+test("the template's panel has the switch, the settings and the questions of the series it replaced", async ({
+  page,
+}) => {
+  await loginAsSeed(page);
+  await page.goto("/template-videos?mau=deal-tuan");
+  const tools = page.getByRole("region", { name: "Series và lịch tuần" });
+  const activeOf = async (code: string) =>
+    (await (await page.request.get("/api/series")).json()).series.find((row: { code: string }) => row.code === code)
+      .active;
+  const before = await activeOf("deal_tuan");
+  await tools.getByRole("switch").click();
+  await expect.poll(() => activeOf("deal_tuan")).toBe(!before);
+  await tools.getByRole("switch").click();
+  await expect.poll(() => activeOf("deal_tuan")).toBe(before);
+  await tools.getByRole("button", { name: "Câu hỏi chờ" }).click();
+  await expect(page.getByRole("dialog", { name: "Câu hỏi chờ: Deal tuần" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await tools.getByRole("button", { name: "Sửa cấu hình" }).click();
+  const dialog = page.getByRole("dialog", { name: /Sửa series “Deal tuần”/ });
+  await dialog.getByRole("textbox").first().fill("Anh em chốt món nào?");
+  await dialog.getByRole("button", { name: "Lưu" }).click();
+  await expect(dialog).toBeHidden();
+  await tools.getByRole("button", { name: "Sửa cấu hình" }).click();
+  await expect(dialog.getByRole("textbox").first()).toHaveValue("Anh em chốt món nào?");
+
+  for (const template of ["meo-30s", "hang-re", "rap-pc"]) {
+    await page.goto(`/template-videos?mau=${template}`);
+    await expect(tools.getByRole("switch")).toBeVisible();
+    await expect(tools.getByRole("button", { name: "Sửa cấu hình" })).toBeVisible();
+    await expect(tools.getByRole("button", { name: "Câu hỏi chờ" })).toHaveCount(0);
+  }
+  await page.goto("/template-videos?mau=review-3d");
+  await expect(tools.getByRole("link", { name: "Mở màn Video" })).toHaveAttribute("href", "/videos");
+  await page.goto("/template-videos?mau=mat-cat-2d");
+  await expect(page.getByText("Lịch tuần của series")).toBeVisible();
+  await expect(tools).toHaveCount(0);
+});
+
+for (const [screen, width] of [
+  ["a wide screen", 1280],
+  ["a phone", 390],
+] as const) {
+  test(`a name in the weekly schedule opens its template or series on ${screen}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await loginAsSeed(page);
+    await page.goto("/template-videos");
+    const week = page.locator(".ant-card").filter({ hasText: "Lịch tuần của series" });
+    const panel = page.getByRole("complementary", { name: "Mẫu đang chọn" });
+    for (const [link, heading, tab] of [
+      ["Deal tuần", "Deal tuần", "Mẫu"],
+      ["Giải đáp thắc mắc Build PC", "Giải đáp thắc mắc Build PC", "Series"],
+      ["So sánh 2 sản phẩm", "Đại chiến VS", "Mẫu"],
+      ["Tier list", "Tier list", "Mẫu"],
+    ]) {
+      await week.getByRole("link", { name: link, exact: true }).first().click();
+      const title = panel.getByRole("heading", { name: heading, exact: true, level: 4 });
+      await expect(title).toBeInViewport();
+      await expect(page.locator(".ant-segmented-item-selected")).toHaveText(tab);
+    }
+    // Nothing sticks out sideways.
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  });
+}
 
 test("a series card makes a video, and its switch turns the series off and on", async ({ page }) => {
   await loginAsSeed(page);
