@@ -10,6 +10,7 @@ const say=(step,percent)=>console.log(JSON.stringify({step,percent})),die=m=>{co
 const FPS=30,SEG=150,GAP=+(A.gap||.38),LEAD=.2,TAP=A.tap||die('thiếu --tap');if(!/^[\w-]+$/.test(TAP)||!fs.existsSync(path.join(ROOT,'tap',TAP,'scene.js')))die('không có tập '+TAP);
 const FF=process.env.FFMPEG_PATH||'ffmpeg',FP=process.env.FFPROBE_PATH||'ffprobe',PY=process.env.PYTHON_PATH||(process.platform==='win32'?'python':'python3');
 const CH=process.env.CHROME_PATH||['/usr/bin/google-chrome','/usr/bin/google-chrome-stable','/usr/bin/chromium','/usr/bin/chromium-browser','C:/Program Files/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Google/Chrome/Application/chrome.exe','/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].find(f=>fs.existsSync(f))||die('không thấy Chrome, đặt CHROME_PATH');
+Object.assign(process.env,{PYTHONUTF8:'1',PYTHONIOENCODING:'utf-8'});
 const run=(c,a)=>{const r=spawnSync(c,a,{encoding:'utf8',maxBuffer:1e8});if(r.error||r.status!==0)die(`${path.basename(c)}: ${r.error?.message||r.stderr.slice(-1200)}`);return r.stdout+r.stderr};
 const WORK=path.resolve(A.work||fs.mkdtempSync(path.join(os.tmpdir(),'matcat3d-')));fs.mkdirSync(path.join(WORK,'vo'),{recursive:true});fs.mkdirSync(path.join(WORK,'seg'),{recursive:true});
 // 1. thời gian: xếp lại các câu cách nhau GAP giây; giờ từng từ lấy từ words; không có thì theo chỗ ngắt trong giọng (lib/words.py), chưa có giọng thì chia theo âm tiết

@@ -208,6 +208,13 @@ def check(db: DbSession, tv: TemplateVideoJob, script: object) -> dict:
     return template_kinds.get(tv.template_key).validate(script, mat_cat.banned_of(db, tv))
 
 
+def _automatic_final(db: DbSession, tv: TemplateVideoJob) -> bool:
+    """Whether an automatic run of the script as it is now reached the final."""
+    run = {"tv": tv.id, "step": "final", "version": tv.script_version, "auto": True}
+    found = select(Job.id).where(Job.kind == mat_cat.JOB_KIND, Job.params.contains(run)).limit(1)
+    return db.scalar(found) is not None
+
+
 def queue(
     db: DbSession, me: Session, tv_id: int, step: str, times: list[float] | None = None, voice: dict | None = None
 ) -> Job:
@@ -225,7 +232,7 @@ def queue(
     if step == "final" and not tv.voice_key:
         how = "tải file giọng đọc lên" if template_kinds.get(tv.template_key).UPLOAD_VOICE else "tạo giọng đọc"
         raise ApiError(409, "no_voice", f"Hãy {how} trước khi dựng bản cuối")
-    template_qc.ensure_step(template_kinds.get(tv.template_key), tv, step)
+    template_qc.ensure_step(template_kinds.get(tv.template_key), tv, step, _automatic_final(db, tv))
     extra = {}
     if times is not None:
         last = getattr(template_kinds.get(tv.template_key), "PUBLISH_SECONDS", 120)

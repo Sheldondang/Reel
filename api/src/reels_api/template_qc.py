@@ -185,11 +185,13 @@ def _refuse(message: str) -> None:
     raise ApiError(409, "qc_not_passed", message)
 
 
-def ensure_step(kind: ModuleType, tv: TemplateVideoJob, step: str) -> None:
-    """Before the draft, the voice and the final started by a member: round 1, and what the draft measured."""
+def ensure_step(kind: ModuleType, tv: TemplateVideoJob, step: str, automatic: bool = False) -> None:
+    """Before the draft, the voice and the final started by a member: round 1, and what the draft measured. `automatic`:
+    an automatic run already took this script to its final, which never asks for round 1, so making that final again
+    (it failed, or a member wants another) does not either. What was measured still stops it, and so does round 2."""
     if not getattr(kind, "QC_ROUNDS", None) or step not in ("draft", "voice", "final"):
         return
-    if not _confirmed(tv, 1):
+    if not _confirmed(tv, 1) and not (automatic and step == "final"):
         _refuse("Hãy dựng ảnh tĩnh, xem rồi xác nhận QC vòng 1 (bước Xem trước) trước khi đi tiếp")
     if errors := _layout_errors(tv):
         _refuse("QC vòng 1 chưa đạt: " + "; ".join(errors[:3]))
