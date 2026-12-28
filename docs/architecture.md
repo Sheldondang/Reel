@@ -1906,7 +1906,8 @@ owner's `build.mjs` (picture, sound, muxing) started through a thin `render.mjs`
 `sound.py` and `kich-ban.json`; `_trang` is the empty frame to copy and is not offered. `episodes()` lists the subjects for the form,
 `GET /api/template-videos/templates/mat-cat-3d/episodes/{name}` gives one's script, `{"tap", "title", "sentences": [{"text", "read"?}]}`.
 The checks read the words the scene waits for (`WD(4,'xịt')`) from its code: a sentence that lost one is not saved. The voice is made
-by `mat_cat.make_voice` and matched to the sentences by Mặt cắt 2D's `render.mjs`, both only called. `PUBLISH_SECONDS` lets its MP4
+by `mat_cat.make_voice`, whose file of each sentence gives its place (`_voice_times`); an uploaded voice is matched to the sentences
+by its pauses with Mặt cắt 2D's `render.mjs`. Both are only called. `PUBLISH_SECONDS` lets its MP4
 into Chờ duyệt up to 180 s; every other upload keeps the 90 s of `upload_mp4.MAX_SECONDS`.
 
 ### ChatGPT and Claude MCP connection

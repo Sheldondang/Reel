@@ -7,7 +7,8 @@ given sentences, so nothing here writes a new subject: a video starts from the s
 sentences may be reworded as long as those words stay.
 
 The script is {"tap", "title", "sentences": [{"text", "read"?}]}. The voice (read by the Studio, or one uploaded file) is made
-and matched to the sentences by Mặt cắt 2D's own code (mat_cat.make_voice and its render.mjs), called and not changed.
+by Mặt cắt 2D's own code (mat_cat.make_voice), called and not changed. A voice the Studio read gives each sentence's place itself
+(_voice_times); an uploaded one is matched to the sentences by its pauses, with that template's render.mjs.
 """
 
 import json
@@ -16,6 +17,8 @@ import shutil
 import sys
 import time
 import unicodedata
+import wave
+from array import array
 from collections.abc import Callable
 from pathlib import Path
 
@@ -293,6 +296,38 @@ def _timeline(lengths: list[float]) -> dict:
     return {"duration": total_seconds(lengths), "scenes": scenes}
 
 
+SOUND = 410  # of 32768, -38 dBFS: quieter than this is not speech
+SOUND_WINDOW = 0.01
+KEPT_BEFORE = 0.05  # a soft first consonant is quieter than SOUND
+
+
+def _voice_times(folder: Path, sentences: int) -> list[list[float]] | None:
+    """Where each sentence is in the voice mat_cat.make_voice just wrote, from the file it kept of each sentence
+    (s01.wav, s02.wav, ... put one after the other). Splitting the finished voice at its longest pauses took a pause inside
+    a sentence for its end. None when the files are not there."""
+    files = [folder / f"s{n:02d}.wav" for n in range(1, sentences + 1)]
+    if not sentences or not all(file.is_file() for file in files):
+        return None
+    out, at = [], 0.0
+    for n, file in enumerate(files, start=1):
+        with wave.open(str(file)) as sound:
+            rate, width, channels = sound.getframerate(), sound.getsampwidth(), sound.getnchannels()
+            samples = array("h", sound.readframes(sound.getnframes())) if (width, channels) == (2, 1) else None
+        if samples is None:
+            return None
+        window = int(rate * SOUND_WINDOW)
+        loud = [
+            i for i in range(0, len(samples), window) if max(map(abs, samples[i : i + window])) > SOUND
+        ]  # window starts
+        if not loud:
+            raise mat_cat.MatCatError(f"Câu {n}: file giọng không có tiếng, hãy tạo lại giọng")
+        start = max(0.0, loud[0] / rate - KEPT_BEFORE)
+        end = min(len(samples), loud[-1] + window) / rate
+        out.append([round(at + start, 3), round(at + end, 3)])
+        at += len(samples) / rate
+    return out
+
+
 def _match(script: dict, voice: Path, folder: Path, name: str) -> tuple[list[list[float]], str]:
     """Where each sentence is in the voice file, found by Mặt cắt 2D's render.mjs (its pauses), which prints the table."""
     spec = folder / f"{name}.json"
@@ -357,7 +392,10 @@ def run_step(
         storage.copy_to(tv.voice_key, voice)
 
     if step in ("voice", "timing"):
-        timing, output = _match(script, voice, folder, name)
+        timing = _voice_times(folder, len(_sentences(script))) if step == "voice" else None
+        output = "Giờ từng câu lấy từ file giọng của từng câu"
+        if timing is None:
+            timing, output = _match(script, voice, folder, name)
         tv.timing_json, tv.error, tv.status = timing, None, mat_cat.settled(tv)
         db.commit()
         return output[-3000:]
