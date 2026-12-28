@@ -62,5 +62,5 @@ Thư mục tập có `phim.blend` thì hình do Blender vẽ (ví dụ `tap/moi-
     node build.mjs --tap moi-blender --out ket-qua.mp4 --voice giong.wav --times thoi-gian.json
 
 - `scene.js` vẫn quyết định chuyển động, máy quay và nhãn. `blender.json` ghép từng vật của cảnh với vật trong `phim.blend`, `phim.py` đặt vật rồi vẽ.
-- Cần Blender 5.3 trở lên. Bản cài thường và bản Microsoft Store được tự tìm; chỗ khác thì đặt `BLENDER_PATH`.
+- Cần Blender 5.3 trở lên. Cài từ blender.org thì được tự tìm; chỗ khác thì đặt `BLENDER_PATH`. Bản Microsoft Store không dùng được: Windows không cho tool gọi (EPERM).
 - Dừng giữa chừng rồi chạy lại cùng lời, cùng giọng thì vẽ tiếp từ khung còn thiếu.

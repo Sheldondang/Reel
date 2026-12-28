@@ -14,6 +14,7 @@ asked for it in the tool, for Mặt cắt 3D only.
   the build stops when their number no longer fits.
 - **Render machines only.** The VPS has no Blender: with the switch off, the draft and final stop and say so. A machine without
   Blender stops with its own name and what to install. `render-node.ps1` does not install Blender.
+  It has to be the blender.org build: the owner's Microsoft Store build refused to be started by the tool (EPERM).
 - **24 fps, 32 samples** as approved; a draft is half size with 8 samples. Finished frames are kept in the machine's temp folder,
   so a stopped render of the same video goes on where it was. The time limit is 3 hours instead of 1.
 - **Captions sit at y 1480** like every template, higher than in the approved film.

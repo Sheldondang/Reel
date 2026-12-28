@@ -3,7 +3,8 @@ import fs from 'fs';import path from 'path';import os from 'os';import {createHa
 export const FPS=24;
 const CHUNK=60,W=1080,H=1920;
 
-// Nơi có thể có Blender: BLENDER_PATH, PATH, bản cài thường, rồi bản Microsoft Store (thư mục của nó đổi tên mỗi lần cập nhật).
+// Nơi có thể có Blender: BLENDER_PATH, PATH, bản cài thường, rồi bản Microsoft Store (Windows thường không cho
+// chương trình khác gọi bản này: EPERM; vẫn thử để báo đúng lý do).
 const places=function*(){
  if(process.env.BLENDER_PATH){yield process.env.BLENDER_PATH;return}
  yield 'blender';
@@ -14,7 +15,7 @@ const places=function*(){
  for(const f of store.split(/\r?\n/).filter(Boolean))yield path.join(f.trim(),'Blender','blender.exe');
 };
 export const findBlender=()=>{const tried=[];for(const exe of places()){const r=spawnSync(exe,['--version'],{encoding:'utf8',timeout:60000}),v=/Blender (\d+)\.(\d+)/.exec(r.stdout||'');if(v)return{exe,major:+v[1],minor:+v[2]};tried.push(`${exe}: ${r.error?.code||'không trả lời'}`)}
- throw Error(`máy ${os.hostname()} chưa chạy được Blender, hãy cài Blender 5.3 trở lên hoặc đặt BLENDER_PATH (đã thử ${tried.join('; ')})`)};
+ throw Error(`máy ${os.hostname()} chưa chạy được Blender, hãy cài Blender 5.3 trở lên từ blender.org (bản Microsoft Store không cho tool gọi) hoặc đặt BLENDER_PATH (đã thử ${tried.join('; ')})`)};
 
 export const film=async({page,tap,work,mix,out,frames,draft,ff,say,progress})=>{
  const blend=path.join(tap,'phim.blend'),script=path.join(tap,'phim.py'),map=JSON.parse(fs.readFileSync(path.join(tap,'blender.json'),'utf8'));
