@@ -3,11 +3,13 @@
 //   node build.mjs --tap moi --stills out-anh            -> 1 ảnh tĩnh mỗi câu (75% câu), không cần giọng
 //   node build.mjs --tap moi --stills out-anh --at 3.2,7  -> ảnh ở các giây chỉ định
 // times.json: {"lines":[{"text","start","end","words"?:[["từ",giây trong file giọng],...]}]}. Bỏ --times thì dùng tap/<tập>/kich-ban.json.
+// Tập có tap/<tập>/phim.blend thì hình do Blender vẽ (lib/blender.mjs), 24 khung/giây; thêm --nhap 1 để vẽ nhanh, nhỏ và ít mẫu.
 // stdout: mỗi dòng một JSON {"step","percent"} để hiện thanh tiến độ. Lỗi thì thoát mã 1.
-import puppeteer from 'puppeteer-core';import http from 'http';import fs from 'fs';import path from 'path';import os from 'os';import {createHash} from 'crypto';import {spawn,spawnSync} from 'child_process';import {fileURLToPath} from 'url';
+import puppeteer from 'puppeteer-core';import http from 'http';import fs from 'fs';import path from 'path';import os from 'os';import {createHash} from 'crypto';import {spawn,spawnSync} from 'child_process';import {fileURLToPath} from 'url';import {FPS as BFPS,film} from './lib/blender.mjs';
 const ROOT=path.dirname(fileURLToPath(import.meta.url)),A={};{const v=process.argv.slice(2);for(let i=0;i<v.length;i+=2)A[v[i].replace(/^--/,'')]=v[i+1]}
 const say=(step,percent)=>console.log(JSON.stringify({step,percent})),die=m=>{console.error('LỖI: '+m);process.exit(1)};
-const FPS=30,SEG=150,GAP=+(A.gap||.38),LEAD=.2,TAP=A.tap||die('thiếu --tap');if(!/^[\w-]+$/.test(TAP)||!fs.existsSync(path.join(ROOT,'tap',TAP,'scene.js')))die('không có tập '+TAP);
+const SEG=150,GAP=+(A.gap||.38),LEAD=.2,TAP=A.tap||die('thiếu --tap');if(!/^[\w-]+$/.test(TAP)||!fs.existsSync(path.join(ROOT,'tap',TAP,'scene.js')))die('không có tập '+TAP);
+const BLENDER=fs.existsSync(path.join(ROOT,'tap',TAP,'phim.blend')),FPS=BLENDER?BFPS:30;
 const FF=process.env.FFMPEG_PATH||'ffmpeg',FP=process.env.FFPROBE_PATH||'ffprobe',PY=process.env.PYTHON_PATH||(process.platform==='win32'?'python':'python3');
 const CH=process.env.CHROME_PATH||['/usr/bin/google-chrome','/usr/bin/google-chrome-stable','/usr/bin/chromium','/usr/bin/chromium-browser','C:/Program Files/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Google/Chrome/Application/chrome.exe','/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].find(f=>fs.existsSync(f))||die('không thấy Chrome, đặt CHROME_PATH');
 Object.assign(process.env,{PYTHONUTF8:'1',PYTHONIOENCODING:'utf-8'});
@@ -35,6 +37,7 @@ run(PY,[path.join(ROOT,'lib','mix.py'),WORK,TAP]);say('tiếng',5);
 const raw=path.join(WORK,'mix_raw.wav'),mix=path.join(WORK,'mix.wav'),AF='acompressor=threshold=-12dB:ratio=2:attack=12:release=180';
 const I=+run(FF,['-hide_banner','-i',raw,'-af',AF+',ebur128','-f','null','-']).match(/I:\s+(-?[\d.]+) LUFS/g).pop().match(/-?[\d.]+/)[0];
 run(FF,['-y','-loglevel','error','-i',raw,'-af',`${AF},volume=${(-14-I).toFixed(2)}dB,aresample=192000,alimiter=limit=0.80:attack=3:release=60:level=0,aresample=48000`,'-c:a','pcm_s24le',mix]);
+if(BLENDER){const{b,g,er}=await open();try{await film({page:g,tap:path.join(ROOT,'tap',TAP),work:WORK,mix,out:OUT,frames:NF,draft:!!A.nhap,ff:FF,say,progress:(last=>k=>{const p=5+Math.round(k*85);if(p!==last)say('dựng hình',last=p)})(0)})}catch(e){die(e.message)}await b.close();if(er.length)die('cảnh báo từ cảnh: '+[...new Set(er)].join(' | ').slice(0,800));say('xong',100);process.exit(0)}
 // 4. hình: chia đoạn, dựng song song
 const jobs=[];for(let a=0;a<NF;a+=SEG)jobs.push([a,Math.min(NF,a+SEG),path.join(WORK,'seg',String(a).padStart(6,'0')+'.mp4')]);const count=f=>+run(FP,['-v','error','-show_entries','stream=nb_frames','-of','default=nw=1:nk=1',f]);
 // chạy tiếp: cùng --work, cùng lời và cảnh thì dùng lại đoạn đã xong

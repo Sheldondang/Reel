@@ -157,6 +157,7 @@ when set to an empty string. Containers use real environment variables only.
 | `CHANGELOG_URL` | api, optional: where the MCP tool `get_whats_new` reads the web's `changelog.json`; empty: the origin of `MCP_PUBLIC_URL` + `/changelog.json`. Tests point it at the fake services |
 | `REELS_CLAUDE_BIN` | render machine only, optional: the `claude` program for `node --claude` when it is not on PATH. See [Claude on a machine](#claude-on-a-machine-claude-trên-máy) |
 | `REELS_SERVER`, `REELS_NODE_TOKEN` | render machine only (`python -m reels_api node` on a member's computer), never the api or the worker: the web address and the machine's token from Cài đặt › Máy render. `api/scripts/render-node.ps1` sets both for its run. See [Render machine](#render-machine) |
+| `BLENDER_PATH` | render machine only, optional: `blender.exe` when it is not on PATH, in Program Files or from the Microsoft Store. Draws the Mặt cắt 3D subjects with a `phim.blend` (`tools/video-mat-cat-3d/lib/blender.mjs`), Blender 5.3 or newer. |
 | `REELS_NODE_GPU` | render machine only: `0` has Chrome draw "Video mẫu" on the CPU instead of the graphics card (default `1`). `render-node.ps1 -NoGpu` sets it. See [Render machine](#render-machine) |
 | `COOKIE_SECURE` | api: `true` adds the Secure flag to the session cookie; set on the Coolify application, empty on localhost |
 | `ELEVENLABS_API_KEY` | api + worker: scene narration and the voice list; a key pasted on Cài đặt › AI và nguồn tư liệu wins over it; with neither, a render with voice text fails with a clear reason |

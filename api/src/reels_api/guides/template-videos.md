@@ -206,6 +206,7 @@ Mẫu làm video dọc **tối đa 180 giây**: một sa bàn 3D thu nhỏ trên
 - **Nhạc và tiếng động:** có sẵn trong mẫu, nhạc tự nhỏ lại khi có lời.
 - **Hai vòng QC, bắt buộc:** vòng 1 ở bước **Xem trước** (kịch bản và ảnh vẽ cảnh), chưa xác nhận thì chưa dựng nháp, chưa tạo giọng. Vòng 2 ở bước **Bản cuối** (lời đọc, âm thanh, chuyển động): app tự đo khung hình, độ dài, độ to, đoạn đứng hình hay mất tiếng, rồi bạn xem, nghe và xác nhận; chưa xác nhận thì chưa gửi duyệt được. Sửa lời là phải QC lại từ vòng 1. Chạy **Tự động** thì không hỏi vòng 1; nếu lỗi ở bản cuối, bấm **Dựng bản cuối theo giọng** để dựng lại ngay, vòng 2 vẫn phải xác nhận.
 - **Thời gian dựng:** bản nháp và bản cuối đều dựng đủ khung hình, khoảng 10–20 phút trên máy chủ. Bật **Cài đặt › Máy render** thì máy có card đồ họa của nhóm dựng thay, chỉ vài phút. Máy render cài từ trước 28/12/2026 phải cập nhật mã nguồn và chạy lại lệnh cài một lần; chưa làm thì bước dựng báo lỗi.
+- **Tập có chữ (Blender):** cùng lời với tập thường nhưng hình do Blender vẽ: gỗ, gạch, đất có chất liệu và bóng đổ thật, 24 hình/giây. Bản nháp và bản cuối **chỉ dựng trên máy render đã cài Blender 5.3 trở lên**, nên phải bật **Cài đặt › Máy render**. Bản cuối 78 giây mất khoảng 35 phút, bản nháp nhỏ và ít mẫu nên nhanh hơn. Ảnh tĩnh ở bước **Xem trước** vẫn là kiểu hoạt hình, chỉ để soát bố cục và nhãn. Máy render cài Blender ở chỗ lạ thì đặt biến `BLENDER_PATH`.
 - **Trên 90 giây:** gửi duyệt được, nhưng Facebook Reels chỉ nhận video tới 90 giây; app nhắc ở bước Kịch bản.
 
 ## Tier list

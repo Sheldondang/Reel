@@ -54,3 +54,13 @@ Trước khi dựng bản cuối, chủ dự án yêu cầu 2 vòng duyệt đ�
 4. Hướng dẫn trong app và "Có gì mới" có mục cho mẫu này.
 
 Tiếng chim và tiếng mưa trong `tieng/` là CC0 (freesound.org #187769, #161127). Phông Montserrat theo giấy phép OFL.
+
+## Tập dựng bằng Blender
+Thư mục tập có `phim.blend` thì hình do Blender vẽ (ví dụ `tap/moi-blender`), các lệnh giữ nguyên:
+
+    node build.mjs --tap moi-blender --out thu.mp4 --nhap 1     bản thử nhanh, chưa có giọng
+    node build.mjs --tap moi-blender --out ket-qua.mp4 --voice giong.wav --times thoi-gian.json
+
+- `scene.js` vẫn quyết định chuyển động, máy quay và nhãn. `blender.json` ghép từng vật của cảnh với vật trong `phim.blend`, `phim.py` đặt vật rồi vẽ.
+- Cần Blender 5.3 trở lên. Bản cài thường và bản Microsoft Store được tự tìm; chỗ khác thì đặt `BLENDER_PATH`.
+- Dừng giữa chừng rồi chạy lại cùng lời, cùng giọng thì vẽ tiếp từ khung còn thiếu.
