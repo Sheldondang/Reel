@@ -1,5 +1,5 @@
-// Hình của một tập có phim.blend: Blender vẽ từng khung (tap/<tập>/phim.py), nhãn và phụ đề của scene.js đặt lên trên.
-import fs from 'fs';import path from 'path';import os from 'os';import {createHash} from 'crypto';import {spawn,spawnSync} from 'child_process';
+// Hình của một tập có phim.blend: Blender vẽ từng khung (lib/phim.py), nhãn và phụ đề của scene.js đặt lên trên.
+import fs from 'fs';import path from 'path';import os from 'os';import {createHash} from 'crypto';import {fileURLToPath} from 'url';import {spawn,spawnSync} from 'child_process';
 export const FPS=24;
 const CHUNK=60,W=1080,H=1920;
 
@@ -18,7 +18,7 @@ export const findBlender=()=>{const tried=[];for(const exe of places()){const r=
  throw Error(`máy ${os.hostname()} chưa chạy được Blender, hãy cài Blender 5.3 trở lên từ blender.org (bản Microsoft Store không cho tool gọi) hoặc đặt BLENDER_PATH (đã thử ${tried.join('; ')})`)};
 
 export const film=async({page,tap,work,mix,out,frames,draft,ff,say,progress})=>{
- const blend=path.join(tap,'phim.blend'),script=path.join(tap,'phim.py'),map=JSON.parse(fs.readFileSync(path.join(tap,'blender.json'),'utf8'));
+ const blend=path.join(tap,'phim.blend'),script=path.join(path.dirname(fileURLToPath(import.meta.url)),'phim.py'),map=JSON.parse(fs.readFileSync(path.join(tap,'blender.json'),'utf8'));
  const found=findBlender();if(found.major<5||(found.major===5&&found.minor<3))throw Error(`máy ${os.hostname()} có Blender ${found.major}.${found.minor}, phim.blend cần 5.3 trở lên`);
  // 1. chuyển động
  const head=await page.evaluate(async(map,n,fps)=>{const m=await import('/lib/chuyen-dong.js');const o=window.film=m.open(map);o.at=Array.from({length:n},(_,i)=>i/fps);o.most=o.sizes(o.at);return{c0:o.c0,dead:o.dead,most:o.most,count:o.count}},map,frames,FPS);

@@ -61,6 +61,7 @@ Thư mục tập có `phim.blend` thì hình do Blender vẽ (ví dụ `tap/moi-
     node build.mjs --tap moi-blender --out thu.mp4 --nhap 1     bản thử nhanh, chưa có giọng
     node build.mjs --tap moi-blender --out ket-qua.mp4 --voice giong.wav --times thoi-gian.json
 
-- `scene.js` vẫn quyết định chuyển động, máy quay và nhãn. `blender.json` ghép từng vật của cảnh với vật trong `phim.blend`, `phim.py` đặt vật rồi vẽ.
+- `scene.js` vẫn quyết định chuyển động, máy quay và nhãn. `blender.json` ghép từng vật của cảnh với vật trong `phim.blend`, `lib/phim.py` đặt vật rồi vẽ.
+- Tập mới: viết `scene.js` như thường, đặt tên chất liệu bằng `material.name` (go, gach, son, kimloai, gian...; xem `lib/tao-blend.py`), rồi chạy `node lib/tao-blend.mjs <tập>` để tạo `phim.blend` và `blender.json`. Chỉ chạy lại khi thêm, bớt hay đổi hình vật.
 - Cần Blender 5.3 trở lên. Cài từ blender.org thì được tự tìm; chỗ khác thì đặt `BLENDER_PATH`. Bản Microsoft Store không dùng được: Windows không cho tool gọi (EPERM).
 - Dừng giữa chừng rồi chạy lại cùng lời, cùng giọng thì vẽ tiếp từ khung còn thiếu.

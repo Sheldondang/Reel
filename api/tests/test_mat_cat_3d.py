@@ -56,6 +56,7 @@ def make(an, topic, **more) -> int:
 def test_only_subjects_with_a_scene_are_offered_and_the_blank_frame_is_not(an):
     [card] = [i for i in an.get("/api/template-videos/templates").json()["items"] if i["key"] == KEY]
     assert card["episodes"] == [
+        {"key": "gian", "title": "Khi nhà bạn có một con gián (Blender)"},
         {"key": "moi", "title": "Khi mối làm tổ dưới nền nhà bạn"},
         {"key": "moi-blender", "title": "Khi mối làm tổ dưới nền nhà bạn (Blender)"},
     ]

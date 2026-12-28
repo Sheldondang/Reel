@@ -1910,8 +1910,9 @@ by `mat_cat.make_voice` and matched to the sentences by Mặt cắt 2D's `render
 into Chờ duyệt up to 180 s; every other upload keeps the 90 s of `upload_mp4.MAX_SECONDS`.
 
 A subject with a `phim.blend` is drawn by Blender ([decision](decisions/2026-12-28-mat-cat-3d-blender.md)): `lib/chuyen-dong.js` reads
-the motion of its `scene.js` in Chrome, `lib/blender.mjs` finds Blender and has `phim.py` pose `phim.blend` and draw each frame at
+the motion of its `scene.js` in Chrome, `lib/blender.mjs` finds Blender and has `lib/phim.py` pose `phim.blend` and draw each frame at
 24 fps, then the captions and labels of `scene.js` go on top. Its draft and final only run on a render machine.
+`lib/tao-blend.mjs` makes `phim.blend` and `blender.json` from a new subject's `scene.js`; materials go by `material.name`.
 
 ### ChatGPT and Claude MCP connection
 
