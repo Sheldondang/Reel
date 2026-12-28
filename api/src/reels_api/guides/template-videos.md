@@ -202,6 +202,7 @@ Mẫu làm video dọc **tối đa 180 giây**: một sa bàn 3D thu nhỏ trên
 
 - **Chọn tập, không nhập ý tưởng:** mỗi chủ đề cần một cảnh 3D vẽ riêng, nên form có ô **Tập** thay cho ô ý tưởng. Chủ đề không có trong danh sách là chưa có cảnh, app báo "Chủ đề này chưa có cảnh 3D" và không dựng.
 - **Lời có sẵn:** tạo video xong là có đủ lời của tập, không gọi AI. Sửa lời từng câu ở bước **Kịch bản** được, nhưng phải giữ đủ số câu và các từ mà hình chờ để đổi; thiếu từ nào app báo đúng câu và từ đó. **Lấy lại lời của tập** đưa về lời gốc.
+- **Tên kênh:** ở bước **Kịch bản**, ô **Tên kênh** (tối đa 24 ký tự, ví dụ `@tenkenh`) ghi tên lên đồ vật ở vài cảnh: cánh cửa của tập mối, gạch bếp và thùng giấy của tập gián. Để trống thì không hiện. Đổi tên là phải QC lại từ vòng 1, như sửa lời.
 - **Giọng có sẵn:** giọng **Hải Đăng**, tốc độ **1.15**. Bấm **Tạo giọng**, hoặc tải file giọng `.wav`/`.mp3` đọc đủ các câu theo thứ tự.
 - **Nhạc và tiếng động:** có sẵn trong mẫu, nhạc tự nhỏ lại khi có lời.
 - **Hai vòng QC, bắt buộc:** vòng 1 ở bước **Xem trước** (kịch bản và ảnh vẽ cảnh), chưa xác nhận thì chưa dựng nháp, chưa tạo giọng. Vòng 2 ở bước **Bản cuối** (lời đọc, âm thanh, chuyển động): app tự đo khung hình, độ dài, độ to, đoạn đứng hình hay mất tiếng, rồi bạn xem, nghe và xác nhận; chưa xác nhận thì chưa gửi duyệt được. Sửa lời là phải QC lại từ vòng 1. Chạy **Tự động** thì không hỏi vòng 1; nếu lỗi ở bản cuối, bấm **Dựng bản cuối theo giọng** để dựng lại ngay, vòng 2 vẫn phải xác nhận.

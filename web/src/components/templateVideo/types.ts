@@ -154,6 +154,8 @@ export const NODE_STAGE_LABEL: Record<"ready" | "taken", string> = {
 export type TemplateScript = {
   /** Mặt cắt 3D: the subject whose drawn scene the script is for. */
   tap?: string;
+  /** Mặt cắt 3D: the channel's name, painted on a few things of the scene. */
+  channel?: string;
   meta?: Record<string, unknown>;
   world?: Record<string, unknown>;
   /** `read`: how the sentence is said when it differs from its subtitle `text` (numbers, English names). */

@@ -752,6 +752,7 @@ test("Mặt cắt 3D: a subject is picked instead of an idea, and a sentence kee
   await page.getByRole("button", { name: "Lưu kịch bản" }).click();
   await expect(page.getByText(/Chưa lưu được kịch bản: .*Câu 1: thiếu từ “quét”/)).toBeVisible();
   await first.fill("Bạn thấy đường đất bò trên tường, quét một phát, tưởng thế là sạch.");
+  await page.getByLabel("Tên kênh").fill("@Inside3D");
   await page.getByRole("button", { name: "Lưu kịch bản" }).click();
   await expect(page.getByText("Đã lưu kịch bản")).toBeVisible();
 });

@@ -463,6 +463,14 @@ export default function TemplateVideoPage() {
     setChecks(null);
   }
 
+  function setChannel(channel: string) {
+    if (!parsed) return;
+    const next = { ...parsed, channel };
+    if (!channel.trim()) delete (next as TemplateScript).channel;
+    setJsonEdit(JSON.stringify(next, null, 2));
+    setChecks(null);
+  }
+
   function setSentenceRead(index: number, read: string) {
     if (!parsed) return;
     const sentences = parsed.sentences.map((s, i) => {
@@ -641,19 +649,33 @@ export default function TemplateVideoPage() {
             children: scenes ? (
               fields
             ) : table ? (
-              <Table
-                size="small"
-                pagination={false}
-                rowKey="index"
-                columns={table.columns}
-                dataSource={table.rows}
-                onRow={(row) => ({ id: `sentence-${row.index + 1}` })}
-                locale={{
-                  emptyText: model
-                    ? "Chưa có lời của tập"
-                    : "Chưa có kịch bản: bấm AI viết kịch bản, hoặc dán JSON ở tab bên cạnh",
-                }}
-              />
+              <>
+                {model && (
+                  <Input
+                    aria-label="Tên kênh"
+                    addonBefore="Tên kênh"
+                    placeholder="Ví dụ @tenkenh, để trống thì không hiện"
+                    maxLength={24}
+                    style={{ maxWidth: 420, marginBottom: 12 }}
+                    value={parsed?.channel ?? ""}
+                    disabled={!editable}
+                    onChange={(event) => setChannel(event.target.value)}
+                  />
+                )}
+                <Table
+                  size="small"
+                  pagination={false}
+                  rowKey="index"
+                  columns={table.columns}
+                  dataSource={table.rows}
+                  onRow={(row) => ({ id: `sentence-${row.index + 1}` })}
+                  locale={{
+                    emptyText: model
+                      ? "Chưa có lời của tập"
+                      : "Chưa có kịch bản: bấm AI viết kịch bản, hoặc dán JSON ở tab bên cạnh",
+                  }}
+                />
+              </>
             ) : (
               <Typography.Text type="secondary">Sửa JSON cho đúng rồi bảng sẽ hiện.</Typography.Text>
             ),
