@@ -113,6 +113,18 @@ def test_banned_words_and_strange_reads_are_refused():
     assert codes(mat_cat_3d.validate(bad, ["chữa khỏi"])) == ["banned_word", "bad_read"]
 
 
+def test_the_channels_name_is_optional_short_and_reaches_the_builder(tmp_path):
+    file, _ = mat_cat_3d._times_file(script(), None, tmp_path)
+    assert "channel" not in json.loads(file.read_text(encoding="utf-8"))
+    named = script() | {"channel": " @Inside3D "}
+    assert not mat_cat_3d.validate(named, [])["errors"]
+    file, _ = mat_cat_3d._times_file(named, None, tmp_path)
+    assert json.loads(file.read_text(encoding="utf-8"))["channel"] == "@Inside3D"
+    for wrong in ("@" + "x" * 24, 3):
+        assert codes(mat_cat_3d.validate(script() | {"channel": wrong}, [])) == ["bad_channel"]
+    assert codes(mat_cat_3d.validate(named, ["inside3d"])) == ["banned_word"]
+
+
 def test_the_layout_is_the_one_build_mjs_makes():
     source = (mat_cat_3d.tool_dir() / "build.mjs").read_text(encoding="utf-8")
     assert re.search(r"GAP=\+\(A\.gap\|\|([\d.]+)\)", source)[1] == f"{mat_cat_3d.GAP}".lstrip("0")

@@ -2,7 +2,7 @@
 //   node build.mjs --tap moi --voice giong.mp3 --times thoi-gian.json --out ket-qua.mp4 [--work thu-muc-tam] [--workers 2]
 //   node build.mjs --tap moi --stills out-anh            -> 1 ảnh tĩnh mỗi câu (75% câu), không cần giọng
 //   node build.mjs --tap moi --stills out-anh --at 3.2,7  -> ảnh ở các giây chỉ định
-// times.json: {"lines":[{"text","start","end","words"?:[["từ",giây trong file giọng],...]}]}. Bỏ --times thì dùng tap/<tập>/kich-ban.json.
+// times.json: {"lines":[{"text","start","end","words"?:[["từ",giây trong file giọng],...]}],"channel"?:"@tên kênh"}. Bỏ --times thì dùng tap/<tập>/kich-ban.json.
 // Tập có tap/<tập>/phim.blend thì hình do Blender vẽ (lib/blender.mjs), 24 khung/giây; thêm --nhap 1 để vẽ nhanh, nhỏ và ít mẫu.
 // stdout: mỗi dòng một JSON {"step","percent"} để hiện thanh tiến độ. Lỗi thì thoát mã 1.
 import puppeteer from 'puppeteer-core';import http from 'http';import fs from 'fs';import path from 'path';import os from 'os';import {createHash} from 'crypto';import {spawn,spawnSync} from 'child_process';import {fileURLToPath} from 'url';import {FPS as BFPS,film} from './lib/blender.mjs';
@@ -16,14 +16,14 @@ Object.assign(process.env,{PYTHONUTF8:'1',PYTHONIOENCODING:'utf-8'});
 const run=(c,a)=>{const r=spawnSync(c,a,{encoding:'utf8',maxBuffer:1e8});if(r.error||r.status!==0)die(`${path.basename(c)}: ${r.error?.message||r.stderr.slice(-1200)}`);return r.stdout+r.stderr};
 const WORK=path.resolve(A.work||fs.mkdtempSync(path.join(os.tmpdir(),'matcat3d-')));fs.mkdirSync(path.join(WORK,'vo'),{recursive:true});fs.mkdirSync(path.join(WORK,'seg'),{recursive:true});
 // 1. thời gian: xếp lại các câu cách nhau GAP giây; giờ từng từ lấy từ words; không có thì theo chỗ ngắt trong giọng (lib/words.py), chưa có giọng thì chia theo âm tiết
-const src=JSON.parse(fs.readFileSync(A.times||path.join(ROOT,'tap',TAP,'kich-ban.json'),'utf8')).lines;if(!src?.length)die('times không có câu nào');
+const file=JSON.parse(fs.readFileSync(A.times||path.join(ROOT,'tap',TAP,'kich-ban.json'),'utf8')),src=file.lines;if(!src?.length)die('times không có câu nào');
 if(A.voice)src.forEach((l,i)=>run(FF,['-y','-loglevel','error','-i',A.voice,'-af',`atrim=${Math.max(0,l.start)}:${l.end+.12},asetpts=PTS-STARTPTS,afade=t=in:d=0.01,areverse,afade=t=in:d=0.04,areverse`,'-ac','1','-ar','44100',path.join(WORK,'vo',`s${i+1}.wav`)]));
 if(A.voice&&!src.some(l=>l.words)){const f=path.join(WORK,'lines.json');fs.writeFileSync(f,JSON.stringify(src));const r=JSON.parse(run(PY,[path.join(ROOT,'lib','words.py'),WORK,f]).trim().split('\n')[0]);src.forEach((l,i)=>{l.words=l.text.trim().split(/\s+/).map((q,k)=>[q,l.start+r[i][k]])})}
 let cur=LEAD;const lines=src.map((l,i)=>{const d=l.end-l.start;if(!(d>.2))die(`câu ${i+1} sai thời gian`);const w=l.text.trim().split(/\s+/);let words;
  if(l.words?.length===w.length)words=w.map((q,k)=>[q,+(cur+l.words[k][1]-l.start).toFixed(3)]);
  else{const wt=w.map((q,k)=>k===w.length-1?1:1+(/[,:]$/.test(q)?.55:/[.?!]$/.test(q)?1.1:0)),s=wt.reduce((a,b)=>a+b);let c=0;words=w.map((q,k)=>{const r=[q,+(cur+d*c/s).toFixed(3)];c+=wt[k];return r})}
  const o={name:'s'+(i+1),t0:+cur.toFixed(3),dur:+d.toFixed(3),words};cur+=d+GAP;return o});
-const END=+(cur-GAP+.4).toFixed(2),NF=Math.floor(END*FPS);fs.writeFileSync(path.join(WORK,'time.json'),JSON.stringify({lines,end:END}));
+const END=+(cur-GAP+.4).toFixed(2),NF=Math.floor(END*FPS);fs.writeFileSync(path.join(WORK,'time.json'),JSON.stringify({lines,end:END,...(file.channel?{channel:String(file.channel)}:{})}));
 // 2. máy chủ file nội bộ + trang dựng
 const mt={'.js':'text/javascript','.html':'text/html','.json':'application/json','.ttf':'font/ttf','.jpg':'image/jpeg','.png':'image/png'};
 const srv=http.createServer((q,r)=>{const u=decodeURIComponent(q.url.split('?')[0]),f=u==='/time.json'?path.join(WORK,'time.json'):path.join(ROOT,path.normalize(u));if(u!=='/time.json'&&!f.startsWith(ROOT+path.sep)){r.writeHead(403);return r.end()}fs.readFile(f,(e,d)=>{if(e){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':mt[path.extname(f)]||'application/octet-stream'});r.end(d)})});await new Promise(r=>srv.listen(0,'127.0.0.1',r));

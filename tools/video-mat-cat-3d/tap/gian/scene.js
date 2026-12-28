@@ -1,6 +1,6 @@
 // Tập: Khi nhà bạn có một con gián. Hình bản nháp và bản cuối do Blender vẽ (phim.blend, tạo từ chính cảnh này bằng
 // lib/tao-blend.mjs). mat(tên, màu) đặt tên chất liệu cho Blender. Thêm hay bớt vật thì chạy lại lib/tao-blend.mjs.
-import {THREE,L,S,add,grp,rb,bx,sp,cap,cy,tex,col,T,Swarm,mergeGeometries,mkHand,mkGrip,hemi,sun,T0,TE,WD,TM,cl,mix,sm,lin,pop,hsh,C,tag,pill,mark,timeTag,puff,puffReset,run,O2,X,W,proj} from '/lib/engine.js';
+import {THREE,L,S,add,grp,rb,bx,sp,cap,cy,tex,col,T,Swarm,mergeGeometries,mkHand,mkGrip,hemi,sun,T0,TE,WD,TM,cl,mix,sm,lin,pop,hsh,C,tag,sign,pill,mark,timeTag,puff,puffReset,run,O2,X,W,proj} from '/lib/engine.js';
 const mat=(k,c,o={})=>{const m=L(c,o);m.name=k;return m};
 // ===== căn bếp: nền FY, chân tủ rỗng cao HH, thân tủ, mặt bếp
 const FY=.5,X0=-1.6,X1=1.6,Z0=-.95,Z1=1.05,HH=.56,BY=FY+HH,CT=FY+1.42,CX0=-1.42,CX1=.66,CZ=.02,WZ=Z0+.12;
@@ -172,5 +172,8 @@ run(t=>{dyn.forEach(o=>o.visible=false);puffReset();sw.forEach(s=>s.begin());let
     carry.forEach(h=>{const o=sm(p+.15,p+.6,t);h.visible=t<p+.6;h.position.set(carton.position.x+h.s*(.36+.3*o),carton.position.y+.24+.9*o,carton.position.z+.05);h.rotation.set(.25,0,h.s*2.75)});
     if(t>nh-.2){const u=sm(nh-.1,nh+.5,t),w=sm(nh+.55,nh+1.35,t);RA[t<nh+1.35?Math.floor(t*14)&1:Math.floor(t*3)%5===0?1:0].put(mix(-.39,-.69,w),FY+mix(.18,.42,u)+.055*sm(0,.4,w),mix(.58,.64,w),.135,0,mix(1.75,4.0,w)+.06*Math.sin(t*5),mix(1.0,.03,sm(0,.45,w)));}
     if(t<g)C(CW[0],CW[1],[.4,2.6,7.0],[-.2,1.2,.3],sm(p-.3,g,t),28);else C([.35,2.8,4.0],[-.42,.84,.55],[.12,2.75,2.9],[-.46,.84,.6],sm(g,r,t),28);if(t>r+.35)C([.12,2.75,2.9],[-.46,.84,.6],[.6,3.2,6.6],[-.2,.95,.4],sm(r+.35,b,t),28);ui=()=>{}}
-  if(kick.visible&&kick.scale.y>.9)dirt.forEach(d=>d.visible=false);sw.forEach(s=>s.end());return ui},
+  if(kick.visible&&kick.scale.y>.9)dirt.forEach(d=>d.visible=false);sw.forEach(s=>s.end());
+  // tên kênh: trên gạch ốp bếp ở câu 1, 8, 13 và trên thùng giấy ở câu 14
+  const lit=cl((sun.intensity-.25)/1.35,0,1),box=n===14?sm(WD(14,'để')+.3,WD(14,'để')+.7,t):0;
+  return()=>{if(n===1||n===8||n===13)sign([.26,CT+.24,WZ+.03],.62,.85*lit,{c:'#2f6f64'});if(box)sign([carton.position.x+.24*Math.sin(.18),carton.position.y+.22,carton.position.z+.24*Math.cos(.18)],.42,box*.9,{ry:.18,c:'#6b4423'});ui()}},
  {keep:['con gián','cái bốp','ba ngả','kẽ tủ','chiếc dép','nửa phân','chân tủ','cả ổ','lớn nhỏ','lấm tấm','tiêu xay','cả bầy','bình xịt','lộp độp','mùi thuốc','phòng tắm','bỏ đói','lau bếp','bịch rác','đồ ăn','hộp kín','tỉnh queo','bồn rửa','ống nước','từng giọt','êm ru','nhỏ xíu','hạt mè','bọc trứng','hạt gạo','mạnh tay','khoan đã','bả gián','trẻ con','chó mèo','gián con','bẫy keo','tủ lạnh','trống trơn','cả tháng','sàn nhà','sáng bóng','thùng giấy','góc bếp','nếp giấy','nhúc nhích']});

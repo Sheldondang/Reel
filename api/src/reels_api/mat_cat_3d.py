@@ -9,7 +9,7 @@ sentences may be reworded as long as those words stay.
 A subject with a `phim.blend` is drawn by Blender instead of Chrome (docs/decisions/2026-12-28-mat-cat-3d-blender.md): only a
 render machine has Blender, so its draft and final never run on the VPS; its stills are still Chrome's.
 
-The script is {"tap", "title", "sentences": [{"text", "read"?}]}. The voice (read by the Studio, or one uploaded file) is made
+The script is {"tap", "title", "channel"?, "sentences": [{"text", "read"?}]}; `channel` is painted on a few things of the scene. The voice (read by the Studio, or one uploaded file) is made
 and matched to the sentences by Mặt cắt 2D's own code (mat_cat.make_voice and its render.mjs), called and not changed.
 """
 
@@ -73,6 +73,7 @@ QC_ROUNDS = (
         ),
     ),
 )
+MAX_CHANNEL = 24  # characters that stay readable on a door
 LEAD, GAP, TAIL = 0.2, 0.38, 0.4  # as build.mjs lays the sentences out; a test keeps them equal
 SYLLABLES_PER_SECOND = 6.15  # Hải Đăng at 1.15, measured on "moi"; for the estimate before there is a voice
 NO_SCENE = "Chủ đề này chưa có cảnh 3D"
@@ -200,6 +201,9 @@ def validate(script: object, banned_words: list[str] | None = None) -> dict:
         return {"errors": errors, "warnings": warnings, "seconds": 0}
     if not isinstance(script.get("title"), str) or not script["title"].strip():
         errors.append(issue("no_title", "Thiếu tiêu đề của tập", None, "title"))
+    channel = script.get("channel")
+    if channel is not None and (not isinstance(channel, str) or len(channel.strip()) > MAX_CHANNEL):
+        errors.append(issue("bad_channel", f"Tên kênh phải là chữ, tối đa {MAX_CHANNEL} ký tự", None, "channel"))
     raw, sentences = script.get("sentences"), _sentences(script)
     if (
         not isinstance(raw, list)
@@ -239,6 +243,8 @@ def validate(script: object, banned_words: list[str] | None = None) -> dict:
             errors.append(issue("banned_word", f"Câu {n}: có từ cấm “{word}”", n, word))
     for word in banned_hits(str(script.get("title") or ""), banned):
         errors.append(issue("banned_word", f"Tiêu đề: có từ cấm “{word}”", None, word))
+    for word in banned_hits(str(channel or ""), banned):
+        errors.append(issue("banned_word", f"Tên kênh: có từ cấm “{word}”", None, word))
     seconds = total_seconds(_lengths(script))
     if seconds > MAX_SECONDS:
         errors.append(issue("too_long", f"Ước tính {seconds:g} giây, quá {MAX_SECONDS} giây"))
@@ -302,7 +308,9 @@ def _times_file(script: dict, timing: list | None, folder: Path) -> tuple[Path, 
         {"text": text, "start": round(a, 3), "end": round(b, 3)} for text, (a, b) in zip(texts, pairs, strict=True)
     ]
     file = folder / "times.json"
-    file.write_text(json.dumps({"lines": lines}, ensure_ascii=False), encoding="utf-8")
+    channel = " ".join(str(script.get("channel") or "").split())
+    data = {"lines": lines} | ({"channel": channel} if channel else {})
+    file.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
     return file, [round(b - a, 3) for a, b in pairs]
 
 
