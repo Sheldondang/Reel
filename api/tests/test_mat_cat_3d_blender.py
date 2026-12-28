@@ -35,6 +35,12 @@ def test_the_words_are_the_first_subjects_and_the_title_has_no_mark():
     assert mat_cat_3d.in_blender(TAP) and not mat_cat_3d.in_blender("moi")
 
 
+def test_the_cockroach_subjects_own_words_pass():
+    script = mat_cat_3d.episode_script("gian")
+    assert mat_cat_3d.in_blender("gian") and len(script["sentences"]) == 14
+    assert not mat_cat_3d.validate(script)["errors"]
+
+
 def test_without_a_render_machine_it_stops_and_says_what_to_turn_on(an, db, topic, tool):  # noqa: F811
     page = ready(an, db, topic)
     before = len(tool.calls)
@@ -54,13 +60,14 @@ def test_the_machine_gets_the_blender_files_and_time_enough(an, db, storage, top
     assert manifest["timeout"] == mat_cat_3d.BLENDER_TIMEOUT
     assert ("--nhap" in manifest["args"]) == (step == "draft")
     names = {name for name, _ in mat_cat_3d.tool_files(TAP)}
-    assert {f"tap/{TAP}/{n}" for n in ("phim.blend", "phim.py", "blender.json", "scene.js")} <= names
-    assert {"lib/blender.mjs", "lib/chuyen-dong.js"} <= names
+    assert {f"tap/{TAP}/{n}" for n in ("phim.blend", "blender.json", "scene.js")} <= names
+    assert {"lib/blender.mjs", "lib/chuyen-dong.js", "lib/phim.py"} <= names
     assert db.get(TemplateVideoJob, int(page.rsplit("/", 1)[1])).error is None
 
 
-def test_every_object_of_the_map_is_a_different_one():
-    data = json.loads((mat_cat_3d.tool_dir() / "tap" / TAP / "blender.json").read_text(encoding="utf-8"))
+@pytest.mark.parametrize("tap", [TAP, "gian"])
+def test_every_object_of_the_map_is_a_different_one(tap):
+    data = json.loads((mat_cat_3d.tool_dir() / "tap" / tap / "blender.json").read_text(encoding="utf-8"))
     assert data["meshes"] == sorted(set(data["meshes"])) and data["meshes"][-1] < data["objects"]
 
 
