@@ -6,6 +6,8 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
+import wave
 from pathlib import Path
 
 import pytest
@@ -320,6 +322,47 @@ def test_what_was_measured_wrong_still_stops_the_final_of_an_automatic_run(an, d
     db.commit()
     refused = an.post(f"/api/template-videos/{tv_id}/render-final")
     assert refused.status_code == 409 and "chữ tràn khung" in refused.text
+
+
+def spoken(path: Path, *parts: tuple[float, bool]) -> None:
+    """A WAV as make_voice writes one sentence: (seconds, whether something is said)."""
+    with wave.open(str(path), "wb") as file:
+        file.setparams((1, 2, 44100, 0, "NONE", ""))
+        for seconds, said in parts:
+            count = int(seconds * 44100)
+            file.writeframes((b"\x00\x20\x00\xe0" if said else b"\x05\x00\xfb\xff") * (count // 2))
+
+
+def test_a_voice_the_studio_read_is_not_split_by_guessing(an, db, topic, tool, monkeypatch):
+    """Project 56: a pause inside sentence 8 was taken for the end of sentence 7, 2.4 s of picture behind the voice."""
+
+    def voice(db, storage, tv, script, folder):
+        for n in range(1, 15):
+            inside = [(1.0, True), (1.5, False), (0.5, True)] if n == 8 else [(3.0, True)]
+            spoken(folder / f"s{n:02d}.wav", (0.1, False), *inside, (0.3 + mat_cat.SENTENCE_GAP, False))
+        (folder / "voice.wav").write_bytes(b"RIFF....")
+        return folder / "voice.wav"
+
+    monkeypatch.setattr(mat_cat, "make_voice", voice)
+    tv_id = make(an, topic, script_json=script(), idea="mối", auto=True)
+    assert run_queued(db, "stills").status == "done"
+    before = len(tool.calls)
+    job = run_queued(db, "voice")
+    assert job.status == "done", (job.error, job.error_detail)
+    assert len(tool.calls) == before  # Mặt cắt 2D's matching by pauses is not asked
+    timing = an.get(f"/api/template-videos/{tv_id}").json()["timing"]
+    at = [n * 4.1 for n in range(14)]
+    assert len(timing) == 14
+    for (start, end), begins in zip(timing, at, strict=True):
+        assert start == pytest.approx(begins + 0.05, abs=0.03) and end == pytest.approx(begins + 3.1, abs=0.03)
+
+
+def test_a_sentence_without_a_sound_is_told():
+    folder = Path(tempfile.mkdtemp())
+    spoken(folder / "s01.wav", (1.0, False))
+    with pytest.raises(mat_cat.MatCatError, match="Câu 1"):
+        mat_cat_3d._voice_times(folder, 1)
+    assert mat_cat_3d._voice_times(folder, 2) is None  # not all sentences are there: matched by the pauses
 
 
 # --- Python on Windows ---
