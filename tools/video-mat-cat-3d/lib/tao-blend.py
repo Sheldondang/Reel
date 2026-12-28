@@ -163,6 +163,20 @@ def make(name, colour):
     elif name == "chan":  # thin legs: no shine, or the sun turns them white
         n.set(Roughness=0.9)
         n.bsdf.inputs["Specular IOR Level"].default_value = 0.08
+    elif name == "vocay":  # bark and roots
+        n.colour(n.ramp(n.noise(7, 9, (1, 1, 0.3)), (0.3, linear(colour, 0.5)), (0.7, linear(colour, 1.2))))
+        n.bump(n.noise(16, 8, (1, 1, 0.25)), 0.8, 0.03)
+        n.set(Roughness=0.9)
+    elif name == "bun":  # wet mud, smoothed by hand
+        n.colour(n.ramp(n.noise(6, 5), (0.3, linear(colour, 0.75)), (0.7, linear(colour, 1.15))))
+        n.bump(n.noise(14, 4), 0.25, 0.02)
+        n.set(Roughness=0.3, Coat_Weight=0.35, Coat_Roughness=0.3)
+    elif name == "xac":  # an empty skin: thin, amber, light shows through
+        paint = n.new("VertexColor", layer_name="Col")
+        n.colour(paint.outputs[0])
+        n.bump(n.noise(12, 4), 0.2, 0.02)
+        n.set(Roughness=0.3, Coat_Weight=0.4, Alpha=0.78, Subsurface_Weight=0.2, Subsurface_Radius=(0.3, 0.15, 0.05))
+        m.surface_render_method = "DITHERED"
     elif name == "canh":
         n.set(Roughness=0.15, Coat_Weight=0.5, Alpha=0.55)
         m.surface_render_method = "BLENDED"
