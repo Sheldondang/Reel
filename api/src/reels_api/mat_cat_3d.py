@@ -118,9 +118,11 @@ def has_scene(key: object) -> bool:
 
 
 def episodes() -> list[dict]:
-    """The choices of "Tập" on the form: [{key, title}]; `label` tells apart two subjects with one title."""
+    """The choices of "Tập" on the form: [{key, title}]; `label` tells apart two subjects with one title.
+    Those Blender draws come last: the first one is the default and must run on any machine."""
     folder = tool_dir() / "tap"
-    keys = sorted(p.name for p in folder.iterdir() if has_scene(p.name)) if folder.is_dir() else []
+    names = [p.name for p in folder.iterdir() if has_scene(p.name)] if folder.is_dir() else []
+    keys = sorted(names, key=lambda name: (in_blender(name), name))
     files = [(key, _episode_file(key)) for key in keys]
     return [{"key": key, "title": str(data.get("label") or data["title"])} for key, data in files]
 
