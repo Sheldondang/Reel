@@ -6,6 +6,9 @@ through render.mjs). Every subject ("tập") is a scene drawn by hand in `tap/<t
 given sentences, so nothing here writes a new subject: a video starts from the script of a subject that has a scene, and its
 sentences may be reworded as long as those words stay.
 
+A subject with a `phim.blend` is drawn by Blender instead of Chrome (docs/decisions/2026-12-28-mat-cat-3d-blender.md): only a
+render machine has Blender, so its draft and final never run on the VPS; its stills are still Chrome's.
+
 The script is {"tap", "title", "sentences": [{"text", "read"?}]}. The voice (read by the Studio, or one uploaded file) is made
 and matched to the sentences by Mặt cắt 2D's own code (mat_cat.make_voice and its render.mjs), called and not changed.
 """
@@ -40,6 +43,8 @@ UPLOAD_VOICE = True
 DEFAULT_VOICE = {"voice_id": "vieneu:hai-dang", "voice_speed": 1.15}
 # A minute of frames takes about 8 minutes on two CPU cores without a graphics card.
 TIMEOUTS = {"stills": 300, "voice": 300, "timing": 180, "draft": 3600, "final": 3600}
+# About a second a frame on the owner's card, 24 frames a second of video: 34 minutes for 78 s, so 180 s needs over an hour.
+BLENDER_TIMEOUT = 3 * 3600
 WORKERS = 2  # Chrome pages drawing at the same time
 MACHINE_WORKERS = 3  # the same on a render machine
 
@@ -71,6 +76,7 @@ QC_ROUNDS = (
 LEAD, GAP, TAIL = 0.2, 0.38, 0.4  # as build.mjs lays the sentences out; a test keeps them equal
 SYLLABLES_PER_SECOND = 6.15  # Hải Đăng at 1.15, measured on "moi"; for the estimate before there is a voice
 NO_SCENE = "Chủ đề này chưa có cảnh 3D"
+NEEDS_MACHINE = "Tập này dựng bằng Blender, chỉ chạy trên máy render: hãy bật Cài đặt › Máy render rồi dựng lại"
 
 _NAME = re.compile(r"^[A-Za-z0-9][\w-]*$", re.ASCII)
 _WAITS = re.compile(r"""\bWD\(\s*(\d+)\s*,\s*(['"])(.+?)\2""")
@@ -90,9 +96,18 @@ def sample_file(name: str) -> Path | None:
 # ---------- the subjects that have a scene ----------
 
 
+def _episode_file(key: str) -> dict:
+    return json.loads((tool_dir() / "tap" / key / "kich-ban.json").read_text(encoding="utf-8"))
+
+
 def _episode_lines(key: str) -> tuple[str, list[dict]]:
-    data = json.loads((tool_dir() / "tap" / key / "kich-ban.json").read_text(encoding="utf-8"))
+    data = _episode_file(key)
     return str(data["title"]), data["lines"]
+
+
+def in_blender(key: str) -> bool:
+    """Whether Blender draws the subject's draft and final."""
+    return (tool_dir() / "tap" / key / "phim.blend").is_file()
 
 
 def has_scene(key: object) -> bool:
@@ -103,10 +118,11 @@ def has_scene(key: object) -> bool:
 
 
 def episodes() -> list[dict]:
-    """The choices of "Tập" on the form: [{key, title}]."""
+    """The choices of "Tập" on the form: [{key, title}]; `label` tells apart two subjects with one title."""
     folder = tool_dir() / "tap"
     keys = sorted(p.name for p in folder.iterdir() if has_scene(p.name)) if folder.is_dir() else []
-    return [{"key": key, "title": _episode_lines(key)[0]} for key in keys]
+    files = [(key, _episode_file(key)) for key in keys]
+    return [{"key": key, "title": str(data.get("label") or data["title"])} for key, data in files]
 
 
 def episode_script(key: str) -> dict | None:
@@ -369,6 +385,8 @@ def run_step(
         raise mat_cat.MatCatError(f"Video dài {total_seconds(lengths):g} giây, quá {MAX_SECONDS} giây")
     if step in NODE_STEPS and render_nodes.enabled(db):
         _hand_off(db, storage, job, tv, step, times, _timeline(lengths), voice if step == "final" else None, folder)
+    if step in NODE_STEPS and in_blender(script["tap"]):
+        raise mat_cat.MatCatError(NEEDS_MACHINE)
     args = ["--tap", script["tap"], "--times", str(times), "--work", str(folder / "work")]
 
     if step == "stills":
@@ -456,6 +474,8 @@ def _hand_off(
         read.append((name, file.read_bytes()))
     shutil.copyfile(times, bundle / "times.json")
     args = ["--tap", tap, "--workers", str(MACHINE_WORKERS)]
+    if in_blender(tap) and step == "draft":
+        args += ["--nhap", "1"]
     if voice:
         shutil.copyfile(voice, bundle / voice.name)
         args += ["--voice-file", voice.name]
@@ -471,7 +491,7 @@ def _hand_off(
         "check": False,
         "args": args,
         "python": list(PYTHON_MODULES),
-        "timeout": TIMEOUTS[step],
+        "timeout": BLENDER_TIMEOUT if in_blender(tap) else TIMEOUTS[step],
         "timeline": timeline,
     }
     render_nodes.pack(db, storage, job, manifest, bundle)
