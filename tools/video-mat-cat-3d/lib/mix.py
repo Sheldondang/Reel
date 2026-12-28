@@ -1,5 +1,6 @@
 # Trộn tiếng: python mix.py <thư mục làm việc> <tên tập>
 import os,sys
+for out in(sys.stdout,sys.stderr):out.reconfigure(encoding='utf-8',errors='replace') # Windows: đầu ra qua ống là cp1252, không in được chữ Việt
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));WORK,TAP=sys.argv[1],sys.argv[2]
 import numpy as np,soundfile as sf,json
 from scipy.signal import butter,sosfilt,fftconvolve

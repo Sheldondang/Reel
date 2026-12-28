@@ -2,6 +2,7 @@
 # Mỗi dấu câu giữa câu là một chỗ ngắt; tìm khoảng lặng ứng với nó trong vo/sN.wav rồi chia đều âm tiết trong từng cụm.
 # In ra [[giây bắt đầu của từng từ tính từ đầu câu], ...]
 import json,os,sys
+for out in(sys.stdout,sys.stderr):out.reconfigure(encoding='utf-8',errors='replace') # Windows: đầu ra qua ống là cp1252, không in được chữ Việt
 import numpy as np,soundfile as sf
 WORK=sys.argv[1];lines=json.load(open(sys.argv[2],encoding='utf-8'));HOP=.005;out=[]
 def gaps(y,sr):

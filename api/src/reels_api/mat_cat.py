@@ -551,6 +551,8 @@ def _env() -> dict[str, str]:
     folders = [str(Path(tools.ffmpeg).parent), str(Path(tools.ffprobe).parent)]
     env["PATH"] = os.pathsep.join([*dict.fromkeys(folders), env.get("PATH", "")])
     env["NODE_NO_WARNINGS"] = "1"
+    # A template's own Python (Mặt cắt 3D) prints Vietnamese; piped on Windows it would write cp1252 and stop.
+    env["PYTHONUTF8"], env["PYTHONIOENCODING"] = "1", "utf-8"
     return env
 
 

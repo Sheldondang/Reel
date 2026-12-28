@@ -15,6 +15,9 @@ because a machine's Python had no scipy or soundfile; this closes that point and
 - **A machine on older code** still claims the job (it asks for the same job kind) and does not pass `--python`. `render.mjs` then
   stops at once and writes in the step's log to update the machine, rather than leave the job waiting with no reason shown.
 - The final is measured by the api when the MP4 arrives, so QC round 2 is the same wherever the video was rendered.
+- **Python always writes UTF-8** (`lib/*.py` set it themselves, `build.mjs` and `mat_cat._env` pass `PYTHONUTF8` and
+  `PYTHONIOENCODING`): on Windows a piped Python writes cp1252 and stopped at the first Vietnamese print. The tool travels in the
+  bundle, so a machine gets this fix without an update.
 
 ## Not done
 
