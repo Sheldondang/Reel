@@ -2,7 +2,10 @@
 (faked: CI has no Chrome), the longer limit of its MP4 (docs/decisions/2026-12-27-mat-cat-3d-template.md)."""
 
 import json
+import os
 import re
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -268,6 +271,80 @@ def test_an_idea_that_names_a_subject_gives_its_script(an, db, topic, tool):
     an.post(f"/api/template-videos/{tv_id}/generate-script")
     assert run_queued(db, "script", lambda prompt, label: "").status == "done"
     assert an.get(f"/api/template-videos/{tv_id}").json()["script_json"] == script()
+
+
+def automatic_final(an, db, topic, monkeypatch) -> int:
+    """An automatic run up to its queued final: nobody was asked for QC round 1."""
+
+    def voice(db, storage, tv, script, folder):
+        (folder / "voice.wav").write_bytes(b"RIFF....")
+        return folder / "voice.wav"
+
+    monkeypatch.setattr(mat_cat, "make_voice", voice)
+    tv_id = make(an, topic, script_json=script(), idea="mối", auto=True)
+    for step in ("stills", "voice"):
+        job = run_queued(db, step)
+        assert job.status == "done", (job.error, job.error_detail)
+    return tv_id
+
+
+def test_the_final_of_an_automatic_run_that_failed_can_be_rendered_again_without_round_1(
+    an, db, topic, tool, monkeypatch
+):
+    tv_id = automatic_final(an, db, topic, monkeypatch)
+    page = f"/api/template-videos/{tv_id}"
+    tool.fails = "python.exe: Traceback"
+    assert run_queued(db, "final").status == "failed"
+    tool.fails = None
+
+    again = an.post(f"{page}/render-final")
+    assert again.status_code == 202, again.text
+    assert run_queued(db, "final").status == "done"
+    assert an.get(page).json()["status"] == "final_ready"
+    refused = an.post(f"{page}/publish", json={})  # round 2 is still asked
+    assert (refused.status_code, refused.json()["code"]) == (409, "qc_not_passed")
+    # The draft and a new voice were never part of that run, and a changed script is a new one.
+    assert an.post(f"{page}/render").status_code == 409
+    tv = db.get(TemplateVideoJob, tv_id, populate_existing=True)
+    tv.script_version += 1
+    db.commit()
+    assert an.post(f"{page}/render-final").json()["code"] == "qc_not_passed"
+
+
+def test_what_was_measured_wrong_still_stops_the_final_of_an_automatic_run(an, db, topic, tool, monkeypatch):
+    tv_id = automatic_final(an, db, topic, monkeypatch)
+    tool.fails = "x"
+    run_queued(db, "final")
+    tv = db.get(TemplateVideoJob, tv_id, populate_existing=True)
+    tv.timeline_json = {"layout": [{"level": "blocking", "issue": "chữ tràn khung", "text": "ABC"}]}
+    db.commit()
+    refused = an.post(f"/api/template-videos/{tv_id}/render-final")
+    assert refused.status_code == 409 and "chữ tràn khung" in refused.text
+
+
+# --- Python on Windows ---
+
+
+@pytest.mark.parametrize("name", ["mix.py", "words.py"])
+def test_the_tools_python_prints_vietnamese_whatever_the_consoles_encoding(name, tmp_path):
+    """On a Windows machine a piped Python writes cp1252, which has no "ờ": the print itself stopped the build."""
+    source = (mat_cat_3d.tool_dir() / "lib" / name).read_text(encoding="utf-8")
+    start = source[: source.index("import numpy")]  # CI has no numpy
+    (tmp_path / "start.py").write_text(f"{start}\nprint('lời hơn nền')\nprint('câu', file=sys.stderr)", "utf-8")
+    env = {k: v for k, v in os.environ.items() if k != "PYTHONUTF8"} | {"PYTHONIOENCODING": "cp1252"}
+    done = subprocess.run([sys.executable, "start.py", "w", "moi"], cwd=tmp_path, env=env, capture_output=True)
+    assert done.returncode == 0, done.stderr
+    assert done.stdout.decode("utf-8").strip() == "lời hơn nền" and done.stderr.decode("utf-8").strip() == "câu"
+
+
+def test_python_is_started_in_utf_8_by_the_tool_and_by_the_machine(monkeypatch):
+    monkeypatch.delenv("PYTHONUTF8", raising=False)
+    monkeypatch.delenv("PYTHONIOENCODING", raising=False)
+    source = (mat_cat_3d.tool_dir() / "build.mjs").read_text(encoding="utf-8")
+    first_python = source.index("run(PY")
+    for name, value in (("PYTHONUTF8", "1"), ("PYTHONIOENCODING", "utf-8")):
+        assert mat_cat._env()[name] == value
+        assert 0 < source.index(f"{name}:'{value}'") < first_python
 
 
 # --- the MP4 over 90 seconds ---
