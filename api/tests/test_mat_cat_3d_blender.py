@@ -5,6 +5,7 @@ import json
 import os
 import shutil
 import subprocess
+from types import SimpleNamespace
 
 import pytest
 from test_huyen_thoai_3d_node import machine_on
@@ -63,7 +64,7 @@ def test_the_mp4_has_a_keyframe_every_two_seconds(tmp_path):
         assert "...KEYS(FPS)" in (mat_cat_3d.tool_dir() / name).read_text(encoding="utf-8")
 
 
-@pytest.mark.parametrize("tap", ["gian", "kien"])
+@pytest.mark.parametrize("tap", ["gian", "kien", "ve"])
 def test_a_generated_subjects_own_words_pass(tap):
     script = mat_cat_3d.episode_script(tap)
     assert mat_cat_3d.in_blender(tap) and len(script["sentences"]) == 14
@@ -94,7 +95,7 @@ def test_the_machine_gets_the_blender_files_and_time_enough(an, db, storage, top
     assert db.get(TemplateVideoJob, int(page.rsplit("/", 1)[1])).error is None
 
 
-@pytest.mark.parametrize("tap", [TAP, "gian", "kien"])
+@pytest.mark.parametrize("tap", [TAP, "gian", "kien", "ve"])
 def test_every_object_of_the_map_is_a_different_one(tap):
     data = json.loads((mat_cat_3d.tool_dir() / "tap" / tap / "blender.json").read_text(encoding="utf-8"))
     assert data["meshes"] == sorted(set(data["meshes"])) and data["meshes"][-1] < data["objects"]
@@ -117,3 +118,18 @@ def test_blender_is_found_by_its_answer_and_its_absence_is_explained(tmp_path):
 
     assert find(exe) == "5 3"
     assert "BLENDER_PATH" in find(tmp_path / "khong-co") and "Blender 5.3" in find(tmp_path / "khong-co")
+
+
+@pytest.mark.skipif(not shutil.which("ffmpeg"), reason="needs FFmpeg")
+@pytest.mark.parametrize(
+    ("tap", "rate", "ok"), [("gian", 24, True), ("gian", 30, False), ("moi", 30, True), ("moi", 24, False)]
+)
+def test_blenders_films_are_measured_at_their_own_24_frames_a_second(tap, rate, ok, tmp_path):
+    """A film Blender drew was refused by round 2 for not having Chrome's 30, so it could never go to Chờ duyệt."""
+    file = tmp_path / "v.mp4"
+    source = ["-f", "lavfi", "-i", f"testsrc=size=108x192:rate={rate}:duration=2"]
+    subprocess.run(["ffmpeg", "-v", "error", *source, "-pix_fmt", "yuv420p", str(file)], check=True)
+    tv = SimpleNamespace(script_json={"tap": tap}, script_version=1, timing_json=[], qc_json=None)
+    mat_cat_3d._measure_final(tv, file, 0)
+    [row] = [r for r in tv.qc_json["final"] if r["name"] == "Số hình mỗi giây"]
+    assert row == {"name": "Số hình mỗi giây", "value": str(rate), "ok": ok}

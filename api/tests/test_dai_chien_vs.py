@@ -256,7 +256,7 @@ def engine_fake(monkeypatch):
 
     monkeypatch.setattr(mat_cat, "run_render", render)
     monkeypatch.setattr(huyen_thoai_3d, "_make_voice", voice)
-    monkeypatch.setattr(template_qc, "measure", lambda file, step, length: list(state["measured"]))
+    monkeypatch.setattr(template_qc, "measure", lambda file, step, length, fps: list(state["measured"]))
     return state
 
 
@@ -353,7 +353,7 @@ def test_a_video_is_measured_before_it_is_said_to_be_ready(an, topic, db, engine
     monkeypatch.setattr(
         template_qc,
         "measure",
-        lambda file, step, length: seen.append(db.get(TemplateVideoJob, tv_id).status) or GOOD[:],
+        lambda file, step, length, fps: seen.append(db.get(TemplateVideoJob, tv_id).status) or GOOD[:],
     )
     commits = []
     monkeypatch.setattr(db, "commit", lambda original=db.commit: (commits.append(len(seen)), original())[1])

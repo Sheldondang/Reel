@@ -3,8 +3,9 @@
 It asks the api for a job every few seconds with its token, downloads the job's bundle, renders it with this
 computer's FFmpeg (HyperFrames for a motion scene, and render.mjs in Chrome on the graphics card for a "Video mẫu"
 render; REELS_NODE_GPU=0 draws it on the CPU), measures QC, uploads the MP4 and says it is done. It never
-touches the database or the storage itself, only /api/node/... over HTTPS. A lost connection is retried; a render
-that fails is reported with FFmpeg's or HyperFrames' reason, so the job fails on the video page as any other.
+touches the database or the storage itself, only /api/node/... over HTTPS. A lost connection is retried, also while
+the finished MP4 is sent, so a dropped upload does not cost another render; a render that fails is reported with
+FFmpeg's or HyperFrames' reason, so the job fails on the video page as any other.
 
 With --claude it also writes for "Claude trên máy (Claude Code)" (claude_local.py): a second loop asks for prompts,
 answers each with this computer's own `claude -p` (signed in to the member's Claude plan, every tool off, no MCP, no
@@ -15,6 +16,7 @@ is added on Cài đặt › Máy render), or pass --server and --token. REELS_CL
 not on PATH.
 """
 
+import http.client
 import json
 import logging
 import os
@@ -27,12 +29,14 @@ import traceback
 import urllib.error
 import urllib.request
 import zipfile
+from collections.abc import Callable
 from pathlib import Path
 
 log = logging.getLogger("reels_api.node")
 
 POLL_SECONDS = 5
 RETRY_SECONDS = 15
+SEND_TRIES = 40  # ten minutes and more for a dropped connection to come back: the render took up to an hour or two
 HEARTBEAT_SECONDS = 30
 TIMEOUT = 120
 MAX_WRITE_DETAIL = 4000
@@ -74,6 +78,36 @@ class Client:
     def upload(self, path: str, source: Path) -> None:
         with open(source, "rb") as file:
             self.call("PUT", path, file, "video/mp4", source.stat().st_size).close()
+
+
+def _insist(what: str, send: Callable[[], object]) -> None:
+    """Send again when the connection drops or the server is briefly away; a refusal (4xx) is raised at once."""
+    for tries in range(1, SEND_TRIES + 1):
+        try:
+            send()
+            return
+        except (urllib.error.URLError, OSError, http.client.HTTPException) as err:
+            refused = isinstance(err, urllib.error.HTTPError) and err.code < 500
+            if refused or tries == SEND_TRIES:
+                raise
+            log.warning("Gửi %s bị ngắt (%s), gửi lại sau %ss", what, err, RETRY_SECONDS)
+        time.sleep(RETRY_SECONDS)
+
+
+def _tell_done(client: Client, job_id: int, result: dict) -> None:
+    """`done`, where a 409 after a try whose answer was lost means the server already has it."""
+    tried = False
+
+    def send():
+        nonlocal tried
+        again, tried = tried, True
+        try:
+            client.json("POST", f"/jobs/{job_id}/done", result)
+        except urllib.error.HTTPError as err:
+            if not (again and err.code == 409):
+                raise
+
+    _insist("kết quả", send)
 
 
 def _safe_name(name: str) -> bool:
@@ -140,8 +174,9 @@ def work(client: Client, job_id: int, kind: str) -> None:
                 log.error("Job %s failed: %s\n%s", job_id, error, detail)
                 client.json("POST", f"/jobs/{job_id}/fail", {"error": error, "detail": detail or ""})
                 return
-            client.upload(f"/jobs/{job_id}/output", work_folder / "output.mp4")
-            client.json("POST", f"/jobs/{job_id}/done", result)
+            # The MP4 lives only in this folder, so a dropped connection here must not end the job.
+            _insist("video", lambda: client.upload(f"/jobs/{job_id}/output", work_folder / "output.mp4"))
+            _tell_done(client, job_id, result)
             log.info("Job %s done: %.1fs of video in %.1fs", job_id, result["seconds"], result["elapsed"])
     finally:
         stop.set()

@@ -230,7 +230,7 @@ def test_the_flow_waits_for_both_rounds_and_allows_ninety_seconds(an, topic, db,
             Path(args[args.index("--out") + 1]).write_bytes(b"mp4")
         return output, 0
 
-    def measure(file, step, length):
+    def measure(file, step, length, fps):
         lengths.append(length)
         return [{"name": "Khung hình", "value": "đúng", "ok": True}]
 

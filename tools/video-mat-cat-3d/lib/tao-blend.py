@@ -163,8 +163,22 @@ def make(name, colour):
     elif name == "chan":  # thin legs: no shine, or the sun turns them white
         n.set(Roughness=0.9)
         n.bsdf.inputs["Specular IOR Level"].default_value = 0.08
-    elif name == "canh":
-        n.set(Roughness=0.15, Coat_Weight=0.5, Alpha=0.55)
+    elif name == "vocay":  # bark and roots
+        n.colour(n.ramp(n.noise(7, 9, (1, 1, 0.3)), (0.3, linear(colour, 0.5)), (0.7, linear(colour, 1.2))))
+        n.bump(n.noise(16, 8, (1, 1, 0.25)), 0.8, 0.03)
+        n.set(Roughness=0.9)
+    elif name == "bun":  # wet mud, smoothed by hand
+        n.colour(n.ramp(n.noise(6, 5), (0.3, linear(colour, 0.75)), (0.7, linear(colour, 1.15))))
+        n.bump(n.noise(14, 4), 0.25, 0.02)
+        n.set(Roughness=0.3, Coat_Weight=0.35, Coat_Roughness=0.3)
+    elif name == "xac":  # an empty skin: thin, amber, light shows through
+        paint = n.new("VertexColor", layer_name="Col")
+        n.colour(paint.outputs[0])
+        n.bump(n.noise(12, 4), 0.2, 0.02)
+        n.set(Roughness=0.3, Coat_Weight=0.4, Alpha=0.78, Subsurface_Weight=0.2, Subsurface_Radius=(0.3, 0.15, 0.05))
+        m.surface_render_method = "DITHERED"
+    elif name in ("canh", "canhtrong"):
+        n.set(Roughness=0.15, Coat_Weight=0.5, Alpha=0.55 if name == "canh" else 0.2)
         m.surface_render_method = "BLENDED"
     elif name == "go":
         grain = n.noise(3.2, 8, (1.0, 9, 9))
@@ -203,7 +217,7 @@ def make(name, colour):
     elif name in ("carton", "giay", "bangkeo"):
         n.colour(n.ramp(n.noise(26, 5, (1, 1, 14)), (0.3, linear(colour, 0.82)), (0.7, linear(colour, 1.05))))
         n.bump(n.noise(30, 2, (9, 1, 1)), 0.2, 0.005)
-        n.set(Roughness=0.88 if name != "bangkeo" else 0.3)
+        n.set(Roughness=0.88 if name != "bangkeo" else 0.2)
     elif name in ("vai", "tay_ao"):
         n.bump(n.noise(60, 3), 0.5, 0.008)
         n.set(Roughness=0.95)

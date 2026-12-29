@@ -60,6 +60,7 @@ def test_only_subjects_with_a_scene_are_offered_and_the_blank_frame_is_not(an):
         {"key": "gian", "title": "Khi nhà bạn có một con gián (Blender)"},
         {"key": "kien", "title": "Khi kiến chúa xây tổ (Blender)"},
         {"key": "moi-blender", "title": "Khi mối làm tổ dưới nền nhà bạn (Blender)"},
+        {"key": "ve", "title": "Khi một con ve sầu nằm dưới đất (Blender)"},
     ]
     assert card["default_voice"] == {"voice_id": "vieneu:hai-dang", "voice_speed": 1.15}
     assert an.get(f"/api/template-videos/templates/{KEY}/episodes/moi").json() == script()
@@ -170,7 +171,7 @@ def tool(monkeypatch):
     fake.measured = [{"name": "Khung hình", "value": "đúng", "ok": True}]
     fake.lengths = []
 
-    def measure(file, step, length):
+    def measure(file, step, length, fps):
         fake.lengths.append((step, length))
         return list(fake.measured)
 

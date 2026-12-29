@@ -29,7 +29,7 @@ from .errors import ApiError
 from .models import TemplateVideoJob, User
 
 SIZES = {"draft": (540, 960), "final": (1080, 1920)}
-FPS = "30/1"
+FPS = "30/1"  # as ffprobe writes it; a template drawn at another rate passes its own
 SECONDS = (30, 60)  # a template with another length passes its own
 LOUDNESS = (-16.0, -13.0)  # LUFS, around the -14 the render aims at
 PEAK = -1.0  # dBFS
@@ -54,7 +54,7 @@ def _number(pattern: str, text: str) -> float | None:
     return float(found.group(1)) if found else None
 
 
-def measure(file: Path, step: str, length: tuple[int, int] = SECONDS) -> list[dict]:
+def measure(file: Path, step: str, length: tuple[int, int] = SECONDS, fps: str = FPS) -> list[dict]:
     """What is measured on a rendered MP4: [{name, value, ok}]."""
     tools = find_tools()
     info = probe(tools.ffprobe, file)
@@ -67,7 +67,7 @@ def measure(file: Path, step: str, length: tuple[int, int] = SECONDS) -> list[di
         rows.append({"name": name, "value": value, "ok": bool(ok)})
 
     row("Khung hình", f"{size[0]}×{size[1]}", size == SIZES[step])
-    row("Số hình mỗi giây", str(video.get("r_frame_rate", "")).removesuffix("/1"), video.get("r_frame_rate") == FPS)
+    row("Số hình mỗi giây", str(video.get("r_frame_rate", "")).removesuffix("/1"), video.get("r_frame_rate") == fps)
     row(f"Thời lượng {length[0]}–{length[1]} giây", f"{seconds:.1f} giây", length[0] <= seconds <= length[1])
     if not any(s["codec_type"] == "audio" for s in info["streams"]):
         row("Có tiếng", "không", False)
@@ -125,11 +125,12 @@ def record(
     file: Path,
     extra: list[dict] | None = None,
     seconds: tuple[int, int] = SECONDS,
+    fps: str = FPS,
 ) -> str:
     """Measures the draft or the final and keeps the result; a new final has not been watched yet, so round 2 is asked
     again. Never loses the render: a file that cannot be measured is itself an error of the round. The log's lines."""
     try:
-        rows = measure(file, step, seconds)
+        rows = measure(file, step, seconds, fps)
     except (FFmpegError, OSError, subprocess.SubprocessError, KeyError, ValueError) as err:
         rows = [{"name": "Đo hình và tiếng", "value": f"không đo được ({type(err).__name__})", "ok": False}]
     rows += extra or []
