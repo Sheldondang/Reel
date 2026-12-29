@@ -63,7 +63,7 @@ def place(o, e, offset=None):
 
 def pose(i):
     d = {name: rows[i, a:b].reshape(shape) for name, (a, b, shape) in parts.items()}
-    t = i / fps
+    t = info["at"][i] if "at" in info else i / fps
     for o, k in singles:
         place(o, d["m"][k], offsets.get(o.name))
         colour = d["c"][k]
@@ -138,12 +138,13 @@ except Exception as err:  # only a line for the log
     print("card do hoa: khong ro", type(err).__name__, flush=True)
 
 only = info.get("only") or range(frames)
-for i in only:
-    name = os.path.join(out, f"{i + 1:06d}")
+names = info.get("names")  # by content; the same picture twice in a film is drawn once
+for k, i in enumerate(only):
+    name = os.path.join(out, names[i] if names else f"{i + 1:06d}")
     if not os.path.exists(name + ".jpg"):
         scene.frame_set(i + 1)
         pose(i)
         render.filepath = name + ".part.jpg"
         bpy.ops.render.render(write_still=True)
         os.replace(name + ".part.jpg", name + ".jpg")
-    print(f"hinh {i + 1}/{frames}", flush=True)
+    print(f"hinh {k + 1}/{len(only)}", flush=True)

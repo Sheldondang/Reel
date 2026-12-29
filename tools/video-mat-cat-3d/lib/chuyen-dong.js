@@ -1,6 +1,6 @@
 // Lấy chuyển động của một tập cho Blender: vị trí từng vật, đàn vật nhỏ, khói, máy quay và đèn ở mỗi khung (tap/<tập>/blender.json
 // nói vật nào của cảnh là vật nào trong phim.blend). Trang vẫn chạy scene.js như thường, chỉ không vẽ hình 3D.
-import {S,cam,rd,hemi,sun,puffs,X,out,T0} from '/lib/engine.js';
+import {S,cam,rd,hemi,sun,puffs,X,out,T0,TM} from '/lib/engine.js';
 export const open=map=>{
  rd.render=()=>{};
  const shown=o=>{for(;o;o=o.parent)if(!o.visible)return false;return true},first=o=>[].concat(o.material)[0];
@@ -22,4 +22,4 @@ export const open=map=>{
   return b64(R)};
  // Nhãn, phụ đề và dấu ở một khung, nền trong suốt.
  const image=X.drawImage;const label=t=>{X.drawImage=()=>X.clearRect(0,0,out.width,out.height);window.draw(t);X.drawImage=image;return out.toDataURL('image/png')};
- return{c0,dead:T0(map.dead_from),sizes,rows,label,count:L.length}};
+ return{c0,times:(n,fps)=>Array.from({length:n},(_,i)=>TM.at?TM.at(i):i/fps),base:L.length*19+16+4+map.puffs*8,dead:T0(map.dead_from),sizes,rows,label,count:L.length}};

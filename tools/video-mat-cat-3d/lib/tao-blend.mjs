@@ -13,6 +13,6 @@ const data=await g.evaluate(async()=>{const{S}=await import('/lib/engine.js');co
  const geo=o=>({p:arr(o.geometry.attributes.position),i:o.geometry.index?Array.from(o.geometry.index.array):null,c:arr(o.geometry.attributes.color),mat:first(o).name,col:'#'+first(o).color.getHexString()});
  S.traverse(o=>{if(!o.isMesh||first(o).side===1)return;(o.isInstancedMesh?pools:meshes).push(geo(o))});return JSON.stringify({meshes,pools})});
 await b.close();srv.close();fs.writeFileSync(path.join(W,'hinh.json'),data);const d=JSON.parse(data),names=d.pools.map((_,i)=>'dan'+i);
-fs.writeFileSync(path.join(dir,'blender.json'),JSON.stringify({objects:d.meshes.length,meshes:d.meshes.map((_,i)=>i),pools:names,puffs:46,dead_from:1})+'\n');
+fs.writeFileSync(path.join(dir,'blender.json'),JSON.stringify({objects:d.meshes.length,meshes:d.meshes.map((_,i)=>i),pools:names,puffs:46,dead_from:1,tung_cau:true})+'\n');
 const r=spawnSync(findBlender().exe,['-b','--disable-autoexec',path.join(ROOT,'tap','moi-blender','phim.blend'),'--python-exit-code','1','--python',path.join(ROOT,'lib','tao-blend.py'),'--',path.join(W,'hinh.json'),path.join(dir,'phim.blend')],{encoding:'utf8',maxBuffer:1e8});
 if(r.status!==0)throw Error((r.stdout+r.stderr).slice(-2500));console.log(d.meshes.length,'vật,',names.length,'đàn');fs.rmSync(W,{recursive:true,force:true});
