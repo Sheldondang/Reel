@@ -18,6 +18,12 @@ const places=function*(){
 export const findBlender=()=>{const tried=[];for(const exe of places()){const r=spawnSync(exe,['--version'],{encoding:'utf8',timeout:60000}),v=/Blender (\d+)\.(\d+)/.exec(r.stdout||'');if(v)return{exe,major:+v[1],minor:+v[2]};tried.push(`${exe}: ${r.error?.code||'không trả lời'}`)}
  throw Error(`máy ${os.hostname()} chưa chạy được Blender, hãy cài Blender 5.3 trở lên từ blender.org (bản Microsoft Store không cho tool gọi) hoặc đặt BLENDER_PATH (đã thử ${tried.join('; ')})`)};
 
+// Dọn kho khung: bỏ tập quá 30 ngày không dựng lại; ổ đĩa còn dưới 20 GB thì bỏ thêm từ tập cũ nhất, trừ tập đang dựng.
+const free=d=>{const s=fs.statfsSync(d);return s.bavail*s.bsize};
+export const tidy=(store,keep,left=()=>free(store))=>{const drop=p=>fs.rmSync(p,{recursive:true,force:true});
+ const old=fs.readdirSync(store).map(f=>path.join(store,f)).filter(p=>p!==keep).map(p=>[p,fs.statSync(p).mtimeMs]).sort((a,b)=>a[1]-b[1]);
+ for(const[p,at]of old)if(Date.now()-at>30*864e5||left()<20*2**30)drop(p)};
+
 export const film=async({page,tap,work,mix,out,frames,draft,ff,say,progress})=>{
  const blend=path.join(tap,'phim.blend'),script=path.join(path.dirname(fileURLToPath(import.meta.url)),'phim.py'),map=JSON.parse(fs.readFileSync(path.join(tap,'blender.json'),'utf8'));
  const found=findBlender();if(found.major<5||(found.major===5&&found.minor<3))throw Error(`máy ${os.hostname()} có Blender ${found.major}.${found.minor}, phim.blend cần 5.3 trở lên`);
@@ -27,13 +33,13 @@ export const film=async({page,tap,work,mix,out,frames,draft,ff,say,progress})=>{
  for(let a=0;a<frames;a+=CHUNK){const z=Math.min(frames,a+CHUNK),b=Buffer.from(await page.evaluate((a,z)=>window.film.rows(window.film.at.slice(a,z),window.film.most),a,z),'base64');names.push(...keys(b,z-a,head.base,map.pools,head.most,()=>createHash('sha1')));fs.writeSync(fd,b)}
  fs.closeSync(fd);
  const info={...head,names,frames,fps:FPS,pools:map.pools,puffs:map.puffs,scale:draft?50:100,samples:draft?8:32};
- // 2. hình: mỗi khung một ảnh đặt tên theo nội dung, giữ lại 5 ngày ngoài thư mục tạm của lần dựng: bị dừng giữa chừng thì lần sau vẽ tiếp,
+ // 2. hình: mỗi khung một ảnh đặt tên theo nội dung, giữ lại 30 ngày ngoài thư mục tạm của lần dựng: bị dừng giữa chừng thì lần sau vẽ tiếp,
  // đổi lời một câu thì chỉ vẽ lại câu đó. Đổi phim.blend, phim.py, cỡ hình hay bản Blender thì vẽ lại hết. Tập không chia đồng hồ theo câu
  // (tổ mối) còn có hình phụ thuộc giây của phim nên giờ của khung cũng là một phần của tên.
  const hash=createHash('sha1');for(const f of[blend,script])hash.update(fs.readFileSync(f));hash.update(JSON.stringify([found.major,found.minor,info.scale,info.samples,info.c0,map]));
  if(!map.tung_cau)names.forEach((n,i)=>names[i]=n+'-'+i);
  const store=path.join(os.tmpdir(),'reels-blender'),dir=path.join(store,hash.digest('hex').slice(0,16)),now=new Date();fs.mkdirSync(dir,{recursive:true});fs.utimesSync(dir,now,now);
- for(const f of fs.readdirSync(store)){const p=path.join(store,f);if(p!==dir&&now-fs.statSync(p).mtimeMs>5*864e5)fs.rmSync(p,{recursive:true,force:true})}
+ tidy(store,dir);
  const pic=i=>path.join(dir,names[i]+'.jpg'),seen=new Set(),missing=names.flatMap((n,i)=>seen.has(n)||fs.existsSync(pic(i))?[]:(seen.add(n),[i]));
  console.log(`khung phải vẽ: ${missing.length}/${frames}`);
  if(missing.length){

@@ -118,13 +118,13 @@ run(t=>{dyn.forEach(o=>o.visible=false);puffReset();sw.forEach(s=>s.begin());let
     const du=t<dd?.10+.34*lin(g1,dd,t):mix(.44,1,lin(dd,p,t));dig('s',du);dig('C1',sm(p-.3,p+.55,t));heap(.55*lin(l,p,t));
     // đường lên xuống trong hang: u 0 miệng, 1 đáy phòng
     const at=u=>{const q=CV.s.getPointAt(cl(u,0,1)),o=CV.s.getPointAt(cl(u+.02,0,1)),i=CV.s.getPointAt(cl(u-.02,0,1));return[q,Math.atan2(o.y-i.y,o.x-i.x)]};
-    if(t<p+.1){const cyc=t<dd?(t<l?mix(.05,du,sm(g1,l,t)):t<x_?mix(du,-.0,sm(l,l+.9,t)):mix(0,du,sm(x_,dd,t))):mix(.12,Math.max(.12,du-.05),.5+.5*Math.sin((t-dd)*5.5-1.2)),up=t<dd?t>l&&t<x_:Math.cos((t-dd)*5.5-1.2)<0;const[q,g]=at(cyc);
-      const out=t<dd&&t>l+.5&&t<x_+.1?Math.sin(lin(l+.5,x_+.1,t)*Math.PI):0;queen(t,q.x+.07-out*.02,q.y-.03+out*.17,DZ-.02,.17,{rz:up?1.35:-1.35,go:12});
+    if(t<p+.1){const cyc=t<dd?(t<l?mix(.05,du,sm(g1,l,t)):t<x_?mix(du,-.0,sm(l,l+.9,t)):mix(0,du,sm(x_,dd,t))):mix(.12,Math.max(.12,du-.05),.5+.5*Math.sin((t-dd)*5.5-1.2)),upk=t<dd?sm(l-.15,l+.2,t)-sm(x_-.15,x_+.2,t):sm(-.4,.4,-Math.cos((t-dd)*5.5-1.2)),up=upk>.5;const[q,g]=at(cyc);
+      const out=t<dd&&t>l+.5&&t<x_+.1?Math.sin(lin(l+.5,x_+.1,t)*Math.PI):0;queen(t,q.x+.07-out*.02,q.y-.03+out*.17,DZ-.02,.17,{rz:mix(-1.35,1.35,upk),go:12});
       if(up){pel.visible=true;pel.scale.setScalar(.8);pel.position.set(q.x+.10,q.y+.12+out*.16,DZ+.04)}}
-    else{const u=sm(p,r-.1,t),tr=sm(r,r+.75,t);queen(t,mix(-.12,HX,u),mix(floor('c1',-.12)+.05*(1-u),HY,u),DZ-.05,mix(.17,QS,u),{go:u<1||(tr>0&&tr<1)?10:0,ry:tr*6.283})}
+    else{const c0=(p+.1-dd)*5.5-1.2,[q0]=at(mix(.12,Math.max(.12,du-.05),.5+.5*Math.sin(c0))),z0=mix(-1.35,1.35,sm(-.4,.4,-Math.cos(c0))),u=sm(p+.1,r-.1,t),f=sm(p+.1,p+.55,t),tr=sm(r,r+.75,t);queen(t,mix(q0.x+.07,HX,u),mix(q0.y-.03,floor('c1',mix(q0.x+.07,HX,u))+.004,f),mix(DZ-.02,DZ-.05,u),mix(.17,QS,u),{rz:z0*(1-f),go:u<1||(tr>0&&tr<1)?10:0,ry:tr*6.283})}
     C([.5,4.0,5.6],[-.22,2.85,.6],[.32,2.75,4.7],[.0,2.18,.7],sm(dd-.6,p+.3,t),28);ui=()=>{}}
-  else if(n===4){const s=WD(4,'lấy')-.1,e=WD(4,'nhốt'),m1=WD(4,'lối')-.1,m2=WD(4,'lương')-.1,m3=WD(4,'ai')-.1;shut();open1();heap(.55);seal.visible=t>s+.35;seal.children.forEach((q,i)=>q.scale.setScalar(Math.max(.01,pop(s+.4+i*.13,t,.25))));
-    const g=sm(a,s,t),bk=sm(e-.1,e+.8,t),q=CV.s.getPointAt(mix(.92,.24,g*(1-bk)));if(bk<1)queen(t,mix(q.x+.07,-.05,sm(.8,1,bk)),q.y-.03,DZ-.02,.17,{rz:1.35*(1-sm(.75,1,bk)),go:11});else home({hy:.25*Math.sin(t*1.3)});
+  else if(n===4){const s=WD(4,'lấy')-.1,e=WD(4,'nhốt')-.35,m1=WD(4,'lối')-.1,m2=WD(4,'lương')-.1,m3=WD(4,'ai')-.1;shut();open1();heap(.55);seal.visible=t>s+.35;seal.children.forEach((q,i)=>q.scale.setScalar(Math.max(.01,pop(s+.4+i*.13,t,.25))));
+    const g=sm(a,s,t),bk=sm(e-.1,e+1.1,t),q=CV.s.getPointAt(mix(.92,.24,g*(1-bk)));{const f=sm(.75,1,bk),v=sm(e+.95,e+1.7,t),X_=mix(mix(q.x+.07,-.05,f),HX,v);queen(t,X_,mix(q.y-.03,floor('c1',X_)+.004,f),mix(DZ-.02,DZ-.05,v),mix(.17,QS,v),{rz:mix(1.35,-1.35,sm(0,.25,bk))*(1-f),go:v<1?11:0,hy:.25*v*Math.sin(t*1.3)})}
     light(mix(1,.72,sm(e,e+.8,t)));C([.10,3.05,3.5],[-.24,2.62,.7],CC[0],[.02,2.12,.7],sm(e-.2,b,t),28);
     ui=()=>{const o=(x,y,s_,q)=>pill(s_,x,y,q,{s:48,bg:'#fffaf0'});o(300,330,'Không lối ra',pop(m1,t));o(W-330,440,'Không lương khô',pop(m2,t));o(400,550,'Không ai giúp',pop(m3,t))}}
   else if(n===5){const f=WD(5,'đồ')-.15,d=WD(5,'trong')-.1,e=WD(5,'trứng')-.35,c=WD(5,'canh')-.2;shut();open1();heap(.55);seal.visible=true;seal.children.forEach(q=>q.scale.setScalar(1));

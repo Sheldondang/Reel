@@ -6,6 +6,7 @@ import os
 import re
 import shutil
 import subprocess
+import time
 from types import SimpleNamespace
 
 import pytest
@@ -119,6 +120,22 @@ def test_blender_is_found_by_its_answer_and_its_absence_is_explained(tmp_path):
 
     assert find(exe) == "5 3"
     assert "BLENDER_PATH" in find(tmp_path / "khong-co") and "Blender 5.3" in find(tmp_path / "khong-co")
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs Node")
+@pytest.mark.parametrize(("free_gb", "kept"), [(500, ["now", "week"]), (5, ["now"])])
+def test_frames_are_kept_for_30_days_while_the_disk_has_room(tmp_path, free_gb, kept):
+    for name, days in [("now", 40), ("week", 29), ("old", 31)]:
+        folder = tmp_path / name
+        folder.mkdir()
+        (folder / "1.jpg").write_bytes(b"x")
+        at = time.time() - days * 86400
+        os.utime(folder, (at, at))
+    code = (
+        f"import('./lib/blender.mjs').then(m=>m.tidy({str(tmp_path)!r},{str(tmp_path / 'now')!r},()=>{free_gb}*2**30))"
+    )
+    subprocess.run(["node", "-e", code], cwd=mat_cat_3d.tool_dir(), check=True)
+    assert sorted(p.name for p in tmp_path.iterdir()) == kept
 
 
 @pytest.mark.skipif(not shutil.which("ffmpeg"), reason="needs FFmpeg")
