@@ -35,9 +35,38 @@ def test_the_words_are_the_first_subjects_and_the_title_has_no_mark():
     assert mat_cat_3d.in_blender(TAP) and not mat_cat_3d.in_blender("moi")
 
 
-def test_the_cockroach_subjects_own_words_pass():
-    script = mat_cat_3d.episode_script("gian")
-    assert mat_cat_3d.in_blender("gian") and len(script["sentences"]) == 14
+@pytest.mark.skipif(not shutil.which("node") or not shutil.which("ffmpeg"), reason="needs Node and FFmpeg")
+def test_the_mp4_has_a_keyframe_every_two_seconds(tmp_path):
+    """x264's own choice left up to 9.6 s without one, where a player that slips shows a still picture under the sound."""
+    code = "import('./lib/ma-hoa.mjs').then(m=>console.log(JSON.stringify(m.KEYS(24))))"
+    done = subprocess.run(["node", "-e", code], cwd=mat_cat_3d.tool_dir(), capture_output=True, text=True, check=True)
+    out = tmp_path / "v.mp4"
+    source = ["-f", "lavfi", "-i", "color=c=teal:s=128x128:r=24:d=9"]
+    subprocess.run(
+        ["ffmpeg", "-v", "error", *source, "-c:v", "libx264", *json.loads(done.stdout), str(out)], check=True
+    )
+    probe = [
+        "ffprobe",
+        "-v",
+        "error",
+        "-skip_frame",
+        "nokey",
+        "-show_entries",
+        "frame=pts_time",
+        "-of",
+        "json",
+        str(out),
+    ]
+    frames = json.loads(subprocess.run(probe, capture_output=True, text=True, check=True).stdout)["frames"]
+    assert [round(float(f["pts_time"])) for f in frames] == [0, 2, 4, 6, 8]
+    for name in ("build.mjs", "lib/blender.mjs"):
+        assert "...KEYS(FPS)" in (mat_cat_3d.tool_dir() / name).read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("tap", ["gian", "kien"])
+def test_a_generated_subjects_own_words_pass(tap):
+    script = mat_cat_3d.episode_script(tap)
+    assert mat_cat_3d.in_blender(tap) and len(script["sentences"]) == 14
     assert not mat_cat_3d.validate(script)["errors"]
 
 
@@ -65,7 +94,7 @@ def test_the_machine_gets_the_blender_files_and_time_enough(an, db, storage, top
     assert db.get(TemplateVideoJob, int(page.rsplit("/", 1)[1])).error is None
 
 
-@pytest.mark.parametrize("tap", [TAP, "gian"])
+@pytest.mark.parametrize("tap", [TAP, "gian", "kien"])
 def test_every_object_of_the_map_is_a_different_one(tap):
     data = json.loads((mat_cat_3d.tool_dir() / "tap" / tap / "blender.json").read_text(encoding="utf-8"))
     assert data["meshes"] == sorted(set(data["meshes"])) and data["meshes"][-1] < data["objects"]

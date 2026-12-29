@@ -141,6 +141,31 @@ def make(name, colour):
         n.colour(veins.outputs[2])
         n.bump(grain, 0.25, 0.02)
         n.set(Roughness=0.3, Coat_Weight=0.55, Coat_Roughness=0.18, Subsurface_Weight=0.08)
+    elif name == "trung":  # eggs, larvae, crumbs: painted by their vertices, soft and a little see-through
+        paint = n.new("VertexColor", layer_name="Col")
+        n.colour(paint.outputs[0])
+        n.bump(n.noise(4, 3), 0.12, 0.03)
+        n.set(Roughness=0.35, Coat_Weight=0.25, Subsurface_Weight=0.25, Subsurface_Radius=(0.3, 0.2, 0.1))
+    elif name in ("dat", "hang", "vien"):  # soil: the cut face and its lids share one pattern, by world position
+        world = name != "vien"
+        n.colour(
+            n.ramp(n.noise(4.5, 9, world=world), (0.3, linear(colour, 0.55)), (0.52, linear(colour)), (0.75, linear(colour, 1.35)))
+        )
+        n.bump(n.noise(16, 8, world=world), 0.55, 0.03)
+        n.set(Roughness=0.95)
+    elif name in ("co", "la"):
+        n.colour(n.ramp(n.noise(9, 7), (0.3, linear(colour, 0.6)), (0.7, linear(colour, 1.15))))
+        n.bump(n.noise(38, 6), 0.7 if name == "co" else 0.25, 0.02)
+        n.set(Roughness=0.8 if name == "co" else 0.5, Subsurface_Weight=0.1)
+    elif name == "kien":
+        n.colour(n.ramp(n.noise(14, 4), (0.3, linear(colour, 0.7)), (0.7, linear(colour, 1.2))))
+        n.set(Roughness=0.28, Coat_Weight=0.6, Coat_Roughness=0.15)
+    elif name == "chan":  # thin legs: no shine, or the sun turns them white
+        n.set(Roughness=0.9)
+        n.bsdf.inputs["Specular IOR Level"].default_value = 0.08
+    elif name == "canh":
+        n.set(Roughness=0.15, Coat_Weight=0.5, Alpha=0.55)
+        m.surface_render_method = "BLENDED"
     elif name == "go":
         grain = n.noise(3.2, 8, (1.0, 9, 9))
         n.colour(n.ramp(grain, (0.28, linear(colour, 0.42)), (0.5, linear(colour, 0.85)), (0.75, linear(colour, 1.2))))

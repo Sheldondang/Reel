@@ -1,5 +1,6 @@
 // Hình của một tập có phim.blend: Blender vẽ từng khung (lib/phim.py), nhãn và phụ đề của scene.js đặt lên trên.
 import fs from 'fs';import path from 'path';import os from 'os';import {createHash} from 'crypto';import {fileURLToPath} from 'url';import {spawn,spawnSync} from 'child_process';
+import {KEYS} from './ma-hoa.mjs';
 export const FPS=24;
 const CHUNK=60,W=1080,H=1920;
 
@@ -43,7 +44,7 @@ export const film=async({page,tap,work,mix,out,frames,draft,ff,say,progress})=>{
  const rate=Math.floor(Math.min(8000,80*8192/(frames/FPS))),tmp=out.replace(/\.mp4$/i,'')+'.part.mp4';
  const f=spawn(ff,['-y','-loglevel','error','-framerate',''+FPS,'-start_number','1','-i',path.join(dir,'%06d.jpg'),'-f','image2pipe','-c:v','png','-framerate',''+FPS,'-i','-','-i',mix,
   '-filter_complex',`[0:v]scale=${W}:${H}:in_range=pc:in_color_matrix=bt601:out_range=tv:out_color_matrix=bt709,format=yuv420p[a];[1:v]scale=out_range=tv:out_color_matrix=bt709,format=yuva420p[b];[a][b]overlay=shortest=1,format=yuv420p[v]`,
-  '-map','[v]','-map','2:a','-c:v','libx264','-preset','medium','-crf','18','-maxrate',rate+'k','-bufsize',2*rate+'k','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-color_range','tv','-c:a','aac','-b:a','192k','-movflags','+faststart',tmp],{stdio:['pipe','ignore','inherit']});
+  '-map','[v]','-map','2:a','-c:v','libx264','-preset','medium','-crf','18',...KEYS(FPS),'-maxrate',rate+'k','-bufsize',2*rate+'k','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-color_range','tv','-c:a','aac','-b:a','192k','-movflags','+faststart',tmp],{stdio:['pipe','ignore','inherit']});
  const end=new Promise(r=>f.on('close',r));f.stdin.on('error',()=>{});
  for(let i=0;i<frames;i++)if(!f.stdin.write(Buffer.from((await page.evaluate(i=>window.film.label(window.film.at[i]),i)).split(',')[1],'base64')))await Promise.race([new Promise(r=>f.stdin.once('drain',r)),end]);
  f.stdin.end();if(await end)throw Error('ffmpeg không ghép được hình');
