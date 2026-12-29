@@ -116,6 +116,8 @@ def tiles(n, size, light, dark, rough):
 
 
 made = {}
+# tank water, a puddle, pond water, the water's surface, tank glass, a net, a plastic bag: how much each one covers
+CLEAR = {"nuocho": 0.05, "nuocho2": 0.5, "nuocao": 0.2, "matnuoc": 0.3, "kinhho": 0.015, "luoi": 0.4, "baoni": 0.1}
 UNNAMED = {"#ffcfa8": ("da_nguoi", "#f0b48a"), "#ffffff": ("vai", "#f7f4ee")}  # the engine's skin and cuffs
 
 
@@ -146,6 +148,24 @@ def make(name, colour):
         n.colour(paint.outputs[0])
         n.bump(n.noise(4, 3), 0.12, 0.03)
         n.set(Roughness=0.35, Coat_Weight=0.25, Subsurface_Weight=0.25, Subsurface_Radius=(0.3, 0.2, 0.1))
+    elif name == "ca":  # wet fish skin: painted by its vertices, tinted per fish, tiny scales
+        paint = n.new("VertexColor", layer_name="Col")
+        tint = n.new("Mix", data_type="RGBA", blend_type="MULTIPLY")
+        tint.inputs["Factor"].default_value = 1
+        n.link(paint.outputs[0], tint.inputs[6])
+        n.link(n.new("ObjectInfo").outputs["Color"], tint.inputs[7])
+        n.colour(tint.outputs[2])
+        n.bump(n.noise(75, 2), 0.22, 0.006)
+        n.set(Roughness=0.32, Coat_Weight=0.45, Coat_Roughness=0.15, Subsurface_Weight=0.05)
+    elif name in CLEAR:  # thin and without a highlight, or the sun on the front sheet hides the fish behind it
+        shiny = name in ("matnuoc", "baoni")
+        n.set(Alpha=CLEAR[name], Roughness=0.12 if shiny else 0.6)
+        if not shiny:
+            n.bsdf.inputs["Specular IOR Level"].default_value = 0.1
+        m.surface_render_method = "BLENDED"
+    elif name == "giotnuoc":  # drops and bubbles
+        n.set(Roughness=0.05, Coat_Weight=0.6, Alpha=0.75)
+        m.surface_render_method = "BLENDED"
     elif name in ("dat", "hang", "vien"):  # soil: the cut face and its lids share one pattern, by world position
         world = name != "vien"
         n.colour(

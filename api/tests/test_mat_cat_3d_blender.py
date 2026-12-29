@@ -66,7 +66,7 @@ def test_the_mp4_has_a_keyframe_every_two_seconds(tmp_path):
         assert "...KEYS(FPS)" in (mat_cat_3d.tool_dir() / name).read_text(encoding="utf-8")
 
 
-@pytest.mark.parametrize("tap", ["gian", "kien", "ve"])
+@pytest.mark.parametrize("tap", ["ca-loc-bong", "gian", "kien", "ve"])
 def test_a_generated_subjects_own_words_pass(tap):
     script = mat_cat_3d.episode_script(tap)
     assert mat_cat_3d.in_blender(tap) and len(script["sentences"]) == 14
@@ -97,7 +97,7 @@ def test_the_machine_gets_the_blender_files_and_time_enough(an, db, storage, top
     assert db.get(TemplateVideoJob, int(page.rsplit("/", 1)[1])).error is None
 
 
-@pytest.mark.parametrize("tap", [TAP, "gian", "kien", "ve"])
+@pytest.mark.parametrize("tap", [TAP, "ca-loc-bong", "gian", "kien", "ve"])
 def test_every_object_of_the_map_is_a_different_one(tap):
     data = json.loads((mat_cat_3d.tool_dir() / "tap" / tap / "blender.json").read_text(encoding="utf-8"))
     assert data["meshes"] == sorted(set(data["meshes"])) and data["meshes"][-1] < data["objects"]
@@ -181,7 +181,7 @@ def test_a_changed_sentence_leaves_the_other_sentences_frames_the_same():
     assert result["first"][0] == result["first"][1]
 
 
-@pytest.mark.parametrize("tap", ["gian", "kien", "ve"])
+@pytest.mark.parametrize("tap", ["ca-loc-bong", "gian", "kien", "ve"])
 def test_a_scene_with_a_clock_for_each_sentence_looks_only_at_its_own(tap):
     folder = mat_cat_3d.tool_dir() / "tap" / tap
     assert json.loads((folder / "blender.json").read_text(encoding="utf-8"))["tung_cau"] is True
