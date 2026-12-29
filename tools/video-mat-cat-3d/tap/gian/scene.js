@@ -115,7 +115,7 @@ run(t=>{cloth.h.rotation.x=-1.25;dyn.forEach(o=>o.visible=false);puffReset();sw.
     C(CW[0],CW[1],[.5,2.9,7.0],[.05,.78,.35],sm(on+.1,hit-.3,t),28)}
   else if(n===2){const on=WD(2,'sáng')-.05,go=WD(2,'túa')-.05,in_=WD(2,'tọt');light(t<a+.35?0:sm(on-.04,on+.1,t));
     [[[-.1,.50],[-.45,.38],[-.9,.22],[-1.05,-.02],[-1.0,-.2]],[[.12,.58],[.24,.42],[.15,.22],[.3,-.02],[.3,-.2]],[[-.42,.60],[-.62,.48],[-.3,.3],[-.42,-.02],[-.4,-.2]]].forEach((p,i)=>runR(RA,i+1,t,p,go+i*.07,in_+.28+i*.1,.12,{e:.09}));
-    const h=WD(2,'dép')-.75,e=1-sm(h,h+.8,t);slip.visible=true;slip.position.set(-.12,FY+.03,.88);slip.rotation.set(0,-.12,0);slip.h.position.set(.60+e*1.7,.21,0);
+    const h=WD(2,'dép')-.75,e=1-sm(h,h+.8,t);slip.visible=true;slip.position.set(.72,FY+.03,.80);slip.rotation.set(0,-.12,0);slip.h.position.set(.60+e*1.7,.21,0);
     C([.5,2.9,7.0],[.05,.78,.35],CF[0],CF[1],sm(go,b,t),28);ui=()=>timeTag('Đêm sau',a+.1,a+1.5,t)}
   else if(n===3){const w=WD(3,'nửa')-.1,ct=WD(3,'cắt')-.05,o=WD(3,'ổ')-.25,v=TM.lines[2].words.some(q=>/^vạch/.test(q[0]))?WD(3,'vạch')-.35:1e9,ph=WD(3,'phân',1)-.1;light(mix(1,.72,sm(ct,ct+.6,t)));kick.scale.y=Math.max(.001,1-sm(ct,ct+.55,t));kick.visible=kick.scale.y>.02;nest(t);
     if(t<w+1.6){const u=.5+.5*Math.sin((t-a)*2.2);const x_=sm(a,v,t)*(1-sm(w-.6,w,t));ro(RA,0,t,-.36+.03*u,FY+.002,-.10+.13*u+.17*x_,.12,-1.45,{go:x_>0&&x_<1?6:0})}
@@ -164,19 +164,22 @@ run(t=>{cloth.h.rotation.x=-1.25;dyn.forEach(o=>o.visible=false);puffReset();sw.
       const dead=i%3!==0?sm(x+.03*i,x+.3+.03*i,t):0;ro(RN,i,t,x_,FY+.002,z_,NS*1.15,run+Math.atan2(Math.sin(eat-run),Math.cos(eat-run))*tn,{go:u>0&&u<1?16:0,flip:dead,c:dead>.5?PALE:null})});
     if(t<l)C([0,2.6,4.1],[-.3,.72,.05],[-.15,2.35,3.2],[-.3,.66,0],sm(a,l,t),28);else C([-.15,2.35,3.2],[-.3,.66,0],[-.36,1.45,1.62],[-.36,.50,-.06],sm(l,d,t),28);
     ui=()=>tag('Phân dính thuốc',bad[7].position.toArray(),-60,370,pop(p+.15,t)*(1-sm(x-.1,x+.1,t)),{bg:'#ffd45e',s:50})}
-  else if(n===12){const d=WD(12,'dính')-.2,m=WD(12,'tháng')-.5,h=WD(12,'hút')-.35,s=WD(12,'trám')-.25;trap.visible=true;const e=1-pop(a+.2,t,.4);const sw_=sm(m-.4,m-.05,t)*(1-sm(m-.02,m+.35,t));trap.position.set(1.0+1.3*sw_,FY+e*.8+.25*sw_,.5);light(1);
-    if(t<h){if(t>d-.9&&t<m-.03){const v=lin(d-.9,d,t);ro(RA,3,t,mix(.42,.94,v)+1.3*sw_,FY+.002+.028*sm(.55,.7,v)+.25*sw_,mix(1.02,.52,v),.12,.77+(v<1?.10*Math.sin(t*17):.06*Math.sin(t*14)),v<1?{go:13}:{})}gels.forEach((g,i)=>g.visible=true);kick.visible=true;C([1.35,2.9,4.2],[.82,.76,.35],[1.25,2.7,3.6],[.88,.68,.4],k*2,28)}
+  else if(n===12){const d=WD(12,'dính')-.2,m=WD(12,'tháng')-.5,h=WD(12,'hút')-.35,s=WD(12,'trám')-.25;light(1);
+    // tay đặt bẫy xuống; dính con nào thì tay lấy bẫy đó đi, đặt bẫy mới xong trước chữ "trống trơn"
+    const pd=WD(12,'đặt')+.15,q=WD(12,'tiếp'),fresh=t>q+.17,e=1-sm(a+.1,pd,t),sw_=fresh?1-sm(q+.2,q+.58,t):sm(q-.3,q+.15,t),far=e+sw_;trap.visible=true;trap.position.set(1.0+1.7*far,FY+.55*Math.sin(Math.min(1,far)*Math.PI*.5),.5);
+    {const H=carry[1],o=fresh?sm(q+.62,q+1.0,t):t<q-.6?sm(pd+.08,pd+.5,t):1-sm(q-.6,q-.3,t);H.visible=t<pd+.5||t>q-.6&&t<q+1.0;H.position.set(trap.position.x+.27+.9*o,trap.position.y+.17+.8*o,.52);H.rotation.set(.25,0,2.45)}
+    if(t<h){if(t>d-.9&&!fresh){const v=lin(d-.9,d,t);ro(RA,3,t,mix(.42,.94,v)+1.7*sw_,trap.position.y+.002+.028*sm(.55,.7,v),mix(1.02,.52,v),.12,.77+(v<1?.10*Math.sin(t*17):.06*Math.sin(t*14)),v<1?{go:13}:{})}gels.forEach((g,i)=>g.visible=true);kick.visible=true;C([1.35,2.9,4.2],[.82,.76,.35],[1.25,2.7,3.6],[.88,.68,.4],k*2,28)}
     else{const v=lin(h,s-.1,t);dirt.forEach((q,i)=>q.visible=q.position.x>mix(-1.2,.7,v));kick.visible=t>s-.25;const cl_=sm(s-.25,s+.05,t);kick.scale.y=Math.max(.02,cl_);
       if(t<s){vac.visible=true;const e2=1-pop(h,t,.35)+sm(s-.3,s,t);vac.position.set(mix(-1.0,.5,v)+e2*.5,FY+.01+e2*.7,.02);vac.rotation.set(0,0,.05*Math.sin(t*20))}
       const w=lin(s+.1,b-.1,t);seal.visible=w>0;seal.scale.set(1,Math.max(.01,w),1);seal.position.x=mix(CX0+.03,(CX0+CX1)/2,w);if(w>0){gunS.visible=true;gunS.position.set(mix(CX0+.05,CX1-.05,w),FY+.345,.49);gunS.rotation.set(-.6,0,0)}
       C([.4,2.0,5.4],[-.25,.88,.15],[.2,1.8,4.8],[-.28,.84,.15],sm(h,b,t),28)}
     ui=()=>{tag('Bẫy keo',[1.0,FY+.03,.5],-240,-360,pop(WD(12,'bẫy')-.1,t)*(1-sm(d-.1,d+.1,t)),{bg:'#ffd45e',s:50});timeTag('Cả tháng trống trơn',m,h+.1,t)}}
   else if(n===13){const on=WD(13,'đèn')+.12;seal.visible=true;seal.scale.set(1,1,1);seal.position.x=(CX0+CX1)/2;dirt.forEach(d=>d.visible=false);light(sm(on,on+.12,t));glass.position.y=CT+.09+.35*sm(WD(13,'uống')-.2,on,t)*(1-sm(on+.3,on+.8,t));C(CF[0],CF[1],CW[0],CW[1],sm(on+.3,b,t),28);ui=spark(t,WD(13,'sáng')-.05,()=>{})}
-  else{const c=WD(14,'khiêng')-.2,p=WD(14,'để')+.05,g=WD(14,'nếp')-.4,nh=WD(14,'nhúc')-.1,r=WD(14,'và')-.05;seal.visible=true;seal.scale.set(1,1,1);seal.position.x=(CX0+CX1)/2;dirt.forEach(d=>d.visible=false);light(1-.74*sm(r,r+.35,t));
+  else{const c=WD(14,'khiêng')-.2,p=WD(14,'để')+.05,g=WD(14,'nếp')-.4,nh=WD(14,'nhúc')-.1,r=WD(14,'và')-.05;seal.visible=true;seal.scale.set(1,1,1);seal.position.x=(CX0+CX1)/2;dirt.forEach(d=>d.visible=false);light(1-sm(r-.1,r+.35,t));
     carton.visible=true;const e=1-sm(c,p,t);carton.position.set(-.55+e*2.4,FY+e*.9,.62);carton.rotation.y=.18;const op=.95*sm(g,nh,t)+.05*Math.sin(t*19)*(t>nh?1:0);carton.f.forEach(q=>q.rotation.z=-q.s*(q.s>0?op*2.25:.12*sm(g,nh,t)));carton.tape.visible=t<g;
     carry.forEach(h=>{const o=sm(p+.15,p+.6,t);h.visible=t<p+.6;h.position.set(carton.position.x+h.s*(.36+.3*o),carton.position.y+.24+.9*o,carton.position.z+.05);h.rotation.set(.25,0,h.s*2.75)});
     if(t>nh-.2){const u=sm(nh-.1,nh+.5,t),w=sm(nh+.55,nh+1.35,t);RA[t<nh+1.35?Math.floor(t*14)&1:Math.floor(t*3)%5===0?1:0].put(mix(-.39,-.69,w),FY+mix(.18,.42,u)+.055*sm(0,.4,w),mix(.58,.64,w),.135,0,mix(1.75,4.0,w)+.06*Math.sin(t*5),mix(1.0,.03,sm(0,.45,w)));}
-    if(t<g)C(CW[0],CW[1],[.4,2.6,7.0],[-.2,1.2,.3],sm(p-.3,g,t),28);else C([.35,2.8,4.0],[-.42,.84,.55],[.12,2.75,2.9],[-.46,.84,.6],sm(g,r,t),28);if(t>r+.35)C([.12,2.75,2.9],[-.46,.84,.6],[.6,3.2,6.6],[-.2,.95,.4],sm(r+.35,b,t),28);ui=()=>{}}
+    if(t<g)C(CW[0],CW[1],[.4,2.6,7.0],[-.2,1.2,.3],sm(p-.3,g,t),28);else C([.35,2.8,4.0],[-.42,.84,.55],[.12,2.75,2.9],[-.46,.84,.6],sm(g,r-.15,t),28);if(t>r-.15)C([.12,2.75,2.9],[-.46,.84,.6],CW[0],CW[1],sm(r-.15,b-.04,t),28);ui=()=>{}}
   if(kick.visible&&kick.scale.y>.9)dirt.forEach(d=>d.visible=false);sw.forEach(s=>s.end());
   // tên kênh: trên gạch ốp bếp ở câu 1, 8, 13 và trên thùng giấy ở câu 14
   const lit=cl((sun.intensity-.25)/1.35,0,1),box=n===14?sm(WD(14,'để')+.3,WD(14,'để')+.7,t):0;
