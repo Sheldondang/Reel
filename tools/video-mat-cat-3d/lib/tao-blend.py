@@ -177,8 +177,8 @@ def make(name, colour):
         n.bump(n.noise(12, 4), 0.2, 0.02)
         n.set(Roughness=0.3, Coat_Weight=0.4, Alpha=0.78, Subsurface_Weight=0.2, Subsurface_Radius=(0.3, 0.15, 0.05))
         m.surface_render_method = "DITHERED"
-    elif name == "canh":
-        n.set(Roughness=0.15, Coat_Weight=0.5, Alpha=0.55)
+    elif name in ("canh", "canhtrong"):
+        n.set(Roughness=0.15, Coat_Weight=0.5, Alpha=0.55 if name == "canh" else 0.2)
         m.surface_render_method = "BLENDED"
     elif name == "go":
         grain = n.noise(3.2, 8, (1.0, 9, 9))
@@ -217,7 +217,7 @@ def make(name, colour):
     elif name in ("carton", "giay", "bangkeo"):
         n.colour(n.ramp(n.noise(26, 5, (1, 1, 14)), (0.3, linear(colour, 0.82)), (0.7, linear(colour, 1.05))))
         n.bump(n.noise(30, 2, (9, 1, 1)), 0.2, 0.005)
-        n.set(Roughness=0.88 if name != "bangkeo" else 0.3)
+        n.set(Roughness=0.88 if name != "bangkeo" else 0.2)
     elif name in ("vai", "tay_ao"):
         n.bump(n.noise(60, 3), 0.5, 0.008)
         n.set(Roughness=0.95)
