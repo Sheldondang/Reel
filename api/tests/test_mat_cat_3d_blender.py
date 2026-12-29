@@ -3,6 +3,7 @@ and final, and the machine's owner is told when Blender is missing."""
 
 import json
 import os
+import re
 import shutil
 import subprocess
 from types import SimpleNamespace
@@ -133,3 +134,47 @@ def test_blenders_films_are_measured_at_their_own_24_frames_a_second(tap, rate, 
     mat_cat_3d._measure_final(tv, file, 0)
     [row] = [r for r in tv.qc_json["final"] if r["name"] == "Số hình mỗi giây"]
     assert row == {"name": "Số hình mỗi giây", "value": str(rate), "ok": ok}
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs Node")
+def test_a_changed_sentence_leaves_the_other_sentences_frames_the_same():
+    """Sentence 1 grows by a second: sentence 2 starts later, but its frames keep their moments and so their names. An hour
+    of Blender was spent again for every word changed."""
+    code = """
+    import {createHash} from 'crypto';import {split,keys} from './lib/khung.js';
+    const film=grow=>{const t2=2.5+grow;return split({end:t2+1.4,lines:[
+      {t0:.2,dur:1.9+grow,words:[['Một',.2],['con',1.1]]},{t0:t2,dur:1,words:[['Hai',t2],['con',t2+.51]]}]},24)};
+    const name=(t,most)=>{const row=new Float32Array(1+most*19);row[0]=t;row[1]=1;
+      return keys(new Uint8Array(row.buffer),1,1,['dan'],{dan:most},()=>createHash('sha1'))[0]};
+    const names=(tm,most)=>Array.from({length:Math.round(tm.end%200*24)+Math.round((tm.lines[0].te-200+.12)*24)},(_,i)=>tm.at(i))
+      .filter(t=>t>=400-.12).map(t=>name(t,most));
+    const a=film(0),b=film(1.013);
+    console.log(JSON.stringify({same:names(a,2).join()===names(b,5).join(),count:names(a,2).length,
+      words:JSON.stringify(a.lines[1].words)===JSON.stringify(b.lines[1].words),first:[a.at(0),b.at(0)],other:name(1,2)!==name(2,2)}))
+    """
+    done = subprocess.run(
+        ["node", "--input-type=module", "-e", code],
+        cwd=mat_cat_3d.tool_dir(),
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    result = json.loads(done.stdout)
+    assert result["same"] and result["words"] and result["other"] and result["count"] > 20
+    assert result["first"][0] == result["first"][1]
+
+
+@pytest.mark.parametrize("tap", ["gian", "kien", "ve"])
+def test_a_scene_with_a_clock_for_each_sentence_looks_only_at_its_own(tap):
+    folder = mat_cat_3d.tool_dir() / "tap" / tap
+    assert json.loads((folder / "blender.json").read_text(encoding="utf-8"))["tung_cau"] is True
+    scene = (folder / "scene.js").read_text(encoding="utf-8")
+    assert set(re.findall(r"\bT[0E]\(([^)]*)\)", scene)) == {"n"} and "TM.end" not in scene
+    blocks = re.split(r"n===(\d+)\)\{", scene)[1:]
+    for number, block in zip(blocks[::2], blocks[1::2], strict=True):
+        if (
+            number == "14"
+        ):  # the last block runs on into the helpers after it, whose times are each inside their own test
+            continue
+        used = {n for n in re.findall(r"WD\((\d+),", block.split("\n  else")[0])}
+        assert used <= {number}, (tap, number, used)

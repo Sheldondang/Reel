@@ -2,8 +2,9 @@
 import * as THREE from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {mergeGeometries,mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js';
-const W=1080,H=1920,TM=await (await fetch('/time.json')).json(),LN=Object.fromEntries(TM.lines.map(l=>[l.name,l]));
-const T0=n=>LN['s'+n].t0,TE=n=>n<TM.lines.length?T0(n+1)-.12:TM.end;
+import {split} from '/lib/khung.js';
+const W=1080,H=1920,TM=await (await fetch('/time.json')).json();{const f=+new URLSearchParams(location.search).get('tung_cau');if(f)split(TM,f)}const LN=Object.fromEntries(TM.lines.map(l=>[l.name,l]));
+const T0=n=>LN['s'+n].t0,TE=n=>TM.at?LN['s'+n].te:n<TM.lines.length?T0(n+1)-.12:TM.end;
 const WD=(n,w,k=0)=>{const a=LN['s'+n].words.filter(q=>q[0].toLowerCase().replace(/[.,?!:]/g,'')===w);if(!a.length)console.error('thiếu từ',n,w);return (a[k]||a[0]||[0,T0(n)])[1]};
 const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),sm=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)},mix=(a,b,k)=>a+(b-a)*k,lin=(a,b,x)=>cl((x-a)/(b-a));
 const pop=(a,t,d=.38)=>{const x=cl((t-a)/d);return x<=0?0:x>=1?1:1+2.2*Math.pow(x-1,3)+1.2*Math.pow(x-1,2)};
