@@ -40,7 +40,7 @@ popS(WD(10,'tránh')-.05,.10,560)
 scurry(P(11),WD(11,'ăn')-.2,.05);put(sfx,rocks(1.1,60,e=[.5,1,.8]),WD(11,'ăn')-.3,.10);put(sfx,thud(58,.6,.1),WD(11,'lết')-.2,.2);scurry(WD(11,'lết'),WD(11,'phân'),.022,12);popS(WD(11,'phân')-.05,.10,300);scurry(WD(11,'đám'),WD(11,'ăn',1),.05,60)
 for i in range(9):put(sfx,knock(420,.09,.4),WD(11,'lịm')-.1+i*.08,.05,rng.uniform(-.4,.4))
 # 12
-put(sfx,knock(200,.25,.7),P(12)+.42,.28);popS(WD(12,'bẫy')-.1,.10);buzz(WD(12,'dính')-.1,.07);chime(WD(12,'tháng')-.5,1.12);h=WD(12,'hút')-.35;s=WD(12,'trám')-.25;q=np.arange(int((s-h)*SR))/SR;x=flt(noise(s-h),200,3500)[:len(q)]+.5*np.sin(2*np.pi*170*q);put(sfx,fade(x,.12,.12),h,.06);x=flt(noise(P(13)-s-.3),300,1500);put(sfx,fade(x),s+.15,.045)
+put(sfx,whoosh(.4),WD(12,'đặt')-.3,.07);put(sfx,knock(200,.25,.7),WD(12,'đặt')+.13,.28);put(sfx,whoosh(.4,False),WD(12,'tiếp')-.3,.08);put(sfx,knock(200,.25,.7),WD(12,'tiếp')+.56,.24);popS(WD(12,'bẫy')-.1,.10);buzz(WD(12,'dính')-.1,.07);chime(WD(12,'tháng')-.5,1.12);h=WD(12,'hút')-.35;s=WD(12,'trám')-.25;q=np.arange(int((s-h)*SR))/SR;x=flt(noise(s-h),200,3500)[:len(q)]+.5*np.sin(2*np.pi*170*q);put(sfx,fade(x,.12,.12),h,.06);x=flt(noise(P(13)-s-.3),300,1500);put(sfx,fade(x),s+.15,.045)
 # 13
 click(WD(13,'đèn')+.12);ding(WD(13,'sáng')-.05,.10);chime(WD(13,'sáng')+.25,1.12)
 # 14
