@@ -51,6 +51,7 @@ MACHINE_WORKERS = 3  # the same on a render machine
 MAX_SECONDS = 180
 PUBLISH_SECONDS = MAX_SECONDS  # the longest MP4 of this template Chờ duyệt takes (the others: upload_mp4.MAX_SECONDS)
 FACEBOOK_SECONDS = 90
+BLENDER_FPS = "24/1"  # lib/blender.mjs
 QC_SECONDS = (30, MAX_SECONDS)  # template_qc.measure
 # The owner's two review rounds before an output (docs/decisions/2026-12-27-mat-cat-3d-template.md), as in Đại chiến VS.
 QC_ROUNDS = (
@@ -343,7 +344,8 @@ def _measure_final(tv: TemplateVideoJob, file: Path, sentences: int) -> str:
     """QC round 2's machine part; the lines for the log. A draft has no voice and is not measured."""
     found = len(tv.timing_json or [])
     extra = [{"name": "Giọng đọc đủ mọi câu", "value": f"{found}/{sentences}", "ok": found == sentences}]
-    return template_qc.record(tv, "final", file, extra, seconds=QC_SECONDS)
+    fps = BLENDER_FPS if in_blender((tv.script_json or {}).get("tap", "")) else template_qc.FPS
+    return template_qc.record(tv, "final", file, extra, seconds=QC_SECONDS, fps=fps)
 
 
 def run_step(

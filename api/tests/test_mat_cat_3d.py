@@ -171,7 +171,7 @@ def tool(monkeypatch):
     fake.measured = [{"name": "Khung hình", "value": "đúng", "ok": True}]
     fake.lengths = []
 
-    def measure(file, step, length):
+    def measure(file, step, length, fps):
         fake.lengths.append((step, length))
         return list(fake.measured)
 

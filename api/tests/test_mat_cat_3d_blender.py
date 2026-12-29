@@ -5,6 +5,7 @@ import json
 import os
 import shutil
 import subprocess
+from types import SimpleNamespace
 
 import pytest
 from test_huyen_thoai_3d_node import machine_on
@@ -117,3 +118,18 @@ def test_blender_is_found_by_its_answer_and_its_absence_is_explained(tmp_path):
 
     assert find(exe) == "5 3"
     assert "BLENDER_PATH" in find(tmp_path / "khong-co") and "Blender 5.3" in find(tmp_path / "khong-co")
+
+
+@pytest.mark.skipif(not shutil.which("ffmpeg"), reason="needs FFmpeg")
+@pytest.mark.parametrize(
+    ("tap", "rate", "ok"), [("gian", 24, True), ("gian", 30, False), ("moi", 30, True), ("moi", 24, False)]
+)
+def test_blenders_films_are_measured_at_their_own_24_frames_a_second(tap, rate, ok, tmp_path):
+    """A film Blender drew was refused by round 2 for not having Chrome's 30, so it could never go to Chờ duyệt."""
+    file = tmp_path / "v.mp4"
+    source = ["-f", "lavfi", "-i", f"testsrc=size=108x192:rate={rate}:duration=2"]
+    subprocess.run(["ffmpeg", "-v", "error", *source, "-pix_fmt", "yuv420p", str(file)], check=True)
+    tv = SimpleNamespace(script_json={"tap": tap}, script_version=1, timing_json=[], qc_json=None)
+    mat_cat_3d._measure_final(tv, file, 0)
+    [row] = [r for r in tv.qc_json["final"] if r["name"] == "Số hình mỗi giây"]
+    assert row == {"name": "Số hình mỗi giây", "value": str(rate), "ok": ok}
