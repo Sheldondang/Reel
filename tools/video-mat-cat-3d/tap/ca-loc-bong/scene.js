@@ -112,6 +112,7 @@ const bank=grp(pond);for(const s of[-1,1])for(let i=0;i<6;i++)add(bank,sp(.17,1,
 const dig=add(pond,new THREE.ExtrudeGeometry(basin(GY),{depth:1.50,bevelEnabled:false,curveSegments:22}),mat('dat',0xa9683a),0,0,-.78,0,0,0,null);
 const pwater=add(pond,new THREE.ExtrudeGeometry(basin(WL),{depth:1.50,bevelEnabled:false,curveSegments:22}),see('nuocao',0x2f8a80,.24),0,0,-.77,0,0,0,null),ptop=bx(pond,2.38,.012,1.50,see('matnuoc',0xa9dccb,.5),0,WL,-.02,.001,null);
 const fence=grp(pond);for(let i=0;i<7;i++)bx(fence,.07,1.05,.07,mat('go',0xb87a45),-1.68+i*.56,GY+.55,-1.12,.015,O2);for(const y of[.22,.92])bx(fence,3.6,.05,.04,mat('go',0xc98d55),0,GY+y,-1.12,.01,O2);for(let i=0;i<40;i++)bx(fence,.008,.72,.008,mat('kimloai',0xc9d2d6),-1.64+i*.084,GY+.57,-1.12,.002,null);for(let i=0;i<8;i++)bx(fence,3.36,.008,.008,mat('kimloai',0xc9d2d6),0,GY+.24+i*.092,-1.12,.002,null);
+bx(fence,1.16,.27,.045,mat('go',0xe0b070),0,GY+.60,-1.065,.02,O2);
 const bush=grp(pond);[[-1.5,.24],[-.8,.30],[.1,.26],[.9,.32],[1.55,.25]].forEach(([x,r],i)=>{for(let j=0;j<4;j++)add(bush,sp(r*(1-.12*j),1,1,.8,16),mat('la',[0x6fa85a,0x5d9a57,0x7fb35a][(i+j)%3]),x+(j-1.5)*r*.7,GY+r*.8+.10*(j%2),-1.55,0,0,0,O2)});
 const reeds=[-1.02,-.94,1.0,.92,-.86].map((x,i)=>{const g=grp(pond);g.position.set(x,1.25,-.55+.12*(i%3));for(let j=0;j<3;j++)add(g,sp(.022,1,18-3*j,.5,8),mat('la',0x5d9a57),(j-1)*.05,.32-.04*j,0,0,0,(1-j)*.14,null);return g});
 const pads=[[-.62,-.35,.15],[.55,-.52,.12],[.78,-.18,.10]].map(([x,z,r])=>add(pond,cy(r,.012,r,20),mat('la',0x6fae5a),x,WL+.012,z,0,0,0,O2));
@@ -193,10 +194,10 @@ run(t=>{dyn.forEach(o=>o.visible=false);puffReset();sw.forEach(s=>s.begin());let
         if(!old)for(let i=0;i<8;i++){const q=(t-n_)/.8;if(q<1)BUB.put(X9+Math.cos(i*.8)*.55*(.6+.5*q),1.80+Math.sin(i*.8)*.22*(.8+.8*q),.16,.022*(1-q))}
       if(t<l+.5)C([.20,2.62,4.9],[.08,2.34,0],[.10,2.05,3.3],[.04,1.94,0],sm(l-.5,l+.5,t),28);else C([.10,2.05,3.3],[.04,1.94,0],[.02,1.98,3.35],[.04,1.70,0],sm(l+.5,b,t),28);
       ui=()=>{tag('Áo con nít',[X9+.10,2.11,.14],-190,-310,pop(o+.25,t)*(1-sm(n_-.1,n_+.1,t)),{s:46});tag('Lưng xanh đen',[X9-.05,1.88,.13],-200,-400,pop(xd,t),{bg:'#ffd45e',s:46});tag('Vệt sẫm',[X9+.24,1.815,.13],90,-330,pop(vs,t),{bg:'#fffaf0',s:46});tag('Bụng trắng',[X9+.02,1.735,.13],150,190,pop(bt,t),{bg:'#ffd45e',s:46})}}
-  else if(n===10){let VP={x:0,y:1.9,z:0};const x=WD(10,'xúm')-.35,v=WD(10,'vây')-.2,vt=WD(10,'vớt')-.45,gu=WD(10,'gửi')-.2,S10=.80;setW(W1);const op=sm(vt-.35,vt+.1,t);if(op<1){put(net,1.9*op,TY+.05+1.0*op,ZC)}clips.forEach((g,i)=>{const s=1-sm(vt-.7+i*.06,vt-.5+i*.06,t);if(s>.02){put(g,...g.p);g.scale.setScalar(s)}});
+  else if(n===10){let VP={x:0,y:1.9,z:0};const x=WD(10,'xúm')-.35,v=WD(10,'vây')-.2,vt=WD(10,'vớt')-.45,gu=WD(10,'gửi')-.03,S10=.80;setW(W1);const op=sm(vt-.35,vt+.1,t);if(op<1){put(net,1.9*op,TY+.05+1.0*op,ZC)}clips.forEach((g,i)=>{if(t>gu)return;const s=1-sm(vt-.7+i*.06,vt-.5+i*.06,t);if(s>.02){put(g,...g.p);g.scale.setScalar(s)}});
     const A=(i,y)=>{const a_=.55*t+1.15*Math.max(0,t-x-.2)+i;return{x:.50*Math.sin(a_),y:y+.03*Math.sin(t*1.7+i),z:ZC+.22*Math.cos(a_),yaw:Math.atan2(.22*Math.sin(a_),.50*Math.cos(a_))}};
     const vic=A(0,2.00),h1=A(-1.75,1.84),h2=A(-2.95,1.68),calm=sm(vt+.2,vt+.7,t);
-    const lift=sm(vt+.75,vt+1.35,t),vx=.10,vy=mix(1.78,3.15,lift);
+    const lift=sm(vt+.62,vt+1.15,t),vx=.10,vy=mix(1.78,3.15,lift);
     if(t<gu){if(t>vt){const e=1-sm(vt,vt+.5,t);put(vot,vx+e*1.3,mix(vy+.13,3.4,e),.02);vot.rotation.z=0}
     const vp=go(vic,{x:vx,y:vy-.10,z:.02,yaw:.25},sm(vt+.15,vt+.7,t));VP=vp;fi(t>v-.1?'rach':'lon',0,t,vp.x,vp.y,vp.z,.54,vp.yaw,{f:mix(t>x?3.6:1.4,2.4,calm),r:.25*calm,p:.10*lift*Math.sin(t*9)});
     for(const[q,i]of[[h1,1],[h2,2]]){const p=go(q,{x:(i*2-3)*.42,y:1.70+.08*i,z:ZC-.12,yaw:i===1?0:PI},calm);const bite=t>x+.3&&t<vt&&i===1?Math.max(0,Math.sin((t-x)*7)):0;fi('lon',i,t,p.x,p.y,p.z,.72,p.yaw,{f:mix(t>x?3.4:1.4,1.1,calm),jaw:bite>.4?bite:0})}}
@@ -245,5 +246,5 @@ run(t=>{dyn.forEach(o=>o.visible=false);puffReset();sw.forEach(s=>s.begin());let
     // nhà thằng nhỏ: đúng khung mở đầu, bầy bảy màu về đúng chỗ lúc đầu video
     else{guppies(t-b);C([.20,2.45,6.6],[0,2.02,-.05],CA[0],CA[1],sm(nh-.6,b-.05,t),28)}}
   sw.forEach(s=>s.end());
-  return()=>{const v=n===1?1:n===2?1:n===14&&t>WD(14,'nhà')-.30?1:0;if(v)sign([0,.86,ZF+.17],.95,.8*v,{c:'#6b4423'});if(n===12||n===13)sign([PX,GY+1.0,-1.08],.9,.8*(n===13?1:sm(WD(12,'chiều'),WD(12,'chiều')+.4,t)),{c:'#6b4423'});ui()}},
+  return()=>{const v=n===1?1:n===2?1:n===14&&t>WD(14,'nhà')-.30?1:0;if(v)sign([0,.60,ZF+.17],.95,.8*v,{c:'#6b4423'});if(n===12||n===13||n===14&&t<WD(14,'nhà')-.30)sign([PX,GY+.60,-1.04],.92,.8*(n>12?1:sm(WD(12,'chiều'),WD(12,'chiều')+.4,t)),{c:'#6b4423'});ui()}},
  {keep:['bảy màu','hồ kính','một đêm','ngón tay','than hồng','thả chung','sáng ra','vắng hoe','căng tròn','lơ lửng','tỉnh bơ','cá lóc','lóc bông','con mắt','cá mồi','ít bữa','bỏ ăn','cá tươi','tận miệng','lâu lâu','miếng gió','kín bưng','cuống cuồng','hóa ra','khí trời','chết ngộp','gang tay','nửa đêm','nắp hồ','đành đạch','sống nhăn','khăn ướt','nắp lưới','bốn góc','thời gian','màu đỏ','lốm đốm','con nít','xanh đen','bụng trắng','vệt sẫm','đổi tính','tả tơi','người quen','ao riêng','nửa mét','hai chục','chỗ lạ','cạn dần','sau nhà','bờ cao','rào lưới','chiều chiều','mặt nước','đầu rắn','sát chân','đỏ rực','lững lờ','cục than','cá con','cha mẹ','tụi nhỏ','thằng nhỏ','hàng xóm','ba con','khỏi lo']});
